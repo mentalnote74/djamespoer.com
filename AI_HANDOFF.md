@@ -1,5 +1,32 @@
 # AI Engineering Handoff
 
+## SCRUM-147: retained desktop tab route failure captured — October 29
+
+Owner's existing Chrome/Windows tab at /ux-product was inspected without refresh.
+Its existing console contains repeated `TypeError: Failed to fetch dynamically
+imported module` and HTTP404 errors for chunk-Dtt89tgF.js, chunk-C3riYH8S.js and
+chunk-nfYrcK-R.js. Error sources include old main-4XS53J7R.js. Direct production
+GETs independently confirm all four old URLs return404/text-html; fresh /ux-product
+HTML references main-QRMUSUJR.js instead. This is actual affected-tab evidence,
+advancing the controlled reproduction in Jira10191 to a confirmed stale-version
+module-load failure for this desktop incident. Angular cannot complete navigation
+when the old route imports no longer exist. No routing expiration setting found.
+
+app.config.ts still has plain provideRouter(routes, withComponentInputBinding())
+and no custom navigation-error recovery. No runtime code, deployment or scheduler
+was changed for this capture. The affected tab remains unrefreshed. Exact initial
+load time/commit, which deployment first removed the chunks, and equivalence to
+the older Android incident remain unknown. Do not claim a platform-wide cause for
+every navigation report or infer the loaded build from a Scrum Brief date.
+
+Public-safe evidence: docs/evidence/scrum-147-retained-tab-2026-10-29.json. Full
+console text saved privately in this chat workspace artifacts/scrum-147/.
+Isolated branch investigation/scrum-147-stale-route-evidence from5b45e1b; no runtime
+fix selected or released. Next: reproduce across two real builds and implement/
+verify bounded stale-navigation recovery and assess prior-asset availability.
+SCRUM-147 stays open; greeting overlap remains a separate fixed CSS defect.
+Creative Town remains paused; released Rigby dances and Bedlam preserved.
+
 ## SCRUM-148 production receipt — October 29
 
 Owner-approved dances released through existing main/Workers Builds. Release
