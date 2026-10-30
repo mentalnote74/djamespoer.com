@@ -1,5 +1,24 @@
 # AI Engineering Handoff
 
+## Dependency security maintenance - October 30
+
+Owner supplied npm audit report:9 vulnerabilities(5high,3moderate,1low).
+Reproduced against current main1713182 in isolated maintenance/audit-2026-10-30.
+Patched Wrangler4.150.0->4.156.0, Angular framework22.2.1->22.2.4,
+CLI/build/SSR22.2.1->22.2.5. Exact SSR and platform-server pins retained.
+Angular's coupled peers required a coherent patch resolution; no --force,
+legacy-peer-deps, overrides, new direct dependencies or application changes.
+Transitive fixes include MCP server2.3.1,zod4.6.6,fast-uri3.1.9,
+Vite8.3.5,Undici8.12.3 and updated Miniflare required by Wrangler.
+
+npm audit and npm audit --omit=dev:0 vulnerabilities. Clean npm ci passed.
+29 representative module-recovery/header/footer/Rigby tests(4files) passed;
+existing jsdom canvas-not-implemented messages are non-failing. Production
+npm run build passed with54 prerenders. Existing Rigby stylesheet warnings
+remain7.07/5.52kB; no hard budget failure. Wrangler --version returns4.156.0.
+No paid evaluations, deployment, production changes or Creative Town work.
+Desktop checkout unrelated .gitignore/untracked work and other worktrees preserved.
+
 ## SCRUM-148 approved release - October 29
 
 Owner accepted the current Rigby pass and directed release. Supersedes earlier
