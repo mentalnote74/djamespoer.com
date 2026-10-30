@@ -18,7 +18,12 @@ nav click with correct order/current state, exact199 approved text blocks,3fresh
 protected yak/sign placements, correct canonical, no overflow/page errors and
 reduced motion. GA blocked. Prior2 unchanged shared CaseStudy ID test failures
 remain recorded; no unrelated fixes or dependency changes included. Production
-pipeline receipt and live results follow deployment.
+released95d4a839e843426f30bbb183395c74011662973b via Workers Build
+55ce5b44-e146-41d1-af26-0c9db641f726(success). Worker27189570-3f92-4e59-a1da-a1c1a0ab9180
+at100%, deployment42f9772c-e13a-46e6-9358-e473f3ecde29,2026-10-30T18:11:18.91159Z.
+Live1440/390 repeated all nav/order/article199blocks/3fresh47-castdraws/animation/
+controls/targetedplacement/reducedmotion/canonical/noerror checks successfully.
+Live sitemap entry verified. GA blocked. SCRUM-106 production receipt appended.
 
 ## SCRUM-106 live hero correction - October 30
 
