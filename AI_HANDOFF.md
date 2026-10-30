@@ -9,7 +9,12 @@ Live commanded Sit exposed a second interaction: in-flight relocation hop CSS
 overrode the sitting body's atlas pose while its tail remained sitting. Hop
 CSS now excludes explicit data-trick states. Compiled Chrome CSS check passed:
 Sit uses corrected contour/no hop animation; removing trick retains jump-poses.
-Final production verification follows the incremental release.
+Releasedc98471168796ac3caaeba7f7cea7dc26d4b68f90 via Workers Build
+20ac8fd6-73fd-423a-85d3-8a145b649608(success). Worker860ab70c-d646-4315-9740-8d02abdbf712
+at100%, deployment9b2f7784-dc0c-4911-a7f3-008a864d549c,2026-10-30T10:22:06.041968Z.
+Production1440 automatic sit/commanded Sit and390 commanded Sit passed: corrected
+contour, one tail800ms, reduced motion, no overflow/errors. Mobile automatic
+idle-sit wait timed out on dense Cookie Policy; not claimed verified. Jira10222.
 
 
 ## SCRUM-148 seated duplicate-tail correction - October 30
