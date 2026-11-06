@@ -1,0 +1,77 @@
+{
+  "campaign": "scrum161162-release-qa-20261106",
+  "pageStatus": 200,
+  "choices": [
+    {
+      "label": "Full career history",
+      "href": "/assets/resume/d-james-poer-comprehensive.pdf"
+    },
+    {
+      "label": "Modern/general",
+      "href": "/assets/resume/d-james-poer-resume.pdf"
+    },
+    {
+      "label": "Custom for a job",
+      "href": "/thingamajob"
+    }
+  ],
+  "downloads": [
+    {
+      "name": "d-james-poer-comprehensive.pdf",
+      "sha256": "295f5f415870981d9daad3ab90324e15e0e539b19346b154bfadb513da1ee218",
+      "match": true
+    },
+    {
+      "name": "d-james-poer-resume.pdf",
+      "sha256": "32f3bf3d94c99f95e6c8d4bf518134e9b098951ab30f31a9c97e2f47867dd39d",
+      "match": true
+    }
+  ],
+  "ga": [
+    {
+      "event": "page_view",
+      "status": 204,
+      "resume_id": null,
+      "page_path": null
+    },
+    {
+      "event": "resume_download",
+      "status": 204,
+      "resume_id": "public-comprehensive",
+      "page_path": null
+    },
+    {
+      "event": "resume_download",
+      "status": 204,
+      "resume_id": "public-current",
+      "page_path": null
+    }
+  ],
+  "pageErrors": [],
+  "axeViolations": 0,
+  "navigation": {
+    "gaRequests": 0,
+    "navigation": [
+      {
+        "width": 1440,
+        "headerToSelector": true,
+        "customDirect": true
+      },
+      {
+        "width": 390,
+        "headerToSelector": true,
+        "customDirect": true
+      }
+    ],
+    "releaseIdentity": "e129a84896af5347242083c9d940489d7006b7d3"
+  },
+  "deployed_commit": "e129a84896af5347242083c9d940489d7006b7d3",
+  "worker_version": "81b2d5de-fafd-4986-bd09-a5397c08d45b",
+  "deployment": "b41891bd-3291-4c7e-9eff-c96012218969",
+  "pipeline": "https://github.com/mentalnote74/djamespoer.com/runs/128051949724",
+  "jira_comments": {
+    "SCRUM-161": "10357",
+    "SCRUM-162": "10358"
+  },
+  "reporting_note": "HTTP 204 is Google collector receipt, not proof of processed GA report rows. Exclude the controlled QA campaign from visitor metrics."
+}
