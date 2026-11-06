@@ -1,0 +1,89 @@
+{
+  "date": "2026-11-06",
+  "deployed_commit": "cc329fd2ec4a511fb4b2daee57172441e85f6e5e",
+  "pipeline": "main -> existing Cloudflare Workers Builds",
+  "build_check": "https://github.com/mentalnote74/djamespoer.com/runs/128019500226",
+  "build_conclusion": "success",
+  "worker": "djamespoer-com",
+  "worker_version": "5d50d3a1-656b-455d-afee-e2186c12e44f",
+  "deployment_id": "16105d88-ba3a-49b7-9e1e-3a540bd55f5d",
+  "traffic_percentage": 100,
+  "activated_utc": "2026-11-06T16:42:49.343527Z",
+  "ga_property": "557271056",
+  "measurement_id": "G-WQBYGF4Z8F",
+  "event_dimensions_verified": [
+    "action",
+    "input_method",
+    "cookie_id"
+  ],
+  "history_page_views": "OFF: owner setting confirmed by one accepted Angular page view per native SPA navigation",
+  "live_bootstrap_verified": true,
+  "live_control_checks": [
+    "live default denied: no Google tag/collection",
+    "explicit consent loads real Google tag",
+    "real Rigby enable/play/tricks/biscuit/cookie/dismiss/bring-back actions",
+    "native SPA navigation completed",
+    "actual live UI lifecycle with locally intercepted evaluator; no provider call",
+    "marked internal: no page/custom Google collection across reload/navigation/action",
+    "unmark resumes consented collection",
+    "revocation prevents subsequent tag/page/custom collection"
+  ],
+  "google_http_204_accepted_owned_events": [
+    "contact_click",
+    "cookie_settings_open",
+    "evaluation_completed",
+    "evaluation_failed",
+    "evaluation_file_selected",
+    "evaluation_input_prepared",
+    "evaluation_input_selected",
+    "evaluation_result_viewed",
+    "evaluation_submitted",
+    "external_profile_click",
+    "navigation_click",
+    "page_view",
+    "resume_download",
+    "rigby_cookie",
+    "rigby_encounter",
+    "rigby_play"
+  ],
+  "google_http_204_accepted_other_existing_events": [
+    "form_start",
+    "scroll"
+  ],
+  "spa_pageview_receipts": [
+    {
+      "event": "page_view",
+      "location": "https://djamespoer.com/about?utm_source=controlled-qa&utm_medium=verification&utm_campaign=scrum141169-release-qa-20261106",
+      "source": "/entry",
+      "navigation": "initial"
+    },
+    {
+      "event": "page_view",
+      "location": "https://djamespoer.com/",
+      "source": "/about",
+      "navigation": "header"
+    }
+  ],
+  "payload_privacy": "full request parameters checked in memory for unique private JD/filename/URL fixtures; no matches; only sanitized event metadata retained",
+  "evaluations": "success/failure UI responses intercepted locally; no real upload, evaluation or paid/provider call",
+  "provider_calls": 0,
+  "qa_campaign": "scrum141169-release-qa-20261106",
+  "qa_reporting": "Exclude this campaign/session cohort from visitor and conversion conclusions; do not interpret fictional evaluator events as real evaluations",
+  "realtime_processed_receipt_confirmed": false,
+  "realtime_note": "Repeated eventName Realtime queries did not display the new QA events by receipt time. Google transport acknowledgment is verified; processing/filtering/report visibility remains unconfirmed. No cause inferred.",
+  "bigquery_available": "unverified; no runtime dependency; not a collection blocker",
+  "experiment_active": false,
+  "rigby_behavior_changed": false,
+  "rigby_followup": "SCRUM-170",
+  "local_validation": {
+    "focused_tests_passed": 90,
+    "node_tests_passed": 8,
+    "browser_scenarios_passed": 12,
+    "axe_violations": 0,
+    "production_build": "passed",
+    "prerenders": 65,
+    "initial_kb": 484.88,
+    "estimated_transfer_kb": 123.2
+  },
+  "baseline_full_suite": "Previously documented unrelated authored-study compilation errors and 31 baseline failures remain; no all-suite-green claim."
+}
