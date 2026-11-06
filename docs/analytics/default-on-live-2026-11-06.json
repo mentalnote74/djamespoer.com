@@ -1,0 +1,49 @@
+{
+  "campaign": "scrum141169-default-on-qa-20261106",
+  "checks": [
+    "Fresh unset preference: two pageviews for initial + SPA navigation, native navigation/download actions, Google HTTP 204; no settings visited",
+    "Cookie Jar explicit denial persists across reload and SPA action; zero Google requests",
+    "Internal marker suppresses Google with preference unset, across navigation and reload"
+  ],
+  "events": [
+    {
+      "phase": "fresh",
+      "event": "page_view",
+      "status": 204,
+      "path": "/about",
+      "resume_id": null
+    },
+    {
+      "phase": "fresh",
+      "event": "resume_download",
+      "status": 204,
+      "path": "/resume",
+      "resume_id": "public-comprehensive"
+    },
+    {
+      "phase": "fresh",
+      "event": "navigation_click",
+      "status": 204,
+      "path": "/about",
+      "resume_id": null
+    },
+    {
+      "phase": "fresh",
+      "event": "page_view",
+      "status": 204,
+      "path": "/resume",
+      "resume_id": null
+    }
+  ],
+  "googleRequests": {
+    "fresh": 4,
+    "denied": 0,
+    "internal": 0
+  },
+  "errors": [],
+  "deployed_commit": "117259693172aee36e2652b6008f6d0ce6834e79",
+  "worker_version": "9c6a6c8b-eb46-4f92-9ba5-d34c0d40ee3a",
+  "deployment": "fc417722-7994-46ab-a837-411974b5eb5f",
+  "pipeline": "https://github.com/mentalnote74/djamespoer.com/runs/128071417095",
+  "note": "Google HTTP 204 collector receipt, not processed-report verification; exclude controlled QA campaign."
+}
