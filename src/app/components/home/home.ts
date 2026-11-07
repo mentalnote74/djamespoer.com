@@ -1,3 +1,5 @@
+import { DiscoveryCard } from '../discovery-card/discovery-card';
+import { HOME_PROJECTS } from './home-projects';
 import { ARTICLES } from '../../content/public-pages';
 import { PORTFOLIO_SLIDES, shufflePortfolioDeck } from '../../content/portfolio-slides';
 import { SlideVisual } from '../slide-visual/slide-visual';
@@ -15,6 +17,7 @@ import { HiddenCookie } from '../../features/cookie-hunt/hidden-cookie';
 
 @Component({
   imports: [
+    DiscoveryCard,
     SlideVisual,
     BuildometerOverview,
     DailyScrumBrief,
@@ -31,7 +34,15 @@ import { HiddenCookie } from '../../features/cookie-hunt/hidden-cookie';
   styleUrl: './home.scss',
 })
 export class Home {
-  readonly articles = ARTICLES.slice(0, 3);
+  readonly projectCards = HOME_PROJECTS;
+  readonly articleCards = ARTICLES.slice(0, 3).map((article) => ({
+    id: 'home-article-' + article.slug,
+    category: 'Blognostisphere / essay',
+    title: article.title,
+    summary: article.dek,
+    path: '/blognostisphere/' + article.slug,
+    action: 'Read article',
+  }));
   readonly slides = PORTFOLIO_SLIDES;
   readonly deck = signal(PORTFOLIO_SLIDES);
   readonly deckIds = computed(() => this.deck().map((slide) => slide.id));

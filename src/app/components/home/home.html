@@ -1,6 +1,16 @@
-<h1 class="visually-hidden">D. James Poer</h1>
 <a class="rigby-shortcut" href="#rigby-controls">Rigby: feed, pause or dismiss</a>
 
+<section class="home-hero" aria-labelledby="home-hero-heading" data-rigby-anchor="introduction">
+  <div class="home-hero__copy layout-container">
+    <p class="home-hero__eyebrow">D. James Poer · Senior UX Engineer / Front-End Architect</p>
+    <h1 id="home-hero-heading">Complex software. Clear experiences.</h1>
+    <p class="home-hero__lead">I modernize demanding applications, untangle difficult interfaces, and build accessible front ends that people can actually use. From enterprise Angular systems to ambitious independent products, I bring design judgment and engineering discipline to the same table.</p>
+    <div class="home-actions">
+      <a publicTrack trackLocation="hero" trackSource="hero" class="action-link action-link--primary" routerLink="/case-studies/exl">Explore my work</a>
+      <a publicTrack trackLocation="hero" trackSource="hero" class="action-link" routerLink="/resume">View my résumé</a>
+    </div>
+    <app-hidden-cookie />
+  </div>
 <app-carousel
   [mobileProfile]="true"
   [showPreviousNext]="true"
@@ -15,48 +25,32 @@
     </ng-template>
   }
 </app-carousel>
+</section>
 
 <div class="home-editorial layout-container">
-  <section
-    class="home-construction surface-feature"
-    data-rigby-anchor="introduction"
-    aria-labelledby="construction-site-heading"
-  >
-    <h2 id="construction-site-heading">A working portfolio, in motion.</h2>
-    <p>Current Angular engineering, React experiments, accessible interfaces, and the decisions behind them.</p>
-    <p class="home-construction__notice"><strong>You're standing in the middle of a working construction site. On purpose.</strong></p>
-    <p>Finished work lives beside experiments, revisions, and the occasional bad idea replaced by a better one.
-      The environment shows the craft; the projects show how the software works.</p>
-    <nav aria-label="Start exploring">
-      <a publicTrack routerLink="/work/djamespoer">Inside the Angular portfolio</a> ·
-      <a publicTrack routerLink="/about">Who built this and why</a> ·
-      <a publicTrack routerLink="/resume">Choose a résumé</a>
-    </nav>
-    <app-hidden-cookie />
-  </section>
   <section class="home-projects editorial-wide" aria-labelledby="home-projects-heading">
-    <h2 id="home-projects-heading">What's happening here?</h2>
-    <ul class="home-projects__list">
-      <li><h3><a publicTrack routerLink="/work/djamespoer">Angular, in production</a></h3>
-        <p>Reusable components, semantic page architecture, accessibility, Living Themes, and a real release pipeline.</p></li>
-      <li><h3><a publicTrack routerLink="/case-studies/shady-white-van">Shady White Van / React</a></h3>
-        <p>A React and TypeScript playground with a live Three.js showroom, procedural artwork, and performance tradeoffs.</p></li>
-      <li><h3><a publicTrack routerLink="/case-studies/creative-town">Creative Town</a></h3>
-        <p>An illustrated environment where visual experiments meet the practical work of browser layout and interaction.</p></li>
-      <li><h3><a publicTrack routerLink="/thingamajob">Thingamajob</a></h3>
-        <p>Career evidence, a Library of Truth, and job evaluation: explore the product and the reasoning behind it.</p></li>
-      <li><h3><a publicTrack routerLink="/ai">Human-directed, multi-agent development</a></h3>
-        <p>Specifications, distinct agent responsibilities, code review, rejected approaches, and human release decisions.</p></li>
-    </ul>
-  </section>
-  <section class="home-writing editorial-wide" aria-labelledby="home-writing-heading">
-    <h2 id="home-writing-heading">Recent Blognostisphere writing</h2>
-    <ul>
-      @for (article of articles; track article.slug) {
-        <li><a publicTrack [routerLink]="['/blognostisphere', article.slug]">{{ article.title }}</a></li>
+    <h2 id="home-projects-heading">What I bring to the build</h2>
+    <p class="home-discovery-intro">The projects change. The standards don't. Here's how I approach work that needs to be useful, maintainable, and ready for the real world.</p>
+    <ul class="discovery-grid discovery-grid--projects">
+      @for (card of projectCards; track card.id) {
+        <li [class.discovery-grid__lead]="card.featured"><app-discovery-card [card]="card" /></li>
       }
     </ul>
-    <a publicTrack routerLink="/blognostisphere">All writing</a>
+  </section>
+  <section class="home-ai-bridge editorial-wide" aria-labelledby="home-ai-bridge-heading">
+    <h2 id="home-ai-bridge-heading">AI can accelerate the work. Judgment still ships it.</h2>
+    <p>I use multiple agents to explore and execute, but keep requirements, review, accessibility, and release decisions human-directed.</p>
+    <a publicTrack class="home-writing__all" routerLink="/blognostisphere/honey-should-i-add-bot-herder-to-my-resume">Read how I work</a>
+  </section>
+  <section class="home-writing editorial-wide" aria-labelledby="home-writing-heading">
+    <h2 id="home-writing-heading">From the Blognostisphere</h2>
+    <p class="home-discovery-intro">The decisions behind the code—what worked, what didn't, and why the next iteration matters.</p>
+    <ul class="discovery-grid discovery-grid--writing">
+      @for (card of articleCards; track card.id) {
+        <li><app-discovery-card [card]="card" /></li>
+      }
+    </ul>
+    <a publicTrack class="home-writing__all" routerLink="/blognostisphere">Browse all writing</a>
   </section>
   <app-aside
     class="home-thingamajob-entry"
@@ -86,4 +80,12 @@
   @defer (on immediate; hydrate on viewport; hydrate on interaction) {
     <app-buildometer-overview class="editorial-wide" data-rigby-anchor="telemetry" />
   }
+  <section class="home-closing surface-feature editorial-wide" aria-labelledby="home-closing-heading">
+    <h2 id="home-closing-heading">Need someone who can make the complicated feel simple?</h2>
+    <p>I bring UX thinking, accessible front-end engineering, and years of experience working through the constraints that make real software difficult.</p>
+    <div class="home-actions">
+      <a publicTrack class="action-link action-link--primary" href="mailto:djamespoer@djamespoer.com">Let's talk</a>
+      <a publicTrack class="action-link" routerLink="/resume">Résumé</a>
+    </div>
+  </section>
 </div>

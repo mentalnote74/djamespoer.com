@@ -57,45 +57,11 @@ app-carousel {
   }
 }
 
-// Match the existing prototype tape; the empty pseudo-element is decorative.
-.home-construction__notice::before {
-  content: '';
-  display: block;
-  block-size: 1rem;
-  margin-block: 1rem;
-  background: repeating-linear-gradient(
-    135deg,
-    var(--construction-tape-dark, #171717) 0 0.75rem,
-    var(--construction-tape-light, #ffd54f) 0.75rem 1.5rem
-  );
-}
-
-@media (forced-colors: active) {
-  .home-construction__notice::before {
-    background: Canvas;
-    border-block: 2px solid CanvasText;
-  }
-}
-
-.home-construction {
-  padding: var(--surface-padding);
-  h2 {
-    margin-block: 0 1rem;
-    font-size: clamp(2rem, 3vw, 3.5rem);
-    line-height: 1.05;
-    letter-spacing: -0.035em;
-  }
-  p {
-    margin-block: 0.65rem;
-  }
-}
-
 // Source order is introduction, named supporting landmark, then journal.
 // Only the container places the desktop columns.
 @media (width > foundation.breakpoint('artwork-compact')) {
   .home-editorial {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    > .home-construction { grid-column: 1 / -1; }
     > app-daily-scrum-brief { grid-column: 2; }
     > app-aside {
       grid-column: 1;
@@ -107,14 +73,54 @@ app-carousel {
   }
 }
 
-.home-projects__list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 1.5rem 2rem;
-  list-style: none;
-  padding: 0;
-  h3 { margin-block: 0 .5rem; }
-  p { margin: 0; }
+.home-discovery-intro {
+  max-inline-size: 65ch;
+  margin-block: -.25rem 1.5rem;
 }
-.home-writing li { margin-block: .75rem; }
+.discovery-grid {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  > li { min-inline-size: 0; }
+}
+.home-writing__all { display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: 1rem; font-weight: 700; }
+@media (min-width: 42rem) {
+  .discovery-grid--projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .discovery-grid__lead { grid-column: span 2; }
+}
+@media (min-width: 64rem) {
+  .discovery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .home-editorial > .editorial-wide { grid-column: 1 / -1; }
+
+.home-hero__copy {
+  position: relative;
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 3vw, 2.5rem);
+  h1 {
+    max-inline-size: 22ch;
+    margin-block: .65rem 1rem;
+    font-size: clamp(2.5rem, 4.8vw, 4.5rem);
+    line-height: 1.08;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+  }
+}
+.home-hero__eyebrow {
+  margin: 0;
+  font-size: .9rem;
+  font-weight: 700;
+}
+.home-hero__lead { max-inline-size: 72ch; font-size: 1.125rem; line-height: 1.65; }
+.home-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block-start: 1.5rem; }
+.home-ai-bridge {
+  padding-inline-start: clamp(1rem, 3vw, 2rem);
+  border-inline-start: 3px solid var(--control-border);
+  p { max-inline-size: 72ch; }
+}
+.home-closing {
+  padding: var(--surface-padding);
+  h2 { max-inline-size: 32ch; margin-block-start: 0; font-size: clamp(1.6rem, 3vw, 2.4rem); text-wrap: balance; }
+  p { max-inline-size: 70ch; }
+}

@@ -1,7 +1,8 @@
 @use '../abstracts' as foundation;
 
 // Native buttons share chrome; component rules own placement and contextual differences.
-button {
+button,
+a.action-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -89,4 +90,11 @@ nav { font-weight: 700; }
 
 @media (forced-colors: active) {
   button { box-shadow: none; }
+}
+
+a.action-link { text-decoration: none; }
+a.action-link--primary {
+  background: var(--selected-background);
+  color: var(--selected-foreground);
+  border-color: var(--selected-background);
 }

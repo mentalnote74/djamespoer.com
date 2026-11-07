@@ -1,0 +1,17 @@
+﻿<article class="discovery-card surface-card" [class.discovery-card--featured]="card().featured">
+  <h3>
+    <a publicTrack [routerLink]="card().path"
+      [attr.aria-labelledby]="card().id + '-heading ' + card().id + '-action'">
+      <span [id]="card().id + '-heading'">{{ card().title }}</span>
+    </a>
+  </h3>
+  <span class="discovery-card__category">{{ card().category }}</span>
+  <p>{{ card().summary }}</p>
+  <span class="discovery-card__action" [id]="card().id + '-action'">
+    {{ card().action }}
+    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"
+      fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14m-6-6 6 6-6 6" />
+    </svg>
+  </span>
+</article>
