@@ -45,37 +45,9 @@ app-carousel {
   }
 }
 
-// Keep the journal editorial/open rather than turning every section into a card.
-.home-editorial > app-daily-scrum-brief {
-  border-inline-start: 2px solid color-mix(in srgb, var(--coast-water) 24%, transparent);
-  padding-inline-start: clamp(1rem, 2vw, 1.5rem);
-}
-
-@media (forced-colors: active) {
-  .home-editorial > app-daily-scrum-brief {
-    border-inline-start-color: CanvasText;
-  }
-}
-
-// Source order is introduction, named supporting landmark, then journal.
-// Only the container places the desktop columns.
-@media (width > foundation.breakpoint('artwork-compact')) {
-  .home-editorial {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    > app-daily-scrum-brief { grid-column: 2; }
-    > app-aside {
-      grid-column: 1;
-      grid-row: auto;
-    }
-    > app-buildometer-overview {
-      grid-column: 1 / -1;
-    }
-  }
-}
-
 .home-discovery-intro {
   max-inline-size: 65ch;
-  margin-block: -.25rem 1.5rem;
+  margin-block: -0.25rem 1.5rem;
 }
 .discovery-grid {
   display: grid;
@@ -83,44 +55,139 @@ app-carousel {
   list-style: none;
   margin: 0;
   padding: 0;
-  > li { min-inline-size: 0; }
-}
-.home-writing__all { display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: 1rem; font-weight: 700; }
-@media (min-width: 42rem) {
-  .discovery-grid--projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .discovery-grid__lead { grid-column: span 2; }
-}
-@media (min-width: 64rem) {
-  .discovery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-.home-editorial > .editorial-wide { grid-column: 1 / -1; }
-
-.home-hero__copy {
-  position: relative;
-  padding-block: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 3vw, 2.5rem);
-  h1 {
-    max-inline-size: 22ch;
-    margin-block: .65rem 1rem;
-    font-size: clamp(2.5rem, 4.8vw, 4.5rem);
-    line-height: 1.08;
-    letter-spacing: -.035em;
-    text-wrap: balance;
+  > li {
+    min-inline-size: 0;
   }
 }
-.home-hero__eyebrow {
-  margin: 0;
-  font-size: .9rem;
+.home-writing__all {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-block-start: 1rem;
   font-weight: 700;
 }
-.home-hero__lead { max-inline-size: 72ch; font-size: 1.125rem; line-height: 1.65; }
-.home-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block-start: 1.5rem; }
+@media (min-width: 42rem) {
+  .discovery-grid--projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .discovery-grid--projects {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .discovery-grid--projects > li {
+    grid-column: span 5;
+  }
+  .discovery-grid--projects > li[data-treatment='architecture'],
+  .discovery-grid--projects > li[data-treatment='town'] {
+    grid-column: span 7;
+  }
+  .discovery-grid--writing {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.home-editorial > .editorial-wide {
+  grid-column: 1 / -1;
+}
+.home-signature {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 1rem 1.5rem;
+  p {
+    margin: 0;
+  }
+  p > span {
+    display: block;
+    margin-block-start: 0.25rem;
+    font-size: 0.9rem;
+  }
+}
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
 .home-ai-bridge {
   padding-inline-start: clamp(1rem, 3vw, 2rem);
   border-inline-start: 3px solid var(--control-border);
-  p { max-inline-size: 72ch; }
+  p {
+    max-inline-size: 72ch;
+  }
 }
 .home-closing {
-  padding: var(--surface-padding);
-  h2 { max-inline-size: 32ch; margin-block-start: 0; font-size: clamp(1.6rem, 3vw, 2.4rem); text-wrap: balance; }
-  p { max-inline-size: 70ch; }
+  padding-block: 1.5rem;
+  border-block-start: 1px solid var(--control-border);
+  h2 {
+    max-inline-size: 32ch;
+    margin-block-start: 0;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    text-wrap: balance;
+  }
+  p {
+    max-inline-size: 70ch;
+  }
+}
+
+.home-quiet-tools {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+.home-quiet-tools > a {
+  color: var(--page-foreground);
+  text-decoration: none;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.25rem;
+}
+.home-progress {
+  background: var(--surface-inset);
+  border-radius: 0.5rem;
+  box-shadow: var(--elevation-inset);
+}
+.home-progress > span:last-child > span,
+.home-progress small,
+.home-journal > span {
+  display: block;
+  margin-block-start: 0.3rem;
+}
+.home-progress small {
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+.home-progress__dial {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex: 0 0 5rem;
+  block-size: 5rem;
+  font-size: 1.1rem;
+}
+.home-progress__dial::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--control-border) var(--progress),
+    color-mix(in srgb, var(--control-border) 15%, transparent) 0
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);
+}
+.home-quiet-tools > .home-journal {
+  display: block;
+  border-inline-start: 2px solid var(--control-border);
+}
+.home-journal__action {
+  text-decoration: underline;
+}
+.home-quiet-tools a:hover strong {
+  text-decoration: underline;
 }

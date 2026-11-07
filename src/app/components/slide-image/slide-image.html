@@ -13,6 +13,7 @@
   />
   <source type="image/avif" [srcset]="srcset('desktop', 'avif')" [sizes]="sizes()" />
   <img
+    #image
     [src]="root() + 'desktop/' + name() + '-1440.webp'"
     [srcset]="srcset('desktop', 'webp')"
     [sizes]="sizes()"
@@ -22,6 +23,7 @@
     [loading]="priority() ? 'eager' : 'lazy'"
     [attr.fetchpriority]="priority() ? 'high' : null"
     decoding="async"
-    (load)="loaded.emit()"
+    (load)="notifyLoaded()"
+    (error)="notifyFailed()"
   />
 </picture>

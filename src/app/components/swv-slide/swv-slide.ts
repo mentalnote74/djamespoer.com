@@ -1,3 +1,4 @@
+import { DomSanitizer } from '@angular/platform-browser';
 import { DOCUMENT } from '@angular/common';
 import {
   afterNextRender,
@@ -24,6 +25,13 @@ export class SwvSlide {
   private readonly inView = signal(false);
   private readonly visible = signal(false);
   private readonly document = inject(DOCUMENT);
+  // Fixed review origin only; public/project embeds retain the original fragment URL.
+  readonly embedUrl = inject(DomSanitizer).bypassSecurityTrustResourceUrl(
+    this.document.defaultView?.location.hostname === '127.0.0.1' &&
+      this.document.defaultView.location.port === '4379'
+      ? 'http://127.0.0.1:4382/#swv-embed-stage'
+      : 'https://shadywhitevan.rocks/#swv-embed-stage',
+  );
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroy = inject(DestroyRef);
   readonly mounted = computed(() => this.active() && this.inView() && this.visible());

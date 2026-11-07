@@ -30,6 +30,12 @@ export class PortfolioSlide {
   readonly active = input(true);
   readonly hero = input(false);
   readonly priority = input(false);
+  /** Home-only enhancement. Project-page heroes retain their existing complete composition. */
+  readonly progressive = input(false);
+  readonly layerStage = signal(0);
+  advanceLayer(expected: number): void {
+    if (this.progressive() && this.layerStage() === expected) this.layerStage.set(expected + 1);
+  }
   readonly sceneId = input('portfolio-conservatory-v2');
   readonly motionPaused = signal(false);
   private readonly visible = signal(false);

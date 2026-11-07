@@ -1,50 +1,78 @@
 <a class="rigby-shortcut" href="#rigby-controls">Rigby: feed, pause or dismiss</a>
 
 <section class="home-hero" aria-labelledby="home-hero-heading" data-rigby-anchor="introduction">
-  <div class="home-hero__copy layout-container">
-    <p class="home-hero__eyebrow">D. James Poer · Senior UX Engineer / Front-End Architect</p>
-    <h1 id="home-hero-heading">Complex software. Clear experiences.</h1>
-    <p class="home-hero__lead">I modernize demanding applications, untangle difficult interfaces, and build accessible front ends that people can actually use. From enterprise Angular systems to ambitious independent products, I bring design judgment and engineering discipline to the same table.</p>
+  <h1 id="home-hero-heading" class="visually-hidden">D. James Poer</h1>
+  <app-carousel
+    [mobileProfile]="true"
+    [showPreviousNext]="true"
+    [showPausePlay]="true"
+    [showSlideNavigation]="false"
+    [autoRotate]="true"
+    [slideOrder]="deckIds()"
+  >
+    @for (slide of slides; track slide.id) {
+      <ng-template appCarouselSlide let-active [label]="slide.label" [id]="slide.id">
+        <app-slide-visual
+          [slide]="slide"
+          [active]="active"
+          [priority]="$first"
+          [progressive]="$first"
+        />
+      </ng-template>
+    }
+  </app-carousel>
+  <div class="home-signature layout-container">
+    <p><strong>D. James Poer</strong><span>UX engineering. Front-end architecture.</span></p>
     <div class="home-actions">
-      <a publicTrack trackLocation="hero" trackSource="hero" class="action-link action-link--primary" routerLink="/case-studies/exl">Explore my work</a>
-      <a publicTrack trackLocation="hero" trackSource="hero" class="action-link" routerLink="/resume">View my résumé</a>
+      <a
+        publicTrack
+        trackLocation="hero"
+        trackSource="hero"
+        class="action-link"
+        routerLink="/case-studies/exl"
+        >Explore the work</a
+      >
+      <a
+        publicTrack
+        trackLocation="hero"
+        trackSource="hero"
+        class="action-link"
+        routerLink="/resume"
+        >Résumé</a
+      >
     </div>
     <app-hidden-cookie />
   </div>
-<app-carousel
-  [mobileProfile]="true"
-  [showPreviousNext]="true"
-  [showPausePlay]="true"
-  [showSlideNavigation]="false"
-  [autoRotate]="true"
-  [slideOrder]="deckIds()"
->
-  @for (slide of slides; track slide.id) {
-    <ng-template appCarouselSlide let-active [label]="slide.label" [id]="slide.id">
-      <app-slide-visual [slide]="slide" [active]="active" [priority]="$first" />
-    </ng-template>
-  }
-</app-carousel>
 </section>
 
 <div class="home-editorial layout-container">
   <section class="home-projects editorial-wide" aria-labelledby="home-projects-heading">
-    <h2 id="home-projects-heading">What I bring to the build</h2>
-    <p class="home-discovery-intro">The projects change. The standards don't. Here's how I approach work that needs to be useful, maintainable, and ready for the real world.</p>
+    <h2 id="home-projects-heading">The work, up close.</h2>
+    <p class="home-discovery-intro">Different problems. A recognizable point of view.</p>
     <ul class="discovery-grid discovery-grid--projects">
       @for (card of projectCards; track card.id) {
-        <li [class.discovery-grid__lead]="card.featured"><app-discovery-card [card]="card" /></li>
+        <li [attr.data-treatment]="card.treatment"><app-discovery-card [card]="card" /></li>
       }
     </ul>
   </section>
   <section class="home-ai-bridge editorial-wide" aria-labelledby="home-ai-bridge-heading">
     <h2 id="home-ai-bridge-heading">AI can accelerate the work. Judgment still ships it.</h2>
-    <p>I use multiple agents to explore and execute, but keep requirements, review, accessibility, and release decisions human-directed.</p>
-    <a publicTrack class="home-writing__all" routerLink="/blognostisphere/honey-should-i-add-bot-herder-to-my-resume">Read how I work</a>
+    <p>
+      I use multiple agents to explore and execute, but keep requirements, review, accessibility,
+      and release decisions human-directed.
+    </p>
+    <a
+      publicTrack
+      class="home-writing__all"
+      routerLink="/blognostisphere/honey-should-i-add-bot-herder-to-my-resume"
+      >Read how I work</a
+    >
   </section>
   <section class="home-writing editorial-wide" aria-labelledby="home-writing-heading">
     <h2 id="home-writing-heading">From the Blognostisphere</h2>
-    <p class="home-discovery-intro">The decisions behind the code—what worked, what didn't, and why the next iteration matters.</p>
+    <p class="home-discovery-intro">
+      The decisions behind the code—what worked, what didn't, and why the next iteration matters.
+    </p>
     <ul class="discovery-grid discovery-grid--writing">
       @for (card of articleCards; track card.id) {
         <li><app-discovery-card [card]="card" /></li>
@@ -52,39 +80,42 @@
     </ul>
     <a publicTrack class="home-writing__all" routerLink="/blognostisphere">Browse all writing</a>
   </section>
-  <app-aside
-    class="home-thingamajob-entry"
-    id="rigby-start"
-    data-rigby-anchor="thingamajob"
-    label="Thingamajob"
-  >
-    <app-thingamajob />
+  <nav class="home-quiet-tools editorial-wide" aria-label="Inside the working site">
+    <a publicTrack class="home-progress" data-rigby-anchor="telemetry" routerLink="/buildometer">
+      <span
+        class="home-progress__dial"
+        aria-hidden="true"
+        [style.--progress]="(progress.percent ?? 0) + '%'"
+        >{{ progress.percent === null ? '—' : progress.percent + '%' }}</span
+      >
+      <span
+        ><strong>Buildometer</strong><span>Progress, with the receipts.</span>
+        @if (progress.label) {
+          <small>Observed {{ progress.label }}</small>
+        }
+        @if (progress.state !== 'current') {
+          <small>{{ progress.status }}</small>
+        }
+      </span>
+    </a>
+    <a publicTrack class="home-journal" data-rigby-anchor="journal" routerLink="/product-journal"
+      ><strong>From the workshop</strong><span>Decisions, revisions, and release notes.</span
+      ><span class="home-journal__action">Open the journal →</span></a
+    >
+  </nav>
+  <section class="home-closing editorial-wide" aria-labelledby="home-closing-heading">
+    <h2 id="home-closing-heading">Need someone who can make the complicated feel simple?</h2>
     <p>
+      I bring UX thinking, accessible front-end engineering, and years of experience working through
+      the constraints that make real software difficult.
+    </p>
+    <div class="home-actions">
       <a
         publicTrack
-        trackLocation="home-thingamajob"
-        trackSource="homepage"
-        routerLink="/thingamajob"
-        >View Thingamajob Case Study</a
+        class="action-link action-link--primary"
+        href="mailto:djamespoer@djamespoer.com"
+        >Let's talk</a
       >
-    </p>
-  </app-aside>
-  @defer (
-    on immediate;
-    hydrate when !delivery.mobile();
-    hydrate on viewport;
-    hydrate on interaction
-  ) {
-    <app-daily-scrum-brief data-rigby-anchor="journal" />
-  }
-  @defer (on immediate; hydrate on viewport; hydrate on interaction) {
-    <app-buildometer-overview class="editorial-wide" data-rigby-anchor="telemetry" />
-  }
-  <section class="home-closing surface-feature editorial-wide" aria-labelledby="home-closing-heading">
-    <h2 id="home-closing-heading">Need someone who can make the complicated feel simple?</h2>
-    <p>I bring UX thinking, accessible front-end engineering, and years of experience working through the constraints that make real software difficult.</p>
-    <div class="home-actions">
-      <a publicTrack class="action-link action-link--primary" href="mailto:djamespoer@djamespoer.com">Let's talk</a>
       <a publicTrack class="action-link" routerLink="/resume">Résumé</a>
     </div>
   </section>

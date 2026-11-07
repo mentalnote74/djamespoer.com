@@ -1,7 +1,28 @@
-﻿<article class="discovery-card surface-card" [class.discovery-card--featured]="card().featured">
+﻿<article class="discovery-card surface-card" [attr.data-treatment]="card().treatment || 'essay'">
+  @if (card().image; as image) {
+    <div class="discovery-card__image" aria-hidden="true">
+      <img
+        [src]="image.src"
+        [width]="image.width"
+        [height]="image.height"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  }
+  @if (card().treatment === 'architecture') {
+    <div class="discovery-card__blueprint" aria-hidden="true"><i></i><i></i><i></i></div>
+  }
+  @if (card().treatment === 'inclusive') {
+    <div class="discovery-card__focus-study" aria-hidden="true"><i></i><i></i><i></i></div>
+  }
   <h3>
-    <a publicTrack [routerLink]="card().path"
-      [attr.aria-labelledby]="card().id + '-heading ' + card().id + '-action'">
+    <a
+      publicTrack
+      [routerLink]="card().path"
+      [attr.aria-labelledby]="card().id + '-heading ' + card().id + '-action'"
+    >
       <span [id]="card().id + '-heading'">{{ card().title }}</span>
     </a>
   </h3>
@@ -9,8 +30,18 @@
   <p>{{ card().summary }}</p>
   <span class="discovery-card__action" [id]="card().id + '-action'">
     {{ card().action }}
-    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"
-      fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
       <path d="M5 12h14m-6-6 6 6-6 6" />
     </svg>
   </span>

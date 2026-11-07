@@ -12,13 +12,14 @@
   block-size: 100%;
   padding: clamp(1.25rem, 2.5vw, 2rem);
   border: 1px solid color-mix(in srgb, var(--control-border) 30%, transparent);
-  border-block-start: 3px solid var(--control-border);
+  border-block-start: 1px solid color-mix(in srgb, var(--control-border) 30%, transparent);
+  color: var(--card-ink, var(--page-foreground));
   text-decoration: none;
   overflow-wrap: anywhere;
   h3 {
     margin: 0;
     max-inline-size: 30ch;
-    font-size: clamp(1.3rem, 1.1rem + .5vw, 1.65rem);
+    font-size: clamp(1.3rem, 1.1rem + 0.5vw, 1.65rem);
     line-height: 1.2;
     text-wrap: balance;
   }
@@ -29,7 +30,10 @@
   }
   &:hover {
     border-color: var(--control-border);
-    h3 { text-decoration: underline; text-underline-offset: .15em; }
+    h3 {
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
   }
   a {
     color: inherit;
@@ -51,30 +55,152 @@
     }
   }
 }
-.discovery-card--featured {
-  background-color: var(--surface-feature);
-  h3 { font-size: clamp(1.65rem, 1.35rem + 1vw, 2.35rem); }
-}
 .discovery-card__category {
-  color: var(--secondary-text);
-  font-size: .8rem;
+  color: var(--card-muted, var(--secondary-text));
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: .07em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 .discovery-card__action {
   display: inline-flex;
   align-items: center;
-  gap: .5rem;
+  gap: 0.5rem;
   margin-block-start: auto;
-  padding-block-start: .75rem;
+  padding-block-start: 0.75rem;
   font-weight: 700;
   text-decoration: underline;
-  text-underline-offset: .2em;
-  svg { flex-shrink: 0; }
+  text-underline-offset: 0.2em;
+  svg {
+    flex-shrink: 0;
+  }
 }
 @media (forced-colors: active) {
-  .discovery-card { border-color: CanvasText; }
-  .discovery-card__category { color: CanvasText; }
-  .discovery-card a:focus-visible::after { outline-color: Highlight; box-shadow: none; }
+  .discovery-card {
+    border-color: CanvasText;
+  }
+  .discovery-card__category {
+    color: CanvasText;
+  }
+  .discovery-card a:focus-visible::after {
+    outline-color: Highlight;
+    box-shadow: none;
+  }
+}
+
+.discovery-card[data-treatment='architecture'] {
+  padding-inline-end: clamp(2rem, 22%, 8rem);
+  border-radius: 0.25rem 2rem 0.25rem 0.25rem;
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 99%,
+      color-mix(in srgb, var(--control-border) 5%, transparent) 1%
+    ),
+    linear-gradient(transparent 99%, color-mix(in srgb, var(--control-border) 5%, transparent) 1%);
+  background-size: 24px 24px;
+  h3 {
+    font-size: clamp(1.65rem, 2.4vw, 2.4rem);
+  }
+}
+.discovery-card__blueprint {
+  position: absolute;
+  inset: 2rem 1.5rem 2rem auto;
+  inline-size: 17%;
+  border-inline-start: 1px solid var(--control-border);
+  opacity: 0.3;
+  display: grid;
+  align-content: space-around;
+  i {
+    display: block;
+    margin-inline-start: -0.6rem;
+    block-size: 1.2rem;
+    border: 1px solid var(--control-border);
+    background: var(--surface-card);
+  }
+  i:nth-child(2) {
+    inline-size: 65%;
+    margin-inline-start: 0.6rem;
+  }
+}
+.discovery-card[data-treatment='inclusive'] {
+  border: 0;
+  border-radius: 1.5rem 0.25rem 1.5rem 0.25rem;
+  background: var(--surface-inset);
+  box-shadow: var(--elevation-inset);
+  padding-block-start: 4rem;
+}
+.discovery-card__focus-study {
+  position: absolute;
+  inset: 1rem 1.5rem auto auto;
+  inline-size: 3rem;
+  block-size: 1.8rem;
+  i {
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--control-border);
+    border-radius: 0.2rem;
+  }
+  i:nth-child(2) {
+    transform: translate(-0.45rem, 0.35rem);
+    opacity: 0.5;
+  }
+  i:nth-child(3) {
+    transform: translate(-0.9rem, 0.7rem);
+    opacity: 0.2;
+  }
+}
+.discovery-card__image {
+  margin: -1rem -1rem 0.25rem;
+  overflow: clip;
+  align-self: stretch;
+}
+.discovery-card__image img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.discovery-card[data-treatment='showroom'] {
+  --card-ink: #f6f4ee;
+  --card-muted: #bdd7e5;
+  background: #101c28;
+  border-radius: 0.3rem;
+  border-color: #526d7c;
+  .discovery-card__image {
+    margin: -1rem -1rem 0;
+  }
+  .discovery-card__image img {
+    aspect-ratio: 16 / 7;
+  }
+}
+.discovery-card[data-treatment='town'] {
+  border: 0;
+  border-radius: 0.4rem 0.4rem 1.6rem 0.4rem;
+  .discovery-card__image img {
+    aspect-ratio: 3;
+  }
+}
+.discovery-card[data-treatment='essay'] {
+  box-shadow: none;
+  border: 0;
+  border-block-start: 2px solid var(--control-border);
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 0;
+}
+@media (forced-colors: active) {
+  .discovery-card[data-treatment] {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+    --card-ink: CanvasText;
+    --card-muted: CanvasText;
+  }
+  .discovery-card__blueprint,
+  .discovery-card__focus-study {
+    display: none;
+  }
 }

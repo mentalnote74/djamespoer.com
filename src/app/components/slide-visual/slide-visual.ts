@@ -43,4 +43,5 @@ export class SlideVisual {
   readonly active = input(true);
   readonly hero = input(false);
   readonly priority = input(false);
+  readonly progressive = input(false);
 }

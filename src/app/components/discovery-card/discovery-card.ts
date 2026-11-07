@@ -9,7 +9,8 @@ export interface DiscoveryCardData {
   readonly summary: string;
   readonly path: string;
   readonly action: string;
-  readonly featured?: boolean;
+  readonly treatment?: 'architecture' | 'inclusive' | 'showroom' | 'town';
+  readonly image?: { readonly src: string; readonly width: number; readonly height: number };
 }
 
 @Component({
