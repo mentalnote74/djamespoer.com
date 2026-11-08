@@ -1,4 +1,10 @@
-## SWV slide-only release - November 8
+## SWV slide-only production verified - November 8
+
+Deployed 4418add28e12bbcf975420de434c3d023b399b9d via normal main/Cloudflare pipeline. Activation 0662703e-b3de-47b0-9179-f6b9b0986622 at 2026-11-08T22:56:52.168359Z, version 00dc3800-a413-4527-90e1-57b8be7156aa; pipeline succeeded and public release identity matches exactly. Live INTERNAL desktop/mobile verification passed one preloaded child document, stable iframe/window/canvas through cycles, scrolling and real visibility changes, preserved desktop van pause, correct 3:1 framing and parent scroll, scoped axe zero/no page errors. Two actual theme arrivals (#edf0f3, #fd993d) observed without reset. Analytics transport blocked. Reduced-motion OS-profile evidence retained from the identical release candidate.
+
+Receipt: docs/release/swv-slide-2026-11-08.json. Named npm run buildometer:release-check completed: pending-reconciliation (approved observation unchanged, latest eligible release now recorded); no points/membership/freshness credit changed. Receipt/handoff follow-up is local documentation only, not another production deployment. Current production 4418add; rejected SCRUM-182 remains unpublished. Claude child-resize anchor risk remains explicitly recorded, with no child source changes by Larry.
+
+## SWV slide-only release implementation - November 8
 
 James explicitly authorized fixing and deploying this slide only. Isolated branch fix/swv-slide-lifecycle / checkout .worktrees/swv-slide-release starts at current production a7fe90d; no rejected SCRUM-182 commits/copy/cards/removals are included. Root and rejected review checkouts preserved.
 

@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "verifiedAt": "2026-11-07T01:27:43.085Z",
+  "verifiedAt": "2026-11-08T23:00:20.321235Z",
   "release": {
-    "id": "5ea0604b-7db6-4445-bbac-2e5a5a900bdd",
-    "sha": "be025d216f1e95b9eed0ac3c3a7c50039d777432",
-    "deployedAt": "2026-11-07T01:27:14.533016Z",
+    "id": "0662703e-b3de-47b0-9179-f6b9b0986622",
+    "sha": "4418add28e12bbcf975420de434c3d023b399b9d",
+    "deployedAt": "2026-11-08T22:56:52.168359Z",
     "environment": "production",
     "status": "succeeded",
     "stage": "deployed",
-    "evidenceUrl": "https://github.com/mentalnote74/djamespoer.com/runs/128255411418"
+    "evidenceUrl": "https://github.com/mentalnote74/djamespoer.com/runs/128890294692"
   },
   "items": [
     {
-      "key": "SCRUM-174",
-      "commit": "be025d216f1e95b9eed0ac3c3a7c50039d777432",
-      "evidencePath": "docs/resume/scrum-174-2026-11-06.json",
-      "acceptanceNote": "Owner-directed public resume correction verified live: exact selector, both final PDF hashes; protected TEST canonical addition remains pending explicit authorization. Not whole-story completion or point credit."
+      "key": "SCRUM-182",
+      "commit": "4418add28e12bbcf975420de434c3d023b399b9d",
+      "evidencePath": "docs/release/swv-slide-2026-11-08.md",
+      "acceptanceNote": "Owner-authorized SWV slide-only lifecycle/preload/framing correction verified live. Rejected homepage rework excluded. Not whole-story SCRUM-182 completion or point credit."
     }
   ]
 }

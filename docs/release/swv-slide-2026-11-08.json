@@ -1,0 +1,128 @@
+{
+  "commit": "4418add28e12bbcf975420de434c3d023b399b9d",
+  "verifiedAt": "2026-11-08T23:00:20.321235Z",
+  "url": "https://djamespoer.com/",
+  "activation": {
+    "id": "0662703e-b3de-47b0-9179-f6b9b0986622",
+    "created_on": "2026-11-08T22:56:52.168359Z",
+    "versions": [
+      {
+        "version_id": "00dc3800-a413-4527-90e1-57b8be7156aa",
+        "percentage": 100
+      }
+    ]
+  },
+  "pipelineUrl": "https://github.com/mentalnote74/djamespoer.com/runs/128890294692",
+  "baseCommit": "a7fe90d6d7eb18a5f095c82e4c30f7e812bcc4a8",
+  "scope": "SWV slide only; rejected SCRUM-182 implementation excluded",
+  "liveSourceShaVerified": true,
+  "views": [
+    {
+      "width": 390,
+      "preloaded": {
+        "warm": true,
+        "size": [
+          356,
+          118.65625
+        ],
+        "inert": true
+      },
+      "geometry": {
+        "inner": [
+          356,
+          119
+        ],
+        "target": {
+          "x": 0,
+          "y": 0.171875,
+          "w": 356,
+          "h": 118.65625
+        },
+        "hero": {
+          "x": 0,
+          "y": 0,
+          "w": 356,
+          "h": 119
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "w": 356,
+          "h": 119
+        },
+        "internal": "1"
+      },
+      "docs": 1,
+      "background": "hidden",
+      "themes": [],
+      "parentBefore": 200,
+      "stableIdentity": true,
+      "userPause": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "preloaded": {
+        "warm": true,
+        "size": [
+          1278,
+          426
+        ],
+        "inert": true
+      },
+      "geometry": {
+        "inner": [
+          1278,
+          426
+        ],
+        "target": {
+          "x": 0,
+          "y": 0,
+          "w": 1278,
+          "h": 426
+        },
+        "hero": {
+          "x": 0,
+          "y": 0,
+          "w": 1278,
+          "h": 426
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "w": 1278,
+          "h": 426
+        },
+        "internal": "1"
+      },
+      "docs": 1,
+      "background": "hidden",
+      "themes": [
+        "#edf0f3",
+        "#fd993d"
+      ],
+      "parentBefore": 200,
+      "stableIdentity": true,
+      "userPause": true,
+      "violations": []
+    }
+  ],
+  "analyticsTransportBlocked": true,
+  "pageErrors": [],
+  "reducedMotion": {
+    "parentReduce": true,
+    "childReduce": true,
+    "carouselDisabled": true,
+    "stableCanvas": true
+  },
+  "unitTestsPassed": 28,
+  "build": {
+    "prerenderedRoutes": 68,
+    "initialKb": 486.33,
+    "estimatedTransferKb": 123.54,
+    "hardBudgetsPassed": true
+  },
+  "childVersion": "2026.11.08-2 / 64615a4",
+  "childCodeChanged": false,
+  "limitation": "Existing child scrollIntoView anchor pin may scroll ancestors on later child resize; coordinated with Claude in SCRUM-182 comment 10405. Tested scroll/reveal/cycle path stable."
+}
