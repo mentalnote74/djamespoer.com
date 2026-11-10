@@ -1,0 +1,49 @@
+{
+  "verifiedAt": "2026-11-10T19:14:27.981Z",
+  "sha": "3c49e0f0759c8c814493a517bf15c774bc0b1048",
+  "ids": [
+    "djp-conservatory",
+    "engineering",
+    "ux",
+    "accessibility",
+    "ai",
+    "creative",
+    "impact",
+    "shady-white-van",
+    "djp-sunset",
+    "djp-moonlight",
+    "blognostisphere",
+    "tcc-ux-pig",
+    "big-dumb-bass"
+  ],
+  "turns": [
+    "djp-conservatory",
+    "blognostisphere",
+    "engineering",
+    "ai",
+    "ux",
+    "impact",
+    "tcc-ux-pig",
+    "shady-white-van",
+    "accessibility",
+    "djp-moonlight",
+    "creative",
+    "big-dumb-bass",
+    "djp-sunset"
+  ],
+  "internal": "1",
+  "externalRequestsBlocked": true,
+  "activation": {
+    "id": "76a3f518-6659-4f6c-b83a-ceb5be339764",
+    "created_on": "2026-11-10T19:13:57.279003Z",
+    "versions": [
+      {
+        "version_id": "fbb84814-7f80-4cc7-91f0-3e374dd8a770",
+        "percentage": 100
+      }
+    ]
+  },
+  "pipelineUrl": "https://dash.cloudflare.com/503bf2f231b16579eda88a11d9d54d13/workers/services/view/djamespoer-com/production/builds/b018db96-f021-474a-a176-07d1e3c5d6b8",
+  "pipelineConclusion": "success",
+  "preserved": "Shared slide registry, page heroes, assets, other homepage content and SWV persistence unchanged."
+}

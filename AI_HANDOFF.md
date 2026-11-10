@@ -1,3 +1,9 @@
+## Carousel selection deployed - November 10
+
+James explicitly directed deployment. Production 3c49e0f0759c8c814493a517bf15c774bc0b1048, activation 76a3f518-6659-4f6c-b83a-ceb5be339764 at 2026-11-10T19:13:57.279003Z; Cloudflare pipeline succeeded. Controlled INTERNAL production browser verified exactly 13 slide IDs and a full 13-turn cycle, with IPS/Buildometer/Thingamajob/EXL absent. External requests blocked during QA. Page-hero registry/assets and other homepage content unchanged. Prior build passed; no redundant rebuild or broad tests. Receipt docs/release/carousel-selection-2026-11-10.json.
+
+Named BOM release check completed: pending-reconciliation; no membership/points/observation/percentage changed. Post-release receipt/handoff stays local to avoid another deployment only for notes. This supersedes the local-only status below; production release is complete.
+
 ## Homepage carousel selection - November 10
 
 Owner requested removing IPS, Buildometer, Thingamajob and EXL only from Home's carousel, retaining their respective page heroes. Branch fix/home-carousel-selection from origin/main 2914e4e, existing C:/Dev/djamespoer.com/.worktrees/swv-slide-release checkout. Home filters those four IDs before both initial deck creation and runtime shuffle; shared registry, destination heroes, assets, other homepage sections and SWV persistence/preload remain intact. No rejected homepage rework included.
