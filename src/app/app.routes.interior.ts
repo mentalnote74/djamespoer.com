@@ -303,6 +303,15 @@ export const interiorRoutes: Routes = [
       ),
   },
   {
+    path: 'terms-of-service',
+    title: 'Terms of Service | D. James Poer',
+    data: { description: 'Terms for using djamespoer.com and its interactive tools.' },
+    loadComponent: () =>
+      import('./features/terms-of-service/terms-of-service').then(
+        ({ TermsOfService }) => TermsOfService,
+      ),
+  },
+  {
     path: 'privacy-policy',
     title: 'Privacy Policy | D. James Poer',
     data: { description: 'How djamespoer.com handles website analytics, browser storage, evaluation inputs, and email.' },

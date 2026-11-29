@@ -1,7 +1,8 @@
 @use '../abstracts' as foundation;
 
-// Native buttons share chrome; component rules own placement and contextual differences.
-button {
+// Native buttons and action-styled links share chrome.
+button,
+a.button-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -55,6 +56,10 @@ button {
     color: inherit;
   }
 }
+a.button-link {
+  text-decoration: none;
+}
+
 // Shared focus-visible outlines are supplied by base/accessibility.
 
 // Decorative action glyphs share sizing; native controls retain their accessible labels.

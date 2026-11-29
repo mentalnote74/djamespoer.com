@@ -234,6 +234,11 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
       'Dated development notes from building djamespoer.com: work completed, current priorities, impediments and project evidence preserved in the Daily Scrum journal.',
   },
   {
+    path: 'terms-of-service',
+    title: 'Terms of Service | D. James Poer',
+    description: 'Terms for using djamespoer.com and its interactive tools.',
+  },
+  {
     path: 'privacy-policy',
     title: 'Privacy Policy | D. James Poer',
     description:

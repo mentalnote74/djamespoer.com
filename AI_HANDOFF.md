@@ -1,3 +1,7 @@
+## Footer policy links and terms page — November 29
+
+Added /terms-of-service and styled both footer policy links with shared button tokens while retaining native link behavior. Terms cover use of the portfolio and Thingamajob.
+
 ## [Larry] SCRUM-209 - Thingamajob hero correction
 
 Removed old1086px destination cap: existing machinery hero now fills the standard page shell and uses shared page-hero top/bottom spacing, retaining3:1 aspect. Removed mistakenly added second text-hero styling. Case-study cards now use shared responsive two-column/single-column grid and existing four theme color turns repeated over nine cards. Copy, hero art and evaluator behavior unchanged. Production build passed; INTERNAL/intercepted Chrome1440/390/320 confirmed hero width equals page width,4 colors,2/1 columns, no overflow, evaluator mounted, one H1 and scoped axe0. Desktop screenshot inspected. Owner visual acceptance pending.
