@@ -303,6 +303,13 @@ export const interiorRoutes: Routes = [
       ),
   },
   {
+    path: 'privacy-policy',
+    title: 'Privacy Policy | D. James Poer',
+    data: { description: 'How djamespoer.com handles website analytics, browser storage, evaluation inputs, and email.' },
+    loadComponent: () =>
+      import('./features/privacy-policy/privacy-policy').then(({ PrivacyPolicy }) => PrivacyPolicy),
+  },
+  {
     path: 'cookie-policy',
     title: 'Cookie Policy | D. James Poer',
     data: { description: 'How the site remembers your playful cookie preferences.' },
