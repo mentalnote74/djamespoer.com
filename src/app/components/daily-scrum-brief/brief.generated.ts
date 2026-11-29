@@ -1,48 +1,48 @@
 // Generated snapshot. Do not edit dates independently.
 import type { ScrumBrief } from './brief.model';
 export const DAILY_SCRUM_BRIEF: ScrumBrief = {
-  "date": "2026-11-28",
+  "date": "2026-11-29",
   "sections": [
     {
       "heading": "Buildometer reconciliation (system receipt)",
       "paragraphs": [
         "djamespoer.com known scope (Jira SCRUM): 483 shipped / 778 total; 295 remaining (62.1%).",
-        "Progress observed at 2026-11-24T15:01:14.172Z. Last checked 2026-11-28T15:01:12.942Z. Status: checked. Recalculated from Jira; no change since the last observation."
+        "Progress observed at 2026-11-24T15:01:14.172Z. Last checked 2026-11-29T15:01:19.122Z. Status: checked. Recalculated from Jira; no change since the last observation."
       ]
     },
     {
-      "heading": "Current delivery state",
+      "heading": "Delivery state",
       "paragraphs": [
-        "No new product implementation or acceptance decision appears in the verified Jira update window or main history since yesterday’s brief. The latest change is the successful November 27 journal publication. Production matches main at version 2026.11.27-1, with a valid production channel and a successful Cloudflare build.",
-        "Thingamajob’s corrected page presentation remains the latest functional release. Its recorded responsive and scoped accessibility checks establish the page layout and mounted evaluator, not a newly completed live evaluation or final owner acceptance. There is no newer protected-product runtime or accessibility receipt in today’s evidence window."
+        "The verified development record is quiet: no new product implementation, owner acceptance or protected-product runtime receipt appears in the current Jira update window or main history. Yesterday’s journal publication completed through the existing pipeline, and production matches main at version 2026.11.28-1 with a successful Cloudflare build.",
+        "Thingamajob’s corrected presentation remains the latest functional delivery. Its existing visual and scoped accessibility checks do not establish a new live evaluation or close the recorded acceptance gaps. Today’s brief therefore adds no feature-completion claim."
       ]
     },
     {
-      "heading": "Reconciliation and evidence limits",
+      "heading": "Progress and verification",
       "paragraphs": [
-        "Yesterday’s full publisher check completed November 27 at 10:01:09 AM Eastern and correctly retained the previous progress observation. At 9:00:16 AM Eastern, today’s read-only calculation independently reproduced 483 shipped of 778 known points, 62.1%, with 295 remaining. All 160 saved members were checked against current Jira in two complete batches; no estimate mismatch or newly Done uncredited member was found.",
-        "There is no credited delta. The progress observation remains November 24 at 10:01:14 AM Eastern; today’s authoring check did not append a synthetic observation or refresh the public receipt. These are SCRUM-based known-scope figures, with Done-based credit and incomplete wider-program coverage still disclosed. They are not a verified aggregate portfolio percentage. Shady White Van’s live version remains 2026.11.21-1."
+        "At 8:55:39 AM Eastern, today’s read-only calculation reproduced 483 shipped of 778 known points, 62.1%, with 295 remaining. Current Jira checks covered all 160 saved members in two complete batches and found no estimate mismatch or newly Done uncredited member.",
+        "The last full publisher check was November 28 at 10:01:12 AM Eastern and recorded no change. The progress observation remains November 24 at 10:01:14 AM Eastern, with no credited delta; today’s check did not append an observation or refresh that public receipt. These are SCRUM-based known-scope figures with Done-based credit, not independently verified completion across the entire portfolio. Wider-program and agent-capacity coverage remain partial. Shady White Van’s live version remains 2026.11.21-1."
       ]
     },
     {
       "heading": "Current focus and next step",
       "paragraphs": [
-        "Larry’s existing publication path completed yesterday’s delivery; ChatGPT verified today’s source, deployment and saved-accounting evidence before authoring. The recorded follow-ups remain owner acceptance of Thingamajob’s corrected presentation, the Coffee comparison-provenance investigation and booking-event measurement. No new handoff closes those gaps.",
-        "Obtain the relevant acceptance and runtime receipts before claiming those outcomes complete. Use the original manual Lighthouse report to investigate the comparison discrepancy, and maintain explicit scope and delivery-evidence boundaries as the existing daily calculation continues."
+        "Larry’s existing publication path delivered yesterday’s handoff; ChatGPT checked today’s evidence and saved accounting before authoring. The recorded product follow-ups remain acceptance of Thingamajob’s corrected page, the Coffee comparison-provenance investigation and booking-event measurement. No newer handoff demonstrates progress on those items.",
+        "Obtain the missing owner and runtime receipts before closing those outcomes. Resolve the Lighthouse comparison discrepancy from the original manual report, and maintain the distinction between unchanged accounting, deployed presentation and verified end-to-end product behavior."
       ]
     }
   ],
   "provenance": {
-    "sourceCommit": "a92602820ffdef13583ccf23efb0bdac451dade8",
-    "generatorCommit": "a92602820ffdef13583ccf23efb0bdac451dade8",
-    "evidenceSha256": "d68a1728251121dcb9e738003f42dc22698ac35a0a42947bdfdf3c8991265fe7",
+    "sourceCommit": "dbd4d203c2f68a74cd82d31d3577380784b2ab73",
+    "generatorCommit": "dbd4d203c2f68a74cd82d31d3577380784b2ab73",
+    "evidenceSha256": "ed63cc5a967ee9a8fc06af32be274bdcce923d56b3d6b916dff081f3d1abf2a7",
     "method": "ChatGPT-authored Jira publication payload copied unchanged; optional canonical reconciliation system receipt precedes authored sections.",
     "reportingWindow": {
-      "after": "2026-11-27T09:03:52.870-0500",
-      "cutoff": "2026-11-28T09:00:44.475-0500"
+      "after": "2026-11-28T09:00:44.475-0500",
+      "cutoff": "2026-11-29T08:56:07.785-0500"
     },
     "sources": [
-      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=10613",
+      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=10614",
       "https://djamespoer.com/data/buildometer-reconciliation.json"
     ]
   }
