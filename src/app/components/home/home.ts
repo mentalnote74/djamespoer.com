@@ -29,7 +29,7 @@ import { ProjectGallery } from '../project-gallery/project-gallery';
 })
 export class Home {
   readonly slides = PORTFOLIO_SLIDES.filter(
-    (slide) => !['ips', 'buildometer', 'thingamajob', 'exl'].includes(slide.id),
+    (slide) => !['ips', 'buildometer', 'exl'].includes(slide.id),
   );
   readonly deck = signal(this.slides);
   readonly deckIds = computed(() => this.deck().map((slide) => slide.id));

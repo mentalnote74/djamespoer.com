@@ -1,271 +1,211 @@
+// Poster frame for the v2 machine. Motion keyframes live in motion.css and
+// are requested only after load, idle, and in-view. Crop offsets are the
+// exported 2:1 window of the 2172×724 canvas, so they stay physical.
 :host {
   display: block;
   inline-size: 100%;
+  min-inline-size: 0;
+  position: relative;
   container-type: inline-size;
 }
-:host(.destination-view) {
-  max-inline-size: 1086px;
-  margin: 0 auto 1.5rem;
-}
 
-.apparatus {
+.tj-slide {
   position: relative;
-  isolation: isolate;
+  aspect-ratio: 3 / 1;
   overflow: hidden;
-  aspect-ratio: 3;
-  color: #fff;
   background: #101e22;
-
-  .mechanics {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-  }
-  .mechanics {
-    pointer-events: none;
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(90deg, #061317e6, #06131794 23%, transparent 48%);
-  }
+  isolation: isolate;
+  contain: layout paint;
 }
 
-.apparatus__copy {
+.tj-stage {
   position: absolute;
-  z-index: 1;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  padding: clamp(1rem, 3cqi, 2.5rem);
-  text-align: start;
+}
 
-  .apparatus__title {
-    margin: 0 0 0.5rem;
-    font-size: clamp(1.75rem, 4cqi, 3.5rem);
-    line-height: 1.05;
-    letter-spacing: -0.035em;
+.tj-stage picture,
+.tj-stage span {
+  position: absolute;
+  display: block;
+}
+
+.tj-stage img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.tj-poster,
+.tj-apparatus {
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.tj-marble,
+.tj-marble-in,
+.tj-marble picture {
+  inset: 0;
+}
+
+.tj-anim,
+.tj-light {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+:host.is-live .tj-anim {
+  opacity: 1;
+}
+
+:host.is-live .tj-light {
+  opacity: 1;
+  transition: opacity 2.4s ease 0.9s;
+}
+
+.tj-copy {
+  position: absolute;
+  z-index: 6;
+  inset-block-start: 50%;
+  inset-inline-start: 4.2%;
+  transform: translateY(-50%);
+  max-inline-size: 42%;
+  color: #f2ead8;
+
+  h1,
+  h2 {
+    margin: 0 0 0.25em;
+    color: #f2ead8;
+    // Size to the slide, not the viewport, so the word stays one line in the dark field.
+    font: 800 clamp(1.6rem, 4.6cqi, 3.15rem) / 1.02 var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: nowrap;
   }
+
   p {
-    margin: 0 0 1rem;
-    font-size: clamp(1rem, 1.7cqi, 1.375rem);
+    margin: 0 0 1.2em;
+    color: #b9d0c4;
+    font-size: clamp(0.875rem, 1.45vw, 1.375rem);
     line-height: 1.3;
   }
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 2.75rem;
-    padding-inline: 1rem;
-    border: 1px solid #ffffff70;
-    border-radius: var(--control-radius, 0.4rem);
-    background: #071014c9;
-    color: #fff;
-    font-family: var(--font-ui);
-    font-weight: 700;
-    text-decoration: none;
-    &:hover {
-      background: #fff;
-      color: #101e22;
-    }
-    &:focus-visible {
-      outline: 3px solid #fff;
-      outline-offset: 3px;
-      box-shadow: 0 0 0 6px #101e22;
-    }
-  }
 }
 
-.index-port {
-  clip-path: circle(49%);
-}
-.index-wheel {
-  transform-origin: 60px 60px;
-  animation: index 8.7s linear infinite;
-}
-.chemistry-port {
-  border-radius: 0 0 12% 12%;
-  overflow: hidden;
-}
-.chemistry {
-  fill: #63c5a8;
-  opacity: 0.22;
-  transform-origin: center;
-  animation: separate 17s ease-in-out infinite alternate;
-  &--two {
-    fill: #b5c888;
-    opacity: 0.2;
-    animation-duration: 23s;
-    animation-delay: -9s;
-    animation-direction: alternate-reverse;
-  }
-}
-.glass-reflection {
-  fill: none;
-  stroke: #cce6d2;
-  stroke-width: 2;
-  opacity: 0.3;
-}
-.feed-port {
-  overflow: hidden;
-}
-.evidence-feed {
-  clip-path: polygon(0 0, 81% 0, 100% 100%, 20% 100%);
-  animation: examine 11.3s ease-in-out infinite;
-}
-.relay {
-  fill: #e8a54a;
-  animation: relay 6.1s ease-in-out infinite;
-  &--hold {
-    fill: #d06038;
-    animation-duration: 9.7s;
-    animation-delay: -3s;
-  }
-  &--advance {
-    fill: #b9d09d;
-    animation-duration: 11.3s;
-    animation-delay: -5s;
-  }
-}
-.chamber-reflection {
-  fill: color-mix(in srgb, var(--selected-background) 30%, #b6d5c6);
-  opacity: 0.09;
-}
-.mechanics * {
-  animation-play-state: paused;
-}
-.apparatus--running .mechanics * {
-  animation-play-state: running;
+.tj-toggle {
+  font: 700 1rem / 1.2 var(--font-ui);
+  color: #f2ead8;
+  background: rgb(6 19 23 / 0.7);
+  border: 1px solid rgb(204 230 210 / 0.35);
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  min-block-size: 2.75rem;
+  cursor: pointer;
 }
 
-@keyframes index {
-  0%,
-  25% {
-    transform: rotate(0deg);
-  }
-  31%,
-  57% {
-    transform: rotate(120deg);
-  }
-  63%,
-  90% {
-    transform: rotate(240deg);
-  }
-  96%,
-  100% {
-    transform: rotate(360deg);
-  }
-}
-@keyframes separate {
-  from {
-    transform: translate(0, 28px) scaleX(0.85);
-  }
-  to {
-    transform: translate(5px, -40px) scaleX(1.12);
-  }
-}
-@keyframes examine {
-  0%,
-  24% {
-    transform: translate(0, 0);
-  }
-  38%,
-  72% {
-    transform: translate(10px, 6px);
-  }
-  86%,
-  100% {
-    transform: translate(0, 0);
-  }
-}
-@keyframes relay {
-  0%,
-  30%,
-  100% {
-    opacity: 0.2;
-  }
-  48%,
-  75% {
-    opacity: 0.9;
-  }
+.tj-copy .tj-toggle {
+  pointer-events: auto;
+  position: relative;
+  z-index: 1;
 }
 
-@media (max-width: 600px) {
-  .apparatus .mechanics {
-    // Same coordinates as the 1470×490 source crop at (702,100).
-    inset: -20.408163% auto auto -47.755102%;
-    inline-size: 147.755102%;
-    block-size: 147.755102%;
-  }
-  .apparatus::after {
-    background: linear-gradient(90deg, #061317ed, #061317b8 41%, transparent 75%);
-  }
+.tj-toggle:focus-visible {
+  outline: 3px solid var(--focus-inner, #e8a54a);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--focus-outer, #101e22);
 }
 
-@container (max-width: 30rem) {
-  .apparatus__copy {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-content: start;
-    align-items: center;
-    gap: 0.1rem 0.5rem;
-    padding: 0.6rem 0.75rem;
-    .apparatus__title {
-      margin: 0;
-      font-size: clamp(1rem, 5cqi, 1.5rem);
-    }
+.tj-copy .slide-explore {
+  margin-block-end: 0.75rem;
+}
+
+@media (max-width: 700px) {
+  .tj-slide {
+    aspect-ratio: 2 / 1;
+  }
+
+  .tj-stage {
+    inset: auto;
+    left: -59.7059%;
+    top: -4.7059%;
+    width: 159.7059%;
+    height: 106.4706%;
+  }
+
+  .tj-poster,
+  .tj-apparatus {
+    inset: auto;
+    left: 37.3849%;
+    top: 4.4199%;
+    width: 62.6151%;
+    height: 93.9227%;
+  }
+
+  .tj-copy {
+    position: static;
+    transform: none;
+    max-inline-size: none;
+    padding-block-start: 0.85rem;
+    color: inherit;
+
+    h1,
+    h2,
     p {
-      margin: 0;
-      font-size: 0.875rem;
-      grid-column: 1;
+      color: inherit;
     }
-    a {
-      grid-column: 2;
-      grid-row: 1 / 3;
-      padding-inline: 0.75rem;
-      font-size: 0.875rem;
+
+    h1,
+    h2 {
+      font-size: clamp(2rem, 8vw, 3rem);
+      text-wrap: wrap;
     }
+
+    p {
+      margin-block-end: 0.75rem;
+      font-size: 1.125rem;
+    }
+  }
+
+  .tj-copy .slide-explore {
+    display: none;
+  }
+
+  .tj-toggle {
+    color: var(--control-foreground);
+    background: var(--control-background);
+    border-color: var(--control-border);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mechanics * {
-    animation: none;
+  .tj-anim,
+  .tj-light,
+  .tj-toggle {
+    display: none;
   }
 }
 
-.artwork-motion {
-  display: block;
-  margin-block-start: 0.5rem;
-  margin-inline-start: auto;
-}
-@media (prefers-reduced-motion: reduce), (forced-colors: active) {
-  .artwork-motion {
-    display: none;
-  }
-}
 @media (forced-colors: active) {
-  .apparatus {
-    color: CanvasText;
+  .tj-slide {
+    aspect-ratio: auto;
     background: Canvas;
   }
-  app-slide-image,
-  .mechanics,
-  .apparatus::after {
+
+  .tj-stage,
+  .tj-toggle {
     display: none;
   }
-  .apparatus__copy a {
-    color: LinkText;
-    background: Canvas;
-    border-color: LinkText;
-  }
-  .apparatus__copy a:focus-visible {
-    outline-color: Highlight;
-    box-shadow: none;
+
+  .tj-copy {
+    position: static;
+    transform: none;
+    max-inline-size: none;
+    color: CanvasText;
+
+    h1,
+    h2,
+    p {
+      color: CanvasText;
+    }
   }
 }
