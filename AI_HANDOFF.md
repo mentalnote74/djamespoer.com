@@ -1,3 +1,9 @@
+## [Grok] SCRUM-222 — The Tyranny of Good Enough
+
+Article copy is Classic’s SCRUM-222 comment 10617 (public author Blognosticator). No article branch or PR had set a slug. Slug is `the-tyranny-of-good-enough`. Page follows the existing magazine article (hero, dek, pull quotes, sources). It is first on the Blognostisphere index. The supplied factory hero is a registered slide at `/blognostisphere/the-tyranny-of-good-enough` and is in the home carousel. Poster and plates are lazy: no preload, no fetchpriority. Motion CSS and plates wait for load, idle, and in-view; reduced motion stays on the poster. Pause control is the keyboard-only `slide-motion-control`.
+
+Validation: `npm test` 485/485. Production build passed, 95 prerenders, existing initial/footer/Rigby/dashboard budget warnings only. Prerendered article has one H1, lazy poster, no preload, motion plates without `src`. Chrome on the built site: desktop hero is 1280×427 (3:1) with the title in the dark field; 412px stacks the title under a 2.13:1 crop; reduced motion did not request motion plates. No Lighthouse run. Not merged.
+
 ## [Grok] SCRUM-135 — Thingamajob Best Practices image resolution
 
 Live `/thingamajob` Best Practices was 96. The failing audit is `image-size-responsive` at DPR 2: plates whose displayed box is 64px or smaller need a full 2× bitmap, and the 2172 exports are only about 1.7×. Larger plates already pass the 0.75 large-image allowance. Re-exported the small plates (and fan-a, which lands on the 64px line) from the masters at 2.5× their max desktop CSS size, AVIF plus WebP, and pointed srcset/sizes at that candidate. Poster, layout, and deferred loading are unchanged. Not merged.

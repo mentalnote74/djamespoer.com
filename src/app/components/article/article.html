@@ -3,11 +3,15 @@
     class="editorial-wide"
     [destination]="heroDestination()"
     [heading]="article().heading ?? article().title"
+    [eyebrow]="heroEyebrow()"
+    [subheading]="heroDeck()"
   />
   <header>
     <p class="magazine-kicker"><a routerLink="/blognostisphere">Back to Blognostisphere</a></p>
-    @if (article().subtitle; as subtitle) {
-      <p>{{ subtitle }}</p>
+    @if (article().subtitle && !heroDeck()) {
+      <p>{{ article().subtitle }}</p>
+    }
+    @if (article().subtitle) {
       <p class="blognostisphere-article__dek editorial-lead">
         <em>{{ article().dek }}</em>
       </p>

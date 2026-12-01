@@ -11,7 +11,8 @@
   | 'blognostisphere'
   | 'tcc-pig'
   | 'big-dumb-bass'
-  | 'shady-white-van';
+  | 'shady-white-van'
+  | 'the-tyranny-of-good-enough';
 export interface HeroCopyZone {
   width: number;
   alignment: 'start' | 'center' | 'end';
@@ -53,6 +54,13 @@ const HERO_COPY: Record<SlideVisualKind, HeroCopyZone> = {
   },
   'tcc-pig': { ...LEFT, mobileWidth: 47, mobileAlignment: 'center', ink: 'dark' },
   'big-dumb-bass': { ...LEFT, width: 27, mobileWidth: 27, mobileAlignment: 'center' },
+  // The factory's dark copy field is the left 29% of the 2172 canvas.
+  'the-tyranny-of-good-enough': {
+    ...LEFT,
+    width: 29,
+    mobileWidth: 100,
+    mobileAlignment: 'start',
+  },
 };
 export interface PortfolioSlideDefinition {
   id: string;
@@ -151,6 +159,12 @@ const definitions: readonly PortfolioSlideDefinition[] = [
     label: 'Like a Big Dumb Bass',
     destination: '/blognostisphere/like-a-big-dumb-bass',
     visual: 'big-dumb-bass',
+  },
+  {
+    id: 'the-tyranny-of-good-enough',
+    label: 'The Tyranny of Good Enough',
+    destination: '/blognostisphere/the-tyranny-of-good-enough',
+    visual: 'the-tyranny-of-good-enough',
   },
 ];
 export const PORTFOLIO_SLIDES: readonly PortfolioSlideDefinition[] = definitions.map(

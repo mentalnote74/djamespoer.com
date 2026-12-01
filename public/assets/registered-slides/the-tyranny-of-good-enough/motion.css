@@ -1,0 +1,66 @@
+/* SCRUM-222 "The Tyranny of Good Enough" hero motion.
+   Loaded only after the poster, window load, idle and in-view; never under reduced motion.
+   Transform and opacity only. One 3.2s factory cycle: belt advances one pitch (0-40%),
+   press stamps (44-72%), OK lamp approves (56-80%). Gears step over 4 cycles (12.8s). */
+.ge-motion > * , .ge-clip > * { position:absolute; }
+.ge-plate, .ge-clip, .ge-strip, .ge-flash, .ge-ok, .ge-steam, .ge-spark, .ge-portrait { position:absolute; display:block; }
+.ge-plate img, .ge-strip img { display:block; width:100%; height:auto; }
+.ge-clip { overflow:hidden; }
+.ge-portrait { overflow:hidden; }
+.ge-mv { animation-play-state:paused; will-change:auto; }
+.ge.is-live:not(.is-paused):not(.is-offscreen) .ge-mv { animation-play-state:running; }
+
+.ge-strip  { animation:ge-belt 3.2s infinite; }
+@keyframes ge-belt {
+  0%   { transform:translateX(0); animation-timing-function:cubic-bezier(.55,0,.35,1); }
+  40%, 100% { transform:translateX(var(--shift)); }
+}
+.ge-piston { animation:ge-press 3.2s infinite; }
+@keyframes ge-press {
+  0%, 44% { transform:translateY(0); animation-timing-function:cubic-bezier(.7,0,1,1); }
+  52%, 57% { transform:translateY(var(--drop)); animation-timing-function:cubic-bezier(.2,0,.3,1); }
+  72%, 100% { transform:translateY(0); }
+}
+.ge-flash { border-radius:50%; background:radial-gradient(circle, #fff6d8 0, #ffd27a 35%, rgba(255,160,60,.0) 70%); opacity:0; animation:ge-flash 3.2s infinite; }
+@keyframes ge-flash { 0%, 51% { opacity:0; } 53% { opacity:1; } 68%, 100% { opacity:0; } }
+.ge-ok { border-radius:50%; background:radial-gradient(circle, #eaffc4 0, #9fe36a 40%, rgba(120,220,80,0) 72%); opacity:0; animation:ge-ok 3.2s infinite; }
+@keyframes ge-ok { 0%, 56% { opacity:0; } 59%, 76% { opacity:1; } 82%, 100% { opacity:0; } }
+.ge-steam { border-radius:50%; background:radial-gradient(circle, rgba(241,230,204,.55) 0, rgba(241,230,204,0) 68%); opacity:0; animation:ge-steam 3.2s var(--d) infinite; }
+@keyframes ge-steam {
+  0%, 53% { opacity:0; transform:translate(0,0) scale(.5); }
+  58% { opacity:.9; }
+  85%, 100% { opacity:0; transform:translate(-30%, -160%) scale(1.8); }
+}
+.ge-gear-a, .ge-gear-b, .ge-needle, .ge-odd { transform-origin:var(--o); }
+.ge-gear-a { animation:ge-gear-a 12.8s infinite; }
+.ge-gear-b { animation:ge-gear-b 12.8s infinite; }
+@keyframes ge-gear-a {
+  0%  { transform:rotate(0); animation-timing-function:cubic-bezier(.55,0,.35,1); }
+  10%, 25% { transform:rotate(90deg); animation-timing-function:cubic-bezier(.55,0,.35,1); }
+  35%, 50% { transform:rotate(180deg); animation-timing-function:cubic-bezier(.55,0,.35,1); }
+  60%, 75% { transform:rotate(270deg); animation-timing-function:cubic-bezier(.55,0,.35,1); }
+  85%, 100% { transform:rotate(360deg); }
+}
+@keyframes ge-gear-b {
+  0%  { transform:rotate(0); animation-timing-function:cubic-bezier(.55,0,.35,1); }
+  10%, 25% { transform:rotate(-135deg); animation-timing-function:cubic-bezier(.55,0,.35,1); }
+  35%, 50% { transform:rotate(-270deg); animation-timing-function:cubic-bezier(.55,0,.35,1); }
+  60%, 75% { transform:rotate(-405deg); animation-timing-function:cubic-bezier(.55,0,.35,1); }
+  85%, 100% { transform:rotate(-540deg); }
+}
+/* The gauge only ever reads "good enough". At the stamp it lunges for excellent, then thinks better of it. */
+.ge-needle { animation:ge-needle 3.2s infinite; }
+@keyframes ge-needle {
+  0%, 100% { transform:rotate(-8deg); }
+  14% { transform:rotate(-20deg); } 26% { transform:rotate(4deg); } 40% { transform:rotate(-6deg); }
+  53% { transform:rotate(58deg); } 57% { transform:rotate(44deg); } 70% { transform:rotate(12deg); } 84% { transform:rotate(-14deg); }
+}
+/* The hand-made one can't sit still. */
+.ge-odd { animation:ge-odd 5.6s ease-in-out infinite alternate; }
+@keyframes ge-odd { 0% { transform:rotate(-2.5deg) translateY(0); } 50% { transform:rotate(1deg) translateY(-3%); } 100% { transform:rotate(3deg) translateY(-1%); } }
+.ge-spark { opacity:0; background:#fff6d8; clip-path:polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation:ge-spark 3.6s var(--d) infinite; }
+@keyframes ge-spark { 0%, 60%, 100% { opacity:0; transform:scale(.2) rotate(0); } 72% { opacity:1; transform:scale(1) rotate(45deg); } 86% { opacity:0; transform:scale(.4) rotate(90deg); } }
+/* Employee of the Month: the gradient catches the light every so often. */
+.ge-sheen { position:absolute; inset:0 auto 0 0; width:60%; background:linear-gradient(100deg, rgba(255,255,255,0) 0, rgba(255,255,255,.55) 50%, rgba(255,255,255,0) 100%); transform:translateX(-120%); animation:ge-sheen 7s 1.5s infinite; }
+@keyframes ge-sheen { 0%, 78% { transform:translateX(-120%); } 92%, 100% { transform:translateX(220%); } }
+@media (prefers-reduced-motion: reduce) { .ge-motion { display:none !important; } }

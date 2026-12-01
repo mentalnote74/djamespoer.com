@@ -4,6 +4,12 @@ export const canvas = [2172, 724];
 export const widths = { desktop: [768, 1440, 2172], mobile: [384, 768, 1200] };
 export const sets = [
   {
+    id: 'the-tyranny-of-good-enough',
+    supplied: true, // Approved pre-encoded factory plates; validate the 3:1 canvases only.
+    mobileWidths: [], // One full-canvas family; the phone layout is a CSS crop.
+    layers: ['poster', 'clean', 'fg'].map((name) => ({ name })),
+  },
+  {
     id: 'big-dumb-bass',
     supplied: true, // Approved pre-encoded exports; validate without re-encoding.
     root: 'artwork/big-dumb-bass/masters/',

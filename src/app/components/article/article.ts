@@ -26,6 +26,14 @@ export class Article {
     return destinationSlides(destination).length ? destination : ARTICLE_FALLBACK_HERO;
   });
   readonly byline = ARTICLE_BYLINE;
+  // This hero paints its own kicker and subtitle on the factory. Other articles
+  // keep the subtitle in the magazine header.
+  readonly heroEyebrow = computed(() =>
+    this.article().slug === 'the-tyranny-of-good-enough' ? 'Blognostisphere' : '',
+  );
+  readonly heroDeck = computed(() =>
+    this.article().slug === 'the-tyranny-of-good-enough' ? (this.article().subtitle ?? '') : '',
+  );
   readonly publishedLabel = computed(() => articleDateLabel(this.article().publishedDate));
   // Derived from the authored body (about 230 words per minute), never hand-entered.
   readonly readMinutes = computed(() => {
