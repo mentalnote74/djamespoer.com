@@ -26,7 +26,14 @@ export type Source =
   | 'page-content'
   | 'footer';
 export type Slide =
-  'engineering' | 'ux' | 'accessibility' | 'ai' | 'impact' | 'big-dumb-bass' | 'shady-white-van';
+  | 'engineering'
+  | 'ux'
+  | 'accessibility'
+  | 'ai'
+  | 'impact'
+  | 'big-dumb-bass'
+  | 'shady-white-van'
+  | 'the-tyranny-of-good-enough';
 export const PUBLIC_ROUTES = PUBLIC_PAGES.map((page) => '/' + page.path);
 type PublicPath = `/${string}`;
 type NavigationMethod =

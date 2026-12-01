@@ -1,0 +1,145 @@
+// Poster frame for the factory. Keyframes stay in motion.css and load only
+// after window load, idle, and in-view. The 700px crop drops the left copy
+// field of the 2172×724 canvas (visible window 1542×724, about 2.13:1).
+:host {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  position: relative;
+  container-type: inline-size;
+  background: #140d0a;
+  color: #fbf1dc;
+}
+
+.ge-stage {
+  position: relative;
+  aspect-ratio: 3 / 1;
+  overflow: hidden;
+  background: #140d0a;
+  contain: layout paint;
+}
+
+.ge-poster,
+.ge-poster img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.ge-motion {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.4s linear;
+  pointer-events: none;
+}
+
+:host(.is-live) .ge-motion {
+  opacity: 1;
+}
+
+.ge-copy {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 29%;
+  padding: 0 0 0 3.2%;
+  text-align: start;
+
+  h2 {
+    margin: 0;
+    color: #fbf1dc;
+    font: 800 clamp(1rem, 3.1cqi, 2.6rem) / 1.02 var(--font-ui);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+}
+
+.ge-kicker {
+  margin: 0 0 0.4em;
+  color: #e0a83a;
+  font-size: clamp(0.62rem, 1cqi, 0.8rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.ge-copy p.deck {
+  margin: 0.55em 0 0;
+  color: #e9dcc0;
+  font-size: clamp(0.66rem, 1.15cqi, 1rem);
+  line-height: 1.35;
+}
+
+.ge-copy .slide-explore {
+  margin-block-start: 0.75rem;
+}
+
+@media (max-width: 700px) {
+  .ge-stage {
+    aspect-ratio: 1542 / 724;
+  }
+
+  .ge-poster,
+  .ge-motion {
+    position: absolute;
+    inset: 0 auto auto 0;
+    inline-size: 140.8451%;
+    block-size: 100%;
+    max-inline-size: none;
+    margin-inline-start: -40.8451%;
+  }
+
+  .ge-copy {
+    position: static;
+    inline-size: auto;
+    padding: 0.85rem 0.15rem 0;
+
+    h2 {
+      font-size: clamp(1.6rem, 8vw, 2.4rem);
+    }
+  }
+
+  .ge-kicker {
+    font-size: 0.7rem;
+  }
+
+  .ge-copy p.deck {
+    font-size: 1rem;
+  }
+
+  .ge-copy .slide-explore {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ge-motion,
+  .slide-motion-control {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :host,
+  .ge-stage {
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .ge-motion,
+  .slide-motion-control {
+    display: none;
+  }
+
+  .ge-copy,
+  .ge-copy h2,
+  .ge-copy p,
+  .ge-kicker {
+    color: CanvasText;
+  }
+}

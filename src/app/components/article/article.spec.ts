@@ -11,6 +11,8 @@ import type { Article as ArticleContent } from './article.model';
 class HeroStub {
   readonly destination = input.required<string>();
   readonly heading = input.required<string>();
+  readonly eyebrow = input('');
+  readonly subheading = input('');
 }
 
 describe('article shared hero composition', () => {

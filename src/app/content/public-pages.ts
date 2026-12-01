@@ -16,6 +16,14 @@ export function newestArticlesFirst(articles: readonly ArticleSummary[]): Articl
 
 export const ARTICLES: readonly ArticleSummary[] = newestArticlesFirst([
   {
+    slug: 'the-tyranny-of-good-enough',
+    title: 'The Tyranny of Good Enough',
+    subtitle: 'How artificial intelligence is industrializing mediocrity',
+    dek: 'When everyone has the power to create something impressive, what happens to our definition of impressive?',
+    publishedDate: '2026-12-01',
+    modifiedDate: '2026-12-01',
+  },
+  {
     slug: 'please-pass-the-bottleneck',
     title: 'Please Pass the Bottleneck',
     subtitle: '99 bottlenecks of code on the wall…',

@@ -1,6 +1,11 @@
 // Shared native-link treatment. The copy remains above the link visually while
 // pointer events pass through to it; the separate pause button is keyboard-revealed.
-:is(app-slide-visual, app-perspective-slide, app-thingamajob-slide) {
+:is(
+  app-slide-visual,
+  app-perspective-slide,
+  app-thingamajob-slide,
+  app-tyranny-of-good-enough-slide
+) {
   position: relative;
 }
 .slide-surface > .slide-destination {
@@ -66,7 +71,13 @@
   box-shadow: 0 0 0 5px var(--focus-outer);
 }
 // Keep controls in the focus order/AT tree; take no space until keyboard focus.
-:is(app-slide-visual, app-perspective-slide, app-thingamajob-slide) button.slide-motion-control {
+:is(
+  app-slide-visual,
+  app-perspective-slide,
+  app-thingamajob-slide,
+  app-tyranny-of-good-enough-slide
+)
+  button.slide-motion-control {
   position: absolute;
   inset: auto 0.75rem 0.75rem auto;
   z-index: 7;
@@ -111,7 +122,7 @@
 // Thingamajob v2 paints a 2:1 mobile crop with the title in normal flow under it.
 // The home carousel's 3:1 frame would clip that stack, so this slide sizes to its picture.
 @media (max-width: 700px) {
-  .carousel__slide:has(app-thingamajob-slide) {
+  .carousel__slide:has(app-thingamajob-slide, app-tyranny-of-good-enough-slide) {
     aspect-ratio: auto;
   }
 }

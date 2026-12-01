@@ -20,6 +20,16 @@
       />
     }
   }
+  @case ('the-tyranny-of-good-enough') {
+    @defer (on immediate; hydrate when active()) {
+      <app-tyranny-of-good-enough-slide
+        slideVisualReady
+        (slideVisualReady)="ready.emit()"
+        [active]="active()"
+        [hero]="hero()"
+      />
+    }
+  }
   @case ('tcc-pig') {
     @defer (on immediate; hydrate when active()) {
       <app-tcc-pig-slide
