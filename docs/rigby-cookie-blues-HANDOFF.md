@@ -75,14 +75,14 @@ The player that ships that sheet assumes a **4 column** grid (`pose % 4`, CSS `v
 
 ## Current status
 
-- **Pushed:** PR #54 infrastructure above, plus the rejected 4×4 ellipse atlas. James has not accepted the art. Not merged.
-- **Not pushed:** a first skeletal 32-pose rewrite of `scripts/rigby/build-cookie-blues.mjs` and a local atlas rebuild (about 23KB + 2KB mask) may be in this working tree. That pass has different stick-figure silhouettes (upright, flex, floorwork, spins) but it is **not done**: fur is still flat discs, not Rigby's painted curls; muscles and breakdance poses need a hard look against the checklist; the 8×4 sheet is **not wired** into the player; patterns are still the faint CSS. Do not treat that atlas as the deliverable. If the working tree is gone, start the generator from the plan above.
-- Contact-sheet preview from that local render, if the session saved it: `/opt/cursor/artifacts/rigby-cookie-blues-atlas.png`. It is not in git.
+- **Pushed:** PR #54 infrastructure, the rejected 4×4 ellipse atlas, this handoff, and the 32-pose generator at `tools/rigby-art/build-cookie-blues.mjs` (`scripts/rigby/build-cookie-blues.mjs` imports it). James has not accepted any art. Not merged.
+- The generator's first skeletal render (stick limbs, flat discs, about 23KB + 2KB mask) is **not** the deliverable and is not what the player shows. The pushed webps are still the rejected 4×4 ellipse sheet. The 8×4 grid is **not wired** (`pose % 4`, CSS `* 4`, img 1536×1536). Patterns are still the faint 1–2px CSS.
+- Do not ship that skeletal render without the critique pass below. Fur must pick up Rigby's curls, cream muzzle/chest, and bigger muscle masses. Patterns must be rewired to large bold cycles.
 
 ## Exact next steps
 
-1. Commit the generator into `tools/rigby-art/build-cookie-blues.mjs` (and keep `scripts/rigby/build-cookie-blues.mjs` in sync). Update this status section.
-2. Render a contact sheet. Compare every checklist silhouette. Redraw batches that still read as the same blob. Commit each batch.
+1. Critique the skeletal 32-pose generator against the checklist. Thicken muscles, paint cream muzzle/chest, add curly fur. Commit that batch.
+2. Render a contact sheet. Redraw any silhouette that still reads as the same blob. Commit.
 3. Rebuild the lossless atlas. Confirm total lazy bytes are under about 150KB. Commit the webps.
 4. Wire 8×4 into the player and the bold pattern cycle. Point `STILL_POSE` at the flex frame (index 6) once that frame actually looks like a buff shaded hulk.
 5. Update unit tests. Run the cookie-hunt specs. Do not run Lighthouse.
