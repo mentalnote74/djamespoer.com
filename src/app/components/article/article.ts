@@ -5,6 +5,7 @@ import type { Article as ArticleContent } from './article.model';
 import { destinationSlides } from '../../content/portfolio-slides';
 import { SlideHero } from '../slide-hero/slide-hero';
 import { HiddenCookie } from '../../features/cookie-hunt/hidden-cookie';
+import { cookiePlacement } from '../../features/cookie-hunt/cookie-trail';
 import { ArticleSignature } from '../article-signature/article-signature';
 
 const ARTICLE_FALLBACK_HERO = '/work/djamespoer';
@@ -33,6 +34,10 @@ export class Article {
   );
   readonly heroDeck = computed(() =>
     this.article().slug === 'the-tyranny-of-good-enough' ? (this.article().subtitle ?? '') : '',
+  );
+  // inline sits after the signature. early sits under the byline, before the essay.
+  readonly cookieSlot = computed(() =>
+    cookiePlacement('/blognostisphere/' + this.article().slug),
   );
   readonly publishedLabel = computed(() => articleDateLabel(this.article().publishedDate));
   // Derived from the authored body (about 230 words per minute), never hand-entered.

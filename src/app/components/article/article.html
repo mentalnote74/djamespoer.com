@@ -25,10 +25,15 @@
       · {{ readMinutes() }} min read
     </p>
   </header>
+  @if (cookieSlot() === 'early') {
+    <app-hidden-cookie placement="early" />
+  }
   <div class="blognostisphere-article__body magazine-body" [innerHTML]="article().body"></div>
   <footer>
     <app-article-signature />
-    <app-hidden-cookie />
+    @if (cookieSlot() === 'inline') {
+      <app-hidden-cookie />
+    }
     @if (article().sources.length) {
       <section aria-labelledby="article-sources-heading">
         <h2 id="article-sources-heading">Sources and research</h2>

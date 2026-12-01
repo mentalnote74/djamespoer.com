@@ -96,10 +96,15 @@ export interface CookieStop {
   flavor: number;
   clue: string;
 }
+export type CookiePlacement = 'inline' | 'page-end' | 'early';
 const seen = new Set(priorityStops.map((stop) => stop.path as string));
+const articlePaths = new Set(ARTICLES.map((article) => '/blognostisphere/' + article.slug));
 const additionalStops: CookieStop[] = [];
 for (const slide of PORTFOLIO_SLIDES) {
   if (seen.has(slide.destination)) continue;
+  // SCRUM-190: an article page owns its cookie. A slide that only links there
+  // must not consume the path. slide-big-dumb-bass already shipped, so its id stays.
+  if (articlePaths.has(slide.destination) && slide.id !== 'big-dumb-bass') continue;
   seen.add(slide.destination);
   additionalStops.push({
     id: 'slide-' + slide.id,
@@ -117,7 +122,8 @@ const curatedStops: readonly CookieStop[] = [
     id: 'article-never-done',
     path: '/blognostisphere/software-development-is-never-done',
     label: 'Software Development Is Never Done',
-    flavor: (priorityStops.length + additionalStops.length) % COOKIE_FLAVORS.length,
+    // Pinned. This id shipped at flavor 5; article slides no longer consume article paths.
+    flavor: 5,
     clue: 'Even work that is never done deserves a cookie break.',
   },
   {
@@ -138,7 +144,10 @@ for (const article of ARTICLES) {
     path,
     label: article.title,
     flavor: (curatedStops.length + articleStops.length) % COOKIE_FLAVORS.length,
-    clue: 'Read “' + article.title + '” to the end.',
+    clue:
+      article.slug === 'the-tyranny-of-good-enough'
+        ? 'Look just under the opening of “The Tyranny of Good Enough.”'
+        : 'Read “' + article.title + '” to the end.',
   });
 }
 export const COOKIE_TRAIL: readonly CookieStop[] = [...curatedStops, ...articleStops];
@@ -157,6 +166,8 @@ const INLINE_PATHS = new Set([
   '/case-studies/tcc',
   '/case-studies/ips',
 ]);
-export function cookiePlacement(path: string): 'inline' | 'page-end' {
+export function cookiePlacement(path: string): CookiePlacement {
+  // The long factory essay keeps its one cookie with the opening, not after the signature.
+  if (path === '/blognostisphere/the-tyranny-of-good-enough') return 'early';
   return INLINE_PATHS.has(path) || path.startsWith('/blognostisphere/') ? 'inline' : 'page-end';
 }

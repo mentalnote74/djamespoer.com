@@ -9,7 +9,14 @@ describe('Rigby cookie hunt', () => {
     for (const article of ARTICLES) {
       const path = '/blognostisphere/' + article.slug;
       expect(COOKIE_TRAIL.filter((stop) => stop.path === path)).toHaveLength(1);
-      expect(cookiePlacement(path)).toBe('inline');
+      expect(cookiePlacement(path)).toBe(
+        article.slug === 'the-tyranny-of-good-enough' ? 'early' : 'inline',
+      );
+      if (article.slug === 'the-tyranny-of-good-enough') {
+        expect(COOKIE_TRAIL.find((stop) => stop.path === path)?.id).toBe(
+          'article-the-tyranny-of-good-enough',
+        );
+      }
     }
   });
   beforeEach(() => localStorage.clear());
