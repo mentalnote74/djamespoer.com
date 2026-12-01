@@ -1,3 +1,7 @@
+## [Grok] SCRUM-135 — Thingamajob Best Practices image resolution
+
+Live `/thingamajob` Best Practices was 96. The failing audit is `image-size-responsive` at DPR 2: plates whose displayed box is 64px or smaller need a full 2× bitmap, and the 2172 exports are only about 1.7×. Larger plates already pass the 0.75 large-image allowance. Re-exported the small plates (and fan-a, which lands on the 64px line) from the masters at 2.5× their max desktop CSS size, AVIF plus WebP, and pointed srcset/sizes at that candidate. Poster, layout, and deferred loading are unchanged. Not merged.
+
 ## [Grok] SCRUM-135 — Thingamajob v2 layered slide
 
 James approved the v2 layered machine. Branch `cursor/thingamajob-v2-layered-slide-8d91`. `/thingamajob` and the home carousel both use `app-thingamajob-slide`. Home no longer drops `thingamajob` from the deck; IPS, Buildometer, and EXL stay out.
