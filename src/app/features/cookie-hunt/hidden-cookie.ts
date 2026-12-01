@@ -13,7 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { signal } from '@angular/core';
 import { CookieHuntService } from './cookie-hunt.service';
 import { RigbyPreferences } from '../cookie-preferences/rigby-preferences';
-import { cookiePlacement } from './cookie-trail';
+import { cookiePlacement, type CookiePlacement } from './cookie-trail';
 import { CookieSprite } from './cookie-sprite';
 
 @Component({
@@ -23,7 +23,7 @@ import { CookieSprite } from './cookie-sprite';
   styleUrl: './hidden-cookie.scss',
 })
 export class HiddenCookie {
-  readonly placement = input<'inline' | 'page-end'>('inline');
+  readonly placement = input<CookiePlacement>('inline');
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   readonly hunt = inject(CookieHuntService);
