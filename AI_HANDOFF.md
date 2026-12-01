@@ -1,3 +1,13 @@
+## [Grok] SCRUM-135 — Thingamajob v2 layered slide
+
+James approved the v2 layered machine. Branch `cursor/thingamajob-v2-layered-slide-8d91`. `/thingamajob` and the home carousel both use `app-thingamajob-slide`. Home no longer drops `thingamajob` from the deck; IPS, Buildometer, and EXL stay out.
+
+Poster is the hero LCP: responsive AVIF preload, eager, `fetchpriority=high`, 2172×724. Motion plates and `motion.css` stay unloaded until window load, idle, and in view. Reduced motion loads the poster only. CSS transform/opacity only. Desktop stays 3:1 with the title over the dark field. Mobile uses the package's 2:1 crop (700px) with the title in normal flow below the image. Pause control and real HTML title/subtitle remain. V1 assets were left in place. Masters are in `artwork/thingamajob-v2/masters` and are not deployed.
+
+Validation: production `ng build` prerendered the hero with the preload and eager poster and no motion `src` (existing initial/footer/Rigby budget warnings only; no new component-style warning). The first prerender hit Domino's missing `ParentNode.append`; preload links now use `appendChild`. Focused slide tests 4/4, Thingamajob page test, and app shell tests passed. Chrome on the built site: desktop 3:1 one-line title, mobile 2:1 title below, reduced motion fetched only the poster, carousel slide restored with a lazy poster and no hero preload. No Lighthouse run. Not deployed, not tagged, not marked Done.
+
+Next: James reviews, merges, and runs Lighthouse on `/thingamajob` plus a visual pass of the hero and the restored carousel slide.
+
 ## Footer policy links and terms page — November 29
 
 Added /terms-of-service and styled both footer policy links with shared button tokens while retaining native link behavior. Terms cover use of the portfolio and Thingamajob.

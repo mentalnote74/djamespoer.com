@@ -1,0 +1,1384 @@
+{
+ "manifest": {
+  "canvas": [
+   2172,
+   724
+  ],
+  "master": "/workspace/thingamajob/thingamajob-master-v3-2172x724.png",
+  "parts": [
+   {
+    "name": "gear-bank-wheel",
+    "kind": "circle",
+    "cx": 942.5,
+    "cy": 250.5,
+    "R": 82,
+    "desc": "5-spoke flywheel, top-left gear bank",
+    "motion": "rotate cw 64s",
+    "x0": 856,
+    "y0": 164,
+    "w": 174,
+    "h": 174,
+    "origin_px": [
+     87.0,
+     87.0
+    ]
+   },
+   {
+    "name": "gear-top-a",
+    "kind": "circle",
+    "cx": 1086.0,
+    "cy": 231.5,
+    "R": 54,
+    "desc": "toothed gear top bank (meshes with gear-top-b)",
+    "motion": "rotate ccw 27s",
+    "x0": 1028,
+    "y0": 173,
+    "w": 117,
+    "h": 118,
+    "origin_px": [
+     58.5,
+     59.0
+    ]
+   },
+   {
+    "name": "gear-top-b",
+    "kind": "circle",
+    "cx": 1195.5,
+    "cy": 243.0,
+    "R": 61,
+    "desc": "toothed gear behind the static lever",
+    "motion": "rotate cw 30.5s",
+    "inpaint_poly": [
+     [
+      [
+       1196,
+       146
+      ],
+      [
+       1209,
+       146
+      ],
+      [
+       1203,
+       240
+      ],
+      [
+       1201,
+       262
+      ],
+      [
+       1199,
+       334
+      ],
+      [
+       1188,
+       334
+      ],
+      [
+       1190,
+       262
+      ],
+      [
+       1190,
+       240
+      ]
+     ]
+    ],
+    "x0": 1130,
+    "y0": 178,
+    "w": 132,
+    "h": 131,
+    "origin_px": [
+     66.0,
+     65.5
+    ]
+   },
+   {
+    "name": "gear-small-mid",
+    "kind": "circle",
+    "cx": 1042.5,
+    "cy": 334.3,
+    "R": 34,
+    "desc": "small idler gear between banks",
+    "motion": "rotate ccw 17s",
+    "x0": 1004,
+    "y0": 296,
+    "w": 78,
+    "h": 78,
+    "origin_px": [
+     39.0,
+     38.8
+    ]
+   },
+   {
+    "name": "gear-left-mid",
+    "kind": "circle",
+    "cx": 945.4,
+    "cy": 400.0,
+    "R": 51,
+    "desc": "spoked gear, left middle bay",
+    "motion": "rotate ccw 41s",
+    "x0": 890,
+    "y0": 345,
+    "w": 112,
+    "h": 111,
+    "origin_px": [
+     55.9,
+     55.5
+    ]
+   },
+   {
+    "name": "wheel-tr",
+    "kind": "circle",
+    "cx": 1964.5,
+    "cy": 263.0,
+    "R": 74,
+    "desc": "spoked wheel, top-right bay",
+    "motion": "rotate ccw 72s",
+    "x0": 1886,
+    "y0": 185,
+    "w": 158,
+    "h": 157,
+    "origin_px": [
+     79.0,
+     78.5
+    ]
+   },
+   {
+    "name": "fan-a",
+    "kind": "circle",
+    "cx": 1834.5,
+    "cy": 379.5,
+    "R": 50,
+    "desc": "4-blade fan, inside its static ring",
+    "motion": "rotate cw 7.5s",
+    "x0": 1780,
+    "y0": 325,
+    "w": 110,
+    "h": 110,
+    "origin_px": [
+     55.0,
+     55.0
+    ]
+   },
+   {
+    "name": "fan-b",
+    "kind": "circle",
+    "cx": 2051.6,
+    "cy": 385.5,
+    "R": 48,
+    "desc": "4-blade fan, right edge",
+    "motion": "rotate ccw 9.8s",
+    "x0": 1999,
+    "y0": 333,
+    "w": 106,
+    "h": 106,
+    "origin_px": [
+     53.1,
+     53.0
+    ]
+   },
+   {
+    "name": "fan-small",
+    "kind": "circle",
+    "cx": 1826.0,
+    "cy": 483.0,
+    "R": 34,
+    "desc": "small rotor under fan-a",
+    "motion": "rotate cw 12.5s",
+    "x0": 1788,
+    "y0": 445,
+    "w": 77,
+    "h": 77,
+    "origin_px": [
+     38.5,
+     38.5
+    ]
+   },
+   {
+    "name": "wheel-small-r",
+    "kind": "circle",
+    "cx": 2048.5,
+    "cy": 493.5,
+    "R": 37,
+    "desc": "small spoked wheel, bottom right",
+    "motion": "rotate ccw 23s",
+    "x0": 2007,
+    "y0": 452,
+    "w": 84,
+    "h": 84,
+    "origin_px": [
+     42.0,
+     42.0
+    ]
+   },
+   {
+    "name": "rotor-arms",
+    "kind": "traced",
+    "cx": 1193.0,
+    "cy": 441.0,
+    "R": 122,
+    "desc": "3-arm rotor + hub (traced), sweeps over the housing",
+    "motion": "rotate cw 64s",
+    "bg_mode": "symfill",
+    "z": 2,
+    "x0": 1068,
+    "y0": 316,
+    "w": 251,
+    "h": 251,
+    "origin_px": [
+     125.5,
+     125.5
+    ]
+   },
+   {
+    "name": "rotor-gear",
+    "kind": "circle",
+    "cx": 1167.0,
+    "cy": 454.0,
+    "R": 63,
+    "desc": "toothed inner gear behind the rotor arms (arms painted out)",
+    "motion": "rotate ccw 29s",
+    "sym": [
+     18.95,
+     -18.95,
+     37.9,
+     -37.9,
+     56.85,
+     -56.85,
+     75.8,
+     -75.8,
+     94.7,
+     -94.7,
+     132.6,
+     -132.6,
+     170.5
+    ],
+    "bg_mode": "dark",
+    "z": 1,
+    "x0": 1100,
+    "y0": 387,
+    "w": 135,
+    "h": 135,
+    "origin_px": [
+     67.5,
+     67.5
+    ]
+   },
+   {
+    "name": "gear-low-left",
+    "kind": "circle",
+    "cx": 1033.0,
+    "cy": 605.0,
+    "R": 47,
+    "desc": "6-spoke toothed gear under the track, lower left",
+    "motion": "rotate cw 21s",
+    "inpaint_poly": [
+     [
+      [
+       978,
+       528
+      ],
+      [
+       1098,
+       528
+      ],
+      [
+       1098,
+       607
+      ],
+      [
+       1075,
+       599
+      ],
+      [
+       1050,
+       588
+      ],
+      [
+       1030,
+       580
+      ],
+      [
+       1000,
+       572
+      ],
+      [
+       978,
+       570
+      ]
+     ]
+    ],
+    "sym": [
+     60,
+     -60,
+     120,
+     -120,
+     180
+    ],
+    "bg_mode": "dark",
+    "x0": 982,
+    "y0": 554,
+    "w": 103,
+    "h": 103,
+    "origin_px": [
+     51.5,
+     51.5
+    ]
+   },
+   {
+    "name": "orrery",
+    "kind": "traced",
+    "cx": 1458.6,
+    "cy": 222.5,
+    "R": 120,
+    "desc": "orrery: hub, arms and 7 brass spheres (traced mask)",
+    "motion": "rotate cw 150s",
+    "inpaint_poly": [
+     [
+      [
+       1449,
+       240
+      ],
+      [
+       1469,
+       240
+      ],
+      [
+       1469,
+       256
+      ],
+      [
+       1449,
+       256
+      ]
+     ]
+    ],
+    "bg_mode": "symfill",
+    "sym": [
+     40,
+     -40,
+     80,
+     -80
+    ],
+    "x0": 1341,
+    "y0": 105,
+    "w": 236,
+    "h": 236,
+    "origin_px": [
+     118.1,
+     118.0
+    ]
+   },
+   {
+    "name": "indexer",
+    "kind": "traced",
+    "cx": 1742.0,
+    "cy": 256.6,
+    "R": 96,
+    "desc": "4-ball indexer cross, right of the orrery (traced mask)",
+    "motion": "stepped 90 deg cw",
+    "bg_mode": "dark",
+    "x0": 1643,
+    "y0": 157,
+    "w": 199,
+    "h": 200,
+    "origin_px": [
+     99.5,
+     100.1
+    ]
+   },
+   {
+    "name": "needle-a",
+    "kind": "traced",
+    "cx": 1703.4,
+    "cy": 410.0,
+    "R": 50,
+    "desc": "gauge needle + pivot cap",
+    "motion": "wobble",
+    "bg_mode": "inpaint",
+    "x0": 1654,
+    "y0": 360,
+    "w": 100,
+    "h": 101,
+    "origin_px": [
+     49.9,
+     50.5
+    ]
+   },
+   {
+    "name": "needle-b",
+    "kind": "traced",
+    "cx": 1942.6,
+    "cy": 416.0,
+    "R": 50,
+    "desc": "gauge needle + pivot cap",
+    "motion": "wobble",
+    "bg_mode": "inpaint",
+    "x0": 1895,
+    "y0": 368,
+    "w": 96,
+    "h": 97,
+    "origin_px": [
+     48.1,
+     48.5
+    ]
+   }
+  ],
+  "fronts": [
+   {
+    "name": "front-lever",
+    "desc": "static lever + pivot in front of gear-top-b",
+    "poly": [
+     [
+      1196,
+      146
+     ],
+     [
+      1209,
+      146
+     ],
+     [
+      1203,
+      240
+     ],
+     [
+      1201,
+      262
+     ],
+     [
+      1199,
+      334
+     ],
+     [
+      1188,
+      334
+     ],
+     [
+      1190,
+      262
+     ],
+     [
+      1190,
+      240
+     ]
+    ],
+    "disk": [
+     1196.5,
+     246,
+     12
+    ],
+    "x0": 1182,
+    "y0": 144,
+    "w": 30,
+    "h": 193
+   },
+   {
+    "name": "front-track-ll",
+    "desc": "track ribbon in front of gear-low-left",
+    "poly": [
+     [
+      978,
+      528
+     ],
+     [
+      1098,
+      528
+     ],
+     [
+      1098,
+      607
+     ],
+     [
+      1075,
+      599
+     ],
+     [
+      1050,
+      588
+     ],
+     [
+      1030,
+      580
+     ],
+     [
+      1000,
+      572
+     ],
+     [
+      978,
+      570
+     ]
+    ],
+    "disk": null,
+    "clip_circle": [
+     1033.0,
+     605.0,
+     49
+    ],
+    "x0": 994,
+    "y0": 554,
+    "w": 91,
+    "h": 51
+   },
+   {
+    "name": "front-stem",
+    "desc": "static orrery stem in front of the orrery hub",
+    "poly": [
+     [
+      1449,
+      238
+     ],
+     [
+      1469,
+      238
+     ],
+     [
+      1470,
+      290
+     ],
+     [
+      1448,
+      290
+     ]
+    ],
+    "disk": null,
+    "x0": 1446,
+    "y0": 236,
+    "w": 27,
+    "h": 57
+   },
+   {
+    "name": "cap-gear-bank-wheel",
+    "desc": "static domed hub cap over gear-bank-wheel (highlight stays put while the part turns)",
+    "poly": null,
+    "disk": [
+     942.5,
+     250.5,
+     9
+    ],
+    "x0": 931,
+    "y0": 239,
+    "w": 24,
+    "h": 24
+   },
+   {
+    "name": "cap-gear-top-a",
+    "desc": "static domed hub cap over gear-top-a (highlight stays put while the part turns)",
+    "poly": null,
+    "disk": [
+     1086.0,
+     231.5,
+     10
+    ],
+    "x0": 1074,
+    "y0": 219,
+    "w": 25,
+    "h": 26
+   },
+   {
+    "name": "cap-gear-small-mid",
+    "desc": "static domed hub cap over gear-small-mid (highlight stays put while the part turns)",
+    "poly": null,
+    "disk": [
+     1042.5,
+     334.3,
+     6
+    ],
+    "x0": 1034,
+    "y0": 326,
+    "w": 18,
+    "h": 17
+   },
+   {
+    "name": "cap-gear-left-mid",
+    "desc": "static domed hub cap over gear-left-mid (highlight stays put while the part turns)",
+    "poly": null,
+    "disk": [
+     945.4,
+     400.0,
+     8
+    ],
+    "x0": 935,
+    "y0": 390,
+    "w": 21,
+    "h": 21
+   },
+   {
+    "name": "cap-wheel-tr",
+    "desc": "static domed hub cap over wheel-tr (highlight stays put while the part turns)",
+    "poly": null,
+    "disk": [
+     1964.5,
+     263.0,
+     10
+    ],
+    "x0": 1952,
+    "y0": 251,
+    "w": 26,
+    "h": 25
+   },
+   {
+    "name": "cap-fan-a",
+    "desc": "static domed hub cap over fan-a (highlight stays put while the part turns)",
+    "poly": null,
+    "disk": [
+     1834.5,
+     379.5,
+     8
+    ],
+    "x0": 1824,
+    "y0": 369,
+    "w": 22,
+    "h": 22
+   },
+   {
+    "name": "cap-fan-b",
+    "desc": "static domed hub cap over fan-b (highlight stays put while the part turns)",
+    "poly": null,
+    "disk": [
+     2051.6,
+     385.5,
+     8
+    ],
+    "x0": 2042,
+    "y0": 375,
+    "w": 21,
+    "h": 22
+   },
+   {
+    "name": "cap-fan-small",
+    "desc": "static domed hub cap over fan-small (highlight stays put while the part turns)",
+    "poly": null,
+    "disk": [
+     1826.0,
+     483.0,
+     7
+    ],
+    "x0": 1817,
+    "y0": 474,
+    "w": 19,
+    "h": 19
+   },
+   {
+    "name": "cap-wheel-small-r",
+    "desc": "static domed hub cap over wheel-small-r (highlight stays put while the part turns)",
+    "poly": null,
+    "disk": [
+     2048.5,
+     493.5,
+     6
+    ],
+    "x0": 2040,
+    "y0": 485,
+    "w": 18,
+    "h": 18
+   },
+   {
+    "name": "cap-rotor-arms",
+    "desc": "static domed hub cap over rotor-arms (highlight stays put while the part turns)",
+    "poly": null,
+    "disk": [
+     1193.0,
+     441.0,
+     15
+    ],
+    "x0": 1176,
+    "y0": 424,
+    "w": 35,
+    "h": 35
+   },
+   {
+    "name": "cap-indexer",
+    "desc": "static domed hub cap over indexer (highlight stays put while the part turns)",
+    "poly": null,
+    "disk": [
+     1742.0,
+     256.6,
+     11
+    ],
+    "x0": 1729,
+    "y0": 244,
+    "w": 27,
+    "h": 27
+   },
+   {
+    "name": "cap-needle-a",
+    "desc": "static domed hub cap over needle-a (highlight stays put while the part turns)",
+    "poly": null,
+    "disk": [
+     1703.4,
+     410.0,
+     8
+    ],
+    "x0": 1693,
+    "y0": 400,
+    "w": 21,
+    "h": 21
+   },
+   {
+    "name": "cap-needle-b",
+    "desc": "static domed hub cap over needle-b (highlight stays put while the part turns)",
+    "poly": null,
+    "disk": [
+     1942.6,
+     416.0,
+     8
+    ],
+    "x0": 1933,
+    "y0": 406,
+    "w": 21,
+    "h": 21
+   }
+  ],
+  "fronts_merged": {
+   "name": "fronts",
+   "x0": 932,
+   "y0": 145,
+   "w": 1130,
+   "h": 459
+  },
+  "marble": {
+   "name": "marble",
+   "w": 35,
+   "h": 35,
+   "anchor": [
+    17.5,
+    17.5
+   ],
+   "path": [
+    [
+     952,
+     553
+    ],
+    [
+     1000,
+     557
+    ],
+    [
+     1043,
+     566
+    ],
+    [
+     1090,
+     582
+    ],
+    [
+     1140,
+     597
+    ],
+    [
+     1180,
+     606
+    ],
+    [
+     1207,
+     601
+    ],
+    [
+     1236,
+     574
+    ],
+    [
+     1263,
+     561
+    ],
+    [
+     1300,
+     569
+    ],
+    [
+     1336.5,
+     581.5
+    ],
+    [
+     1393.5,
+     596.5
+    ],
+    [
+     1451.5,
+     597.5
+    ],
+    [
+     1505.5,
+     586.5
+    ],
+    [
+     1550,
+     569
+    ],
+    [
+     1600,
+     554
+    ],
+    [
+     1650,
+     546
+    ],
+    [
+     1700,
+     558
+    ],
+    [
+     1745,
+     572
+    ],
+    [
+     1800,
+     560
+    ],
+    [
+     1850,
+     548
+    ],
+    [
+     1900,
+     545
+    ],
+    [
+     1952,
+     546
+    ]
+   ],
+   "removed": [
+    [
+     1043,
+     566
+    ],
+    [
+     1207,
+     601
+    ],
+    [
+     1263,
+     561
+    ],
+    [
+     1336.5,
+     581.5
+    ],
+    [
+     1393.5,
+     596.5
+    ],
+    [
+     1451.5,
+     597.5
+    ],
+    [
+     1505.5,
+     586.5
+    ]
+   ]
+  },
+  "shimmer": [
+   {
+    "name": "shimmer-0",
+    "x0": 837,
+    "y0": 77,
+    "w": 404,
+    "h": 630
+   },
+   {
+    "name": "shimmer-1",
+    "x0": 1239,
+    "y0": 21,
+    "w": 442,
+    "h": 653
+   },
+   {
+    "name": "shimmer-2",
+    "x0": 1679,
+    "y0": 71,
+    "w": 442,
+    "h": 637
+   }
+  ]
+ },
+ "plate_pixel_sizes": {
+  "gear-bank-wheel": {
+   "768": [
+    62,
+    62
+   ],
+   "1440": [
+    115,
+    115
+   ],
+   "2172": [
+    174,
+    174
+   ]
+  },
+  "gear-top-a": {
+   "768": [
+    41,
+    42
+   ],
+   "1440": [
+    78,
+    78
+   ],
+   "2172": [
+    117,
+    118
+   ]
+  },
+  "gear-top-b": {
+   "768": [
+    47,
+    46
+   ],
+   "1440": [
+    88,
+    87
+   ],
+   "2172": [
+    132,
+    131
+   ]
+  },
+  "gear-small-mid": {
+   "768": [
+    28,
+    28
+   ],
+   "1440": [
+    52,
+    52
+   ],
+   "2172": [
+    78,
+    78
+   ]
+  },
+  "gear-left-mid": {
+   "768": [
+    40,
+    39
+   ],
+   "1440": [
+    74,
+    74
+   ],
+   "2172": [
+    112,
+    111
+   ]
+  },
+  "wheel-tr": {
+   "768": [
+    56,
+    56
+   ],
+   "1440": [
+    105,
+    104
+   ],
+   "2172": [
+    158,
+    157
+   ]
+  },
+  "fan-a": {
+   "768": [
+    39,
+    39
+   ],
+   "1440": [
+    73,
+    73
+   ],
+   "2172": [
+    110,
+    110
+   ]
+  },
+  "fan-b": {
+   "768": [
+    37,
+    37
+   ],
+   "1440": [
+    70,
+    70
+   ],
+   "2172": [
+    106,
+    106
+   ]
+  },
+  "fan-small": {
+   "768": [
+    27,
+    27
+   ],
+   "1440": [
+    51,
+    51
+   ],
+   "2172": [
+    77,
+    77
+   ]
+  },
+  "wheel-small-r": {
+   "768": [
+    30,
+    30
+   ],
+   "1440": [
+    56,
+    56
+   ],
+   "2172": [
+    84,
+    84
+   ]
+  },
+  "rotor-arms": {
+   "768": [
+    89,
+    89
+   ],
+   "1440": [
+    166,
+    166
+   ],
+   "2172": [
+    251,
+    251
+   ]
+  },
+  "rotor-gear": {
+   "768": [
+    48,
+    48
+   ],
+   "1440": [
+    90,
+    90
+   ],
+   "2172": [
+    135,
+    135
+   ]
+  },
+  "gear-low-left": {
+   "768": [
+    36,
+    36
+   ],
+   "1440": [
+    68,
+    68
+   ],
+   "2172": [
+    103,
+    103
+   ]
+  },
+  "orrery": {
+   "768": [
+    83,
+    83
+   ],
+   "1440": [
+    156,
+    156
+   ],
+   "2172": [
+    236,
+    236
+   ]
+  },
+  "indexer": {
+   "768": [
+    70,
+    71
+   ],
+   "1440": [
+    132,
+    133
+   ],
+   "2172": [
+    199,
+    200
+   ]
+  },
+  "needle-a": {
+   "768": [
+    35,
+    36
+   ],
+   "1440": [
+    66,
+    67
+   ],
+   "2172": [
+    100,
+    101
+   ]
+  },
+  "needle-b": {
+   "768": [
+    34,
+    34
+   ],
+   "1440": [
+    64,
+    64
+   ],
+   "2172": [
+    96,
+    97
+   ]
+  },
+  "fronts": {
+   "768": [
+    400,
+    162
+   ],
+   "1440": [
+    749,
+    304
+   ],
+   "2172": [
+    1130,
+    459
+   ]
+  },
+  "marble": {
+   "768": [
+    12,
+    12
+   ],
+   "1440": [
+    23,
+    23
+   ],
+   "2172": [
+    35,
+    35
+   ]
+  },
+  "shimmer-0": {
+   "768": [
+    143,
+    223
+   ],
+   "1440": [
+    268,
+    418
+   ],
+   "2172": [
+    404,
+    630
+   ]
+  },
+  "shimmer-1": {
+   "768": [
+    156,
+    231
+   ],
+   "1440": [
+    293,
+    433
+   ],
+   "2172": [
+    442,
+    653
+   ]
+  },
+  "shimmer-2": {
+   "768": [
+    156,
+    225
+   ],
+   "1440": [
+    293,
+    422
+   ],
+   "2172": [
+    442,
+    637
+   ]
+  }
+ },
+ "mobile": {
+  "rect": [
+   812,
+   32,
+   1360,
+   680
+  ],
+  "widths": [
+   384,
+   768,
+   1200
+  ]
+ },
+ "desktop_widths": [
+  768,
+  1440,
+  2172
+ ],
+ "bytes": {
+  "desktop/apparatus-768.avif": 10923,
+  "desktop/apparatus-768.webp": 18084,
+  "desktop/poster-768.avif": 12100,
+  "desktop/poster-768.webp": 21404,
+  "desktop/gear-bank-wheel-768.avif": 1213,
+  "desktop/gear-bank-wheel-768.webp": 1208,
+  "desktop/gear-top-a-768.avif": 918,
+  "desktop/gear-top-a-768.webp": 688,
+  "desktop/gear-top-b-768.avif": 1037,
+  "desktop/gear-top-b-768.webp": 826,
+  "desktop/gear-small-mid-768.avif": 790,
+  "desktop/gear-small-mid-768.webp": 478,
+  "desktop/gear-left-mid-768.avif": 825,
+  "desktop/gear-left-mid-768.webp": 550,
+  "desktop/wheel-tr-768.avif": 1130,
+  "desktop/wheel-tr-768.webp": 1158,
+  "desktop/fan-a-768.avif": 846,
+  "desktop/fan-a-768.webp": 580,
+  "desktop/fan-b-768.avif": 828,
+  "desktop/fan-b-768.webp": 550,
+  "desktop/fan-small-768.avif": 704,
+  "desktop/fan-small-768.webp": 362,
+  "desktop/wheel-small-r-768.avif": 770,
+  "desktop/wheel-small-r-768.webp": 430,
+  "desktop/rotor-arms-768.avif": 1160,
+  "desktop/rotor-arms-768.webp": 1082,
+  "desktop/rotor-gear-768.avif": 953,
+  "desktop/rotor-gear-768.webp": 688,
+  "desktop/gear-low-left-768.avif": 816,
+  "desktop/gear-low-left-768.webp": 450,
+  "desktop/orrery-768.avif": 1623,
+  "desktop/orrery-768.webp": 1770,
+  "desktop/indexer-768.avif": 1322,
+  "desktop/indexer-768.webp": 1420,
+  "desktop/needle-a-768.avif": 732,
+  "desktop/needle-a-768.webp": 364,
+  "desktop/needle-b-768.avif": 723,
+  "desktop/needle-b-768.webp": 376,
+  "desktop/fronts-768.avif": 2537,
+  "desktop/fronts-768.webp": 2640,
+  "desktop/marble-768.avif": 603,
+  "desktop/marble-768.webp": 220,
+  "desktop/shimmer-0-768.avif": 1326,
+  "desktop/shimmer-0-768.webp": 2384,
+  "desktop/shimmer-1-768.avif": 2788,
+  "desktop/shimmer-1-768.webp": 5568,
+  "desktop/shimmer-2-768.avif": 2436,
+  "desktop/shimmer-2-768.webp": 5128,
+  "desktop/apparatus-1440.avif": 29593,
+  "desktop/apparatus-1440.webp": 48200,
+  "desktop/poster-1440.avif": 33409,
+  "desktop/poster-1440.webp": 58380,
+  "desktop/gear-bank-wheel-1440.avif": 2116,
+  "desktop/gear-bank-wheel-1440.webp": 2798,
+  "desktop/gear-top-a-1440.avif": 1453,
+  "desktop/gear-top-a-1440.webp": 1472,
+  "desktop/gear-top-b-1440.avif": 1721,
+  "desktop/gear-top-b-1440.webp": 1818,
+  "desktop/gear-small-mid-1440.avif": 1016,
+  "desktop/gear-small-mid-1440.webp": 952,
+  "desktop/gear-left-mid-1440.avif": 1277,
+  "desktop/gear-left-mid-1440.webp": 1204,
+  "desktop/wheel-tr-1440.avif": 2090,
+  "desktop/wheel-tr-1440.webp": 2634,
+  "desktop/fan-a-1440.avif": 1318,
+  "desktop/fan-a-1440.webp": 1164,
+  "desktop/fan-b-1440.avif": 1211,
+  "desktop/fan-b-1440.webp": 1126,
+  "desktop/fan-small-1440.avif": 952,
+  "desktop/fan-small-1440.webp": 690,
+  "desktop/wheel-small-r-1440.avif": 1041,
+  "desktop/wheel-small-r-1440.webp": 826,
+  "desktop/rotor-arms-1440.avif": 1769,
+  "desktop/rotor-arms-1440.webp": 2154,
+  "desktop/rotor-gear-1440.avif": 1613,
+  "desktop/rotor-gear-1440.webp": 1618,
+  "desktop/gear-low-left-1440.avif": 1117,
+  "desktop/gear-low-left-1440.webp": 942,
+  "desktop/orrery-1440.avif": 3017,
+  "desktop/orrery-1440.webp": 3740,
+  "desktop/indexer-1440.avif": 2515,
+  "desktop/indexer-1440.webp": 2986,
+  "desktop/needle-a-1440.avif": 881,
+  "desktop/needle-a-1440.webp": 566,
+  "desktop/needle-b-1440.avif": 896,
+  "desktop/needle-b-1440.webp": 554,
+  "desktop/fronts-1440.avif": 4145,
+  "desktop/fronts-1440.webp": 5732,
+  "desktop/marble-1440.avif": 682,
+  "desktop/marble-1440.webp": 400,
+  "desktop/shimmer-0-1440.avif": 2430,
+  "desktop/shimmer-0-1440.webp": 5650,
+  "desktop/shimmer-1-1440.avif": 5546,
+  "desktop/shimmer-1-1440.webp": 14994,
+  "desktop/shimmer-2-1440.avif": 4668,
+  "desktop/shimmer-2-1440.webp": 14094,
+  "desktop/apparatus-2172.avif": 58909,
+  "desktop/apparatus-2172.webp": 92054,
+  "desktop/poster-2172.avif": 66244,
+  "desktop/poster-2172.webp": 108098,
+  "desktop/gear-bank-wheel-2172.avif": 3495,
+  "desktop/gear-bank-wheel-2172.webp": 4490,
+  "desktop/gear-top-a-2172.avif": 1988,
+  "desktop/gear-top-a-2172.webp": 2314,
+  "desktop/gear-top-b-2172.avif": 2413,
+  "desktop/gear-top-b-2172.webp": 2842,
+  "desktop/gear-small-mid-2172.avif": 1416,
+  "desktop/gear-small-mid-2172.webp": 1370,
+  "desktop/gear-left-mid-2172.avif": 1784,
+  "desktop/gear-left-mid-2172.webp": 1834,
+  "desktop/wheel-tr-2172.avif": 3217,
+  "desktop/wheel-tr-2172.webp": 4346,
+  "desktop/fan-a-2172.avif": 1878,
+  "desktop/fan-a-2172.webp": 1834,
+  "desktop/fan-b-2172.avif": 1778,
+  "desktop/fan-b-2172.webp": 1796,
+  "desktop/fan-small-2172.avif": 1244,
+  "desktop/fan-small-2172.webp": 1026,
+  "desktop/wheel-small-r-2172.avif": 1445,
+  "desktop/wheel-small-r-2172.webp": 1302,
+  "desktop/rotor-arms-2172.avif": 2645,
+  "desktop/rotor-arms-2172.webp": 3206,
+  "desktop/rotor-gear-2172.avif": 2337,
+  "desktop/rotor-gear-2172.webp": 2634,
+  "desktop/gear-low-left-2172.avif": 1637,
+  "desktop/gear-low-left-2172.webp": 1520,
+  "desktop/orrery-2172.avif": 4333,
+  "desktop/orrery-2172.webp": 5206,
+  "desktop/indexer-2172.avif": 3777,
+  "desktop/indexer-2172.webp": 4602,
+  "desktop/needle-a-2172.avif": 1003,
+  "desktop/needle-a-2172.webp": 698,
+  "desktop/needle-b-2172.avif": 1021,
+  "desktop/needle-b-2172.webp": 690,
+  "desktop/fronts-2172.avif": 5945,
+  "desktop/fronts-2172.webp": 8216,
+  "desktop/marble-2172.avif": 795,
+  "desktop/marble-2172.webp": 442,
+  "desktop/shimmer-0-2172.avif": 3726,
+  "desktop/shimmer-0-2172.webp": 9206,
+  "desktop/shimmer-1-2172.avif": 9158,
+  "desktop/shimmer-1-2172.webp": 26620,
+  "desktop/shimmer-2-2172.avif": 7332,
+  "desktop/shimmer-2-2172.webp": 24858,
+  "mobile/apparatus-384.avif": 6834,
+  "mobile/apparatus-384.webp": 11726,
+  "mobile/poster-384.avif": 7688,
+  "mobile/poster-384.webp": 14048,
+  "mobile/apparatus-768.avif": 22384,
+  "mobile/apparatus-768.webp": 36342,
+  "mobile/poster-768.avif": 25389,
+  "mobile/poster-768.webp": 43976,
+  "mobile/apparatus-1200.avif": 41873,
+  "mobile/apparatus-1200.webp": 65950,
+  "mobile/poster-1200.avif": 47543,
+  "mobile/poster-1200.webp": 79050
+ }
+}
