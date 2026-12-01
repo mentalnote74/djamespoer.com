@@ -81,9 +81,11 @@ The player that ships that sheet assumes a **4 column** grid (`pose % 4`, CSS `v
 
 ## Exact next steps
 
-1. Capture a contact sheet, filmstrip, and webm at greeting size from the dev server. Confirm the 8×4 sheet steps (not the old `% 4` cells) and that shag, plaid, paisley, and argyle each read at a glance.
-2. Put the honest checklist in the PR report. Do not call a weak item done.
-3. If James rejects again, redraw frames inside `tools/rigby-art/build-cookie-blues.mjs`, rerun it, and keep the 8×4 player. Do not merge.
+Waiting on James. Do not merge.
+
+The 8×4 atlas, bold pattern cycle, contact sheet, filmstrip, and webm are done for this pass. Cookie-hunt tests were 24/24. No Lighthouse run.
+
+If he rejects the craft again, redraw inside `tools/rigby-art/build-cookie-blues.mjs` and rerun it. Keep the 8×4 player. The fur is still disc limbs with curl highlights, not the ringlets in `tricks-v1.webp`. Shag currently reads as bold diagonal stripes, plaid as thick bars, paisley as large teardrop blobs. Muscles read as rounded masses and a double-biceps pose, not a cut physique. Wayfarers read as a dark angular bar. Breakdance silhouettes (windmill, headspin, six-step, spaz, flex) are distinct, and the dog grows from a small orange frame to a big blue one and back.
 
 ## Rules
 
