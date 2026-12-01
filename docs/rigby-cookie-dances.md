@@ -8,12 +8,14 @@ The greeting sprite box is 128px. The introduction pose uses `transform: scale(1
 
 ## Atlas
 
-Built by `node scripts/rigby/build-cookie-blues.mjs`. Original pixel drawing in that script. Lossless WebP, transparent.
+Built by `node tools/rigby-art/build-cookie-blues.mjs` (also `node scripts/rigby/build-cookie-blues.mjs`). Original pixel drawing in that script. Lossless WebP, transparent.
 
-- `public/assets/rigby/cookie-blues-v1.webp` — 1536×1536, sixteen 384px cells, 10,288 bytes, SHA-256 `e1e7445d137f2e16a14ca9975bdc0838fd0f60e845ad9ec6d4875d9d4015bdd1`.
-- `public/assets/rigby/cookie-blues-mask-v1.webp` — fur matte, 2,290 bytes, SHA-256 `17530ab83a2caad52b89f4ee798a9eed67c0b774f3a33e2e9c4970526c8b45cc`. Sunglasses, muzzle, eyes, and cookie stay unpatterned. Together 12,578 bytes.
+- `public/assets/rigby/cookie-blues-v1.webp` — 3072×1536, thirty-two 384px cells, 28,942 bytes, SHA-256 `0c6e648188d13cbb47128bb2c2ef55aac1ad34fba311402c82af30e2c14318f4`.
+- `public/assets/rigby/cookie-blues-mask-v1.webp` — fur matte, 1,694 bytes, SHA-256 `786f4067e52b444c87e91d0c415f574889e817aa62d3129cb52f70d3a91bae14`. Sunglasses, muzzle, eyes, tongue, and cookie stay unpatterned. Together 30,636 bytes.
 
-Cells, reading order: eat, bite, swell, sunglasses snapping on, blue muscle (the reduced-motion still), toprock left, footwork, turtle, freeze, flex, crumb frenzy, crumb frenzy opposite, cool pose, toprock right, deflate, orange.
+Cells, reading order: eat, bite, swell, swell again, shades snapping on, upright hulk, double-biceps flex (the reduced-motion still), flex lean, toprock left, toprock right, toprock arms out, drop, three six-step phases, two windmills, backspin, headspin, baby freeze, airchair, freeze, three crumb-spaz frames, cool crossed arms, cool point, power pose, two deflate frames, orange, pant.
+
+The routine steps through that story in 6400ms. Flavor holds windmill, headspin, airchair, or the first spaz longer. Shag, tartan, paisley, and argyle each take a solid slice of the blue section at high opacity, with a sheen and sparkles.
 
 The previous `dance-poses-v1.webp` circus atlas is retired.
 
@@ -23,7 +25,7 @@ The previous `dance-poses-v1.webp` circus atlas is retired.
 
 The guide plays only in whitespace that fits the whole 179.2px stage (`companionSpace`). If nothing is clear, the picture is skipped and the existing `role="status"` collection announcement still fires. There is no center-of-page fallback over content.
 
-The routine is 6400ms. Flavor changes the pattern ink and which breakdance pose is held (turtle, freeze, flex, or frenzy). Poses step with `steps(1, end)` on `transform` only. Nothing rotates the bitmap with interpolation. Pattern layers (shag, plaid, paisley, polka, argyle) and the sheen use opacity and transform, masked to the fur. `nom nom nom...` and `COOKIE!!!` sit outside the `scaleX` facing flip.
+The routine is 6400ms. Flavor changes the pattern ink and which breakdance pose is held (windmill, headspin, airchair, or spaz). Poses step with `steps(1, end)` on `transform` only. Nothing rotates the bitmap with interpolation. Pattern layers (shag, plaid, paisley, argyle) and the sheen use opacity and transform, masked to the fur. `nom nom nom...` and `COOKIE!!!` sit outside the `scaleX` facing flip.
 
 Scroll, route change, Escape (unless typing in a field), a failed atlas, or the manual trick/feed controls end it. A `main` resize or window resize does not. Pause suspends the clock. Reduced motion shows the blue muscle still for 1600ms, then returns to ordinary Rigby. Forced colors hide the bitmap and show a Canvas/CanvasText fallback.
 

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import {
   CHEER_POSES,
+  ATLAS_COLS,
   DANCE_DISPLAY,
   DANCE_DURATION,
   DanceRequest,
@@ -29,9 +30,13 @@ import {
     'aria-hidden': 'true',
     '[class.still]': 'still()',
     '[style.--cookie-ink]': 'ink()',
+    '[style.--cols]': 'cols',
+    '[style.--rows]': 'rows',
   },
 })
 export class RigbyDance {
+  readonly cols = 8;
+  readonly rows = 4;
   readonly crumbs = [0, 1, 2, 3, 4, 5];
   readonly request = input.required<DanceRequest>();
   readonly still = input(false);
@@ -80,7 +85,7 @@ export class RigbyDance {
         const duration = still ? REDUCED_HOLD : DANCE_DURATION;
         const options: KeyframeAnimationOptions = { duration, fill: 'both' };
         const frames = beats.map((beat) => ({
-          transform: `translate(${-(beat.pose % 4) * step}px, ${-Math.floor(beat.pose / 4) * step}px)`,
+          transform: `translate(${-(beat.pose % ATLAS_COLS) * step}px, ${-Math.floor(beat.pose / ATLAS_COLS) * step}px)`,
           easing: 'steps(1, end)',
           offset: beat.at,
         }));
@@ -97,16 +102,25 @@ export class RigbyDance {
           const cheer = root.querySelector<HTMLElement>('.cheer');
           if (nom) this.animations.push(nom.animate(show(NOM_POSES), options));
           if (cheer) this.animations.push(cheer.animate(show(CHEER_POSES), options));
+          const slots = [
+            [0.22, 0.4],
+            [0.4, 0.58],
+            [0.58, 0.76],
+            [0.76, 0.92],
+          ];
           const patterns = [...root.querySelectorAll<HTMLElement>('.pattern')];
           patterns.forEach((pattern, index) => {
-            const on = 0.34 + index * 0.1;
+            const slot = slots[index];
+            if (!slot) return;
+            const [start, end] = slot;
             this.animations.push(
               pattern.animate(
                 [
                   { opacity: 0, offset: 0 },
-                  { opacity: 0, offset: Math.max(0, on - 0.04), easing: 'steps(1, end)' },
-                  { opacity: index === 0 ? 0.35 : 0.55, offset: on },
-                  { opacity: 0, offset: Math.min(0.92, on + 0.12) },
+                  { opacity: 0, offset: start - 0.02, easing: 'steps(1, end)' },
+                  { opacity: 0.92, offset: start },
+                  { opacity: 0.92, offset: end - 0.02 },
+                  { opacity: 0, offset: end },
                   { opacity: 0, offset: 1 },
                 ],
                 options,
@@ -118,10 +132,26 @@ export class RigbyDance {
             this.animations.push(
               sheen.animate(
                 [
-                  { opacity: 0, transform: 'translateX(-20%)', offset: 0 },
-                  { opacity: 0, transform: 'translateX(-20%)', offset: 0.3 },
-                  { opacity: 0.9, transform: `translateX(${step}px)`, offset: 0.72 },
-                  { opacity: 0, transform: `translateX(${step * 1.4}px)`, offset: 0.92 },
+                  { opacity: 0, transform: 'translateX(0px)', offset: 0 },
+                  { opacity: 0, transform: 'translateX(0px)', offset: 0.18 },
+                  { opacity: 1, transform: `translateX(${step * 0.45}px)`, offset: 0.42 },
+                  { opacity: 1, transform: `translateX(${step}px)`, offset: 0.68 },
+                  { opacity: 0, transform: `translateX(${step * 1.15}px)`, offset: 0.9 },
+                  { opacity: 0, offset: 1 },
+                ],
+                options,
+              ),
+            );
+          }
+          for (const [index, spark] of [...root.querySelectorAll<HTMLElement>('.spark')].entries()) {
+            const at = 0.28 + index * 0.14;
+            this.animations.push(
+              spark.animate(
+                [
+                  { opacity: 0, transform: 'scale(0.4)', offset: 0 },
+                  { opacity: 0, transform: 'scale(0.4)', offset: at, easing: 'steps(1, end)' },
+                  { opacity: 1, transform: 'scale(1)', offset: at + 0.03 },
+                  { opacity: 0, transform: 'scale(1.2)', offset: at + 0.08 },
                   { opacity: 0, offset: 1 },
                 ],
                 options,

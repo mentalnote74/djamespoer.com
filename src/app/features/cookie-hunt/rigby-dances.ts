@@ -6,10 +6,13 @@ export const GREETING_SPRITE = 128;
 export const GREETING_INTRO_SCALE = 1.4;
 export const DANCE_DISPLAY = GREETING_SPRITE * GREETING_INTRO_SCALE;
 export const DANCE_CELL = 384;
+export const ATLAS_COLS = 8;
+export const ATLAS_ROWS = 4;
 export const DANCE_DURATION = 6400;
 export const REDUCED_HOLD = 1600;
-export const STILL_POSE = 4;
-export const FRAME_COUNT = 16;
+/** Double-biceps flex: buff blue Rigby in shades. */
+export const STILL_POSE = 6;
+export const FRAME_COUNT = ATLAS_COLS * ATLAS_ROWS;
 
 export interface DanceReward {
   readonly id: string;
@@ -42,7 +45,7 @@ export const FLAVOR_INKS = [
   '#f0c060',
 ] as const;
 
-const SIGNATURES = [7, 8, 9, 10] as const;
+const SIGNATURES = [15, 18, 20, 22] as const;
 
 export function signaturePose(flavor: number): number {
   return SIGNATURES[Math.abs(flavor) % SIGNATURES.length];
@@ -50,24 +53,11 @@ export function signaturePose(flavor: number): number {
 
 export function danceBeats(flavor: number): readonly DanceBeat[] {
   const signature = signaturePose(flavor);
-  const steps = [
-    { pose: 0, hold: 2 },
-    { pose: 1, hold: 2 },
-    { pose: 2, hold: 2 },
-    { pose: 3, hold: 2 },
-    { pose: 4, hold: 3 },
-    { pose: 5, hold: 2 },
-    { pose: 13, hold: 2 },
-    { pose: 6, hold: 2 },
-    { pose: 7, hold: signature === 7 ? 4 : 2 },
-    { pose: 8, hold: signature === 8 ? 4 : 2 },
-    { pose: 9, hold: signature === 9 ? 4 : 2 },
-    { pose: 10, hold: signature === 10 ? 4 : 2 },
-    { pose: 11, hold: 2 },
-    { pose: 12, hold: 3 },
-    { pose: 14, hold: 2 },
-    { pose: 15, hold: 2 },
-  ];
+  const order = [0, 1, 2, 3, 4, 5, 6, 8, 9, 11, 12, 13, 15, 17, 18, 19, 20, 21, 22, 23, 25, 27, 28, 30, 31];
+  const steps = order.map((pose) => ({
+    pose,
+    hold: pose === signature ? 4 : pose === STILL_POSE || pose === 25 ? 3 : 2,
+  }));
   const total = steps.reduce((sum, step) => sum + step.hold, 0);
   let cursor = 0;
   return steps.map((step) => {
@@ -81,7 +71,7 @@ export function danceEnvelope(): number {
   return DANCE_DISPLAY;
 }
 
-export const NOM_POSES = new Set([0, 1, 10, 11]);
-export const CHEER_POSES = new Set([9, 12]);
+export const NOM_POSES = new Set([0, 1, 22, 23, 24]);
+export const CHEER_POSES = new Set([6, 25, 27]);
 
 export const BLUES_FLAVORS = COOKIE_FLAVORS;

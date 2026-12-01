@@ -114,6 +114,17 @@ function disc(frame, cx, cy, rx, ry, pose, fur = true) {
     }
   }
 }
+function creamDisc(frame, cx, cy, rx, ry) {
+  for (let y = Math.floor(cy - ry - 1); y <= cy + ry + 1; y++) {
+    for (let x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) {
+      const nx = (x + 0.5 - cx) / rx;
+      const ny = (y + 0.5 - cy) / ry;
+      if (nx * nx + ny * ny > 1) continue;
+      const tone = ny > 0.25 ? CREAM[2] : ny > -0.2 ? CREAM[1] : CREAM[0];
+      put(frame, x, y, tone, false);
+    }
+  }
+}
 function capsule(frame, x0, y0, x1, y1, r, pose) {
   const len = Math.hypot(x1 - x0, y1 - y0);
   const steps = Math.max(1, Math.ceil(len));
@@ -128,8 +139,8 @@ function biceps(frame, x0, y0, x1, y1, r, pose) {
   const dx = x1 - x0;
   const dy = y1 - y0;
   const len = Math.hypot(dx, dy) || 1;
-  const bulge = r * (1.15 + pose.muscle * 1.35);
-  disc(frame, mx - (dy / len) * bulge * 0.15, my + (dx / len) * bulge * 0.05, bulge, bulge * 0.82, pose);
+  const bulge = r * (1.4 + pose.muscle * 2.4);
+  disc(frame, mx - (dy / len) * bulge * 0.35, my + (dx / len) * bulge * 0.1, bulge, bulge * 0.72, pose);
 }
 function torso(frame, hip, chest, hipW, waistW, shoulderW, pose) {
   const steps = 10;
@@ -142,10 +153,10 @@ function torso(frame, hip, chest, hipW, waistW, shoulderW, pose) {
     disc(frame, x, y, Math.max(3, width), pose.sc * 3.1, pose);
   }
   if (pose.muscle > 0.4) {
-    disc(frame, chest.x - shoulderW * 0.35, chest.y + 2, 4.2 * pose.sc * pose.muscle, 3.4 * pose.sc, pose);
-    disc(frame, chest.x + shoulderW * 0.15, chest.y + 3, 3.6 * pose.sc * pose.muscle, 3 * pose.sc, pose);
+    disc(frame, chest.x - shoulderW * 0.45, chest.y + 1, 6.5 * pose.sc * pose.muscle, 4.6 * pose.sc, pose);
+    disc(frame, chest.x + shoulderW * 0.2, chest.y + 2, 5.4 * pose.sc * pose.muscle, 4 * pose.sc, pose);
   }
-  disc(frame, chest.x + 1, (chest.y + hip.y) / 2 + 2, waistW * 0.55, pose.sc * 4, { ...pose, blue: 0 }, false);
+  creamDisc(frame, chest.x + 1, (chest.y + hip.y) / 2 + 2, Math.max(3, waistW * 0.42), pose.sc * 3.2);
 }
 function limb(frame, a, b, c, r0, r1, pose, muscle) {
   capsule(frame, a.x, a.y, b.x, b.y, r0, pose);
@@ -161,7 +172,7 @@ function face(frame, head, sc, pose) {
   disc(frame, head.x, head.y, 11 * sc, 10.2 * sc, pose);
   ear(frame, head.x - 8 * sc, head.y - 2 * sc, -6 * sc, 9 * sc, sc, pose);
   ear(frame, head.x + 5 * sc, head.y - 5 * sc, 5 * sc, 11 * sc, sc, pose);
-  disc(frame, head.x + 7 * sc, head.y + 3.5 * sc, 6.4 * sc, 5 * sc, { ...pose, blue: 0 }, false);
+  creamDisc(frame, head.x + 7 * sc, head.y + 3.5 * sc, 6.6 * sc, 5.2 * sc);
   for (let k = 0; k < 6; k++) {
     put(frame, head.x + 9 * sc + (k % 3), head.y + 2 * sc + Math.floor(k / 3), CREAM[0], false);
   }
@@ -194,20 +205,30 @@ function face(frame, head, sc, pose) {
       put(frame, ex - 0.4, head.y - 1.6 * sc, WHITE, false);
     }
   }
-  if (pose.shades) {
-    const y = head.y - 1 * sc + (pose.falling ? 9 : pose.shades < 1 ? 3 : 0);
-    const slide = pose.shades < 1 ? 5 : 0;
-    for (let x = head.x - 12 * sc; x < head.x + 14 * sc; x++) put(frame, x + slide * 0.2, y - 3.2 * sc, SHADE, false);
-    disc(frame, head.x - 4 * sc + slide, y, 6.2 * sc, 3.1 * sc, pose, false);
-    if (pose.shades > 0.4) disc(frame, head.x + 7 * sc, y, 6 * sc, 3 * sc, pose, false);
-    for (let x = head.x - 9 * sc; x < head.x - 2 * sc; x++) put(frame, x + slide, y, SHADE, false);
-    for (let x = head.x + 2 * sc; x < head.x + 12 * sc; x++) if (pose.shades > 0.4) put(frame, x, y, SHADE, false);
-    put(frame, head.x - 8 * sc + slide, y - 3.6 * sc, SHINE, false);
-    put(frame, head.x - 7 * sc + slide, y - 3.6 * sc, SHINE, false);
-    put(frame, head.x + 4 * sc, y - 3.4 * sc, SHINE, false);
-    put(frame, head.x - 5 * sc + slide, y + 0.4 * sc, LENS, false);
-    if (pose.shades > 0.4) put(frame, head.x + 6 * sc, y + 0.4 * sc, LENS, false);
+  if (pose.shades) wayfarers(frame, head, sc, pose);
+}
+function wayfarers(frame, head, sc, pose) {
+  const y = head.y - 0.5 * sc + (pose.falling ? 10 : pose.shades < 1 ? 3 : 0);
+  const slide = pose.shades < 1 ? 6 : 0;
+  const top = y - 4 * sc;
+  const rows = Math.max(4, Math.round(5 * sc));
+  for (let x = head.x - 14 * sc; x < head.x + 16 * sc; x++) {
+    put(frame, x + slide * 0.15, top, SHADE, false);
+    put(frame, x + slide * 0.15, top + 1, SHADE, false);
   }
+  for (let row = 0; row < rows; row++) {
+    const inset = row * 0.45;
+    const left0 = head.x - 13 * sc + slide + inset;
+    const left1 = head.x - 1 * sc + slide - inset * 0.2;
+    const right0 = head.x + 2 * sc + inset * 0.2;
+    const right1 = head.x + 15 * sc - inset;
+    for (let x = left0; x < left1; x++) put(frame, x, top + 2 + row, row === 0 ? SHINE : SHADE, false);
+    if (pose.shades > 0.4) {
+      for (let x = right0; x < right1; x++) put(frame, x, top + 2 + row, row === 0 ? SHINE : SHADE, false);
+    }
+  }
+  put(frame, head.x - 8 * sc + slide, top + 3, LENS, false);
+  put(frame, head.x + 7 * sc, top + 3, LENS, false);
 }
 function tail(frame, hip, sc, pose) {
   const a = { x: hip.x - 8 * sc, y: hip.y - 2 * sc };
@@ -224,7 +245,7 @@ function standing(frame, pose) {
   const hip = { x: cx - 2 * sc, y: ground - 22 * sc + (pose.crouch || 0) };
   const chest = { x: cx + 4 * sc, y: hip.y - (18 + pose.muscle * 4) * sc };
   const head = { x: chest.x + 8 * sc, y: chest.y - 15 * sc };
-  const shoulderW = (8 + pose.muscle * 7) * sc;
+  const shoulderW = (9 + pose.muscle * 11) * sc;
   const waistW = (5.2 + pose.muscle) * sc;
   const hipW = (7 + pose.muscle * 3.5) * sc;
   tail(frame, hip, sc, pose);
@@ -252,6 +273,7 @@ function standing(frame, pose) {
     false,
   );
   torso(frame, hip, chest, hipW, waistW, shoulderW, pose);
+  capsule(frame, chest.x, chest.y - 2 * sc, head.x, head.y + 6 * sc, 3.4 * sc, pose);
   const armR = (3.1 + pose.muscle * 1.6) * sc;
   const foreR = (2.6 + pose.muscle * 2.4) * sc;
   const sh = { x: chest.x - 2 * sc, y: chest.y + 5 * sc };
@@ -359,8 +381,9 @@ function crumbs(frame, head, sc) {
 }
 function floorBody(frame, head, chest, hip, pose) {
   tail(frame, hip, 0.85, pose);
-  torso(frame, hip, chest, 11, 7, 12, pose);
-  face(frame, head, 0.82, pose);
+  torso(frame, hip, chest, 11, 7, 13, pose);
+  capsule(frame, chest.x, chest.y, head.x, head.y, 4.2, pose);
+  face(frame, head, 0.9, pose);
 }
 function six(frame, pose) {
   const phase = pose.phase;
@@ -530,8 +553,8 @@ function shag(frame, pose) {
           n++;
         }
       }
-      if (n !== 1 || hash(x, y) < 0.62) continue;
-      const len = 3 + Math.floor(hash(x + 9, y) * 3);
+      if (n !== 1 || hash(x, y) < 0.42) continue;
+      const len = 4 + Math.floor(hash(x + 9, y) * 3);
       for (let k = 1; k <= len; k++) {
         put(frame, x + Math.sign(nx) * k, y + Math.sign(ny) * k, k < 2 ? BLUE[1] : BLUE[0], true);
       }
@@ -552,7 +575,19 @@ function draw(pose) {
   else if (pose.kind === 'spaz') spaz(frame, full);
   outline(frame);
   shag(frame, full);
+  curls(frame, full);
   return frame;
+}
+function curls(frame, pose) {
+  if (pose.blue < 0.75) return;
+  for (let y = 2; y < S - 2; y += 3) {
+    for (let x = 2; x < S - 2; x += 3) {
+      if (!frame.fur[y * S + x] || hash(x, y) < 0.45) continue;
+      put(frame, x, y, BLUE[0], true);
+      put(frame, x + 1, y, BLUE[0], true);
+      put(frame, x + 1, y + 1, BLUE[1], true);
+    }
+  }
 }
 
 if (poses.length !== COLS * ROWS) throw new Error(`expected ${COLS * ROWS} poses, got ${poses.length}`);

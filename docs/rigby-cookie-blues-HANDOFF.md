@@ -75,19 +75,15 @@ The player that ships that sheet assumes a **4 column** grid (`pose % 4`, CSS `v
 
 ## Current status
 
-- **Pushed:** PR #54 infrastructure, the rejected 4×4 ellipse atlas, this handoff, and the 32-pose generator at `tools/rigby-art/build-cookie-blues.mjs` (`scripts/rigby/build-cookie-blues.mjs` imports it). James has not accepted any art. Not merged.
-- The generator's first skeletal render (stick limbs, flat discs, about 23KB + 2KB mask) is **not** the deliverable and is not what the player shows. The pushed webps are still the rejected 4×4 ellipse sheet. The 8×4 grid is **not wired** (`pose % 4`, CSS `* 4`, img 1536×1536). Patterns are still the faint 1–2px CSS.
-- Do not ship that skeletal render without the critique pass below. Fur must pick up Rigby's curls, cream muzzle/chest, and bigger muscle masses. Patterns must be rewired to large bold cycles.
+- **Pushed after the art-redo commits:** 32-frame atlas (3072×1536, 28,942 + 1,694 bytes), player wired to 8×4, bold shag/plaid/paisley/argyle cycle, sheen and sparkles. Reduced-motion still is frame 6 (double-biceps flex in shades). Generator: `tools/rigby-art/build-cookie-blues.mjs`.
+- James has **not** accepted the art. Not merged.
+- Honest gaps still true after the muscle/cream/wayfarer pass: fur is curled highlights on disc limbs, not the painted ringlets in `tricks-v1.webp`. The V-taper reads as a big shoulder and narrower waist, not a bodybuilder cut. Wayfarers read as a dark angular bar. Breakdance silhouettes (windmill, headspin, six-step, spaz, flex) are distinct. If James still hates the craft, the next agent redraws inside the same generator and reruns it. Do not go back to the ellipse blob.
 
 ## Exact next steps
 
-1. Critique the skeletal 32-pose generator against the checklist. Thicken muscles, paint cream muzzle/chest, add curly fur. Commit that batch.
-2. Render a contact sheet. Redraw any silhouette that still reads as the same blob. Commit.
-3. Rebuild the lossless atlas. Confirm total lazy bytes are under about 150KB. Commit the webps.
-4. Wire 8×4 into the player and the bold pattern cycle. Point `STILL_POSE` at the flex frame (index 6) once that frame actually looks like a buff shaded hulk.
-5. Update unit tests. Run the cookie-hunt specs. Do not run Lighthouse.
-6. Capture a contact sheet, a filmstrip, and a webm of the full routine at the greeting size. Self-critique in the report: any checklist item that is still weak must be named, not waved through.
-7. Push. Leave the PR open.
+1. Capture a contact sheet, filmstrip, and webm at greeting size from the dev server. Confirm the 8×4 sheet steps (not the old `% 4` cells) and that shag, plaid, paisley, and argyle each read at a glance.
+2. Put the honest checklist in the PR report. Do not call a weak item done.
+3. If James rejects again, redraw frames inside `tools/rigby-art/build-cookie-blues.mjs`, rerun it, and keep the 8×4 player. Do not merge.
 
 ## Rules
 
