@@ -8,12 +8,12 @@ The greeting sprite box is 128px. The introduction pose uses `transform: scale(1
 
 ## Atlas
 
-Built by `node scripts/rigby/build-cookie-blues.mjs` (SCRUM-227). Every pose comes from Rigby's own painted 64px sprite (`tricks-v1.webp`). The script recolors it blue, widens it into a V-taper, adds textured muscle arms, shades, googly eyes and the cookie, and rotates the torso and legs at source size for the breakdance moves. Nearest-neighbor upscaling keeps it pixel art. Lossless WebP, transparent.
+Built by `node tools/rigby-art/build-cookie-blues.mjs` (also `node scripts/rigby/build-cookie-blues.mjs`). Original pixel drawing in that script. Lossless WebP, transparent.
 
-- `public/assets/rigby/cookie-blues-v1.webp` — 3072×1536, thirty-two 384px cells, 104,672 bytes, SHA-256 `0d2bd0c4236f8b84e37b561df44b07889144e3004892fe57e0ffe2ed0c10fb23`.
-- `public/assets/rigby/cookie-blues-mask-v1.webp` — fur matte, 12,392 bytes, SHA-256 `c3d8a585f869ad33f2c47787dfaa136b432ef0b510bdd559a630fb24a894cef4`. Sunglasses, muzzle, eyes, tongue, and cookie stay unpatterned. Together 117,064 bytes.
+- `public/assets/rigby/cookie-blues-v1.webp` — 3072×1536, thirty-two 384px cells, 28,942 bytes, SHA-256 `0c6e648188d13cbb47128bb2c2ef55aac1ad34fba311402c82af30e2c14318f4`.
+- `public/assets/rigby/cookie-blues-mask-v1.webp` — fur matte, 1,694 bytes, SHA-256 `786f4067e52b444c87e91d0c415f574889e817aa62d3129cb52f70d3a91bae14`. Sunglasses, muzzle, eyes, tongue, and cookie stay unpatterned. Together 30,636 bytes.
 
-Cells, reading order: eat, bite, swell, swell again, shades snapping on, upright hulk, double-biceps flex (the reduced-motion still), flex lean, toprock left, toprock right, toprock arms out, drop, three six-step phases, two windmills, backspin, headspin, baby freeze, airchair, freeze, three crumb-spaz frames, cool crossed arms, cool point, power pose, deflate, shades on the ground, orange, pant.
+Cells, reading order: eat, bite, swell, swell again, shades snapping on, upright hulk, double-biceps flex (the reduced-motion still), flex lean, toprock left, toprock right, toprock arms out, drop, three six-step phases, two windmills, backspin, headspin, baby freeze, airchair, freeze, three crumb-spaz frames, cool crossed arms, cool point, power pose, two deflate frames, orange, pant.
 
 The routine steps through that story in 6400ms. Flavor holds windmill, headspin, airchair, or the first spaz longer. Shag, tartan, paisley, and argyle each take a solid slice of the blue section at high opacity, with a sheen and sparkles.
 
