@@ -1,8 +1,23 @@
 import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { RigbyPreferences } from '../cookie-preferences/rigby-preferences';
+import { CookieHuntService } from './cookie-hunt.service';
 import { RigbyGuide } from './rigby-guide';
-describe('Rigby circus sequence', () => {
+function stubMotion(): void {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+}
+describe('Rigby cookie blues guide', () => {
   const hidden = Object.getOwnPropertyDescriptor(document, 'hidden');
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
@@ -16,24 +31,71 @@ describe('Rigby circus sequence', () => {
     else Reflect.deleteProperty(document, 'hidden');
     localStorage.clear();
   });
-  it('cycles every routine, wraps and ignores stale completion after stopping', () => {
+  it('plays one reward and ignores a stale ending', () => {
     const fixture = TestBed.createComponent(RigbyGuide);
     const guide = fixture.componentInstance;
-    guide.dance.set({ token: 0, flavor: 0, blue: true, hulking: true });
-    for (let flavor = 0; flavor < 13; flavor++) {
-      const request = guide.dance()!;
-      expect(request.flavor).toBe(flavor);
-      expect(request.blue).toBe(true);
-      guide.danceFinished(request.token);
-      expect(guide.dance()?.token).toBeGreaterThan(request.token);
-      expect(guide.dance()?.hulking).toBeUndefined();
-      guide.danceFinished(request.token);
-      expect(guide.dance()?.flavor).toBe((flavor + 1) % 13);
-    }
-    const old = guide.dance()!.token;
-    guide.endDance();
-    guide.danceFinished(old);
+    const rigby = TestBed.inject(RigbyPreferences);
+    rigby.setEnabled(true, false);
+    guide.visible.set(true);
+    guide.playDance({ id: 'home', flavor: 0, token: 1 });
+    expect(guide.dance()).toMatchObject({ flavor: 0, id: 'home' });
+    const token = guide.dance()!.token;
+    guide.danceFinished(token);
     expect(guide.dance()).toBeNull();
+    guide.danceFinished(token);
+    expect(guide.dance()).toBeNull();
+  });
+  it('claims a collection that happened before the guide was listening', () => {
+    stubMotion();
+    const hunt = TestBed.inject(CookieHuntService);
+    hunt.collect('home');
+    expect(hunt.pendingDance()?.id).toBe('home');
+    const fixture = TestBed.createComponent(RigbyGuide);
+    const guide = fixture.componentInstance;
+    const rigby = TestBed.inject(RigbyPreferences);
+    rigby.setEnabled(true, false);
+    guide.visible.set(true);
+    fixture.detectChanges();
+    TestBed.flushEffects();
+    expect(guide.dance()?.id).toBe('home');
+    expect(hunt.pendingDance()).toBeNull();
+    fixture.destroy();
+  });
+  it('skips the picture when the stage would cover the page and keeps the announcement', () => {
+    const hunt = TestBed.inject(CookieHuntService);
+    hunt.collect('home');
+    const blocker = document.createElement('button');
+    blocker.checkVisibility = () => true;
+    document.body.append(blocker);
+    vi.spyOn(blocker, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, 0, window.innerWidth, window.innerHeight),
+    );
+    stubMotion();
+    const fixture = TestBed.createComponent(RigbyGuide);
+    const guide = fixture.componentInstance;
+    const rigby = TestBed.inject(RigbyPreferences);
+    rigby.setEnabled(true, false);
+    guide.visible.set(true);
+    fixture.detectChanges();
+    TestBed.flushEffects();
+    expect(guide.dance()).toBeNull();
+    expect(hunt.announcement()).toContain('collected');
+    expect(hunt.pendingDance()).toBeNull();
+    blocker.remove();
+  });
+  it('ends the dance on Escape outside a text field', () => {
+    stubMotion();
+    const fixture = TestBed.createComponent(RigbyGuide);
+    fixture.detectChanges();
+    const guide = fixture.componentInstance;
+    const rigby = TestBed.inject(RigbyPreferences);
+    rigby.setEnabled(true, false);
+    guide.visible.set(true);
+    guide.playDance({ id: 'home', flavor: 3, token: 4 });
+    expect(guide.dance()).not.toBeNull();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(guide.dance()).toBeNull();
+    fixture.destroy();
   });
   it('takes an unhurried stand, sit, three-circle, rest sequence and restarts on activity', async () => {
     vi.useFakeTimers();

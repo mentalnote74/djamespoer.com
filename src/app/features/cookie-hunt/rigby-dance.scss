@@ -1,56 +1,140 @@
 :host {
+  --dance: calc(128px * 1.4);
+  --cookie-ink: #c4783a;
   display: block;
-  inline-size: calc(128px * var(--rigby-scale, 1));
-  block-size: calc(128px * var(--rigby-scale, 1));
+  inline-size: var(--dance);
+  block-size: var(--dance);
   pointer-events: none;
 }
-.dance-stage {
-  display: block;
+.window {
   position: relative;
-  inline-size: 128px;
-  block-size: 128px;
-  transform: scale(var(--rigby-scale, 1));
-  transform-origin: top left;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
 }
-.dance-step {
-  position: absolute;
-  inset: 32px auto auto 32px;
-  inline-size: 64px;
-  block-size: 64px;
-}
-.dance-sprite {
-  display: block;
-  inline-size: 64px;
-  block-size: 64px;
-  background: url('/assets/rigby/dance-poses-v1.webp') 0 0 / 256px 256px no-repeat;
-  image-rendering: pixelated;
-}
-
-.dance-facing {
+.facing {
   position: absolute;
   inset: 0;
+  transform-origin: center;
 }
-
+.window:not(.playing) .facing {
+  visibility: hidden;
+}
+.sheet {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  inline-size: calc(var(--dance) * 4);
+  block-size: calc(var(--dance) * 4);
+  max-inline-size: none;
+  image-rendering: pixelated;
+}
+.patterns {
+  pointer-events: none;
+  mask-image: url('/assets/rigby/cookie-blues-mask-v1.webp');
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+.pattern,
+.sheen {
+  position: absolute;
+  opacity: 0;
+}
+.pattern {
+  inset: 0;
+}
+.shag {
+  background: repeating-linear-gradient(90deg, var(--cookie-ink) 0 1px, transparent 1px 4px);
+}
+.plaid {
+  background-image:
+    repeating-linear-gradient(var(--cookie-ink) 0 2px, transparent 2px 8px),
+    repeating-linear-gradient(90deg, var(--cookie-ink) 0 2px, transparent 2px 8px);
+}
+.paisley {
+  background: var(--cookie-ink);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill='black' d='M8 1c3 2 4 5 2 8s-6 3-8 0 1-8 6-8z'/%3E%3Ccircle fill='black' cx='12' cy='13' r='1.2'/%3E%3C/svg%3E");
+  mask-size: 16px 16px;
+  mask-repeat: repeat;
+}
+.polka {
+  background-image: radial-gradient(circle, var(--cookie-ink) 1.6px, transparent 1.8px);
+  background-size: 9px 9px;
+}
+.argyle {
+  background-image:
+    repeating-linear-gradient(45deg, var(--cookie-ink) 0 2px, transparent 2px 10px),
+    repeating-linear-gradient(-45deg, var(--cookie-ink) 0 2px, transparent 2px 10px);
+}
+.sheen {
+  inset-block: 0;
+  inline-size: 30%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.82), transparent);
+}
 .cookie-crumb {
   position: absolute;
-  left: 78px;
-  top: 63px;
-  inline-size: 4px;
-  block-size: 3px;
-  background: #a86623;
-  border-radius: 1px;
+  left: 62%;
+  top: 42%;
+  inline-size: 5px;
+  block-size: 4px;
+  background: var(--cookie-ink);
   opacity: 0;
 }
 .cookie-nom {
   position: absolute;
-  left: 13px;
-  top: 12px;
-  font-size: 10px;
-  font-weight: 700;
-  white-space: nowrap;
-  color: var(--page-foreground);
-  background: var(--page-background);
+  inset-inline-start: 8px;
+  inset-block-start: 6px;
+  z-index: 1;
+  padding: 2px 4px;
   border-radius: 4px;
-  padding: 2px;
+  background: var(--page-background);
+  color: var(--page-foreground);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
   opacity: 0;
+}
+.dance-fallback {
+  display: none;
+}
+:host.still .patterns,
+:host.still .cookie-crumb,
+:host.still .cookie-nom {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .patterns,
+  .cookie-crumb,
+  .cookie-nom {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .facing,
+  .cookie-crumb,
+  .patterns {
+    display: none;
+  }
+  .dance-fallback {
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 2px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    font-weight: 700;
+  }
+  .cookie-nom {
+    display: block;
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    opacity: 1;
+    forced-color-adjust: none;
+  }
+  .cheer {
+    inset-block-start: 1.6rem;
+  }
 }

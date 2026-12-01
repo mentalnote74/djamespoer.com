@@ -1,3 +1,5 @@
+// Retired packer for dance-poses-v1. The live celebration is cookie-blues-v1,
+// built by scripts/rigby/build-cookie-blues.mjs. Running this recreates the old atlas only.
 // Deterministic packing only; visual poses were authored with the built-in imagegen tool.
 const sharp = require('sharp');
 const path = require('node:path');

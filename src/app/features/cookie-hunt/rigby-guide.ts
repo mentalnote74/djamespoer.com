@@ -21,7 +21,7 @@ import { distanceToTarget, facingTarget, warmthAtDistance } from './rigby-scent'
 import { RigbyGreeting } from './rigby-greeting';
 import { companionSpace } from './companion-space';
 import { RigbyDance as RigbyDanceComponent } from './rigby-dance';
-import { DanceRequest, danceEnvelope } from './rigby-dances';
+import { DanceRequest, DanceReward, danceEnvelope } from './rigby-dances';
 import { RigbyLoadError } from './rigby-load-error';
 @Component({
   selector: 'app-rigby-guide',
@@ -51,6 +51,7 @@ export class RigbyGuide {
   readonly placement = signal<{ x: number; y: number } | null>(null);
   readonly hopping = signal(false);
   readonly dance = signal<DanceRequest | null>(null);
+  readonly dancePaused = signal(false);
   private danceToken = 0;
   private readonly spriteScale = signal(1);
   readonly air = computed(() =>
@@ -136,9 +137,18 @@ export class RigbyGuide {
       });
     });
     this.destroy.onDestroy(() => this.document.defaultView?.clearTimeout(this.settleTimer));
-    this.hunt.collections.pipe(takeUntilDestroyed()).subscribe((stop) => {
-      this.playDance(stop.flavor);
-      if (this.dance() && this.placement()) this.hunt.fedCookie(stop.id);
+    effect(() => {
+      const reward = this.hunt.pendingDance();
+      const ready =
+        !!reward &&
+        this.rigby.enabled() &&
+        !this.rigby.greetingOpen() &&
+        !this.preferences.opened() &&
+        !this.busy() &&
+        this.visible() &&
+        !this.document.hidden;
+      if (!reward || !ready) return;
+      untracked(() => this.playDance(reward));
     });
     effect(() => {
       const blocked =
@@ -204,24 +214,34 @@ export class RigbyGuide {
       };
       view.addEventListener('scroll', scroll, { passive: true });
       const resize = () => {
-        this.endDance();
-        update();
+        if (!this.dance()) update();
       };
       view.addEventListener('resize', resize, { passive: true });
+      const keys = (event: KeyboardEvent) => {
+        if (event.key !== 'Escape' || !this.dance()) return;
+        const target = event.target;
+        if (
+          target instanceof Element &&
+          target.closest('input, textarea, select, [contenteditable="true"]')
+        )
+          return;
+        event.preventDefault();
+        this.endDance();
+      };
+      this.document.addEventListener('keydown', keys);
       this.document.addEventListener('pointermove', pointer, { passive: true });
       this.document.addEventListener('pointerleave', leave);
       this.document.addEventListener('focusin', focus);
       this.document.addEventListener('focusout', focus);
       const toggle = () => {
-        this.endDance();
-        this.placementDirty = true;
+        if (!this.dance()) this.placementDirty = true;
         focus();
       };
       this.document.addEventListener('toggle', toggle, true);
       this.document.addEventListener('visibilitychange', update);
       media.addEventListener('change', update);
       const layoutObserver = new ResizeObserver(() => {
-        if (this.dance()) this.endDance();
+        if (this.dance()) return;
         this.placementDirty = true;
         this.checkScent();
       });
@@ -237,6 +257,7 @@ export class RigbyGuide {
         view.clearTimeout(this.hopTimer);
         view.removeEventListener('scroll', scroll);
         view.removeEventListener('resize', resize);
+        this.document.removeEventListener('keydown', keys);
         this.document.removeEventListener('pointermove', pointer);
         this.document.removeEventListener('pointerleave', leave);
         this.document.removeEventListener('focusin', focus);
@@ -343,18 +364,11 @@ export class RigbyGuide {
         : 1);
     this.spriteScale.set(size / 64);
     const dancing = !!this.dance();
-    const movingDance = dancing && !this.noMotion();
-    let next = companionSpace(this.document, target, movingDance ? danceEnvelope(size) : size);
-    if (dancing && !movingDance && next) {
-      // A static pose needs only its real sprite footprint, not empty choreography space.
-      next = { x: next.x - size / 2, y: next.y - size / 2 };
-    } else if (movingDance && !next) {
-      const envelope = danceEnvelope(size);
-      if (view.innerWidth >= envelope + 4 && view.innerHeight >= envelope + 4)
-        next = { x: (view.innerWidth - envelope) / 2, y: (view.innerHeight - envelope) * 0.68 };
-      // A deliberate celebration may cross ink; scrolling cancels it immediately.
-      // Ordinary settling still requires whitespace and never rests over content.
-    }
+    const next = companionSpace(
+      this.document,
+      target,
+      dancing ? danceEnvelope() : size,
+    );
     if (!next) {
       // Dense content has no safe resting place. Wait out of sight, never lie over it.
       view.clearTimeout(this.hopTimer);
@@ -378,19 +392,20 @@ export class RigbyGuide {
       this.hopping.set(false);
     }
   }
-  playDance(flavor: number): void {
+  playDance(reward: DanceReward): void {
     if (
-      !Number.isInteger(flavor) ||
-      flavor < 0 ||
-      flavor >= 13 ||
+      !Number.isInteger(reward.flavor) ||
+      reward.flavor < 0 ||
+      reward.flavor >= 13 ||
       !this.rigby.enabled() ||
       this.rigby.greetingOpen() ||
       this.preferences.opened() ||
       this.busy() ||
+      !this.visible() ||
       this.document.hidden
     )
       return;
-    // Latest successful collection wins: one player, no queue, no stale rewards.
+    this.hunt.dismissDance(reward.token);
     const view = this.document.defaultView;
     view?.clearTimeout(this.rewardTimer);
     view?.clearTimeout(this.trickTimer);
@@ -398,24 +413,26 @@ export class RigbyGuide {
     this.hopping.set(false);
     this.celebrating.set(false);
     this.trick.set(null);
-    this.dance.set({ token: ++this.danceToken, flavor, blue: true, hulking: true });
+    this.dancePaused.set(false);
+    this.dance.set({ token: ++this.danceToken, flavor: reward.flavor, id: reward.id });
     this.placeCompanion();
-    // A static pose without any safe resting spot stays out of sight.
-    if (!this.placement()) this.endDance();
+    if (!this.placement()) {
+      this.dance.set(null);
+      return;
+    }
+    this.hunt.fedCookie(reward.id);
+  }
+  toggleDancePause(): void {
+    if (this.dance()) this.dancePaused.update((paused) => !paused);
   }
   danceFinished(token: number): void {
-    const current = this.dance();
-    if (!current || current.token !== token) return;
-    // One player, cached atlas, no queue: run every routine until browsing resumes.
-    this.dance.set({
-      token: ++this.danceToken,
-      flavor: (current.flavor + 1) % 13,
-      blue: current.blue,
-    });
+    if (this.dance()?.token !== token) return;
+    this.endDance();
   }
   endDance(token?: number): void {
     if (token !== undefined && token !== this.dance()?.token) return;
     this.dance.set(null);
+    this.dancePaused.set(false);
     this.placementDirty = true;
     this.document.defaultView?.requestAnimationFrame(() => this.checkScent());
   }

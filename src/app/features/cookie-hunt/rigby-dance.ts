@@ -1,7 +1,7 @@
 import {
   Component,
-  ElementRef,
   DestroyRef,
+  ElementRef,
   afterNextRender,
   effect,
   inject,
@@ -10,25 +10,32 @@ import {
   signal,
 } from '@angular/core';
 import {
+  CHEER_POSES,
+  DANCE_DISPLAY,
   DANCE_DURATION,
-  DANCE_CLIPS,
   DanceRequest,
-  RIGBY_DANCES,
-  type DanceStep,
+  FLAVOR_INKS,
+  NOM_POSES,
+  REDUCED_HOLD,
+  STILL_POSE,
+  danceBeats,
 } from './rigby-dances';
 
 @Component({
   selector: 'app-rigby-dance',
   templateUrl: './rigby-dance.html',
   styleUrl: './rigby-dance.scss',
-  host: { 'aria-hidden': 'true' },
+  host: {
+    'aria-hidden': 'true',
+    '[class.still]': 'still()',
+    '[style.--cookie-ink]': 'ink()',
+  },
 })
 export class RigbyDance {
   readonly crumbs = [0, 1, 2, 3, 4, 5];
   readonly request = input.required<DanceRequest>();
   readonly still = input(false);
   readonly facing = input(1);
-  readonly air = input(112);
   readonly suspended = input(false);
   readonly finished = output<number>();
   readonly unavailable = output<number>();
@@ -40,17 +47,16 @@ export class RigbyDance {
   constructor() {
     afterNextRender(() => this.ready.set(true));
     effect((cleanup) => {
-      const request = this.request(),
-        still = this.still();
+      const request = this.request();
+      const still = this.still();
       if (!this.ready()) return;
       const generation = ++this.generation;
       this.cancel();
       let canceled = false;
       void (async () => {
         if (!this.atlas) {
-          const image = new Image();
-          image.src = '/assets/rigby/dance-poses-v1.webp';
-          this.atlas = image.decode();
+          const drawn = this.host.nativeElement.querySelector('img');
+          this.atlas = drawn?.decode() ?? Promise.reject(new Error('missing sprite'));
         }
         try {
           await this.atlas;
@@ -59,96 +65,93 @@ export class RigbyDance {
           return;
         }
         if (canceled || generation !== this.generation) return;
-        const routine = RIGBY_DANCES[request.flavor];
-        const sprite = this.host.nativeElement.querySelector<HTMLElement>('.dance-sprite');
-        const mover = this.host.nativeElement.querySelector<HTMLElement>('.dance-step');
-        if (!routine || !sprite || !mover) return;
-        const intro: readonly DanceStep[] = request.hulking
+        const root = this.host.nativeElement;
+        const sheet = root.querySelectorAll<HTMLElement>('.sheet');
+        const stage = root.querySelector<HTMLElement>('.window');
+        if (!sheet.length || !stage) return;
+        const measured = stage.getBoundingClientRect().width || stage.clientWidth;
+        const step = measured > 1 ? measured : DANCE_DISPLAY;
+        const beats = still
           ? [
-              { pose: 2, x: 0, y: 0, turn: 0 },
-              { pose: 12, x: 0, y: 0, turn: 0 },
-              { pose: 13, x: 0, y: -8, turn: 0 },
+              { pose: STILL_POSE, at: 0 },
+              { pose: STILL_POSE, at: 1 },
             ]
-          : [];
-        const stillPose = request.blue ? { pose: 13, x: 0, y: 0, turn: 0 } : routine.steps[0];
-        const steps = still ? [stillPose, stillPose] : [...intro, ...routine.steps];
-        const options: KeyframeAnimationOptions = { duration: DANCE_DURATION, fill: 'both' };
-        this.animations = [
-          sprite.animate(
-            steps.map((s, index) => ({
-              backgroundPosition: `${-(s.pose % 4) * 64}px ${-Math.floor(s.pose / 4) * 64}px`,
-              easing: 'steps(1,end)',
-              clipPath: DANCE_CLIPS[s.pose],
-              filter:
-                request.blue && s.pose < 13 && (!request.hulking || index > 1)
-                  ? 'hue-rotate(175deg) saturate(0.8)'
-                  : 'none',
-              transform:
-                !still && s.pose >= 13
-                  ? `scale(${s.pose % 2 ? 1.12 : 0.94}, ${s.pose % 2 ? 0.94 : 1.08})`
-                  : 'none',
-            })),
-            options,
-          ),
-          mover.animate(
-            steps.map((s) => ({
-              transform: still
-                ? 'none'
-                : `translate(${s.x}px, ${Math.max(s.y, -this.air())}px) rotate(${s.turn}deg)`,
-            })),
-            options,
-          ),
-        ];
-        if ((request.blue || request.flavor === 8) && !still) {
-          const blueStart = request.blue
-            ? request.hulking
-              ? 2 / (steps.length - 1)
-              : 0.01
-            : steps.findIndex((s) => s.pose >= 13) / (steps.length - 1);
-          const blueEnd = request.blue
-            ? 0.99
-            : (Math.max(...steps.map((s, index) => (s.pose >= 13 ? index : -1))) + 1) /
-              (steps.length - 1);
-          for (const [index, crumb] of Array.from(
-            this.host.nativeElement.querySelectorAll<HTMLElement>('.cookie-crumb'),
-          ).entries()) {
-            const start = blueStart + (index * (blueEnd - blueStart - 0.18)) / 6;
-            const end = Math.min(blueEnd, start + 0.18);
+          : danceBeats(request.flavor);
+        const duration = still ? REDUCED_HOLD : DANCE_DURATION;
+        const options: KeyframeAnimationOptions = { duration, fill: 'both' };
+        const frames = beats.map((beat) => ({
+          transform: `translate(${-(beat.pose % 4) * step}px, ${-Math.floor(beat.pose / 4) * step}px)`,
+          easing: 'steps(1, end)',
+          offset: beat.at,
+        }));
+        this.animations = [...sheet].map((layer) => layer.animate(frames, options));
+        stage.classList.add('playing');
+        if (!still) {
+          const show = (poses: ReadonlySet<number>) =>
+            beats.map((beat) => ({
+              opacity: poses.has(beat.pose) ? 1 : 0,
+              offset: beat.at,
+              easing: 'steps(1, end)',
+            }));
+          const nom = root.querySelector<HTMLElement>('.nom');
+          const cheer = root.querySelector<HTMLElement>('.cheer');
+          if (nom) this.animations.push(nom.animate(show(NOM_POSES), options));
+          if (cheer) this.animations.push(cheer.animate(show(CHEER_POSES), options));
+          const patterns = [...root.querySelectorAll<HTMLElement>('.pattern')];
+          patterns.forEach((pattern, index) => {
+            const on = 0.34 + index * 0.1;
             this.animations.push(
-              crumb.animate(
+              pattern.animate(
                 [
-                  { offset: 0, opacity: 0, transform: 'translate(0,0)' },
-                  { offset: start, opacity: 0, transform: 'translate(0,0)' },
-                  { offset: start + 0.005, opacity: 1, transform: 'translate(0,0)' },
-                  {
-                    offset: end,
-                    opacity: 0,
-                    transform: `translate(${(index % 2 ? 1 : -1) * (24 + index * 5)}px, ${(index % 3) * 12 - 30}px) rotate(${index * 83}deg)`,
-                  },
-                  { offset: 1, opacity: 0 },
+                  { opacity: 0, offset: 0 },
+                  { opacity: 0, offset: Math.max(0, on - 0.04), easing: 'steps(1, end)' },
+                  { opacity: index === 0 ? 0.35 : 0.55, offset: on },
+                  { opacity: 0, offset: Math.min(0.92, on + 0.12) },
+                  { opacity: 0, offset: 1 },
+                ],
+                options,
+              ),
+            );
+          });
+          const sheen = root.querySelector<HTMLElement>('.sheen');
+          if (sheen) {
+            this.animations.push(
+              sheen.animate(
+                [
+                  { opacity: 0, transform: 'translateX(-20%)', offset: 0 },
+                  { opacity: 0, transform: 'translateX(-20%)', offset: 0.3 },
+                  { opacity: 0.9, transform: `translateX(${step}px)`, offset: 0.72 },
+                  { opacity: 0, transform: `translateX(${step * 1.4}px)`, offset: 0.92 },
+                  { opacity: 0, offset: 1 },
                 ],
                 options,
               ),
             );
           }
-          const nom = this.host.nativeElement.querySelector<HTMLElement>('.cookie-nom');
-          if (nom)
+          for (const [index, crumb] of [
+            ...root.querySelectorAll<HTMLElement>('.cookie-crumb'),
+          ].entries()) {
+            const start = 0.62 + index * 0.03;
             this.animations.push(
-              nom.animate(
+              crumb.animate(
                 [
-                  { offset: 0, opacity: 0 },
-                  { offset: blueStart, opacity: 0 },
-                  { offset: blueStart + 0.005, opacity: 1 },
-                  { offset: blueEnd - 0.005, opacity: 1 },
-                  { offset: blueEnd, opacity: 0 },
-                  { offset: 1, opacity: 0 },
+                  { opacity: 0, transform: 'translate(0,0)', offset: 0 },
+                  { opacity: 0, transform: 'translate(0,0)', offset: start, easing: 'steps(1, end)' },
+                  { opacity: 1, transform: 'translate(0,0)', offset: start + 0.02 },
+                  {
+                    opacity: 0,
+                    transform: `translate(${(index % 2 ? 1 : -1) * (18 + index * 6)}px, ${-16 - (index % 3) * 8}px)`,
+                    offset: Math.min(0.94, start + 0.16),
+                  },
+                  { opacity: 0, offset: 1 },
                 ],
                 options,
               ),
             );
+          }
         }
         this.syncPause();
-        void Promise.all(this.animations.map((a) => a.finished))
+        void Promise.all(this.animations.map((animation) => animation.finished))
           .then(() => {
             if (!canceled && generation === this.generation) this.finished.emit(request.token);
           })
@@ -170,10 +173,13 @@ export class RigbyDance {
       this.cancel();
     });
   }
+  ink(): string {
+    return FLAVOR_INKS[this.request().flavor] ?? FLAVOR_INKS[0];
+  }
   private syncPause(): void {
     for (const animation of this.animations) {
       if (this.suspended()) animation.pause();
-      else animation.play();
+      else if (animation.playState === 'paused') animation.play();
     }
   }
   private cancel(): void {

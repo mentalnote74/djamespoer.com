@@ -1,32 +1,52 @@
-import { RIGBY_DANCES, danceEnvelope, DANCE_DURATION } from './rigby-dances';
+import {
+  BLUES_FLAVORS,
+  CHEER_POSES,
+  DANCE_DURATION,
+  FLAVOR_INKS,
+  NOM_POSES,
+  REDUCED_HOLD,
+  STILL_POSE,
+  danceBeats,
+  danceEnvelope,
+  signaturePose,
+} from './rigby-dances';
 import { COOKIE_FLAVORS } from './cookie-trail';
 
-describe('Rigby flavor choreographies', () => {
-  it('covers all thirteen flavors with distinct articulated sequences', () => {
-    expect(RIGBY_DANCES.map((d) => d.flavor)).toEqual([...COOKIE_FLAVORS]);
-    expect(new Set(RIGBY_DANCES.map((d) => JSON.stringify(d.steps))).size).toBe(13);
-    for (const dance of RIGBY_DANCES) {
-      expect(new Set(dance.steps.map((s) => s.pose)).size).toBeGreaterThan(1);
-      for (const s of dance.steps) {
-        expect(s.pose).toBeGreaterThanOrEqual(0);
-        expect(s.pose).toBeLessThan(16);
-        // Horizontal footprint stays bounded; aerial frames temporarily rise above it.
-        const radians = (s.turn * Math.PI) / 180;
-        const radius = 32 * (Math.abs(Math.sin(radians)) + Math.abs(Math.cos(radians)));
-        expect(Math.abs(s.x) + radius).toBeLessThanOrEqual(64);
-        expect(Math.abs(s.y) + radius).toBeLessThanOrEqual(160);
+describe('Rigby cookie blues', () => {
+  it('is one epic routine at the greeting introduction size', () => {
+    expect(BLUES_FLAVORS).toEqual([...COOKIE_FLAVORS]);
+    expect(FLAVOR_INKS).toHaveLength(COOKIE_FLAVORS.length);
+    expect(DANCE_DURATION).toBeGreaterThanOrEqual(5000);
+    expect(DANCE_DURATION).toBeLessThanOrEqual(7000);
+    expect(REDUCED_HOLD).toBeLessThan(DANCE_DURATION);
+    expect(danceEnvelope()).toBeCloseTo(128 * 1.4);
+    expect(STILL_POSE).toBe(4);
+  });
+  it('steps through breakdance poses, a flavor hold, and an orange ending', () => {
+    for (let flavor = 0; flavor < COOKIE_FLAVORS.length; flavor++) {
+      const beats = danceBeats(flavor);
+      expect(beats[0]).toMatchObject({ pose: 0, at: 0 });
+      expect(beats.at(-1)?.pose).toBe(15);
+      expect(beats.map((beat) => beat.pose)).toEqual(
+        expect.arrayContaining([4, 6, 7, 8, 9, 10, 12, 14]),
+      );
+      for (let index = 1; index < beats.length; index++) {
+        expect(beats[index].at).toBeGreaterThan(beats[index - 1].at);
+        expect(beats[index].pose).toBeGreaterThanOrEqual(0);
+        expect(beats[index].pose).toBeLessThan(16);
       }
     }
-    expect(DANCE_DURATION).toBeGreaterThanOrEqual(3000);
-    expect(DANCE_DURATION).toBeLessThanOrEqual(5000);
-    expect(danceEnvelope(96)).toBe(192);
-    expect(danceEnvelope(64)).toBe(128);
-  });
-  it('returns blue Rigby to orange and includes floor support changes for breakdancing', () => {
-    const blue = RIGBY_DANCES[8].steps.map((s) => s.pose);
-    expect(blue).toContain(13);
-    expect(blue).toContain(14);
-    expect(blue.at(-1)).toBe(0);
-    expect(RIGBY_DANCES[1].steps.map((s) => s.pose)).toEqual(expect.arrayContaining([2, 4, 5, 6]));
+    const windmill = hold(danceBeats(0), 7);
+    const other = hold(danceBeats(1), 7);
+    expect(signaturePose(0)).toBe(7);
+    expect(windmill).toBeGreaterThan(other);
+    expect(NOM_POSES.has(0)).toBe(true);
+    expect(CHEER_POSES.has(12)).toBe(true);
   });
 });
+
+function hold(beats: readonly { pose: number; at: number }[], pose: number): number {
+  const index = beats.findIndex((beat) => beat.pose === pose);
+  const next = beats[index + 1]?.at ?? 1;
+  return next - beats[index].at;
+}

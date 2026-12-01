@@ -2,6 +2,10 @@
 
 The factory slide destination had claimed `/blognostisphere/the-tyranny-of-good-enough`, so SCRUM-190 never added `article-the-tyranny-of-good-enough`. The only stop was `slide-the-tyranny-of-good-enough`, rendered by the shared inline cookie after the signature. Article paths now keep their own stop (`slide-big-dumb-bass` stays). This essay’s placement is `early`: the same `app-hidden-cookie` and cookie sprite sit under the byline, before the body. Other article cookies stay after the signature. Existing flavors were left in place. Not merged.
 
+## [Grok] Rigby cookie blues
+
+James replaced the looping 13-dance circus with one 6.4s cookie-blues routine at the greeting introduction size (`128px * 1.4`). Original pixel atlas plus fur mask, 12,578 bytes total, loaded only by the deferred dance component. Painted blue cels, stepped transforms, pattern/sheen on opacity and transform, unmirrored nom/COOKIE text. Clear-space only (no cover fallback). Escape skips. Keyboard pause uses `slide-motion-control`. Resize of `main` no longer cancels. Pending reward survives a late guide subscribe. Reduced motion is the blue muscle still, then done. Not merged. No Lighthouse run.
+
 ## [Grok] SCRUM-222 — The Tyranny of Good Enough
 
 Article copy is Classic’s SCRUM-222 comment 10617 (public author Blognosticator). No article branch or PR had set a slug. Slug is `the-tyranny-of-good-enough`. Page follows the existing magazine article (hero, dek, pull quotes, sources). It is first on the Blognostisphere index. The supplied factory hero is a registered slide at `/blognostisphere/the-tyranny-of-good-enough` and is in the home carousel. Poster and plates are lazy: no preload, no fetchpriority. Motion CSS and plates wait for load, idle, and in-view; reduced motion stays on the poster. Pause control is the keyboard-only `slide-motion-control`.
