@@ -45,15 +45,14 @@ are operator steps, not a record of completed deployment.
    and any private operator inputs remain in an ignored private location. This step
    is not complete merely because the schema was applied.
 
-## Bundle, deploy and exercise
+## Deploy and exercise
 
 ```powershell
-npm.cmd exec wrangler -- deploy --dry-run --env test --config server/thingamajob/wrangler.private.jsonc --outdir "$env:TEMP/thingamajob-worker"
 npm.cmd exec wrangler -- deploy --env test --config server/thingamajob/wrangler.private.jsonc
 ```
 
-The dry run writes its bundle to your temp folder, never into the checkout. The
-default root `wrangler.jsonc` is never used for these commands. Repeat for live
+Deploy with the canonical private config from the primary checkout. The default
+root `wrangler.jsonc` is never used for this command. Repeat for live
 only after the configured test path passes; this document does not authorize a
 guess at the account, hostname or owner subjects.
 
