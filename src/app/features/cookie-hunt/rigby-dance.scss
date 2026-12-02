@@ -1,3 +1,5 @@
+@use './rigby-frames' as frames;
+
 :host {
   --dance: calc(128px * 1.4);
   --cookie-ink: #c4783a;
@@ -28,6 +30,23 @@
   block-size: calc(var(--dance) * var(--rows, 4));
   max-inline-size: none;
   image-rendering: pixelated;
+}
+// The site's painted Rigby (the greeting pose), scaled to the dance box.
+.bookend {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  inline-size: 128px;
+  block-size: 128px;
+  background: url('/assets/rigby/behaviors.webp') -256px -128px / 512px 256px no-repeat;
+  clip-path: frames.crop(behaviors, 6, 2);
+  transform: scale(1.4);
+  transform-origin: 0 0;
+  image-rendering: pixelated;
+  opacity: 0;
+}
+:host.still .bookend {
+  display: none;
 }
 .patterns {
   pointer-events: none;

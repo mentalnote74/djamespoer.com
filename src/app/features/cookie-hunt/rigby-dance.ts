@@ -22,6 +22,9 @@ import {
   danceBeats,
 } from './rigby-dances';
 
+/** Share of the routine the painted Rigby holds at each end. */
+const BOOKEND = 0.12;
+
 @Component({
   selector: 'app-rigby-dance',
   templateUrl: './rigby-dance.html',
@@ -76,12 +79,16 @@ export class RigbyDance {
         if (!sheet.length || !stage) return;
         const measured = stage.getBoundingClientRect().width || stage.clientWidth;
         const step = measured > 1 ? measured : DANCE_DISPLAY;
+        // The painted Rigby opens and closes the routine; the blue poses play in between.
         const beats = still
           ? [
               { pose: STILL_POSE, at: 0 },
               { pose: STILL_POSE, at: 1 },
             ]
-          : danceBeats(request.flavor);
+          : danceBeats(request.flavor).map((beat) => ({
+              pose: beat.pose,
+              at: BOOKEND + beat.at * (1 - 2 * BOOKEND),
+            }));
         const duration = still ? REDUCED_HOLD : DANCE_DURATION;
         const options: KeyframeAnimationOptions = { duration, fill: 'both' };
         const frames = beats.map((beat) => ({
@@ -90,6 +97,26 @@ export class RigbyDance {
           offset: beat.at,
         }));
         this.animations = [...sheet].map((layer) => layer.animate(frames, options));
+        if (!still) {
+          const blues = [
+            { opacity: 0, offset: 0 },
+            { opacity: 0, offset: BOOKEND, easing: 'steps(1, end)' },
+            { opacity: 1, offset: BOOKEND },
+            { opacity: 1, offset: 1 - BOOKEND, easing: 'steps(1, end)' },
+            { opacity: 0, offset: 1 - BOOKEND },
+            { opacity: 0, offset: 1 },
+          ];
+          for (const layer of sheet) this.animations.push(layer.animate(blues, options));
+          const bookend = root.querySelector<HTMLElement>('.bookend');
+          if (bookend) {
+            this.animations.push(
+              bookend.animate(
+                blues.map((frame) => ({ ...frame, opacity: 1 - frame.opacity })),
+                options,
+              ),
+            );
+          }
+        }
         stage.classList.add('playing');
         if (!still) {
           const show = (poses: ReadonlySet<number>) =>
