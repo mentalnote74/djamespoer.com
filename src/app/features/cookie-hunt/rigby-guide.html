@@ -21,13 +21,21 @@
     [style.--wag-duration]="wagDuration() + 'ms'"
   >
     @if (dance(); as request) {
+      <button
+        type="button"
+        class="dance-skip slide-motion-control"
+        [attr.aria-pressed]="dancePaused()"
+        (click)="toggleDancePause()"
+      >
+        {{ dancePaused() ? "Resume Rigby's dance" : "Pause Rigby's dance" }}
+      </button>
       @defer (when dance()) {
         <app-rigby-dance
           [request]="request"
           [facing]="facing()"
-          [air]="air()"
-          [still]="reduced() || rigby.paused()"
-          [suspended]="!visible() || busy() || rigby.paused()"
+          [still]="reduced()"
+          [ending]="danceEnding()"
+          [suspended]="!visible() || busy() || rigby.paused() || dancePaused()"
           (finished)="danceFinished($event)"
           (unavailable)="endDance($event)"
         />

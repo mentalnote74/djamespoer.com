@@ -1,11 +1,13 @@
-<span class="dance-stage sprite-shadow"
-  ><span class="dance-facing" [style.transform]="'scaleX(' + facing() + ')'">
-    <span class="dance-step"><span class="dance-sprite"></span></span>
-    @if (request().blue || request().flavor === 8) {
-      @for (crumb of crumbs; track crumb) {
-        <span class="cookie-crumb"></span>
-      }
-      <span class="cookie-nom">nom nom nom...</span>
-    }
-  </span></span
->
+<div class="travel">
+  <div class="grow sprite-shadow">
+    <div class="spin">
+      <span class="dog orange"></span>
+      <span class="dog blue"></span>
+    </div>
+  </div>
+  @if (!still()) {
+    <span class="cookie-nom nom">nom nom nom...</span>
+    <span class="cookie-nom cheer">COOKIE!!!</span>
+  }
+</div>
+<span class="dance-fallback">Rigby</span>

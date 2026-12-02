@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, afterNextRender, computed, inject, signal } from '@angular/core';
 import { COOKIE_TRAIL, COOKIE_FLAVORS, CookieStop } from './cookie-trail';
+import { DanceReward } from './rigby-dances';
 import { Subject } from 'rxjs';
 
 import { PublicAnalytics } from '../../services/public-analytics';
@@ -38,6 +39,8 @@ export class CookieHuntService {
   readonly announcement = signal('');
   readonly saved = signal(true);
   readonly resetVersion = signal(0);
+  readonly pendingDance = signal<DanceReward | null>(null);
+  private rewardToken = 0;
   private readonly collectedStop = new Subject<CookieStop>();
   readonly collections = this.collectedStop.asObservable();
   constructor() {
@@ -66,8 +69,12 @@ export class CookieHuntService {
       cookie_id: stop.id,
       cookie_flavor: stop.flavor,
     });
+    this.pendingDance.set({ id: stop.id, flavor: stop.flavor, token: ++this.rewardToken });
     this.collectedStop.next(stop);
     return true;
+  }
+  dismissDance(token: number): void {
+    if (this.pendingDance()?.token === token) this.pendingDance.set(null);
   }
   fedCookie(id: string): void {
     const stop = COOKIE_TRAIL.find((item) => item.id === id);
@@ -82,6 +89,7 @@ export class CookieHuntService {
   }
   restart(): void {
     this.fed.clear();
+    this.pendingDance.set(null);
     this.collected.set([]);
     this.persist();
     this.resetVersion.update((value) => value + 1);

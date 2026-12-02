@@ -71,6 +71,23 @@ describe('Rigby cookie hunt', () => {
     expect(hunt.count()).toBe(1);
     expect(hunt.saved()).toBe(false);
   });
+  it('keeps the latest unclaimed dance and clears it on restart', () => {
+    const hunt = TestBed.inject(CookieHuntService);
+    expect(hunt.pendingDance()).toBeNull();
+    expect(hunt.collect('home')).toBe(true);
+    const first = hunt.pendingDance();
+    expect(first).toMatchObject({ id: 'home', flavor: 0 });
+    expect(hunt.collect('home')).toBe(false);
+    expect(hunt.pendingDance()?.token).toBe(first?.token);
+    expect(hunt.collect('about')).toBe(true);
+    expect(hunt.pendingDance()?.id).toBe('about');
+    hunt.dismissDance(hunt.pendingDance()?.token ?? 0);
+    expect(hunt.pendingDance()).toBeNull();
+    hunt.collect('engineering');
+    hunt.restart();
+    expect(hunt.pendingDance()).toBeNull();
+    expect(hunt.announcement()).toContain('restarted');
+  });
   it('emits only successful collection IDs and flavors, never duplicates, restart or restoration', () => {
     const hunt = TestBed.inject(CookieHuntService);
     const events: { id: string; flavor: number }[] = [];
