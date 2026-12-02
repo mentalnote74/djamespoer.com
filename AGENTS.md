@@ -58,7 +58,7 @@ Several AI agents work on this repository. Roles stay fixed; agents can be swapp
   - Don't debate how far behind a branch is. Merge it or drop it. To keep unmerged work, push an `archive/<name>` tag first, then delete the branch.
   - Remove worktrees with `git worktree remove` from the clone that owns them, then run `git worktree prune`. Never leave abandoned worktrees under `tmp/` or anywhere else in the dev path.
   - Alternates and experiments live outside this repository, on GitHub or in an archive. Never put them in the working checkout.
-  - Git-ignored private files, such as `server/thingamajob/wrangler.private.jsonc`, have one canonical copy in the primary checkout. Copy that file into a worktree when you need it, and never deploy from a copy in another clone. Before any Worker deploy, confirm in the dry-run that every expected binding is present.
+  - Git-ignored private files, such as `server/thingamajob/wrangler.private.jsonc`, have one canonical copy in the primary checkout. Copy that file into a worktree when you need it, and never deploy from a copy in another clone. Worker deploys do not need a dry run.
 
 Keep changes focused and reviewable. `main` is the canonical production branch. Jira is the intended project-management source of truth and GitHub is the engineering source of truth. When Jira issue keys become available, use them in relevant engineering work and commit messages as directed.
 
