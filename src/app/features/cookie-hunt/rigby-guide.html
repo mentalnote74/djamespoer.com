@@ -34,6 +34,7 @@
           [request]="request"
           [facing]="facing()"
           [still]="reduced()"
+          [ending]="danceEnding()"
           [suspended]="!visible() || busy() || rigby.paused() || dancePaused()"
           (finished)="danceFinished($event)"
           (unavailable)="endDance($event)"

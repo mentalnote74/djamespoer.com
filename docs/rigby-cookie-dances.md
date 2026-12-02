@@ -1,34 +1,39 @@
 # Rigby cookie blues
 
-One celebration per newly collected cookie. Rigby eats, hulks into his own blue shaggy form (a cookie-loving nod, still Rigby: floppy ears, cream muzzle, no other character's likeness), snaps on dark angular sunglasses, breakdances, then deflates back to orange. It does not loop the thirteen flavors.
+One celebration per newly collected cookie. Rigby eats the cookie, swells into blue Rigby (a cookie-loving nod, still Rigby: floppy ears, cream muzzle, no other character's likeness), the wayfarers snap on, and he breakdances around the page until the visitor scrolls. Then he deflates back to orange.
+
+## Art
+
+Only Rigby's painted sprites: `behaviors.webp` and `tricks-v1.webp`. No redrawn or upscaled art.
+
+`public/assets/rigby/cookie-blues-v2.webp` is built by `node scripts/rigby/build-cookie-blues.mjs` from those two sheets. It is a 4×4 sheet of 64px cells, lossless, about 62 KB. The script recolors only his orange fur to blue. His cream muzzle, pink tongue, black nose and eyes keep their colors. It sets dark wayfarers on his eyes in every frame that wears them, so the shades stay on his face through every spin. Cell order matches `BLUES_CELLS` in `rigby-dances.ts`.
+
+Orange and blue are two stacked layers. The swell and deflate step the blue layer's opacity, so he never passes through another hue.
 
 ## Size
 
-The greeting sprite box is 128px. The introduction pose uses `transform: scale(1.4)` on desktop and mobile. Mobile only reduces the temporary kiss zoom (`--kiss-zoom`), not that settled size. The dance stage is the same rendered size: `calc(128px * 1.4)` (179.2px). The atlas cells are 384px, just over 2× that stage, so a 2× display has enough pixels. `image-rendering: pixelated`.
+The dance box is the greeting introduction size, `calc(128px * 1.4)` (179.2px), `image-rendering: pixelated`. Blue Rigby is 1.4× that.
 
-## Atlas
+## Routine
 
-Built by `node tools/rigby-art/build-cookie-blues.mjs` (also `node scripts/rigby/build-cookie-blues.mjs`). Original pixel drawing in that script. Lossless WebP, transparent.
+`danceRoutine(flavor)` in `rigby-dances.ts` has three parts:
 
-- `public/assets/rigby/cookie-blues-v1.webp` — 3072×1536, thirty-two 384px cells, 28,942 bytes, SHA-256 `0c6e648188d13cbb47128bb2c2ef55aac1ad34fba311402c82af30e2c14318f4`.
-- `public/assets/rigby/cookie-blues-mask-v1.webp` — fur matte, 1,694 bytes, SHA-256 `786f4067e52b444c87e91d0c415f574889e817aa62d3129cb52f70d3a91bae14`. Sunglasses, muzzle, eyes, tongue, and cookie stay unpatterned. Together 30,636 bytes.
+- **Intro, once:** eat (`nom nom nom...`), swell blue (`COOKIE!!!`), wayfarers, leap to his first spot.
+- **Loop, until scroll (about 11.6s):** toprock, leap, drop, six-step, backspin, leap, headspin, freeze, leap, windmill, airchair, leap, toprock, cool pose, and a leap back to the first spot so it repeats seamlessly.
+- **Outro:** deflate to orange where he is, then sit.
 
-Cells, reading order: eat, bite, swell, swell again, shades snapping on, upright hulk, double-biceps flex (the reduced-motion still), flex lean, toprock left, toprock right, toprock arms out, drop, three six-step phases, two windmills, backspin, headspin, baby freeze, airchair, freeze, three crumb-spaz frames, cool crossed arms, cool point, power pose, two deflate frames, orange, pant.
+He leaps between five viewport spots in an arc through his jump frames. The spots keep blue Rigby on screen. The flavor stretches one signature move (backspin, headspin, windmill or freeze).
 
-The routine steps through that story in 6400ms. Flavor holds windmill, headspin, airchair, or the first spaz longer. Shag, tartan, paisley, and argyle each take a solid slice of the blue section at high opacity, with a sheen and sparkles.
-
-The previous `dance-poses-v1.webp` circus atlas is retired.
+Poses step with `steps(1, end)`. Only the leaps move smoothly. Nothing rotates the bitmap with interpolation.
 
 ## Playback
 
-`CookieHuntService.collect` stores `pendingDance` until `RigbyGuide` claims it, including when the guide's idle chunk was not subscribed yet. Duplicates, restores, and restart do not arm a dance. Restart clears a pending one.
+`CookieHuntService.collect` stores `pendingDance` until `RigbyGuide` claims it. Duplicates, restores and restart do not arm a dance.
 
-The guide plays only in whitespace that fits the whole 179.2px stage (`companionSpace`). If nothing is clear, the picture is skipped and the existing `role="status"` collection announcement still fires. There is no center-of-page fallback over content.
+He starts where the guide placed him in clear space (`companionSpace`), then dances over the page with `pointer-events: none`. If there is no clear space to start, the picture is skipped and the `role="status"` collection announcement still fires.
 
-The routine is 6400ms. Flavor changes the pattern ink and which breakdance pose is held (windmill, headspin, airchair, or spaz). Poses step with `steps(1, end)` on `transform` only. Nothing rotates the bitmap with interpolation. Pattern layers (shag, plaid, paisley, argyle) and the sheen use opacity and transform, masked to the fur. `nom nom nom...` and `COOKIE!!!` sit outside the `scaleX` facing flip.
+A scroll sets `danceEnding`, and the player runs the outro before `finished` ends the dance. Route change, Escape (unless typing in a field), a failed sprite load, or the manual trick/feed controls end it at once. Resize does not. Pause suspends every layer. Reduced motion shows blue Rigby in wayfarers, still, for 1600ms, then ordinary Rigby. Forced colors hide the bitmap and show a Canvas/CanvasText fallback.
 
-Scroll, route change, Escape (unless typing in a field), a failed atlas, or the manual trick/feed controls end it. A `main` resize or window resize does not. Pause suspends the clock. Reduced motion shows the blue muscle still for 1600ms, then returns to ordinary Rigby. Forced colors hide the bitmap and show a Canvas/CanvasText fallback.
+A keyboard-only Pause/Resume control uses the `slide-motion-control` focus pattern. The dance host is `aria-hidden`. The collection status carries the reward. Analytics are unchanged, with no per-frame events.
 
-A keyboard-only Pause/Resume control uses the `slide-motion-control` focus pattern: clipped until `:focus-visible`. The dance host is `aria-hidden`. The collection status carries the reward. `rigby_cookie` collected/fed, `rigby_play`, and `rigby_encounter` are unchanged. No per-frame events.
-
-The atlas and mask are referenced only by the deferred dance component, which renders after a collection. No preload and no `fetchpriority`.
+The blue sheet is loaded only by the deferred dance component after a collection. No preload and no `fetchpriority`.

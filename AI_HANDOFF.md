@@ -4,7 +4,7 @@ The factory slide destination had claimed `/blognostisphere/the-tyranny-of-good-
 
 ## [Grok] Rigby cookie blues
 
-James replaced the looping 13-dance circus with one 6.4s cookie-blues routine at the greeting introduction size (`128px * 1.4`). Original pixel atlas plus fur mask, 12,578 bytes total, loaded only by the deferred dance component. Painted blue cels, stepped transforms, pattern/sheen on opacity and transform, unmirrored nom/COOKIE text. Clear-space only (no cover fallback). Escape skips. Keyboard pause uses `slide-motion-control`. Resize of `main` no longer cancels. Pending reward survives a late guide subscribe. Reduced motion is the blue muscle still, then done. Not merged. No Lighthouse run.
+SCRUM-227 (PR 54, not merged): one cookie-blues celebration built only from Rigby's painted sprites. `cookie-blues-v2.webp` (62 KB, `scripts/rigby/build-cookie-blues.mjs`) recolors his fur blue and bakes wayfarers on his eyes. He eats, swells 1.4x blue, then breakdances between five viewport spots on a loop until the visitor scrolls, then deflates to orange. Escape, route change and manual tricks end it at once. Reduced motion is a blue still. Cookie-hunt specs pass; no Lighthouse run.
 
 ## [Grok] SCRUM-222 — The Tyranny of Good Enough
 

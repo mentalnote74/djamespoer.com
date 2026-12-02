@@ -97,6 +97,25 @@ describe('Rigby cookie blues guide', () => {
     expect(guide.dance()).toBeNull();
     fixture.destroy();
   });
+  it('keeps dancing until a scroll, then deflates before ending', () => {
+    stubMotion();
+    const fixture = TestBed.createComponent(RigbyGuide);
+    fixture.detectChanges();
+    const guide = fixture.componentInstance;
+    const rigby = TestBed.inject(RigbyPreferences);
+    rigby.setEnabled(true, false);
+    guide.visible.set(true);
+    guide.playDance({ id: 'home', flavor: 2, token: 5 });
+    const token = guide.dance()!.token;
+    expect(guide.danceEnding()).toBe(false);
+    window.dispatchEvent(new Event('scroll'));
+    expect(guide.danceEnding()).toBe(true);
+    expect(guide.dance()).not.toBeNull();
+    guide.danceFinished(token);
+    expect(guide.dance()).toBeNull();
+    expect(guide.danceEnding()).toBe(false);
+    fixture.destroy();
+  });
   it('takes an unhurried stand, sit, three-circle, rest sequence and restarts on activity', async () => {
     vi.useFakeTimers();
     vi.stubGlobal('matchMedia', () => ({

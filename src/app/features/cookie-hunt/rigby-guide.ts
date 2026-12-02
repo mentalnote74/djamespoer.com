@@ -52,6 +52,8 @@ export class RigbyGuide {
   readonly hopping = signal(false);
   readonly dance = signal<DanceRequest | null>(null);
   readonly dancePaused = signal(false);
+  /** The visitor scrolled: Rigby deflates, then the dance ends. */
+  readonly danceEnding = signal(false);
   private danceToken = 0;
   private readonly spriteScale = signal(1);
   readonly air = computed(() =>
@@ -192,7 +194,10 @@ export class RigbyGuide {
           this.checkScent();
         });
       const scroll = () => {
-        if (this.dance()) this.endDance();
+        if (this.dance()) {
+          this.danceEnding.set(true);
+          return;
+        }
         if (!this.rigby.enabled() || this.busy()) return;
         this.placementDirty = true;
         this.scrolling.set(true);
@@ -414,6 +419,7 @@ export class RigbyGuide {
     this.celebrating.set(false);
     this.trick.set(null);
     this.dancePaused.set(false);
+    this.danceEnding.set(false);
     this.dance.set({ token: ++this.danceToken, flavor: reward.flavor, id: reward.id });
     this.placeCompanion();
     if (!this.placement()) {
@@ -433,6 +439,7 @@ export class RigbyGuide {
     if (token !== undefined && token !== this.dance()?.token) return;
     this.dance.set(null);
     this.dancePaused.set(false);
+    this.danceEnding.set(false);
     this.placementDirty = true;
     this.document.defaultView?.requestAnimationFrame(() => this.checkScent());
   }

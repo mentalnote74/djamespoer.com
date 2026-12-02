@@ -1,55 +1,67 @@
 import {
-  ATLAS_COLS,
-  ATLAS_ROWS,
-  BLUES_FLAVORS,
-  CHEER_POSES,
-  DANCE_DURATION,
-  FLAVOR_INKS,
-  FRAME_COUNT,
-  NOM_POSES,
+  BLUES_CELLS,
+  BOUNDS,
+  DANCE_SPOTS,
   REDUCED_HOLD,
-  STILL_POSE,
-  danceBeats,
+  STILL_STEP,
+  SIGNATURE_MOVES,
+  bluesCell,
   danceEnvelope,
-  signaturePose,
+  danceRoutine,
+  signatureMove,
 } from './rigby-dances';
 import { COOKIE_FLAVORS } from './cookie-trail';
 
+const length = (steps: readonly { ms: number }[]) => steps.reduce((sum, step) => sum + step.ms, 0);
+
 describe('Rigby cookie blues', () => {
-  it('is one epic routine at the greeting introduction size', () => {
-    expect(BLUES_FLAVORS).toEqual([...COOKIE_FLAVORS]);
-    expect(FLAVOR_INKS).toHaveLength(COOKIE_FLAVORS.length);
-    expect(DANCE_DURATION).toBeGreaterThanOrEqual(5000);
-    expect(DANCE_DURATION).toBeLessThanOrEqual(7000);
-    expect(REDUCED_HOLD).toBeLessThan(DANCE_DURATION);
+  it('plays at the greeting introduction size from his painted frames', () => {
     expect(danceEnvelope()).toBeCloseTo(128 * 1.4);
-    expect(FRAME_COUNT).toBe(ATLAS_COLS * ATLAS_ROWS);
-    expect(FRAME_COUNT).toBeGreaterThanOrEqual(24);
-    expect(STILL_POSE).toBe(6);
-  });
-  it('steps through breakdance poses, a flavor hold, and an orange ending', () => {
+    expect(BLUES_CELLS).toHaveLength(16);
     for (let flavor = 0; flavor < COOKIE_FLAVORS.length; flavor++) {
-      const beats = danceBeats(flavor);
-      expect(beats[0]).toMatchObject({ pose: 0, at: 0 });
-      expect(beats.at(-1)?.pose).toBe(31);
-      expect(beats.map((beat) => beat.pose)).toEqual(
-        expect.arrayContaining([5, 6, 12, 15, 18, 20, 22, 25]),
-      );
-      for (let index = 1; index < beats.length; index++) {
-        expect(beats[index].at).toBeGreaterThan(beats[index - 1].at);
-        expect(beats[index].pose).toBeGreaterThanOrEqual(0);
-        expect(beats[index].pose).toBeLessThan(FRAME_COUNT);
+      const { intro, loop, outro } = danceRoutine(flavor);
+      for (const step of [...intro, ...loop, ...outro]) {
+        expect(BOUNDS[step.sheet][step.frame]).toBeDefined();
+        // Every blue frame has a recolored cell to show.
+        if (step.blue > 0) expect(bluesCell(step)).toBeGreaterThanOrEqual(0);
       }
     }
-    expect(signaturePose(0)).toBe(15);
-    expect(hold(danceBeats(0), 15)).toBeGreaterThan(hold(danceBeats(1), 15));
-    expect(NOM_POSES.has(22)).toBe(true);
-    expect(CHEER_POSES.has(6)).toBe(true);
+    expect(bluesCell(STILL_STEP)).toBeGreaterThanOrEqual(0);
+    expect(STILL_STEP.ms).toBe(REDUCED_HOLD);
+  });
+
+  it('eats, swells blue, breakdances on a seamless loop, and deflates to orange', () => {
+    const { intro, loop, outro } = danceRoutine(0);
+    expect(intro[0]).toMatchObject({ move: 'Eat', blue: 0, say: 'nom' });
+    expect(intro.some((step) => step.say === 'cheer')).toBe(true);
+    expect(intro.at(-1)?.to).toEqual(DANCE_SPOTS[0]);
+    expect(new Set(loop.map((step) => step.move))).toEqual(
+      new Set([
+        'Toprock',
+        'Leap',
+        'Drop',
+        'Six-step',
+        'Backspin',
+        'Headspin',
+        'Freeze',
+        'Windmill',
+        'Airchair',
+        'Cool',
+      ]),
+    );
+    expect(loop.every((step) => step.blue === 1)).toBe(true);
+    expect(loop[0].from).toEqual(DANCE_SPOTS[0]);
+    expect(loop.at(-1)?.to).toEqual(DANCE_SPOTS[0]);
+    expect(new Set(loop.map((step) => step.to)).size).toBe(DANCE_SPOTS.length);
+    expect(length(loop)).toBeGreaterThan(10000);
+    expect(outro.at(-1)).toMatchObject({ blue: 0, sheet: 'tricks', frame: 0 });
+  });
+
+  it('lets each cookie flavor stretch one signature move', () => {
+    expect(signatureMove(0)).toBe(SIGNATURE_MOVES[0]);
+    const held = (flavor: number, move: string) =>
+      length(danceRoutine(flavor).loop.filter((step) => step.move === move));
+    expect(held(0, 'Backspin')).toBeGreaterThan(held(1, 'Backspin'));
+    expect(held(1, 'Headspin')).toBeGreaterThan(held(0, 'Headspin'));
   });
 });
-
-function hold(beats: readonly { pose: number; at: number }[], pose: number): number {
-  const index = beats.findIndex((beat) => beat.pose === pose);
-  const next = beats[index + 1]?.at ?? 1;
-  return next - beats[index].at;
-}

@@ -1,35 +1,13 @@
-<div class="window sprite-shadow">
-  <div class="facing" [style.transform]="'scaleX(' + facing() + ')'">
-    <span class="bookend"></span>
-    <img
-      class="sheet"
-      alt=""
-      width="3072"
-      height="1536"
-      src="/assets/rigby/cookie-blues-v1.webp"
-      decoding="async"
-      loading="lazy"
-    />
-    @if (!still()) {
-      <div class="sheet patterns" aria-hidden="true">
-        <span class="pattern shag"></span>
-        <span class="pattern plaid"></span>
-        <span class="pattern paisley"></span>
-        <span class="pattern argyle"></span>
-        <span class="sheen"></span>
-      </div>
-    }
+<div class="travel">
+  <div class="grow sprite-shadow">
+    <div class="spin">
+      <span class="dog orange"></span>
+      <span class="dog blue"></span>
+    </div>
   </div>
   @if (!still()) {
-    @for (crumb of crumbs; track crumb) {
-      <span class="cookie-crumb"></span>
-    }
     <span class="cookie-nom nom">nom nom nom...</span>
     <span class="cookie-nom cheer">COOKIE!!!</span>
-    <span class="spark" style="left: 18%; top: 16%"></span>
-    <span class="spark" style="left: 72%; top: 22%"></span>
-    <span class="spark" style="left: 40%; top: 8%"></span>
-    <span class="spark" style="left: 80%; top: 48%"></span>
   }
-  <span class="dance-fallback">Rigby</span>
 </div>
+<span class="dance-fallback">Rigby</span>
