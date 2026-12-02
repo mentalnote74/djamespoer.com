@@ -43,6 +43,9 @@ export function progressPresentation(input: unknown, now = Date.now()): Progress
     Number(shipped) > Number(total)
   )
     return unavailable;
+  // SCRUM-231: the numbers are current as of the latest daily Jira check, not only the last change.
+  const checked = typeof p['checkedAt'] === 'string' ? Date.parse(p['checkedAt']) : NaN;
+  const asOf = Number.isFinite(checked) && checked >= date && checked <= now ? checked : date;
   const release = p['latestEligibleReleaseAt'];
   const releaseTime = typeof release === 'string' ? Date.parse(release) : NaN;
   const state =
@@ -54,8 +57,8 @@ export function progressPresentation(input: unknown, now = Date.now()): Progress
   return {
     state,
     percent: Math.round((Number(shipped) / Number(total)) * 1000) / 10,
-    observedAt: new Date(date).toISOString(),
-    label: formatProgressTime(date),
+    observedAt: new Date(asOf).toISOString(),
+    label: formatProgressTime(asOf),
     status:
       state === 'stale'
         ? 'Newer production release awaits reconciliation.'

@@ -98,12 +98,28 @@ await atomic(new URL('../../public/data/buildometer-release.json', import.meta.u
 const data = emptyData(projection.observedAt);
 applyProject(data, projection);
 const current = projection.observations.at(-1);
+// SCRUM-231: the daily brief recalculates from Jira even when nothing changed. Show that
+// check, not only the last change, so an unchanged day doesn't look like a skipped one.
+const dailyCheck = await readFile(
+  new URL('../../public/data/buildometer-reconciliation.json', import.meta.url),
+  'utf8',
+)
+  .then(JSON.parse)
+  .catch(() => null);
+const checkedAt =
+  dailyCheck &&
+  ['checked', 'observed'].includes(dailyCheck.status) &&
+  dailyCheck.observedAt === projection.observedAt &&
+  Date.parse(dailyCheck.checkedAt) >= Date.parse(projection.observedAt)
+    ? dailyCheck.checkedAt
+    : projection.observedAt;
 const summary = {
   percent: data.metrics.completion.value,
   total: current.total,
   shipped: current.shipped,
   remaining: current.remaining,
   observedAt: projection.observedAt,
+  checkedAt,
   latestEligibleReleaseAt: projection.latestEligibleReleaseAt,
 };
 await writeFile(

@@ -49,4 +49,16 @@ describe('SCRUM-173 progress provenance and freshness', () => {
     expect(later.percent).toBe(first.percent);
     expect(sample.observedAt).toBe('2026-10-19T00:10:06Z');
   });
+  it('SCRUM-231: shows the latest daily Jira check, not only the last change', () => {
+    const p = progressPresentation({ ...sample, checkedAt: '2026-11-06T15:01:00Z' }, now);
+    expect(p.observedAt).toBe('2026-11-06T15:01:00.000Z');
+    expect(p.label).toContain('Nov 6, 2026');
+    // A check before the change, or in the future, never moves the date.
+    expect(progressPresentation({ ...sample, checkedAt: '2026-10-01T00:00:00Z' }, now).observedAt).toBe(
+      '2026-10-19T00:10:06.000Z',
+    );
+    expect(progressPresentation({ ...sample, checkedAt: '2027-01-01T00:00:00Z' }, now).observedAt).toBe(
+      '2026-10-19T00:10:06.000Z',
+    );
+  });
 });
