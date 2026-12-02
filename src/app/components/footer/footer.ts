@@ -3,6 +3,8 @@ import {
   LucideCookie,
   LucidePalette,
   LucideChevronDown,
+  LucideScrollText,
+  LucideShieldCheck,
 } from '@lucide/angular';
 import { PublicAnalytics } from '../../services/public-analytics';
 import { inject } from '@angular/core';
@@ -15,7 +17,15 @@ import { PublicTrack } from '../../services/public-track';
 import { BUILD_CHANNEL, BUILD_COMMIT, BUILD_VERSION } from '../../generated/build-info';
 
 @Component({
-  imports: [LucideAccessibility, LucideCookie, LucidePalette, LucideChevronDown, PublicTrack],
+  imports: [
+    LucideAccessibility,
+    LucideCookie,
+    LucidePalette,
+    LucideChevronDown,
+    LucideScrollText,
+    LucideShieldCheck,
+    PublicTrack,
+  ],
   selector: 'app-footer',
   styleUrl: './footer.scss',
   templateUrl: './footer.html',
