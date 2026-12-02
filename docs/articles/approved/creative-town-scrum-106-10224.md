@@ -14,7 +14,7 @@ Creative Town became a snowflake-scene experiment.
 
 The town would stay familiar. What happened inside it could change.
 
-Residents could move around. Visitors could come and go. Activities could change. Cameos might appear. Eventually there would be multiple town layouts and Rigby's biscuit trail running through the whole thing.
+Residents could move around. Visitors could come and go. Activities could change. Cameos might appear. Eventually there would be multiple town layouts and Rigby's cookie trail running through the whole thing.
 
 The objective was not randomness. It was the moment when somebody returned and thought:
 
@@ -312,7 +312,7 @@ Placements change.
 
 Animations and cameos can come and go.
 
-Additional town layouts will increase that variation further, and Rigby's biscuit trail can eventually move through the same environment as another layer of activity.
+Additional town layouts will increase that variation further, and Rigby's cookie trail can eventually move through the same environment as another layer of activity.
 
 The desired effect remains small.
 

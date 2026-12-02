@@ -23,10 +23,6 @@
 .rigby-choice button {
   margin: 0.25rem;
 }
-.rigby-choice [aria-pressed='true'] {
-  outline: 2px solid currentColor;
-  outline-offset: 1px;
-}
 .cookie-collection {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -111,7 +107,8 @@
       color: var(--control-hover-foreground);
       background: var(--control-hover-background);
     }
-    &:active {
+    &:active,
+    &[aria-pressed='true'] {
       color: var(--control-active-foreground);
       background: var(--control-active-background);
     }
@@ -163,7 +160,7 @@
 }
 .cookie-actions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.375rem;
   button {
     min-inline-size: 0;

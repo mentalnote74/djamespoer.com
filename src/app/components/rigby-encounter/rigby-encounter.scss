@@ -73,7 +73,7 @@
     animation: none;
   }
 }
-.local-biscuit {
+.local-cookie {
   position: absolute;
   inset: 36px auto auto 44px;
   inline-size: 44px;
@@ -84,7 +84,7 @@
   background: transparent;
   border-color: transparent;
 }
-.local-biscuit span {
+.local-cookie span {
   display: grid;
   place-items: center;
   inline-size: 26px;
@@ -93,7 +93,7 @@
   border: 1px solid #70542a;
   border-radius: 50%;
 }
-.shown .local-biscuit.offered {
+.shown .local-cookie.offered {
   visibility: visible;
   pointer-events: auto;
 }

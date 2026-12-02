@@ -71,7 +71,7 @@ describe('Rigby whitespace loop', () => {
     expect(rigby.lift()).toBe(0);
     expect(rigby.position()).toEqual({ x: 200, y: 400 });
   });
-  it('wags while waiting, accelerates for a biscuit, and freezes all motion on pause or reduced motion', () => {
+  it('wags while waiting, accelerates for a cookie, and freezes all motion on pause or reduced motion', () => {
     advance(100);
     expect(rigby.tailFrame()).toBe(0);
     rigby.anticipating.set(true);
@@ -86,7 +86,7 @@ describe('Rigby whitespace loop', () => {
     expect(rigby.motionTime()).toBe(time);
     expect(rigby.lift()).toBe(0);
   });
-  it('feeds repeatedly, completes exactly three bounces and never turns a biscuit into navigation', () => {
+  it('feeds repeatedly, completes exactly three bounces and never turns a cookie into navigation', () => {
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('.feed')?.tagName).toBe('BUTTON');
     expect(root.querySelector('a')?.getAttribute('href')).toBe('/case-studies/tcc');
@@ -149,7 +149,7 @@ describe('Rigby whitespace loop', () => {
     expect(rigby.lift()).toBe(0);
     expect(rigby.canFeed()).toBe(true);
     rigby.feed();
-    expect(rigby.feedback()).toContain('Another biscuit');
+    expect(rigby.feedback()).toContain('Another cookie');
     rigby.forced.set(true);
     rigby.ready.set(false);
     rigby.feed();
@@ -162,7 +162,7 @@ describe('Rigby whitespace loop', () => {
     expect(rigby.frame()).toBe(2);
     expect(rigby.canFeed()).toBe(true);
     rigby.feed();
-    expect(rigby.feedback()).toContain('Another biscuit');
+    expect(rigby.feedback()).toContain('Another cookie');
   });
   it('keeps stable keyboard controls in the DOM and dismisses once for the session', () => {
     fixture.detectChanges();

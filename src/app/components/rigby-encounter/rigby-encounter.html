@@ -47,10 +47,10 @@
     ></span>
   </div>
   <button
-    class="local-biscuit"
+    class="local-cookie"
     type="button"
     tabindex="-1"
-    aria-label="Feed Rigby a biscuit"
+    aria-label="Feed Rigby a cookie"
     [class.offered]="pose() === 'begging'"
     [disabled]="!canFeed()"
     (pointerenter)="anticipating.set(true)"
@@ -83,7 +83,7 @@
     (focus)="anticipating.set(true)"
     (blur)="anticipating.set(false)"
   >
-    Feed Rigby a biscuit
+    Feed Rigby a cookie
   </button>
   <button
     type="button"

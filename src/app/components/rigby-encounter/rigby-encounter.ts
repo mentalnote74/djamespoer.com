@@ -243,7 +243,7 @@ export class RigbyEncounter {
           'dialog[open],[aria-modal="true"],header [aria-expanded="true"]',
         ),
     );
-    this.held.set(!!active?.matches('.local-biscuit:focus-visible'));
+    this.held.set(!!active?.matches('.local-cookie:focus-visible'));
   }
   refreshSpace(): void {
     if (!this.home || this.destroy.destroyed) return;
@@ -361,7 +361,7 @@ export class RigbyEncounter {
     this.excited.set(true);
     this.elapsed.set(0);
     this.feedback.set(
-      this.interactions % 2 ? 'Rigby loved that biscuit!' : 'Another biscuit! Rigby is delighted.',
+      this.interactions % 2 ? 'Rigby loved that cookie!' : 'Another cookie! Rigby is delighted.',
     );
     this.offer.set(this.interactions % 2 === 0);
     if (userAction)

@@ -16,7 +16,7 @@ The actual reviewed UI showed:
 
 1. Fresh browser: Rigby initially off; genuine header activation followed by the delayed introduction (visible by the 13-second observation).
 2. Play: greeting celebration closes after its existing delay; companion visible with normal motion.
-3. Doghouse Sit / keyboard Shake update the actual trick; explicit biscuit control triggers celebration.
+3. Doghouse Sit / keyboard Shake update the actual trick; explicit Feed Rigby a cookie control triggers celebration.
 4. Home cookie collection increments jar once and starts the blue/hulking dance reaction; screenshot contains the visible rendered blue sprite.
 5. Turn off removes the companion and stores off. Reload keeps it off and retains the collected cookie.
 6. Cookie Jar Play brings the greeting back. Greeting Play returns the companion; enabled reload restores him and the jar.
@@ -33,7 +33,7 @@ Asked James for the exact page/control, steps, observed versus expected behavior
 
 - Review build: http://127.0.0.1:4300/ ; unchanged-main comparison: http://127.0.0.1:4301/ . Both loopback-only.
 - For a separate fresh-visitor comparison, use a new private window; do not clear the affected profile. Activate the home link and allow the delayed entrance after browsing/quiet loading. Choose Play and wait for the existing greeting to finish.
-- Open Rigby's Doghouse; inspect Sit, Shake and Feed a biscuit. Collect the Home cookie and inspect its reaction.
+- Open Rigby's Doghouse; inspect Sit, Shake and Feed Rigby a cookie. Collect the Home cookie and inspect its reaction.
 - Turn off, reload, then Cookie Jar ? Play with Rigby ? greeting Play; reload again and inspect preserved progress.
 - Report the first divergence from the expected behavior and any saved state in the affected profile. A stored off/seen preference or active form/modal can intentionally suppress entrance/companion on unchanged main too; that is context to inspect, not an assumed cause.
 
@@ -45,6 +45,6 @@ James clarified: first cookie worked; after sending Rigby to bed and bringing hi
 
 A conditional match was reproduced by additionally selecting Pause Rigby before Turn off. In both builds the in-memory pause flag survives off/bring-back: the second cookie is blue with animations paused at time zero for all 16 samples, token stays 3. Explicit keyboard activation of the existing Resume Rigby button changed paused to false and animations advanced to running (~717ms observed). The pause flag/control/dance still/suspended bindings are unchanged from main; this mechanism predates analytics and does not depend on consent or new persistence.
 
-This is **not yet proof that James's affected session was paused**. Asked which bed control and whether the second cookie was a hidden page cookie or Feed Rigby a biscuit. The affected-tab computer-use inspection failed at the tool's sandbox-helper launch; its live state was not inspected or changed. Do not clear the motion choice or alter approved behavior speculatively. Ask whether the affected Doghouse control currently says Resume Rigby or Pause Rigby.
+This is **not yet proof that James's affected session was paused**. Asked which bed control and whether the second cookie was a hidden page cookie or Feed Rigby a cookie. The affected-tab computer-use inspection failed at the tool's sandbox-helper launch; its live state was not inspected or changed. Do not clear the motion choice or alter approved behavior speculatively. Ask whether the affected Doghouse control currently says Resume Rigby or Pause Rigby.
 
 New ignored evidence: second-reviewed/trace.json, second-main/trace.json, pause-off-reviewed/trace.json, pause-off-main/trace.json and pause-resume-reviewed/trace.json under tmp/scrum-169-correction/. Product files remain unchanged. No fix commit or failure-specific regression is claimed; push/deployment hold continues pending identification of the actual failing state.
