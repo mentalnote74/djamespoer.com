@@ -360,7 +360,7 @@ Attention is the entrance.
 
 Proof is what has to be behind the door.
 
-A memorable carousel, a strange visual system, Creative Town, a ridiculous Buildometer muscle car, animated layered artwork or a dog eventually running through the portfolio chasing biscuits may sound like exactly the wrong response to a serious job market.
+A memorable carousel, a strange visual system, Creative Town, a ridiculous Buildometer muscle car, animated layered artwork or a dog eventually running through the portfolio chasing cookies may sound like exactly the wrong response to a serious job market.
 
 Maybe.
 

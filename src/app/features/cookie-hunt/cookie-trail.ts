@@ -15,7 +15,7 @@ export const COOKIE_FLAVORS = [
   'Molasses',
   'Thumbprint',
   'Lemon Cookie',
-  'Rigby’s Biscuit',
+  'Rigby’s Cookie',
 ] as const;
 const priorityStops = [
   {
