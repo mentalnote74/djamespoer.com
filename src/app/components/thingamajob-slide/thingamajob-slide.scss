@@ -1,6 +1,6 @@
 // Poster frame for the v2 machine. Motion keyframes live in motion.css and
-// are requested only after load, idle, and in-view. Crop offsets are the
-// exported 2:1 window of the 2172×724 canvas, so they stay physical.
+// are requested only after load, idle, and in-view. Every width keeps the
+// shared 3:1 slide frame of the 2172×724 canvas.
 :host {
   display: block;
   inline-size: 100%;
@@ -73,6 +73,7 @@
   transform: translateY(-50%);
   max-inline-size: 42%;
   color: #f2ead8;
+  text-align: start;
 
   h1,
   h2 {
@@ -92,46 +93,13 @@
   }
 }
 
-.tj-toggle {
-  font: 700 1rem / 1.2 var(--font-ui);
-  color: #f2ead8;
-  background: rgb(6 19 23 / 0.7);
-  border: 1px solid rgb(204 230 210 / 0.35);
-  border-radius: 999px;
-  padding: 0.55rem 1rem;
-  min-block-size: 2.75rem;
-  cursor: pointer;
-}
-
-.tj-copy .tj-toggle {
-  pointer-events: auto;
-  position: relative;
-  z-index: 1;
-}
-
-.tj-toggle:focus-visible {
-  outline: 3px solid var(--focus-inner, #e8a54a);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 6px var(--focus-outer, #101e22);
-}
-
 .tj-copy .slide-explore {
   margin-block-end: 0.75rem;
 }
 
+// The mobile poster and apparatus plates paint only the machine (x ≥ 37.4% of
+// the canvas); the copy field to their left is the slide background.
 @media (max-width: 700px) {
-  .tj-slide {
-    aspect-ratio: 2 / 1;
-  }
-
-  .tj-stage {
-    inset: auto;
-    left: -59.7059%;
-    top: -4.7059%;
-    width: 159.7059%;
-    height: 106.4706%;
-  }
-
   .tj-poster,
   .tj-apparatus {
     inset: auto;
@@ -140,47 +108,33 @@
     width: 62.6151%;
     height: 93.9227%;
   }
+}
 
+// Same small-slide copy treatment as the perspective slides.
+@container (max-width: 30rem) {
   .tj-copy {
-    position: static;
-    transform: none;
-    max-inline-size: none;
-    padding-block-start: 0.85rem;
-    color: inherit;
-
-    h1,
-    h2,
-    p {
-      color: inherit;
-    }
+    inset-inline-start: 0.75rem;
+    max-inline-size: 36%;
 
     h1,
     h2 {
-      font-size: clamp(2rem, 8vw, 3rem);
-      text-wrap: wrap;
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.1;
     }
 
     p {
-      margin-block-end: 0.75rem;
-      font-size: 1.125rem;
+      margin: 0;
+      font-size: 0.875rem;
+      line-height: 1.2;
     }
-  }
-
-  .tj-copy .slide-explore {
-    display: none;
-  }
-
-  .tj-toggle {
-    color: var(--control-foreground);
-    background: var(--control-background);
-    border-color: var(--control-border);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tj-anim,
   .tj-light,
-  .tj-toggle {
+  .slide-motion-control {
     display: none;
   }
 }
@@ -192,7 +146,7 @@
   }
 
   .tj-stage,
-  .tj-toggle {
+  .slide-motion-control {
     display: none;
   }
 

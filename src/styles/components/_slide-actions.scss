@@ -119,14 +119,6 @@
     display: none;
   }
 }
-
-// Thingamajob v2 paints a 2:1 mobile crop with the title in normal flow under it.
-// The home carousel's 3:1 frame would clip that stack, so this slide sizes to its picture.
-@media (max-width: 700px) {
-  .carousel__slide:has(app-thingamajob-slide, app-tyranny-of-good-enough-slide) {
-    aspect-ratio: auto;
-  }
-}
 @media (forced-colors: active) {
   .slide-surface .slide-explore {
     color: LinkText;

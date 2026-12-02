@@ -1,6 +1,6 @@
 // Poster frame for the factory. Keyframes stay in motion.css and load only
-// after window load, idle, and in-view. The 700px crop drops the left copy
-// field of the 2172×724 canvas (visible window 1542×724, about 2.13:1).
+// after window load, idle, and in-view. Every width keeps the shared 3:1
+// slide frame of the 2172×724 canvas.
 :host {
   display: block;
   inline-size: 100%;
@@ -79,41 +79,31 @@
   margin-block-start: 0.75rem;
 }
 
-@media (max-width: 700px) {
-  .ge-stage {
-    aspect-ratio: 1542 / 724;
-  }
-
-  .ge-poster,
-  .ge-motion {
-    position: absolute;
-    inset: 0 auto auto 0;
-    inline-size: 140.8451%;
-    block-size: 100%;
-    max-inline-size: none;
-    margin-inline-start: -40.8451%;
-  }
-
+// Same small-slide copy treatment as the perspective slides: the title and
+// deck sit on a full-width scrim over the 3:1 art.
+@container (max-width: 30rem) {
   .ge-copy {
-    position: static;
     inline-size: auto;
-    padding: 0.85rem 0.15rem 0;
+    inset: 0;
+    padding: 0.5rem 0.75rem;
+    background: linear-gradient(90deg, rgb(20 13 10 / 0.85), rgb(20 13 10 / 0.55) 70%, transparent);
 
     h2 {
-      font-size: clamp(1.6rem, 8vw, 2.4rem);
+      max-inline-size: 60%;
+      font-size: 1rem;
+      line-height: 1.1;
     }
   }
 
   .ge-kicker {
-    font-size: 0.7rem;
+    display: none;
   }
 
   .ge-copy p.deck {
-    font-size: 1rem;
-  }
-
-  .ge-copy .slide-explore {
-    display: none;
+    max-inline-size: 60%;
+    margin-block-start: 0.25em;
+    font-size: 0.875rem;
+    line-height: 1.2;
   }
 }
 
