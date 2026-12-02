@@ -15,10 +15,9 @@ import { PublicTrack } from '../../services/public-track';
 
 const ROOT = '/assets/registered-slides/the-tyranny-of-good-enough/';
 
-// The shell caps the painted slide at 1280px. Below 700px the stage crops the
-// copy field, so the bitmap is 1.4085× the content box.
+// The shell caps the painted slide at 1280px; every width paints the full 3:1 frame.
 export const TYRANNY_POSTER_SIZES =
-  '(min-width: 1344px) 1280px, (max-width: 700px) calc((100vw - clamp(1rem, 4vw, 2rem) * 2 - 2px) * 1.4085), calc((100vw - clamp(1rem, 4vw, 2rem) * 2 - 2px) * 1)';
+  '(min-width: 1344px) 1280px, calc((100vw - clamp(1rem, 4vw, 2rem) * 2 - 2px) * 1)';
 
 @Component({
   selector: 'app-tyranny-of-good-enough-slide',
