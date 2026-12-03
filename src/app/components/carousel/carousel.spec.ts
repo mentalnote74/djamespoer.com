@@ -536,7 +536,8 @@ describe('Carousel', () => {
   it('cleans up the motion listener and automatic timer when destroyed', () => {
     const { fixture } = createCarousel();
 
-    expect(vi.getTimerCount()).toBe(1);
+    // The rotation interval, plus SCRUM-235's next-slide warm-up (no requestIdleCallback here).
+    expect(vi.getTimerCount()).toBe(2);
     fixture.destroy();
     // Flush Angular's queued teardown work; a leaked rotation interval would remain.
     vi.runOnlyPendingTimers();

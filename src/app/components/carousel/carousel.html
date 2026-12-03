@@ -34,10 +34,8 @@
               [ngTemplateOutletContext]="{ $implicit: slide === currentSlide(), transitionAt: transitionAt() }"
             />
           } @else {
-            @defer (
-              when !mobileProfile() || !delivery.mobile() || slide === currentSlide();
-              hydrate when !mobileProfile() || !delivery.mobile() || slide === currentSlide()
-            ) {
+            <!-- SCRUM-235: prerendered for everyone; hydrated only when shown or next up. -->
+            @defer (when slideReady(slide); hydrate when slideReady(slide)) {
               <ng-container
                 [ngTemplateOutlet]="slide.template"
                 [ngTemplateOutletContext]="{ $implicit: slide === currentSlide(), transitionAt: transitionAt() }"
