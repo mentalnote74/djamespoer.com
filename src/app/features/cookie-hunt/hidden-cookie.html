@@ -18,7 +18,7 @@
       (focus)="rigby.anticipating.set(true)"
       (blur)="rigby.anticipating.set(false)"
     >
-      <app-cookie-sprite [index]="cookie.flavor" />
+      <app-cookie-sprite class="sprite-shadow" [index]="cookie.flavor" />
       @if (hunt.has(cookie.id)) {
         <span aria-hidden="true">✓</span>
       }
