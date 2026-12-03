@@ -41,14 +41,14 @@ const CLIENT_SAFETY_MS = 130000;
 const STILL_BREWING_AFTER = 30;
 const ERROR_COPY: Record<Exclude<CoffeeErrorType, 'invalid_url' | 'self_failed'>, string> = {
   unreachable:
-    "Lighthouse couldn't load that site. Check the address. Some sites block automated tests.",
+    "Lighthouse couldn't load that site. Check the address, or use the manual steps below. Some sites block automated tests.",
   rate_limited: "That's a lot of coffee. Try again in a minute.",
-  timeout: 'That took too long to brew. Lighthouse may still be busy, so try again.',
-  psi_down: 'The browser test could not finish. Please try again.',
-  runner_unavailable: 'The browser test could not finish. Please try again.',
+  timeout: 'That took too long to brew. Try again, or use the manual steps below.',
+  psi_down: 'The automated test could not finish. Try again, or use the manual steps below.',
+  runner_unavailable: 'The automated test could not finish. Try again, or use the manual steps below.',
   browser_quota:
-    'Today?s automated-test allowance has been used. It resets at midnight UTC; reload this page after the reset, or use the manual steps below.',
-  test_mismatch: 'Matching Lighthouse versions and settings could not be verified.',
+    "Today's automated-test allowance has been used. It resets at midnight UTC; reload this page after the reset, or use the manual steps below.",
+  test_mismatch: 'Matching Lighthouse versions and settings could not be verified. The manual steps below compare both sites on one machine.',
 };
 const VERDICT_COPY = {
   visitor_buys: "Coffee's on you.",
