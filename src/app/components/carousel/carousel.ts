@@ -68,6 +68,24 @@ export class Carousel implements AfterContentInit {
     () => this.rotationRequested() && !this.prefersReducedMotion() && this.slides().length > 1,
   );
   readonly currentPosition = computed(() => (this.slides().length ? this.currentIndex() + 1 : 0));
+  private readonly nextSlide = computed(() => {
+    const slides = this.orderedSlides();
+    return slides[(this.currentIndex() + 1) % slides.length];
+  });
+  /** Set once the page has loaded and gone idle, so warming the next slide never delays startup. */
+  private readonly warm = signal(false);
+
+  /**
+   * SCRUM-235: a deferred slide hydrates when it is shown. On wider screens the next slide also
+   * hydrates after load, so it is live before rotation reaches it. Hydrating every hidden slide at
+   * startup was most of the homepage's desktop Total Blocking Time.
+   */
+  slideReady(slide: CarouselSlide): boolean {
+    return (
+      slide === this.currentSlide() ||
+      (this.warm() && !this.delivery.mobile() && slide === this.nextSlide())
+    );
+  }
 
   readonly transitionAt = signal<number | null>(null);
 
@@ -102,8 +120,23 @@ export class Carousel implements AfterContentInit {
       this.prefersReducedMotion.set(motionPreference.matches);
       this.browserReady.set(true);
       motionPreference.addEventListener('change', this.handleMotionPreferenceChange);
+      let cancelWarm = () => {};
+      const warm = () => {
+        if (this.slides().length < 2) return;
+        if (typeof window.requestIdleCallback === 'function') {
+          const id = window.requestIdleCallback(() => this.warm.set(true), { timeout: 4000 });
+          cancelWarm = () => window.cancelIdleCallback(id);
+        } else {
+          const id = window.setTimeout(() => this.warm.set(true), 1000);
+          cancelWarm = () => window.clearTimeout(id);
+        }
+      };
+      if (document.readyState === 'complete') warm();
+      else window.addEventListener('load', warm, { once: true });
       this.destroyRef.onDestroy(() => {
         motionPreference.removeEventListener('change', this.handleMotionPreferenceChange);
+        window.removeEventListener('load', warm);
+        cancelWarm();
       });
     });
   }
