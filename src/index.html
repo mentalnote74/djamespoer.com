@@ -156,21 +156,24 @@
           script.src = 'https://www.googletagmanager.com/gtag/js?id=G-WQBYGF4Z8F';
           document.head.append(script);
         };
-        window.addEventListener(
-          'portfolio-ready',
-          () => {
-            const mobile = window.matchMedia('(max-width: 600px)').matches;
-            const schedule = () => {
-              if ('requestIdleCallback' in window)
-                window.requestIdleCallback(loadAnalytics, { timeout: 2000 });
-              else window.setTimeout(loadAnalytics, 0);
-            };
-            // Preserve the queue; mobile third-party work starts after its quiet window.
-            if (mobile) window.setTimeout(schedule, 8000);
-            else schedule();
-          },
-          { once: true },
-        );
+        // SCRUM-237: every viewport waits for the first interaction or an 8 s quiet window after
+        // startup, whichever comes first, so the tag never runs during the page's own startup.
+        // Commands queue in dataLayer meanwhile and are sent once the tag loads.
+        let scheduled = false;
+        const interactions = ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'];
+        const schedule = () => {
+          if (scheduled) return;
+          scheduled = true;
+          for (const type of interactions) window.removeEventListener(type, schedule, true);
+          if ('requestIdleCallback' in window)
+            window.requestIdleCallback(loadAnalytics, { timeout: 2000 });
+          else window.setTimeout(loadAnalytics, 0);
+        };
+        for (const type of interactions)
+          window.addEventListener(type, schedule, { capture: true, passive: true });
+        window.addEventListener('portfolio-ready', () => window.setTimeout(schedule, 8000), {
+          once: true,
+        });
       })();
     </script>
   </head>
