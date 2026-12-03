@@ -21,9 +21,9 @@ export const COFFEE_STRATEGIES: readonly {
   {
     id: 'mobile',
     label: 'Mobile',
-    caption: 'Lighthouse browser test, mobile (simulated slow 4G)',
+    caption: 'PageSpeed Insights test, mobile (simulated slow 4G)',
   },
-  { id: 'desktop', label: 'Desktop', caption: 'Lighthouse browser test, desktop' },
+  { id: 'desktop', label: 'Desktop', caption: 'PageSpeed Insights test, desktop' },
 ];
 /** SCRUM-218: which tests a scan runs. `all` is both, the SCRUM-216 four-score view. */
 export type CoffeeTestSet = CoffeeStrategy | 'all';

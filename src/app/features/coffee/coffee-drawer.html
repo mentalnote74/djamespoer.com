@@ -39,11 +39,14 @@
       </div>
     </ng-template>
 
-    <!-- SCRUM-233: every failed or partial scan offers the manual Lighthouse comparison. -->
+    <!-- SCRUM-233: every failed or partial scan offers the manual Lighthouse comparison in Chrome. -->
     <ng-template #manualSteps>
       <section class="coffee-choice" aria-labelledby="coffee-manual-heading">
         <h3 id="coffee-manual-heading">Run the challenge manually</h3>
-        <p>You can still compare both sites using Lighthouse in Chrome on a computer.</p>
+        <p>
+          PageSpeed Insights runs Google's Lighthouse. You can run Lighthouse yourself in Chrome on a
+          computer to compare both sites.
+        </p>
         <div class="coffee-choice__options">
           @if (manualSiteUrl(); as site) {
             <a [href]="site" target="_blank" rel="noopener noreferrer"
@@ -112,7 +115,7 @@
           <!-- All four, wide: one table, four scores per row under grouped site headers. -->
           <table class="coffee-scores coffee-results__wide">
             <caption>
-              Lighthouse browser tests, mobile and desktop
+              PageSpeed Insights tests, mobile and desktop
             </caption>
             <!-- Sibling column groups give each site's Mobile/Desktop pair a real colgroup scope. -->
             <colgroup>
@@ -216,7 +219,7 @@
           @if (site(side)?.[test.id]; as run) {
             <p class="coffee-drawer__key">
               {{ side === 'visitor' ? visitorLabel() : 'djamespoer.com' }}: {{ test.label }},
-              Lighthouse {{ run.lighthouseVersion || 'version not reported' }}, Chrome
+              PageSpeed Insights (Lighthouse {{ run.lighthouseVersion || 'version not reported' }}), Chrome
               {{ run.chromeVersion }}, tested
               <time [attr.datetime]="run.fetchedAt">{{ run.fetchedAt }}</time
               >.
@@ -262,7 +265,7 @@
       <!-- autofocus: the dialog's own focusing steps land on the heading, not the Close button. -->
       <h2 #heading id="coffee-heading" tabindex="-1" autofocus>Let's grab a coffee.</h2>
       <p>
-        One catch: we both run Lighthouse, and the lower score buys. Drop in your site and let's
+        One catch: we both run Google PageSpeed Insights, and the lower score buys. Drop in your site and let's
         settle it.
       </p>
       <form class="coffee-form" novalidate (submit)="submit($event)">
@@ -299,9 +302,9 @@
         }
       </form>
       @if (phase() === 'choose') {
-        <!-- Explicit mode selection matches manual Lighthouse setup. -->
+        <!-- Explicit mode selection: both sites run the same PageSpeed test. -->
         <section class="coffee-choice" aria-labelledby="coffee-choice-heading">
-          <h3 #choiceHeading id="coffee-choice-heading" tabindex="-1">Which Lighthouse test?</h3>
+          <h3 #choiceHeading id="coffee-choice-heading" tabindex="-1">Which PageSpeed test?</h3>
           <p>Choose the mode to use for both sites.</p>
           <ng-container *ngTemplateOutlet="choiceButtons" />
         </section>
@@ -326,10 +329,10 @@
           <p>
             @if (elapsed() < 30) {
               <strong>Brewing…</strong>
-              Lighthouse is running {{ brewingTest() }} on
+              PageSpeed Insights is running {{ brewingTest() }} on
               {{ solo() ? 'djamespoer.com' : 'both sites' }}
             } @else {
-              <strong>Still brewing…</strong> The browser comparison is still in progress
+              <strong>Still brewing…</strong> PageSpeed Insights is still testing
             }
             <span class="coffee-brewing__clock">({{ clock() }})</span>
           </p>
@@ -353,8 +356,8 @@
       }
     }
     <p class="coffee-drawer__fine-print">
-      Live Lighthouse browser tests. Local browser hardware, settings and Lighthouse versions can
-      produce different scores. Both sites use the same selected test mode.
+      Live Google PageSpeed Insights tests. Both sites use the same selected test mode. Scores can
+      vary between runs and differ from Lighthouse run in your own browser.
     </p>
   </div>
 </dialog>
