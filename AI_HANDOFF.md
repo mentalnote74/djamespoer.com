@@ -1,3 +1,19 @@
+## [Claude] SCRUM-233 — Coffee scans back on PageSpeed, manual fallback on every failure
+
+Every live coffee scan was failing with `runner_unavailable`. SCRUM-215's Cloudflare Browser Run sandbox can't finish a Lighthouse performance audit of real pages (djamespoer.com and apple.com return 422; example.com passes). PR 61 goes back to PageSpeed Insights (`PAGESPEED_API_KEY`). Both sites run in parallel with one fast retry, and a verdict requires a matching Lighthouse/Chrome major/settings. It removes the Browser Run binding and the vendored Lighthouse bundle. The existing manual Lighthouse steps now show on every failed scan and every partial or no-verdict result. Try again stays, except for `browser_quota`.
+
+Validation:
+- `node --test server/coffee/coffee.test.mjs` passes 7/7.
+- Dev server: a failed scan shows the error, Try again and the manual steps.
+- Preview version 848be3ab, all with the real key:
+  - mobile solo: 200 in 16 s
+  - mozilla.org desktop challenge: verified verdict in 15 s
+  - tomjohn.design and github.com: Google timed out at about 120 s; returned djamespoer.com plus `timeout`
+  - wikipedia.org: `psi_down`
+- djamespoer.com's own run succeeded in all 5 live scans.
+
+Not merged.
+
 ## [Grok] SCRUM-222 — early Rigby cookie
 
 The factory slide destination had claimed `/blognostisphere/the-tyranny-of-good-enough`, so SCRUM-190 never added `article-the-tyranny-of-good-enough`. The only stop was `slide-the-tyranny-of-good-enough`, rendered by the shared inline cookie after the signature. Article paths now keep their own stop (`slide-big-dumb-bass` stays). This essay’s placement is `early`: the same `app-hidden-cookie` and cookie sprite sit under the byline, before the body. Other article cookies stay after the signature. Existing flavors were left in place. Not merged.
