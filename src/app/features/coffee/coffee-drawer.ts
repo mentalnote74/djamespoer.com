@@ -41,14 +41,14 @@ const CLIENT_SAFETY_MS = 130000;
 const STILL_BREWING_AFTER = 30;
 const ERROR_COPY: Record<Exclude<CoffeeErrorType, 'invalid_url' | 'self_failed'>, string> = {
   unreachable:
-    "Lighthouse couldn't load that site. Check the address, or use the manual steps below. Some sites block automated tests.",
+    "PageSpeed Insights couldn't load that site. Check the address, or use the manual steps below. Some sites block automated tests.",
   rate_limited: "That's a lot of coffee. Try again in a minute.",
   timeout: 'That took too long to brew. Try again, or use the manual steps below.',
   psi_down: 'The automated test could not finish. Try again, or use the manual steps below.',
   runner_unavailable: 'The automated test could not finish. Try again, or use the manual steps below.',
   browser_quota:
     "Today's automated-test allowance has been used. It resets at midnight UTC; reload this page after the reset, or use the manual steps below.",
-  test_mismatch: 'Matching Lighthouse versions and settings could not be verified. The manual steps below compare both sites on one machine.',
+  test_mismatch: 'Matching PageSpeed test versions and settings could not be verified. The manual steps below compare both sites on one machine.',
 };
 const VERDICT_COPY = {
   visitor_buys: "Coffee's on you.",
@@ -177,7 +177,7 @@ export class CoffeeDrawer {
       encodeURIComponent(
         this.verdict() === 'solo'
           ? 'Coffee? Let’s talk.'
-          : 'Coffee? Lighthouse says: ' + this.verdictHeading(),
+          : 'Coffee? PageSpeed says: ' + this.verdictHeading(),
       ),
   );
   private host = '';
@@ -267,11 +267,11 @@ export class CoffeeDrawer {
     } else this.start(set, 'prompt');
   }
 
-  /** Match a manually selected Lighthouse mode; connection speed does not select the test. */
+  /** The visitor picks the test mode; connection speed does not select it. */
   private begin(): void {
     this.error.set(null);
     this.phase.set('choose');
-    this.announcement.set('Choose the same Lighthouse test you want to compare manually.');
+    this.announcement.set('Choose the PageSpeed test to run on both sites.');
     this.focusAfterRender(() => this.choiceHeading());
   }
 
@@ -334,7 +334,7 @@ export class CoffeeDrawer {
     this.result.set(null);
     this.canceled = false;
     const where = this.solo() ? 'djamespoer.com' : 'both sites';
-    this.announcement.set(`Brewing. Lighthouse is running ${this.brewingTest()} on ${where}.`);
+    this.announcement.set(`Brewing. PageSpeed Insights is running ${this.brewingTest()} on ${where}.`);
     this.elapsed.set(0);
     clearInterval(this.ticker);
     this.ticker = setInterval(() => {
