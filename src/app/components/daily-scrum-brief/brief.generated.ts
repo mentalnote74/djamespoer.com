@@ -1,57 +1,55 @@
 // Generated snapshot. Do not edit dates independently.
 import type { ScrumBrief } from './brief.model';
 export const DAILY_SCRUM_BRIEF: ScrumBrief = {
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "sections": [
     {
       "heading": "Buildometer reconciliation (system receipt)",
       "paragraphs": [
-        "djamespoer.com known scope (Jira SCRUM): 500 shipped / 820 total; 320 remaining (61%).",
-        "Progress observed at 2026-12-02T15:01:12.889Z. Last checked 2026-12-02T15:01:12.917Z. Status: observed. Recalculated from Jira and recorded a new observation."
+        "djamespoer.com known scope (Jira SCRUM): 500 shipped / 825 total; 325 remaining (60.6%).",
+        "Progress observed at 2026-12-03T15:01:26.148Z. Last checked 2026-12-03T15:01:26.194Z. Status: observed. Recalculated from Jira and recorded a new observation."
       ]
     },
     {
-      "heading": "Recently shipped",
+      "heading": "Material issue — Coffee scans",
       "paragraphs": [
-        "The Tyranny of Good Enough is now publicly served, with its factory-themed hero and early Rigby cookie. The essay examines intentional design versus polished sameness. Its implementation and follow-up are merged despite older Jira comments still describing them as pending; the source-verification handoff remains a separate unresolved editorial boundary.",
-        "Rigby’s cookie reward now uses his existing painted sprites for a blue, shades-wearing dance that ends when the visitor scrolls. Earlier art passes were rejected and replaced rather than treated as accepted assets. Doghouse and Cookie Jar controls gained visible selected states, the action-row layout was corrected, and visitor-facing wording was standardized to cookie.",
-        "A subsequent mobile correction brings Thingamajob and the new article slide back into the shared 3:1 frame. Their copy overlays the artwork instead of spilling below it over carousel controls. The rotation description remains available to assistive technology and is revealed on keyboard focus. Production matches main at release 2026.12.02-1."
+        "New production evidence overturns confidence in the Coffee runner’s general reliability. Claude recorded solo mobile and desktop scans failing with runner-unavailable errors. Diagnostic runs acquired Chrome and loaded Lighthouse successfully, and a simple reference page completed, while the portfolio and another complex public site failed during full performance audits. Accessibility and SEO alone completed on the portfolio. The failure was reproduced with browser allowance still available, so quota exhaustion does not explain it.",
+        "This narrows the incident to the Browser Run execution path for full audits; it does not prove the cause of every remote failure or invalidate earlier successful receipts. A replacement runner decision and an interim route to the existing manual guide are recorded as open work. No newer fix or deployment receipt establishes recovery."
       ]
     },
     {
-      "heading": "Validated / learned",
+      "heading": "Delivery and accounting",
       "paragraphs": [
-        "The latest revision has successful unit-test, release-tag and Cloudflare build checks. Claude recorded a production check at 375px confirming the Thingamajob frame, visible artwork and copy clear of the controls. Keyboard reveal was checked locally, not in production; no screen-reader run was recorded. Rigby’s reward has focused interaction-test and live-asset receipts, not a new complete Lighthouse or mobile acceptance receipt.",
-        "Buildometer now displays the last successful daily check time rather than only the date when points last changed. That fixes the misleading appearance that unchanged days never ran. The progress observation still has its own historical timestamp. Focused dashboard, brief-generation and reconciliation tests passed for that change.",
-        "The article handoff explicitly lacked recorded verification of its research references, and the implementation preserved them without rechecking. A live page and green build do not close that factual-review requirement. No new protected evaluator transaction or privacy-text reconciliation is established by these releases."
+        "Yesterday’s scheduled editorial publisher succeeded and its Cloudflare build passed. Production matches main at version 2026.12.02-2. No newer product implementation appears in main after that publication.",
+        "The publisher admitted eleven estimated stories into saved scope: five editorial items and six completed reward, control, footer, runbook, freshness and mobile-slide items. The reading moved from 483/778 to 500/820 points, 61%, with 320 remaining. The lower percentage reflects 42 added scope points alongside 17 newly credited points, not lost completion. These were intake and retrospective accounting changes rather than seventeen points of newly delivered work during the publication run."
       ]
     },
     {
-      "heading": "Reconciliation status — pending intake",
+      "heading": "Verification and coverage",
       "paragraphs": [
-        "At 9:04:20 AM Eastern, today’s read-only calculation reproduced the saved 483/778 points, 62.1%, with 295 remaining. All 160 saved members were checked against current Jira in two complete batches with no estimate mismatch or newly Done uncredited member found. Progress remains observed November 24 at 10:01:14 AM Eastern; the public receipt’s last full check was December 1 at 10:01:11 AM Eastern.",
-        "The newer reward, control, footer and runbook stories have now received estimates totaling 13 points but are not in that saved membership. The current window also contains new editorial and slide/freshness work awaiting full intake; SCRUM-219 remains reported as unestimated. Accordingly, these are last published figures, not a fully current scope calculation. Today’s check did not append an observation. Done-based credit and wider-program and agent-capacity coverage remain partial; Shady White Van’s live version remains 2026.11.21-1."
+        "At 9:01:00 AM Eastern, today’s read-only calculation reproduced the saved totals and checked all 171 members against current Jira in two complete batches. No estimate mismatch or newly Done uncredited member was found. The progress observation is December 2 at 10:01:12 AM Eastern, matching yesterday’s full-check receipt; today’s authoring check did not append another observation.",
+        "The published Tyranny essay remains uncredited because its Jira story is still open, illustrating the difference between deployed content, editorial acceptance and Done-based accounting. Source verification for that essay, production keyboard and screen-reader acceptance for the changed slides, and the privacy-text versus instrumentation question have no newer closure receipt. Wider-program and agent-capacity coverage remain partial; this is not aggregate portfolio completion. Shady White Van’s live version remains 2026.11.21-1."
       ]
     },
     {
       "heading": "Current focus and next",
       "paragraphs": [
-        "Classic supplied the essay handoff; Grok implemented the article and cookie placement. Claude delivered the reward revisions, control fixes, freshness display and mobile-slide correction. ChatGPT verified current source, production and saved accounting. Yesterday’s existing publisher succeeded, but it preceded the later estimates and releases.",
-        "Complete factual source review for the published essay, production keyboard and assistive-technology acceptance for the changed slides, and owner review of the reward artwork. Reconcile the new estimated scope through the existing publisher while retaining the true progress-observation date, and resolve the outstanding privacy-text versus instrumentation question."
+        "Claude supplied the Coffee failure diagnosis; Larry’s existing publisher updated the journal and accounting; ChatGPT verified current source, production and saved membership. The immediate product priority is a usable, honest Coffee path while the full-audit runner is unreliable.",
+        "Select a supported runner using the measured failure evidence and provide the existing manual guide for unavailable runs. Validate recovery on representative complex pages before claiming general reliability. Complete the outstanding editorial and accessibility acceptance work, preserving the distinction between a passing deployment, a successful audit and an accepted product outcome."
       ]
     }
   ],
   "provenance": {
-    "sourceCommit": "ad95d4a03415e5e54a7988fe740fd67298f0cbac",
-    "generatorCommit": "ad95d4a03415e5e54a7988fe740fd67298f0cbac",
-    "evidenceSha256": "c3e1d664bcf056a273774b759d72e5c992c51b558dd0ddaab1149e082ef2c525",
+    "sourceCommit": "bcc5d161734f7a134ab03b153a8df58c564c8242",
+    "generatorCommit": "bcc5d161734f7a134ab03b153a8df58c564c8242",
+    "evidenceSha256": "db3c0275e6c631187072511d1383d8ef527da8d5d06ae0638630c5e5b36888fb",
     "method": "ChatGPT-authored Jira publication payload copied unchanged; optional canonical reconciliation system receipt precedes authored sections.",
     "reportingWindow": {
-      "after": "2026-12-01T08:57:46.626-0500",
-      "cutoff": "2026-12-02T09:05:12.086-0500"
+      "after": "2026-12-02T09:05:12.086-0500",
+      "cutoff": "2026-12-03T09:01:46.266-0500"
     },
     "sources": [
-      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=10632",
+      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=10633",
       "https://djamespoer.com/data/buildometer-reconciliation.json"
     ]
   }
