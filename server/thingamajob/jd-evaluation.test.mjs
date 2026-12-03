@@ -1114,6 +1114,9 @@ test('material professional uncertainty stays honest while logistics cannot beco
   assert.match(summary, /Ramp-up areas: Active professional license/);
   // The JD-ambiguity question goes to the submitter; the candidate-proficiency one does not.
   assert.match(summary, /Clarification needed: Which professional platform/);
+  // SCRUM-239: the public pitch and card never ask about qualifications; they read as ramp-up.
+  assert(!/clarification/i.test(evaluationSummary(result, true, true)));
+  assert.equal(evaluationCard(result).clarification, undefined);
   assert(!/license validity\?/i.test(summary));
   assert(!summary.includes('Remote'));
   assert.match(
