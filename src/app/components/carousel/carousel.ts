@@ -76,9 +76,9 @@ export class Carousel implements AfterContentInit {
   private readonly warm = signal(false);
 
   /**
-   * SCRUM-235: a deferred slide hydrates when it is shown. On wider screens the next slide also
-   * hydrates after load, so it is live before rotation reaches it. Hydrating every hidden slide at
-   * startup was most of the homepage's desktop Total Blocking Time.
+   * SCRUM-235/236: a deferred slide is not prerendered; it renders when it is shown. On wider
+   * screens the next slide also renders after load, so it is ready before rotation reaches it.
+   * Prerendering and hydrating every hidden slide was most of the homepage's startup cost.
    */
   slideReady(slide: CarouselSlide): boolean {
     return (
