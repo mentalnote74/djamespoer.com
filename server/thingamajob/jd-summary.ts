@@ -35,7 +35,7 @@ export function evaluationCard(result: RoleEvaluation): EvaluationCard {
   const rows = result.requirements.filter(isQualificationRequirement);
   const required = rows.filter((r) => r.importance === 'required');
   const rampUp = ordered(rows.filter((r) => r.outcome !== 'MET')).map((r) => brief(r.requirement));
-  const clarification = publicClarification(result);
+  const clarification = publicClarification(result, false);
   return {
     verdict: 'Yes, James can do this job.',
     met: rows.filter((r) => r.outcome === 'MET').length,
@@ -52,10 +52,17 @@ export function evaluationCard(result: RoleEvaluation): EvaluationCard {
 }
 
 // Only real logistics conflicts or a genuinely ambiguous JD reach the reader; questions
-// about the candidate's own proficiency never do.
-function publicClarification(result: RoleEvaluation): string | undefined {
+// about the candidate's own proficiency never do. The public pitch and card (SCRUM-239)
+// never ask about qualifications at all: unresolved qualifications already read as ramp-up.
+function publicClarification(
+  result: RoleEvaluation,
+  qualifications: boolean,
+): string | undefined {
   const clarification = ordered(result.requirements).find(
-    (r) => needsClarification(r) && r.basis !== 'historical_current_uncertainty',
+    (r) =>
+      needsClarification(r) &&
+      r.basis !== 'historical_current_uncertainty' &&
+      (qualifications || !isQualificationRequirement(r)),
   );
   if (!clarification) return undefined;
   return clarification.basis === 'conflicting_evidence'
@@ -130,7 +137,7 @@ export function evaluationSummary(
     sentences.push((pitch ? 'He will ramp up on: ' : 'Ramp-up areas: ') + list(rampUp, 4) + '.');
     if (pitch) sentences.push(PUBLIC_LEARNER_NOTE);
   }
-  const clarification = publicClarification(result);
+  const clarification = publicClarification(result, !pitch);
   if (clarification) sentences.push(clarification);
   return sentences.join(' ');
 }
