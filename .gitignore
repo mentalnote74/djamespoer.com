@@ -58,3 +58,7 @@ career-source/
 /server/thingamajob/.dev.vars*
 /server/thingamajob/.wrangler/
 /.wrangler/
+
+# SCRUM-244: local Worker secrets (Stripe test keys) for wrangler dev
+.dev.vars
+.dev.vars.*
