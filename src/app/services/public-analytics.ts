@@ -148,6 +148,10 @@ export interface EventParameters {
     site_host?: string;
     site_url?: string;
   };
+  /** SCRUM-158 section 7: tip events never carry an amount, note, session ID, name or email. */
+  tip_start: Common;
+  tip_completed: Common;
+  tip_cancelled: Common;
   coffee_book_click: Common & {
     verdict: 'visitor_buys' | 'james_buys' | 'tie' | 'no_verdict' | 'solo';
     site_host?: string;

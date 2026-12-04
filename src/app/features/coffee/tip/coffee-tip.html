@@ -1,0 +1,100 @@
+<section class="coffee-tip" aria-labelledby="coffee-tip-heading">
+  <div class="coffee-tip__header">
+    <h3 id="coffee-tip-heading">{{ copy.heading }}</h3>
+    <p>{{ copy.intro }}</p>
+  </div>
+  <form class="coffee-tip__form" novalidate (submit)="checkout($event)">
+    <fieldset class="coffee-tip__amounts">
+      <legend>{{ copy.legend }}</legend>
+      <div class="coffee-tip__pills">
+        @for (amount of amounts; track amount) {
+          <label class="coffee-tip__pill">
+            <input
+              type="radio"
+              name="tip-amount"
+              [value]="amount"
+              [checked]="choice() === amount"
+              (change)="pick(amount)"
+            />
+            <span>${{ amount }}</span>
+          </label>
+        }
+        <label class="coffee-tip__pill">
+          <input
+            type="radio"
+            name="tip-amount"
+            value="other"
+            [checked]="choice() === 'other'"
+            (change)="pick('other')"
+          />
+          <span>{{ copy.other }}</span>
+        </label>
+      </div>
+      @if (choice() === 'other') {
+        <div class="coffee-tip__other">
+          <label for="tip-other">{{ copy.otherLabel }}</label>
+          <div class="coffee-tip__dollar">
+            <span aria-hidden="true">$</span>
+            <input
+              #otherField
+              id="tip-other"
+              type="number"
+              inputmode="numeric"
+              [min]="min"
+              [max]="max"
+              step="1"
+              [value]="other()"
+              (input)="setOther($any($event.target).value)"
+              [attr.aria-invalid]="otherInvalid() || null"
+              [attr.aria-describedby]="otherInvalid() ? 'tip-other-hint tip-other-error' : 'tip-other-hint'"
+            />
+          </div>
+          <p id="tip-other-hint" class="coffee-tip__hint">{{ copy.otherHint }}</p>
+          @if (otherInvalid()) {
+            <p id="tip-other-error" class="coffee-tip__error"><strong>{{ copy.otherError }}</strong></p>
+          }
+        </div>
+      }
+    </fieldset>
+
+    <div class="coffee-tip__note">
+      <label for="tip-note"
+        >{{ copy.noteLabel }} <span class="coffee-tip__optional">{{ copy.noteOptional }}</span></label
+      >
+      <textarea
+        id="tip-note"
+        rows="3"
+        [attr.maxlength]="noteMax"
+        [value]="note()"
+        (input)="setNote($any($event.target).value)"
+        [placeholder]="copy.notePlaceholder"
+        aria-describedby="tip-note-count"
+      ></textarea>
+      <p id="tip-note-count" class="coffee-tip__count">
+        {{ note().length }} / {{ noteMax }}
+        @if (left() <= 20) {
+          {{ copy.countLeft(left()) }}
+        }
+      </p>
+      <p class="visually-hidden" aria-live="polite">{{ nearLimit() }}</p>
+    </div>
+
+    <p class="coffee-tip__notice">
+      {{ copy.notice }} <a routerLink="/terms-of-service" fragment="tips" (click)="toTerms()">{{ copy.noticeLink }}</a>.
+    </p>
+
+    <button
+      class="coffee-tip__go"
+      type="submit"
+      [attr.aria-disabled]="busy() || !valid() || null"
+    >
+      <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <rect x="4" y="11" width="16" height="10" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </svg>
+      <span>{{ label() }}</span>
+    </button>
+    <p class="coffee-tip__status" role="status">{{ status() }}</p>
+    <p class="coffee-tip__secure">{{ copy.secure }}</p>
+  </form>
+</section>
