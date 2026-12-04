@@ -369,11 +369,20 @@ export class RigbyGuide {
         : 1);
     this.spriteScale.set(size / 64);
     const dancing = !!this.dance();
-    const next = companionSpace(
-      this.document,
-      target,
-      dancing ? danceEnvelope() : size,
-    );
+    const envelope = dancing ? danceEnvelope() : size;
+    // The dance roams over the page and never takes pointer input, so a phone
+    // screen too full of text for a clear square still gets a starting spot.
+    const next =
+      companionSpace(this.document, target, envelope) ??
+      (dancing
+        ? {
+            x: Math.max(0, (view.innerWidth - envelope) / 2),
+            y: Math.max(
+              0,
+              Math.min(view.innerHeight - envelope, view.innerHeight * 0.65 - envelope / 2),
+            ),
+          }
+        : null);
     if (!next) {
       // Dense content has no safe resting place. Wait out of sight, never lie over it.
       view.clearTimeout(this.hopTimer);

@@ -61,7 +61,7 @@ describe('Rigby cookie blues guide', () => {
     expect(hunt.pendingDance()).toBeNull();
     fixture.destroy();
   });
-  it('skips the picture when the stage would cover the page and keeps the announcement', () => {
+  it('dances over content when the page has no clear spot, and keeps the announcement', () => {
     const hunt = TestBed.inject(CookieHuntService);
     hunt.collect('home');
     const blocker = document.createElement('button');
@@ -78,7 +78,8 @@ describe('Rigby cookie blues guide', () => {
     guide.visible.set(true);
     fixture.detectChanges();
     TestBed.flushEffects();
-    expect(guide.dance()).toBeNull();
+    expect(guide.dance()?.id).toBe('home');
+    expect(guide.placement()).not.toBeNull();
     expect(hunt.announcement()).toContain('collected');
     expect(hunt.pendingDance()).toBeNull();
     blocker.remove();
