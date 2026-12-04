@@ -2,7 +2,8 @@
   <div class="cookie-pocket" [id]="'hidden-cookie-' + cookie.id" tabindex="-1">
     <button
       type="button"
-      class="hidden-cookie"
+      class="hidden-cookie character-button"
+      title="Click/Tap to feed Rigby this Cookie"
       [attr.aria-label]="
         !rigby.enabled()
           ? 'Meet Rigby Decaf Poer'
@@ -17,7 +18,7 @@
       (focus)="rigby.anticipating.set(true)"
       (blur)="rigby.anticipating.set(false)"
     >
-      <app-cookie-sprite [index]="cookie.flavor" />
+      <app-cookie-sprite class="sprite-shadow" [index]="cookie.flavor" />
       @if (hunt.has(cookie.id)) {
         <span aria-hidden="true">✓</span>
       }

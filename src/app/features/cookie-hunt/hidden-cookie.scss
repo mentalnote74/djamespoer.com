@@ -7,21 +7,21 @@
   padding: 0.25rem 0.5rem;
   scroll-margin-block-start: 8rem;
 }
+// The cookie sprite is the control: `character-button` strips the shared button
+// chrome; the 44px box stays as the touch target and focus ring area.
 .hidden-cookie {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   min-inline-size: 44px;
   min-block-size: 44px;
-  padding: 2px;
-  border: 1px solid transparent;
-  background: transparent;
   color: var(--page-foreground);
-  cursor: pointer;
+  border-radius: 50%;
 }
-.hidden-cookie:hover,
-.hidden-cookie:focus-visible {
-  border-color: currentColor;
+@media (prefers-reduced-motion: no-preference) {
+  .hidden-cookie {
+    transition: transform 120ms ease-out;
+  }
+  .hidden-cookie:hover:not([aria-disabled='true']) {
+    transform: scale(1.12);
+  }
 }
 .hidden-cookie[aria-disabled='true'] {
   cursor: default;
