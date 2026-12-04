@@ -6,7 +6,8 @@ import type { BuildometerData } from '../../src/app/components/buildometer/data/
 import { readReports, generateDailyReport, applyDailyHistory, reportDue } from './daily-report.ts';
 import { dispatchScrumBrief, type ScrumDispatchEnv } from './scrum-dispatch.ts';
 import { handleCoffee, type CoffeeEnv } from '../coffee/coffee';
-export interface Env extends ScrumDispatchEnv, CoffeeEnv {
+import { handleTip, type TipEnv } from '../tip/tip';
+export interface Env extends ScrumDispatchEnv, CoffeeEnv, TipEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
 export function createHandler(acquire = acquireJira) {
@@ -117,12 +118,29 @@ export function createHandler(acquire = acquireJira) {
     });
   };
 }
+/**
+ * SCRUM-246: Stripe returns visitors to these client-rendered routes. Serve the CSR shell with a
+ * 200 rather than the 404 fallback, keep them out of search, and never leak `session_id` in a
+ * Referer header.
+ */
+async function tipReturnPage(request: Request, env: Env): Promise<Response> {
+  const shell = await env.ASSETS.fetch(new Request(new URL('/index.csr', request.url)));
+  if (!shell.ok) return env.ASSETS.fetch(request);
+  const headers = new Headers(shell.headers);
+  headers.set('X-Robots-Tag', 'noindex, nofollow');
+  headers.set('Referrer-Policy', 'no-referrer');
+  headers.set('Cache-Control', 'no-store');
+  return new Response(shell.body, { status: 200, headers });
+}
 const handle = createHandler();
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/api/coffee' || url.pathname.startsWith('/api/coffee/results/'))
       return handleCoffee(request, env);
+    if (url.pathname.startsWith('/api/tip/')) return handleTip(request, env);
+    if (url.pathname === '/coffee/thanks' || url.pathname === '/coffee/cancelled')
+      return tipReturnPage(request, env);
     if (url.pathname === '/api/buildometer/reports/dispatch-brief') {
       if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
       if (
