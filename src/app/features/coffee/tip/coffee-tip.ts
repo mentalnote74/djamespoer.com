@@ -3,6 +3,7 @@ import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PublicAnalytics } from '../../../services/public-analytics';
 import { CoffeeDrawerService } from '../coffee-drawer.service';
+import { TipApi } from '../tip-api';
 import {
   TIP_AMOUNTS,
   TIP_DEFAULT_AMOUNT,
@@ -11,7 +12,6 @@ import {
   TIP_NOTE_MAX,
   validTipAmount,
   type TipErrorType,
-  type TipSessionResponse,
 } from '../tip-contract';
 import { TIP_COPY } from '../tip-copy';
 
@@ -29,6 +29,7 @@ export class CoffeeTip {
   private readonly document = inject(DOCUMENT);
   private readonly analytics = inject(PublicAnalytics);
   private readonly drawer = inject(CoffeeDrawerService);
+  private readonly api = inject(TipApi);
   private readonly otherField = viewChild<ElementRef<HTMLInputElement>>('otherField');
   readonly copy = TIP_COPY.section;
   readonly amounts = TIP_AMOUNTS;
@@ -95,28 +96,21 @@ export class CoffeeTip {
     this.busy.set(true);
     this.error.set(null);
     this.analytics.track('tip_start', { location: 'coffee-drawer' });
-    let outcome: TipSessionResponse | null = null;
-    try {
-      const response = await fetch('/api/tip/session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount, note: this.note(), idempotencyKey: crypto.randomUUID() }),
-      });
-      outcome = (await response.json().catch(() => null)) as TipSessionResponse | null;
-    } catch {
-      outcome = null;
-    }
-    const url = outcome?.url;
-    if (url && url.startsWith('https://checkout.stripe.com/')) {
+    const outcome = await this.api.createSession({
+      amount,
+      note: this.note(),
+      idempotencyKey: crypto.randomUUID(),
+    });
+    if ('url' in outcome) {
       // Stay busy: the page is leaving for Stripe.
-      this.leaveFor(url);
+      this.leaveFor(outcome.url);
       return;
     }
     this.busy.set(false);
-    this.error.set(outcome?.error ?? 'unavailable');
+    this.error.set(outcome.error);
   }
 
-  /** Stripe's hosted Checkout page. */
+  /** Stripe's hosted Checkout page (the dev stand-in's return page). */
   leaveFor(url: string): void {
     this.document.location.assign(url);
   }

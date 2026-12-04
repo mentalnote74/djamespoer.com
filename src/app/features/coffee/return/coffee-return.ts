@@ -14,7 +14,8 @@ import { RouterLink } from '@angular/router';
 import { PublicAnalytics } from '../../../services/public-analytics';
 import { RigbyPreferences } from '../../cookie-preferences/rigby-preferences';
 import { CoffeeDrawerService } from '../coffee-drawer.service';
-import { TIP_SESSION_ID, type TipStatus, type TipStatusResponse } from '../tip-contract';
+import { TipApi } from '../tip-api';
+import { TIP_SESSION_ID } from '../tip-contract';
 import { TIP_COPY } from '../tip-copy';
 
 /** What the page shows. `unknown` never claims a charge either way: the receipt email decides. */
@@ -38,6 +39,7 @@ export class CoffeeReturn {
   private readonly location = inject(Location);
   private readonly analytics = inject(PublicAnalytics);
   private readonly drawer = inject(CoffeeDrawerService);
+  private readonly api = inject(TipApi);
   readonly rigby = inject(RigbyPreferences);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
 
@@ -87,15 +89,7 @@ export class CoffeeReturn {
   }
 
   private async poll(id: string, started: number): Promise<void> {
-    let status: TipStatus | undefined;
-    try {
-      const response = await fetch('/api/tip/session/' + encodeURIComponent(id), {
-        headers: { Accept: 'application/json' },
-      });
-      status = ((await response.json().catch(() => null)) as TipStatusResponse | null)?.status;
-    } catch {
-      status = undefined;
-    }
+    const status = await this.api.status(id);
     if (this.stopped) return;
     if (status === 'paid') {
       this.analytics.track('tip_completed', { location: 'page-content' });

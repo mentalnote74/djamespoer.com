@@ -6,28 +6,28 @@ import { CoffeeReturn } from './coffee-return';
 import { PublicAnalytics } from '../../../services/public-analytics';
 import { RigbyPreferences } from '../../cookie-preferences/rigby-preferences';
 import { CoffeeDrawerService } from '../coffee-drawer.service';
+import { TipApi } from '../tip-api';
 
 const SESSION = 'cs_test_a1B2c3D4e5F6g7';
 
 describe('Coffee return pages (SCRUM-246)', () => {
-  let fetchMock: ReturnType<typeof vi.fn>;
+  let statusMock: ReturnType<typeof vi.fn>;
   let track: ReturnType<typeof vi.fn>;
   beforeEach(() => {
     localStorage.clear();
-    fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
+    statusMock = vi.fn();
     track = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         provideLocationMocks(),
         { provide: PublicAnalytics, useValue: { track, rigbySessionState: vi.fn() } },
+        { provide: TipApi, useValue: { createSession: vi.fn(), status: statusMock } },
       ],
     });
   });
   afterEach(() => {
     vi.useRealTimers();
-    vi.unstubAllGlobals();
     localStorage.clear();
   });
 
@@ -47,10 +47,10 @@ describe('Coffee return pages (SCRUM-246)', () => {
   }
 
   it('shows paid only from the verified status, with Rigby and his own gold star', async () => {
-    fetchMock.mockResolvedValue(Response.json({ status: 'paid' }));
+    statusMock.mockResolvedValue('paid');
     const { root, replace, settle } = await render('thanks', SESSION);
     await settle();
-    expect(fetchMock).toHaveBeenCalledWith('/api/tip/session/' + SESSION, expect.anything());
+    expect(statusMock).toHaveBeenCalledWith(SESSION);
     expect(replace).toHaveBeenCalledWith('/coffee/thanks');
     expect(root.querySelector('h1')?.textContent).toBe('Thanks for the coffee!');
     expect(root.querySelector('[role="status"]')?.textContent).toContain('Your tip went through');
@@ -67,7 +67,7 @@ describe('Coffee return pages (SCRUM-246)', () => {
   it('keeps the text thank-you but hides Rigby when the visitor turned him off', async () => {
     localStorage.setItem('rigby.enabled.v1', 'off');
     TestBed.inject(RigbyPreferences).declined.set(true);
-    fetchMock.mockResolvedValue(Response.json({ status: 'paid' }));
+    statusMock.mockResolvedValue('paid');
     const { root, settle } = await render('thanks', SESSION);
     await settle();
     expect(root.querySelector('h1')?.textContent).toBe('Thanks for the coffee!');
@@ -76,14 +76,14 @@ describe('Coffee return pages (SCRUM-246)', () => {
 
   it('a still pose when Rigby is paused', async () => {
     TestBed.inject(RigbyPreferences).paused.set(true);
-    fetchMock.mockResolvedValue(Response.json({ status: 'paid' }));
+    statusMock.mockResolvedValue('paid');
     const { root, settle } = await render('thanks', SESSION);
     await settle();
     expect(root.querySelector('.coffee-return__stage')?.classList.contains('still')).toBe(true);
   });
 
   it('shows didn\u2019t go through for failed or expired sessions, with no Rigby', async () => {
-    fetchMock.mockResolvedValue(Response.json({ status: 'expired' }));
+    statusMock.mockResolvedValue('expired');
     const { root, settle } = await render('thanks', SESSION);
     await settle();
     expect(root.querySelector('h1')?.textContent).toBe("Payment didn't go through");
@@ -93,7 +93,7 @@ describe('Coffee return pages (SCRUM-246)', () => {
 
   it('keeps confirming while pending, then says the receipt email is the final word', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] });
-    fetchMock.mockImplementation(async () => Response.json({ status: 'pending' }));
+    statusMock.mockResolvedValue('pending');
     const { fixture, root } = await render('thanks', SESSION);
     await vi.advanceTimersByTimeAsync(0);
     fixture.detectChanges();
@@ -103,7 +103,7 @@ describe('Coffee return pages (SCRUM-246)', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.view()).toBe('slow');
     expect(root.querySelector('[role="status"]')?.textContent).toContain('receipt email from Stripe is the final word');
-    const calls = fetchMock.mock.calls.length;
+    const calls = statusMock.mock.calls.length;
     expect(calls).toBeGreaterThan(2);
     expect(calls).toBeLessThan(15);
   });
@@ -111,7 +111,7 @@ describe('Coffee return pages (SCRUM-246)', () => {
   it('never claims a result without a session ID', async () => {
     const { fixture, root } = await render('thanks');
     fixture.detectChanges();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(statusMock).not.toHaveBeenCalled();
     expect(fixture.componentInstance.view()).toBe('slow');
     expect(root.querySelector('h1')?.textContent).toBe('Still confirming…');
   });
@@ -125,6 +125,6 @@ describe('Coffee return pages (SCRUM-246)', () => {
     const open = vi.spyOn(TestBed.inject(CoffeeDrawerService), 'open').mockImplementation(() => undefined);
     root.querySelector<HTMLButtonElement>('button')!.click();
     expect(open).toHaveBeenCalledOnce();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(statusMock).not.toHaveBeenCalled();
   });
 });

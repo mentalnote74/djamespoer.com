@@ -2,19 +2,22 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CoffeeTip } from './coffee-tip';
 import { PublicAnalytics } from '../../../services/public-analytics';
+import { TipApi } from '../tip-api';
 
 describe('Coffee tip section (SCRUM-245)', () => {
-  let fetchMock: ReturnType<typeof vi.fn>;
+  let createSession: ReturnType<typeof vi.fn>;
   let track: ReturnType<typeof vi.fn>;
   beforeEach(() => {
-    fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
+    createSession = vi.fn();
     track = vi.fn();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: PublicAnalytics, useValue: { track } }],
+      providers: [
+        provideRouter([]),
+        { provide: PublicAnalytics, useValue: { track } },
+        { provide: TipApi, useValue: { createSession, status: vi.fn() } },
+      ],
     });
   });
-  afterEach(() => vi.unstubAllGlobals());
 
   function render() {
     const fixture = TestBed.createComponent(CoffeeTip);
@@ -52,7 +55,7 @@ describe('Coffee tip section (SCRUM-245)', () => {
     go.click();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(createSession).not.toHaveBeenCalled();
     expect(other.getAttribute('aria-invalid')).toBe('true');
     expect(document.activeElement).toBe(other);
     other.value = '40';
@@ -80,8 +83,8 @@ describe('Coffee tip section (SCRUM-245)', () => {
   it('goes busy at once, creates one session and leaves for Stripe; GA gets no amount or note', async () => {
     const { fixture, root, tip } = render();
     const leave = vi.spyOn(tip, 'leaveFor').mockImplementation(() => undefined);
-    let resolve!: (r: Response) => void;
-    fetchMock.mockReturnValue(new Promise<Response>((r) => (resolve = r)));
+    let resolve!: (r: { url: string }) => void;
+    createSession.mockReturnValue(new Promise((r) => (resolve = r)));
     const note = root.querySelector('textarea')!;
     note.value = 'Loved it';
     note.dispatchEvent(new Event('input'));
@@ -91,19 +94,19 @@ describe('Coffee tip section (SCRUM-245)', () => {
     fixture.detectChanges();
     expect(go.getAttribute('aria-disabled')).toBe('true');
     expect(go.textContent).toContain('Opening secure checkout');
-    expect(fetchMock).toHaveBeenCalledOnce();
-    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(createSession).toHaveBeenCalledOnce();
+    const body = createSession.mock.calls[0][0];
     expect(body).toMatchObject({ amount: 5, note: 'Loved it' });
     expect(body.idempotencyKey).toMatch(/^[0-9a-f-]{36}$/);
     expect(track).toHaveBeenCalledWith('tip_start', { location: 'coffee-drawer' });
-    resolve(Response.json({ url: 'https://checkout.stripe.com/c/pay/cs_test_1' }));
+    resolve({ url: 'https://checkout.stripe.com/c/pay/cs_test_1' });
     await vi.waitFor(() => expect(leave).toHaveBeenCalledWith('https://checkout.stripe.com/c/pay/cs_test_1'));
   });
 
   it('reports a failed session in the status region and lets the visitor try again', async () => {
     const { fixture, root, tip } = render();
     const leave = vi.spyOn(tip, 'leaveFor');
-    fetchMock.mockResolvedValue(Response.json({ error: 'rate_limited' }, { status: 429 }));
+    createSession.mockResolvedValue({ error: 'rate_limited' });
     root.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
     await vi.waitFor(() => expect(tip.busy()).toBe(false));
     fixture.detectChanges();
