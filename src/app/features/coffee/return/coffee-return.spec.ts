@@ -120,7 +120,7 @@ describe('Coffee return pages (SCRUM-246)', () => {
     const { fixture, root } = await render('cancelled');
     fixture.detectChanges();
     expect(root.querySelector('h1')?.textContent).toBe('No coffee this time');
-    expect(root.querySelector('[role="status"]')?.textContent).toContain('no charge was made');
+    expect(root.querySelector('[role="status"]')?.textContent).toContain('nothing was charged');
     expect(track).toHaveBeenCalledWith('tip_cancelled', { location: 'page-content' });
     const open = vi.spyOn(TestBed.inject(CoffeeDrawerService), 'open').mockImplementation(() => undefined);
     root.querySelector<HTMLButtonElement>('button')!.click();

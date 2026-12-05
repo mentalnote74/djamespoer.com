@@ -30,7 +30,7 @@ describe('Coffee tip section (SCRUM-245)', () => {
     const { root } = render();
     expect(root.querySelector('section')?.getAttribute('aria-labelledby')).toBe('coffee-tip-heading');
     expect(root.querySelector('h3')?.textContent).toBe('Buy James a coffee');
-    expect(root.querySelector('legend')?.textContent).toBe('How many coffees?');
+    expect(root.querySelector('legend')?.textContent).toBe('How big a coffee?');
     const radios = [...root.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
     expect(radios.map((r) => r.parentElement?.textContent?.trim())).toEqual(['$3', '$5', '$10', '$25', 'Other']);
     expect(radios.find((r) => r.checked)?.value).toBe('5');
@@ -110,7 +110,7 @@ describe('Coffee tip section (SCRUM-245)', () => {
     root.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
     await vi.waitFor(() => expect(tip.busy()).toBe(false));
     fixture.detectChanges();
-    expect(root.querySelector('[role="status"]')?.textContent).toBe("That's a lot of coffee. Try again in a minute.");
+    expect(root.querySelector('[role="status"]')?.textContent).toBe("Easy there, that's a lot of coffee. Try again in a minute.");
     expect(root.querySelector('button[type="submit"]')?.hasAttribute('aria-disabled')).toBe(false);
     expect(leave).not.toHaveBeenCalled();
   });
