@@ -96,8 +96,12 @@ describe('Header', () => {
       ),
     ).toEqual(['About', 'Case Studies', 'Perspectives', 'Blognostisphere', 'Work History']);
     // SCRUM-47: the coffee challenge is an action, not a section menu; it follows the menus.
-    const coffee = root.querySelector('.site-header__nav-list > li:last-child > button')!;
+    const coffee = root.querySelector('.site-header__nav-list > li:nth-last-child(2) > button')!;
     expect(coffee.textContent?.trim()).toBe('Coffee?');
+    // SCRUM-262: Sign in comes last, and prerendered pages always start with it.
+    const account = root.querySelector<HTMLAnchorElement>('.site-header__nav-list > li:last-child > a')!;
+    expect(account.textContent?.trim()).toBe('Sign in');
+    expect(account.getAttribute('href')).toBe('/sign-in');
     expect(coffee.getAttribute('aria-haspopup')).toBe('dialog');
     const about = root.querySelector<HTMLButtonElement>('[aria-controls="about-navigation"]')!;
     const list = root.querySelector<HTMLUListElement>('#about-navigation')!;

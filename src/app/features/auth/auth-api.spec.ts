@@ -1,4 +1,4 @@
-import { AuthApi } from './auth-api';
+import { AuthApi, SIGNED_IN_HINT } from './auth-api';
 import { cleanLabel, normalEmail } from './auth-contract';
 import { safeNext } from './sign-in/sign-in';
 
@@ -22,6 +22,29 @@ describe('AuthApi (SCRUM-252 boundary)', () => {
     expect(await api.verifyEmail('t')).toEqual({ ok: false, error: 'unavailable' });
     fetchMock.mockRejectedValueOnce(new TypeError('offline'));
     expect(await api.session()).toEqual({ ok: false, error: 'unavailable' });
+  });
+
+  it('keeps the signed-in hint in step with every reply that knows (SCRUM-262)', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    localStorage.removeItem(SIGNED_IN_HINT);
+    const api = new AuthApi();
+    api.restoreHint();
+    expect(api.signedIn()).toBe(false);
+    const user = { displayName: 'Ada', email: 'a@example.test', role: 'member' };
+    fetchMock.mockResolvedValueOnce(Response.json({ user, created: false, method: 'email' }));
+    await api.verifyEmail('t');
+    expect(api.signedIn()).toBe(true);
+    expect(localStorage.getItem(SIGNED_IN_HINT)).toBe('1');
+    fetchMock.mockResolvedValueOnce(Response.json({ error: 'signed_out' }, { status: 401 }));
+    await api.updateProfile('Ada');
+    expect(api.signedIn()).toBe(false);
+    expect(localStorage.getItem(SIGNED_IN_HINT)).toBeNull();
+    fetchMock.mockResolvedValueOnce(Response.json({ user }));
+    await api.session();
+    fetchMock.mockResolvedValueOnce(Response.json({ user: null }));
+    await api.signOut(false);
+    expect(api.signedIn()).toBe(false);
   });
 
   it('returns only to same-site paths after sign-in', () => {
