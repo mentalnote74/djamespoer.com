@@ -1,3 +1,9 @@
+## [Claude] SCRUM-258 — ARD manifest moved to /.well-known/ard.json
+
+- Lighthouse 13.7 gave Agentic Browsing partial credit (`ard-schema` 0.9) because the manifest sat only at the legacy `/.well-known/ai-catalog.json`.
+- Moved the file to `ard.json`; the content is unchanged.
+- Measured on Lighthouse 13.7 for `/coffee/thanks` after SCRUM-256/257: Performance 97, CLS 0, Accessibility 100, Best Practices 100. SEO 66 is `is-crawlable`, pending James's call on noindex.
+
 ## [Claude] SCRUM-257 — Coffee drawer: one scrollbar, not three
 
 - The drawer content is now the only scroller: the `<dialog>` gets `overflow: hidden`, and the content gets `overscroll-behavior: contain`.
