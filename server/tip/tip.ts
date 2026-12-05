@@ -39,7 +39,7 @@ export interface TipMailer {
   send(message: { from: string; to: string; subject: string; text: string }): Promise<unknown>;
 }
 export interface TipEnv {
-  /** Worker secret: `npx wrangler secret put STRIPE_SECRET_KEY` (sk_test_… or sk_live_…). */
+  /** Worker secret: `npx wrangler secret put STRIPE_SECRET_KEY` (sk_test_…, or a live sk_live_/rk_live_ restricted key). */
   STRIPE_SECRET_KEY?: string;
   /** Worker secret: the webhook endpoint's signing secret (whsec_…). */
   STRIPE_WEBHOOK_SECRET?: string;
@@ -349,7 +349,7 @@ export async function handleTip(
     log({ route: status ? 'status' : 'session', outcome: 'unconfigured' });
     return failure('unavailable', 503);
   }
-  if (env.STRIPE_SECRET_KEY.startsWith('sk_live_') && !PRODUCTION_HOSTS.has(url.hostname))
+  if (/^(?:sk|rk)_live_/.test(env.STRIPE_SECRET_KEY) && !PRODUCTION_HOSTS.has(url.hostname))
     return failure('unavailable', 503);
   if (status) {
     if (!TIP_SESSION_ID.test(status[1])) return failure('invalid_request', 400);
