@@ -140,8 +140,9 @@ export function checkoutParams(origin: string, dollars: number, note: string): U
   const params = new URLSearchParams({
     mode: 'payment',
     submit_type: 'pay',
-    success_url: origin + '/coffee/thanks?session_id={CHECKOUT_SESSION_ID}',
-    cancel_url: origin + '/coffee/cancelled',
+    // SCRUM-259: back to Home, where the Coffee drawer opens on the outcome. No page of its own.
+    success_url: origin + '/?coffee=thanks&session_id={CHECKOUT_SESSION_ID}',
+    cancel_url: origin + '/?coffee=cancelled',
     'line_items[0][quantity]': '1',
     'line_items[0][price_data][currency]': 'usd',
     'line_items[0][price_data][unit_amount]': String(dollars * 100),

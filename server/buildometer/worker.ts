@@ -119,20 +119,25 @@ export function createHandler(acquire = acquireJira) {
   };
 }
 /**
- * SCRUM-246: Stripe returns visitors to these routes. Keep them out of search and never leak
- * `session_id` in a Referer header. SCRUM-256: serve the prerendered page (query dropped, so the
- * asset lookup is exact), falling back to the CSR shell; the shell alone shifts the footer.
+ * SCRUM-259: the old Stripe return pages, kept only for checkouts started before the move. They
+ * forward to Home, where the Coffee drawer shows the outcome, without leaking `session_id` in a
+ * Referer header.
  */
-async function tipReturnPage(request: Request, env: Env): Promise<Response> {
-  const { pathname } = new URL(request.url);
-  let shell = await env.ASSETS.fetch(new Request(new URL(pathname, request.url)));
-  if (!shell.ok) shell = await env.ASSETS.fetch(new Request(new URL('/index.csr', request.url)));
-  if (!shell.ok) return env.ASSETS.fetch(request);
-  const headers = new Headers(shell.headers);
-  headers.set('X-Robots-Tag', 'noindex, nofollow');
-  headers.set('Referrer-Policy', 'no-referrer');
-  headers.set('Cache-Control', 'no-store');
-  return new Response(shell.body, { status: 200, headers });
+export function tipReturnRedirect(request: Request): Response {
+  const url = new URL(request.url);
+  const target = new URL('/', url);
+  target.searchParams.set('coffee', url.pathname === '/coffee/cancelled' ? 'cancelled' : 'thanks');
+  const id = url.searchParams.get('session_id');
+  if (id) target.searchParams.set('session_id', id);
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: target.pathname + target.search,
+      'Referrer-Policy': 'no-referrer',
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex, nofollow',
+    },
+  });
 }
 const handle = createHandler();
 /**
@@ -165,7 +170,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     return handleCoffee(request, env);
   if (url.pathname.startsWith('/api/tip/')) return handleTip(request, env);
   if (url.pathname === '/coffee/thanks' || url.pathname === '/coffee/cancelled')
-    return tipReturnPage(request, env);
+    return tipReturnRedirect(request);
   if (url.pathname === '/api/buildometer/reports/dispatch-brief') {
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
     if (

@@ -1,16 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { Location } from '@angular/common';
-import { provideLocationMocks } from '@angular/common/testing';
-import { provideRouter } from '@angular/router';
 import { CoffeeReturn } from './coffee-return';
 import { PublicAnalytics } from '../../../services/public-analytics';
 import { RigbyPreferences } from '../../cookie-preferences/rigby-preferences';
-import { CoffeeDrawerService } from '../coffee-drawer.service';
 import { TipApi } from '../tip-api';
 
 const SESSION = 'cs_test_a1B2c3D4e5F6g7';
 
-describe('Coffee return pages (SCRUM-246)', () => {
+describe('Coffee return states (SCRUM-246, in the drawer since SCRUM-259)', () => {
   let statusMock: ReturnType<typeof vi.fn>;
   let track: ReturnType<typeof vi.fn>;
   beforeEach(() => {
@@ -19,8 +15,6 @@ describe('Coffee return pages (SCRUM-246)', () => {
     track = vi.fn();
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
-        provideLocationMocks(),
         { provide: PublicAnalytics, useValue: { track, rigbySessionState: vi.fn() } },
         { provide: TipApi, useValue: { createSession: vi.fn(), status: statusMock } },
       ],
@@ -32,10 +26,9 @@ describe('Coffee return pages (SCRUM-246)', () => {
   });
 
   async function render(kind: 'thanks' | 'cancelled', session?: string) {
-    const replace = vi.spyOn(TestBed.inject(Location), 'replaceState');
     const fixture = TestBed.createComponent(CoffeeReturn);
     fixture.componentRef.setInput('kind', kind);
-    if (session !== undefined) fixture.componentRef.setInput('session_id', session);
+    if (session !== undefined) fixture.componentRef.setInput('sessionId', session);
     fixture.detectChanges();
     await fixture.whenStable();
     const root: HTMLElement = fixture.nativeElement;
@@ -43,23 +36,22 @@ describe('Coffee return pages (SCRUM-246)', () => {
       await vi.waitFor(() => expect(fixture.componentInstance.view()).not.toBe('confirming'));
       fixture.detectChanges();
     };
-    return { fixture, root, replace, settle };
+    return { fixture, root, settle };
   }
 
   it('shows paid only from the verified status, with Rigby and his own gold star', async () => {
     statusMock.mockResolvedValue('paid');
-    const { root, replace, settle } = await render('thanks', SESSION);
+    const { root, settle } = await render('thanks', SESSION);
     await settle();
     expect(statusMock).toHaveBeenCalledWith(SESSION);
-    expect(replace).toHaveBeenCalledWith('/coffee/thanks');
-    expect(root.querySelector('h1')?.textContent).toBe('Thanks for the coffee!');
+    expect(root.querySelector('h2')?.textContent).toBe('Thanks for the coffee!');
     expect(root.querySelector('[role="status"]')?.textContent).toContain('Your tip went through');
     expect(root.textContent).toContain('Thank you for the coffee!!!');
     expect(root.textContent).toContain('top of his class at Teddy Bear School');
     const stage = root.querySelector('.coffee-return__stage');
     expect(stage?.getAttribute('aria-hidden')).toBe('true');
     expect(stage?.querySelector('.coffee-return__star')).not.toBeNull();
-    expect(track).toHaveBeenCalledWith('tip_completed', { location: 'page-content' });
+    expect(track).toHaveBeenCalledWith('tip_completed', { location: 'coffee-drawer' });
     expect(JSON.stringify(track.mock.calls)).not.toContain(SESSION);
     expect(root.textContent).not.toMatch(/donat/i);
   });
@@ -70,7 +62,7 @@ describe('Coffee return pages (SCRUM-246)', () => {
     statusMock.mockResolvedValue('paid');
     const { root, settle } = await render('thanks', SESSION);
     await settle();
-    expect(root.querySelector('h1')?.textContent).toBe('Thanks for the coffee!');
+    expect(root.querySelector('h2')?.textContent).toBe('Thanks for the coffee!');
     expect(root.querySelector('.coffee-return__stage')).toBeNull();
   });
 
@@ -86,7 +78,7 @@ describe('Coffee return pages (SCRUM-246)', () => {
     statusMock.mockResolvedValue('expired');
     const { root, settle } = await render('thanks', SESSION);
     await settle();
-    expect(root.querySelector('h1')?.textContent).toBe("Payment didn't go through");
+    expect(root.querySelector('h2')?.textContent).toBe("Payment didn't go through");
     expect(root.querySelector('.coffee-return__stage')).toBeNull();
     expect(track).not.toHaveBeenCalledWith('tip_completed', expect.anything());
   });
@@ -97,7 +89,7 @@ describe('Coffee return pages (SCRUM-246)', () => {
     const { fixture, root } = await render('thanks', SESSION);
     await vi.advanceTimersByTimeAsync(0);
     fixture.detectChanges();
-    expect(root.querySelector('h1')?.textContent).toBe('Still confirming…');
+    expect(root.querySelector('h2')?.textContent).toBe('Still confirming…');
     expect(fixture.componentInstance.view()).toBe('confirming');
     await vi.advanceTimersByTimeAsync(22000);
     fixture.detectChanges();
@@ -113,18 +105,19 @@ describe('Coffee return pages (SCRUM-246)', () => {
     fixture.detectChanges();
     expect(statusMock).not.toHaveBeenCalled();
     expect(fixture.componentInstance.view()).toBe('slow');
-    expect(root.querySelector('h1')?.textContent).toBe('Still confirming…');
+    expect(root.querySelector('h2')?.textContent).toBe('Still confirming…');
   });
 
-  it('cancelled says no charge was made and reopens the coffee', async () => {
+  it('cancelled says no charge was made and goes back to the coffee', async () => {
     const { fixture, root } = await render('cancelled');
     fixture.detectChanges();
-    expect(root.querySelector('h1')?.textContent).toBe('No coffee this time');
+    expect(root.querySelector('h2')?.textContent).toBe('No coffee this time');
     expect(root.querySelector('[role="status"]')?.textContent).toContain('nothing was charged');
-    expect(track).toHaveBeenCalledWith('tip_cancelled', { location: 'page-content' });
-    const open = vi.spyOn(TestBed.inject(CoffeeDrawerService), 'open').mockImplementation(() => undefined);
+    expect(track).toHaveBeenCalledWith('tip_cancelled', { location: 'coffee-drawer' });
+    const leave = vi.fn();
+    fixture.componentInstance.leave.subscribe(leave);
     root.querySelector<HTMLButtonElement>('button')!.click();
-    expect(open).toHaveBeenCalledOnce();
+    expect(leave).toHaveBeenCalledOnce();
     expect(statusMock).not.toHaveBeenCalled();
   });
 });

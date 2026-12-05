@@ -2,19 +2,19 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   afterNextRender,
   computed,
   inject,
   input,
   linkedSignal,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
-import { DOCUMENT, Location } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { DOCUMENT } from '@angular/common';
 import { PublicAnalytics } from '../../../services/public-analytics';
 import { RigbyPreferences } from '../../cookie-preferences/rigby-preferences';
-import { CoffeeDrawerService } from '../coffee-drawer.service';
 import { TipApi } from '../tip-api';
 import { TIP_SESSION_ID } from '../tip-contract';
 import { TIP_COPY } from '../tip-copy';
@@ -26,31 +26,34 @@ const POLL_MS = 2000;
 const GIVE_UP_MS = 20000;
 
 /**
- * SCRUM-246: where Stripe returns a visitor. The redirect is never proof of payment: the thanks
- * page asks the Worker, which asks Stripe. Rigby's thank-you shows only on a verified payment.
+ * SCRUM-246: what a visitor sees when Stripe returns them. The redirect is never proof of
+ * payment: the thanks view asks the Worker, which asks Stripe. Rigby's thank-you shows only on a
+ * verified payment. SCRUM-259: shown inside the Coffee drawer, not as a page of its own.
  */
 @Component({
   selector: 'app-coffee-return',
-  imports: [RouterLink],
   templateUrl: './coffee-return.html',
   styleUrl: './coffee-return.scss',
 })
 export class CoffeeReturn {
   private readonly document = inject(DOCUMENT);
-  private readonly location = inject(Location);
+  private readonly injector = inject(Injector);
   private readonly analytics = inject(PublicAnalytics);
-  private readonly drawer = inject(CoffeeDrawerService);
   private readonly api = inject(TipApi);
   readonly rigby = inject(RigbyPreferences);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
 
-  /** Route data: which return page this is. */
+  /** Which Stripe return this is. */
   readonly kind = input<'thanks' | 'cancelled'>('thanks');
-  /** Stripe's `{CHECKOUT_SESSION_ID}` on the success URL, bound from the query string. */
-  readonly session_id = input<string>();
+  /** Stripe's `{CHECKOUT_SESSION_ID}` from the success URL, already removed from the address bar. */
+  readonly sessionId = input<string>();
+  /** Back to the coffee challenge, e.g. to try the tip again. */
+  readonly leave = output<void>();
+  /** Close the drawer. */
+  readonly done = output<void>();
 
   readonly copy = TIP_COPY;
-  /** The cancelled page starts as itself, so its prerendered HTML is final, not a placeholder. */
+  /** The cancelled view starts as itself rather than flashing "confirming" first. */
   readonly view = linkedSignal<View>(() => (this.kind() === 'cancelled' ? 'cancelled' : 'confirming'));
   /** Reduced motion or Rigby's own pause: a still pose. */
   readonly still = signal(true);
@@ -71,29 +74,27 @@ export class CoffeeReturn {
         this.rigby.paused() || !!view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
       );
       if (this.kind() === 'cancelled') {
-        this.analytics.track('tip_cancelled', { location: 'page-content' });
+        this.analytics.track('tip_cancelled', { location: 'coffee-drawer' });
         this.focusHeading();
         return;
       }
-      const id = this.session_id();
-      // Read once, then drop the ID from the visible URL; it never reaches analytics.
-      if (id !== undefined) this.location.replaceState('/coffee/thanks');
+      const id = this.sessionId();
       this.focusHeading();
       if (!id || !TIP_SESSION_ID.test(id)) return this.show('slow');
       void this.poll(id, Date.now());
     });
   }
 
-  /** Reopen the Coffee drawer at the tip. */
+  /** Back to the coffee challenge and the tip. */
   backToCoffee(): void {
-    this.drawer.open();
+    this.leave.emit();
   }
 
   private async poll(id: string, started: number): Promise<void> {
     const status = await this.api.status(id);
     if (this.stopped) return;
     if (status === 'paid') {
-      this.analytics.track('tip_completed', { location: 'page-content' });
+      this.analytics.track('tip_completed', { location: 'coffee-drawer' });
       return this.show('paid');
     }
     if (status === 'failed' || status === 'expired') return this.show('failed');
@@ -109,8 +110,8 @@ export class CoffeeReturn {
     if (changed) this.focusHeading();
   }
 
+  /** After the new state renders: an earlier frame can catch the old, removed heading. */
   private focusHeading(): void {
-    const view = this.document.defaultView;
-    if (view) view.requestAnimationFrame(() => this.heading()?.nativeElement.focus());
+    afterNextRender(() => this.heading()?.nativeElement.focus(), { injector: this.injector });
   }
 }

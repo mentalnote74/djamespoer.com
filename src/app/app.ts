@@ -5,7 +5,7 @@ import { CookieLoadError } from './features/cookie-preferences/cookie-load-error
 import { CookiePreferences } from './features/cookie-preferences/cookie-preferences';
 import { CoffeeDrawer } from './features/coffee/coffee-drawer';
 import { CoffeeDrawerService } from './features/coffee/coffee-drawer.service';
-import { Component, ElementRef, inject, signal } from '@angular/core';
+import { Component, ElementRef, afterNextRender, inject, signal } from '@angular/core';
 import { Footer } from './components/footer/footer';
 import { Header } from './components/header/header';
 import { Page } from './layout/page/page';
@@ -28,6 +28,10 @@ export class App {
   readonly delivery = inject(MobileDelivery);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly identityPaused = signal(false);
+
+  constructor() {
+    afterNextRender(() => this.coffee.resumeCheckout());
+  }
 
   skipToMain(event: MouseEvent): void {
     const main = this.host.nativeElement.querySelector<HTMLElement>('main#main-content');
