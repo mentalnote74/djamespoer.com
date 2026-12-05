@@ -19,7 +19,11 @@ await build({
 });
 const { handleAuth, authorize, sha256, LINK_TTL_MS, SESSION_TTL_MS, LINKS_PER_EMAIL } =
   await import('../../tmp/unit/auth.mjs');
-const schema = await readFile('server/auth/migrations/0001_accounts.sql', 'utf8');
+// Every migration, in order, as D1 applies them.
+const schema = [
+  await readFile('server/auth/migrations/0001_accounts.sql', 'utf8'),
+  await readFile('server/auth/migrations/0002_comments.sql', 'utf8'),
+].join('\n');
 
 const origin = 'https://djamespoer.com';
 const T0 = Date.UTC(2026, 11, 5, 12);

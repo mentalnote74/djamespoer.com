@@ -1,0 +1,117 @@
+<section id="comments" class="article-comments" aria-labelledby="comments-heading">
+  <h2 id="comments-heading" class="article-comments__heading" tabindex="-1">Comments</h2>
+
+  @switch (load()) {
+    @case ('loading') {
+      <p class="article-comments__note">Loading comments…</p>
+    }
+    @case ('failed') {
+      <p class="article-comments__note">
+        Comments couldn't load.
+        <button type="button" (click)="load.set('loading'); refresh()">Try again</button>
+      </p>
+    }
+    @default {
+      @if (comments().length) {
+        <ol class="article-comments__list">
+          @for (comment of comments(); track comment.id) {
+            <li>
+              <article
+                class="article-comments__comment"
+                [id]="'comment-' + comment.id"
+                tabindex="-1"
+                [attr.aria-labelledby]="'comment-author-' + comment.id"
+                [class.article-comments__comment--pending]="comment.status === 'pending'"
+              >
+                <header class="article-comments__meta">
+                  <h3 class="article-comments__author" [id]="'comment-author-' + comment.id">
+                    {{ comment.author }}
+                  </h3>
+                  <time [attr.datetime]="iso(comment.createdAt)">{{ date(comment.createdAt) }}</time>
+                  @if (comment.status === 'pending') {
+                    <strong class="article-comments__badge">{{
+                      viewer().owner ? 'Pending' : 'Waiting for approval'
+                    }}</strong>
+                  }
+                </header>
+                <p class="article-comments__body">{{ comment.body }}</p>
+                @if (viewer().owner || comment.mine) {
+                  <div class="article-comments__actions">
+                    @if (viewer().owner && comment.status === 'pending') {
+                      <button type="button" (click)="approve(comment)">
+                        Approve<span class="visually-hidden"> the comment from {{ comment.author }}</span>
+                      </button>
+                    }
+                    <button type="button" (click)="remove(comment)">
+                      Delete<span class="visually-hidden">
+                        {{ comment.mine ? 'your comment' : 'the comment from ' + comment.author }}</span
+                      >
+                    </button>
+                  </div>
+                }
+                @if (actionError(); as failure) {
+                  @if (failure.id === comment.id) {
+                    <p class="article-comments__error" role="alert">
+                      <strong>{{ failure.message }}</strong>
+                    </p>
+                  }
+                }
+              </article>
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="article-comments__note">No comments yet.</p>
+      }
+
+      @if (viewer().signedIn) {
+        <form class="article-comments__form" (submit)="submit($event)" novalidate>
+          <label for="comment-field">Your comment</label>
+          <p id="comment-hint" class="article-comments__hint">
+            Plain text, up to 2,000 characters.{{
+              viewer().owner ? '' : ' James reads every comment before it appears.'
+            }}
+          </p>
+          @if (error(); as message) {
+            <p id="comment-error" class="article-comments__error"><strong>{{ message }}</strong></p>
+          }
+          <textarea
+            #field
+            id="comment-field"
+            class="article-comments__field"
+            rows="5"
+            [value]="draft()"
+            (input)="draft.set(field.value)"
+            [attr.aria-invalid]="error() ? 'true' : null"
+            [attr.aria-describedby]="
+              (error() ? 'comment-error ' : '') + 'comment-hint comment-count'
+            "
+          ></textarea>
+          <p
+            id="comment-count"
+            class="article-comments__count"
+            [class.article-comments__count--over]="remaining() < 0"
+          >
+            {{ length().toLocaleString('en-US') }} of 2,000 characters
+          </p>
+          <p class="visually-hidden" aria-live="polite">{{ countAnnouncement() }}</p>
+          <div class="article-comments__actions">
+            <button type="submit" class="article-comments__post" [attr.aria-disabled]="busy()">
+              Post comment
+            </button>
+          </div>
+        </form>
+      } @else {
+        <p>
+          <a
+            class="button-link"
+            routerLink="/sign-in"
+            [queryParams]="{ next: signInLink() }"
+            >Sign in to comment</a
+          >
+        </p>
+      }
+    }
+  }
+  <p class="visually-hidden" role="status">{{ status() }}</p>
+</section>

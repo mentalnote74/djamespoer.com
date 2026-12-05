@@ -73,6 +73,8 @@ export interface SignInEmail {
   to: string;
   subject: string;
   text: string;
+  /** Brevo's tag for the message; sign-in links by default. */
+  tag?: string;
 }
 export interface AuthDeps {
   now(): number;
@@ -103,7 +105,7 @@ export async function brevoSend(env: AuthEnv, message: SignInEmail): Promise<voi
       replyTo: REPLY_TO,
       subject: message.subject,
       textContent: message.text,
-      tags: ['sign-in-link'],
+      tags: [message.tag ?? 'sign-in-link'],
     }),
     signal: AbortSignal.timeout(10_000),
   });
@@ -662,8 +664,8 @@ const signOutEverywhere: SignedInHandler = async (_request, env, deps, _body, { 
 const deleteAccount: SignedInHandler = async (_request, env, deps, body, { user }) => {
   if (body['confirm'] !== 'delete') return failure('invalid_request', 400);
   const db = env.ACCOUNTS;
-  // SCRUM-253 adds its comments' authorship to this batch when comments exist.
   await db.batch([
+    db.prepare('DELETE FROM comments WHERE user_id = ?').bind(user.id),
     db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
     db.prepare('DELETE FROM passkeys WHERE user_id = ?').bind(user.id),
     db.prepare('DELETE FROM auth_challenges WHERE user_id = ?').bind(user.id),

@@ -10,6 +10,8 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AUTH_ERROR_COPY, AuthApi, type AuthResult } from '../auth-api';
+import { CommentsApi } from '../../comments/comments-api';
+import { ARTICLES } from '../../../content/public-pages';
 import {
   DEFAULT_DISPLAY_NAME,
   DISPLAY_NAME_MAX,
@@ -35,6 +37,7 @@ type View = 'loading' | 'signed-out' | 'account' | 'unavailable';
 export class Account {
   private readonly document = inject(DOCUMENT);
   private readonly api = inject(AuthApi);
+  private readonly commentsApi = inject(CommentsApi);
   private readonly confirmHeading = viewChild<ElementRef<HTMLElement>>('confirmHeading');
   private readonly deleteButton = viewChild<ElementRef<HTMLButtonElement>>('deleteButton');
 
@@ -52,6 +55,8 @@ export class Account {
   readonly renaming = signal<string | null>(null);
   readonly renameValue = signal('');
   readonly confirmingDelete = signal(false);
+  /** SCRUM-253, owner only: articles with comments waiting for approval. */
+  readonly waiting = signal<{ slug: string; title: string; count: number }[]>([]);
   readonly nameMax = DISPLAY_NAME_MAX;
   readonly nicknameMax = PASSKEY_NICKNAME_MAX;
   readonly needsName = computed(() => this.user()?.displayName === DEFAULT_DISPLAY_NAME);
@@ -74,7 +79,20 @@ export class Account {
       this.passkeys.set(session.value.passkeys ?? []);
       this.displayName.set(this.needsName() ? '' : session.value.user.displayName);
       this.view.set('account');
+      if (session.value.user.role === 'owner') await this.loadWaiting();
     });
+  }
+
+  private async loadWaiting(): Promise<void> {
+    const result = await this.commentsApi.pending();
+    if (!result.ok) return;
+    this.waiting.set(
+      result.value.pending.map(({ slug, count }) => ({
+        slug,
+        count,
+        title: ARTICLES.find((article) => article.slug === slug)?.title ?? slug,
+      })),
+    );
   }
 
   date(ms: number): string {

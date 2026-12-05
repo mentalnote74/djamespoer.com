@@ -1,0 +1,128 @@
+@use '../../../styles/abstracts' as foundation;
+
+// SCRUM-253: theme tokens only, the site's own button chrome, and nothing that needs a
+// viewport check. Long words wrap, so a pasted URL can't push the page sideways at 320px.
+:host {
+  display: block;
+  margin-block: 2rem;
+}
+
+.article-comments {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  // Matches the article's placeholder, so the swap doesn't shift what follows.
+  min-block-size: var(--article-comments-reserve, 8.5rem);
+
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+}
+
+.article-comments__heading {
+  font-size: 1.25rem;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.article-comments__list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  // Beats the article's `li + li` spacing, which suits running lists, not this thread.
+  li + li {
+    margin-block-start: 0;
+  }
+}
+
+.article-comments__comment {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--panel-border);
+  border-radius: 0.5rem;
+
+  &--pending {
+    border-style: dashed;
+  }
+}
+
+.article-comments__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.article-comments__author {
+  font-size: 1rem;
+}
+
+.article-comments__badge {
+  font-size: 0.875rem;
+}
+
+.article-comments__body {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.article-comments__form {
+  display: grid;
+  gap: 0.5rem;
+  max-inline-size: 40rem;
+
+  label {
+    font-weight: 700;
+  }
+}
+
+.article-comments__field {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: foundation.$control-target;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid;
+  border-radius: 0.25rem;
+  font: inherit;
+  resize: vertical;
+
+  &[aria-invalid='true'] {
+    border-width: 2px;
+  }
+}
+
+.article-comments__hint,
+.article-comments__count,
+.article-comments__error {
+  font-size: 0.9375rem;
+}
+
+.article-comments__count--over {
+  font-weight: 700;
+}
+
+.article-comments__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.article-comments__post {
+  border-color: var(--control-border);
+  background: var(--control-active-background);
+  color: var(--control-active-foreground);
+}
+
+@media (forced-colors: active) {
+  .article-comments__comment {
+    border-color: CanvasText;
+  }
+}

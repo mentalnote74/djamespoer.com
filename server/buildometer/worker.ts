@@ -8,6 +8,7 @@ import { dispatchScrumBrief, type ScrumDispatchEnv } from './scrum-dispatch.ts';
 import { handleCoffee, type CoffeeEnv } from '../coffee/coffee';
 import { handleTip, type TipEnv } from '../tip/tip';
 import { handleAuth, type AuthEnv } from '../auth/auth';
+import { handleComments } from '../comments/comments';
 export interface Env extends ScrumDispatchEnv, CoffeeEnv, TipEnv, AuthEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
@@ -165,12 +166,17 @@ export function withSecurityHeaders(response: Response, pathname: string): Respo
     headers,
   });
 }
-async function route(request: Request, env: Env): Promise<Response> {
+interface WaitUntil {
+  waitUntil(promise: Promise<unknown>): void;
+}
+async function route(request: Request, env: Env, ctx?: WaitUntil): Promise<Response> {
   const url = new URL(request.url);
   if (url.pathname === '/api/coffee' || url.pathname.startsWith('/api/coffee/results/'))
     return handleCoffee(request, env);
   if (url.pathname.startsWith('/api/tip/')) return handleTip(request, env);
   if (url.pathname.startsWith('/api/auth/')) return handleAuth(request, env);
+  if (url.pathname.startsWith('/api/comments/'))
+    return handleComments(request, env, undefined, (promise) => ctx?.waitUntil(promise));
   if (url.pathname === '/coffee/thanks' || url.pathname === '/coffee/cancelled')
     return tipReturnRedirect(request);
   if (url.pathname === '/api/buildometer/reports/dispatch-brief') {
@@ -235,8 +241,8 @@ async function route(request: Request, env: Env): Promise<Response> {
   return handle(request, env);
 }
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    const response = await route(request, env);
+  async fetch(request: Request, env: Env, ctx?: WaitUntil): Promise<Response> {
+    const response = await route(request, env, ctx);
     // A WebSocket upgrade (101) can't be rebuilt; nothing here serves one, but stay safe.
     if (response.status === 101) return response;
     return withSecurityHeaders(response, new URL(request.url).pathname);

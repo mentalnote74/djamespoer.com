@@ -35,6 +35,14 @@
       <app-hidden-cookie />
     }
     <app-article-share [slug]="article().slug" [title]="article().title" />
+    <!-- SCRUM-253: loads only near the viewport; the placeholder holds its place and anchor. -->
+    @defer (on viewport) {
+      <app-article-comments [slug]="article().slug" />
+    } @placeholder {
+      <section id="comments" class="article-comments-placeholder" aria-labelledby="comments-heading">
+        <h2 id="comments-heading">Comments</h2>
+      </section>
+    }
     @if (article().sources.length) {
       <section aria-labelledby="article-sources-heading">
         <h2 id="article-sources-heading">Sources and research</h2>

@@ -20,3 +20,15 @@ app-article {
     margin-block-start: 0.6rem;
   }
 }
+
+// SCRUM-253: the comments section's place before it loads. Same margin, heading and height
+// as an empty thread for a signed-out reader, so loading it doesn't push the page down.
+.article-comments-placeholder {
+  min-block-size: var(--article-comments-reserve, 8.5rem);
+  margin-block: 2rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+}
