@@ -26,6 +26,8 @@ describe('article shared hero composition', () => {
         remove: { imports: [SlideHero] },
         add: { imports: [HeroStub] },
       });
+      // The deferred comments block has external resources to resolve after an override.
+      await TestBed.compileComponents();
       const fixture = TestBed.createComponent(Article);
       fixture.componentRef.setInput('article', {
         ...summary,
@@ -69,6 +71,8 @@ describe('article signature', () => {
         remove: { imports: [SlideHero] },
         add: { imports: [HeroStub] },
       });
+      // The deferred comments block has external resources to resolve after an override.
+      await TestBed.compileComponents();
       const fixture = TestBed.createComponent(Article);
       fixture.componentRef.setInput('article', { ...article, body: '<p>Body.</p>', sources: [] });
       fixture.detectChanges();

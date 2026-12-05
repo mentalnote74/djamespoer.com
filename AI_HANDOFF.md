@@ -1,3 +1,26 @@
+## [Claude] SCRUM-253 — Blog comments, approved before they appear
+
+- **Schema:** `server/auth/migrations/0002_comments.sql` adds a `comments` table to D1 `djamespoer-accounts`.
+  - It must be applied remotely before this deploys: `npx wrangler d1 migrations apply djamespoer-accounts --remote`.
+  - Account deletion now deletes comments too, and needs the table.
+- **Worker:** `server/comments/comments.ts` serves `/api/comments/*` (in `run_worker_first`).
+  - Reading: anyone sees approved comments, authors also see their own pending ones, and the owner sees all.
+  - Posting needs a signed-in account (`authorize`). Plain text, 2,000 characters max. Limits: 3 per 10 minutes and 20 a day per account; the owner is exempt.
+  - Approving is owner only. Deleting is the author or the owner.
+  - The owner's own comments are approved on post.
+  - New pending comments email `djamespoer@djamespoer.com` through Brevo (tag `comment-waiting`), using `waitUntil`.
+- **Client:**
+  - `app-article-comments` sits in each article under the share row, inside `@defer (on viewport)`. The placeholder reserves the same height (8.5rem) and keeps the `#comments` anchor. Measured locally: no layout shift on swap.
+  - `/account` shows the owner "Comments waiting" with links to each thread.
+  - The Privacy Policy and Terms (`#comments`) describe comments.
+- **Owner role:** granting it is still manual (see SCRUM-252 below). James's account needs `role='owner'` before he can approve.
+- **Deferred:** Turnstile is parked as SCRUM-263, because it needs a widget in James's Cloudflare account plus CSP changes.
+- **Verified:**
+  - `node --test server/comments/comments.test.mjs` 9/9 and `server/auth/auth.test.mjs` 13/13; CI now runs both. `tsc` is clean for `server/comments`.
+  - Article spec 15/15. Two specs now call `compileComponents()`, because the deferred block has external resources.
+  - `npm run build` passes. Its initial-budget warning predates this change; comments ship in a lazy chunk.
+  - Local `wrangler dev` with seeded users, signed-out view, then reader, then owner: empty-post error and focus, post shows as pending, HTML and URLs stay text, focus moves to the new comment, owner approves, public JSON shows it.
+
 ## [Claude] SCRUM-260 — Article share row on site specs
 
 - Rebuilt on the site's specs:
