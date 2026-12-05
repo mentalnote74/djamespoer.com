@@ -1,0 +1,93 @@
+import { DOCUMENT } from '@angular/common';
+import { Component, afterNextRender, computed, inject, input, signal } from '@angular/core';
+import { SITE_ORIGIN } from '../../content/public-pages';
+import { PublicAnalytics, type ShareNetwork } from '../../services/public-analytics';
+
+type LinkNetwork = Exclude<ShareNetwork, 'native' | 'copy'>;
+interface ShareLink {
+  network: LinkNetwork;
+  label: string;
+  href: string;
+}
+
+/**
+ * SCRUM-250: plain share links, so no network script, SDK or cookie loads until a visitor
+ * clicks. The native share sheet appears only where the browser offers one.
+ */
+@Component({
+  selector: 'app-article-share',
+  templateUrl: './article-share.html',
+  styleUrl: './article-share.scss',
+})
+export class ArticleShare {
+  private readonly document = inject(DOCUMENT);
+  private readonly analytics = inject(PublicAnalytics);
+  private statusTimer: ReturnType<typeof setTimeout> | undefined;
+
+  readonly slug = input.required<string>();
+  readonly title = input.required<string>();
+
+  readonly url = computed(() => `${SITE_ORIGIN}/blognostisphere/${this.slug()}`);
+  readonly links = computed<ShareLink[]>(() => {
+    const url = encodeURIComponent(this.url());
+    const title = encodeURIComponent(this.title());
+    return [
+      {
+        network: 'linkedin',
+        label: 'LinkedIn',
+        href: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
+      },
+      {
+        network: 'bluesky',
+        label: 'Bluesky',
+        href: `https://bsky.app/intent/compose?text=${title}%20${url}`,
+      },
+      { network: 'x', label: 'X', href: `https://x.com/intent/post?text=${title}&url=${url}` },
+      {
+        network: 'facebook',
+        label: 'Facebook',
+        href: `https://www.facebook.com/sharer/sharer.php?u=${url}`,
+      },
+    ];
+  });
+  /** Set after hydration, so the prerendered page and the first client render agree. */
+  readonly canShare = signal(false);
+  readonly status = signal('');
+
+  constructor() {
+    afterNextRender(() => {
+      const nav = this.document.defaultView?.navigator;
+      this.canShare.set(typeof nav?.share === 'function');
+    });
+  }
+
+  shared(network: ShareNetwork): void {
+    this.analytics.track('article_share', { location: 'page-content', network });
+  }
+
+  async share(): Promise<void> {
+    try {
+      await this.document.defaultView?.navigator.share({ title: this.title(), url: this.url() });
+      this.shared('native');
+    } catch {
+      // Closing the share sheet rejects too; nothing to report.
+    }
+  }
+
+  async copy(): Promise<void> {
+    try {
+      await this.document.defaultView?.navigator.clipboard.writeText(this.url());
+      this.announce('Link copied.');
+      this.shared('copy');
+    } catch {
+      // Stays up, so the visitor can copy the link by hand.
+      this.announce(`Couldn't copy. The link is ${this.url()}`, false);
+    }
+  }
+
+  private announce(message: string, fades = true): void {
+    clearTimeout(this.statusTimer);
+    this.status.set(message);
+    if (fades) this.statusTimer = setTimeout(() => this.status.set(''), 6000);
+  }
+}
