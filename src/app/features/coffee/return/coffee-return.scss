@@ -8,23 +8,22 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 3rem;
-  max-inline-size: 55rem;
-  margin-inline: auto;
-  padding-block: 3rem;
+  // Inside the Coffee drawer (SCRUM-259): Rigby's stage sits under the text in its 36rem column.
+  gap: 2rem;
   &__text {
-    flex: 1 1 26rem;
+    flex: 1 1 100%;
     min-inline-size: 0;
     display: grid;
     gap: 1rem;
   }
-  h1 {
-    margin: 0;
-    font-size: clamp(2rem, 6vw, 3rem);
-    line-height: 1.1;
+  h2 {
+    // Clears the drawer's close button.
+    margin: 0 3rem 0 0;
+    font-size: 1.75rem;
+    line-height: 1.15;
   }
   // A programmatic reading target, not a control.
-  h1:focus {
+  h2:focus {
     outline: none;
   }
   p {
@@ -88,6 +87,7 @@
   &__stage {
     position: relative;
     flex: 0 0 auto;
+    margin-inline: auto;
     inline-size: 15rem;
     block-size: 15rem;
     margin-inline: auto;

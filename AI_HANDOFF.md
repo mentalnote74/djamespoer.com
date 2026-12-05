@@ -1,3 +1,40 @@
+## [Claude] SCRUM-260 — Article share row on site specs
+
+- Rebuilt on the site's specs:
+  - Shared button chrome: `a.button-link` for the networks, a native `button` for sharing.
+  - One share action: "Share…" where a share sheet exists, "Copy link" elsewhere, both with Lucide icons.
+  - Network icons at `.action-icon` size; no underline on hover or focus.
+- Verified on `ng serve` at 1280×800.
+
+## [Claude] SCRUM-259 — Checkout returns open the Coffee drawer; no noindex pages
+
+- Stripe now returns to `/?coffee=thanks&session_id=…` or `/?coffee=cancelled`. `CoffeeDrawerService.resumeCheckout()` reads and strips those parameters, then opens the drawer on `CoffeeReturn`.
+- The old `/coffee/*` URLs 302 to the new ones for checkouts already in flight; their routes and prerender entries are gone.
+- Why: the separate noindex pages pinned Lighthouse SEO at 66 (`is-crawlable`). That was a design miss in SCRUM-246.
+- Verified locally: `wrangler dev` (redirects, drawer states, clean URL) and `ng serve` stand-in (paid, pending→paid, cancelled, focus). Coffee and tip server tests pass. The production Lighthouse run comes after deploy.
+
+## [Claude] SCRUM-258 — ARD manifest moved to /.well-known/ard.json
+
+- Lighthouse 13.7 gave Agentic Browsing partial credit (`ard-schema` 0.9) because the manifest sat only at the legacy `/.well-known/ai-catalog.json`.
+- Moved the file to `ard.json`; the content is unchanged.
+- Measured on Lighthouse 13.7 for `/coffee/thanks` after SCRUM-256/257: Performance 97, CLS 0, Accessibility 100, Best Practices 100. SEO 66 is `is-crawlable`, pending James's call on noindex.
+
+## [Claude] SCRUM-257 — Coffee drawer: one scrollbar, not three
+
+- The drawer content is now the only scroller: the `<dialog>` gets `overflow: hidden`, and the content gets `overscroll-behavior: contain`.
+- Global `html:has(dialog:modal) { overflow: hidden; }` locks the page while any modal is open.
+- Checked by injecting the CSS on the live site at 1400×900: one scroller while open, and the page scrolls after close. The full build was left to Workers Builds.
+
+## [Claude] SCRUM-256 — Coffee return pages no longer shift the footer
+
+- Lighthouse on `/coffee/thanks` measured CLS 0.112 (Performance 95). Cause: the Worker served the CSR shell for `/coffee/thanks` and `/coffee/cancelled`, so the footer painted and was then pushed down by the lazy page.
+- Fix:
+  - Both routes are prerendered (`src/main.server.ts`) but stay unlisted, with no sitemap entry and noindex kept.
+  - `tipReturnPage` serves the prerendered page and falls back to the shell.
+  - `CoffeeReturn.view` is a `linkedSignal` from `kind`.
+- Verified locally with `wrangler dev` at 375×812: CLS 0 on both pages, `session_id` stripped from the URL, X-Robots-Tag, no-referrer, no-store and CSP headers intact. Unit tests were left to CI.
+- SEO 66 on these pages is the intentional `noindex` (`is-crawlable`), not a defect.
+
 ## [Claude] SCRUM-252 — passwordless sign-in built (PR open, not merged)
 
 **2026-12-05, built to the approved SCRUM-251 design.** Branch `SCRUM-252-passwordless-login`. Merging and the production check are James's.

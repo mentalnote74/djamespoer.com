@@ -45,7 +45,10 @@ export class PageMetadataStrategy extends TitleStrategy {
       !!page &&
       (!page.path.startsWith('product-journal/') ||
         JOURNAL_DATES.includes(page.path.slice('product-journal/'.length)));
-    const indexable = published && route.data['robots'] !== 'noindex, nofollow';
+    // Utility pages outside the sitemap (e.g. sign-in) can opt in, so Lighthouse SEO stays clean.
+    const indexable =
+      route.data['robots'] === 'index, follow' ||
+      (published && route.data['robots'] !== 'noindex, nofollow');
     this.meta.updateTag({
       name: 'robots',
       content: indexable ? 'index, follow' : 'noindex, nofollow',

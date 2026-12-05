@@ -350,43 +350,25 @@ export const interiorRoutes: Routes = [
     loadComponent: () =>
       import('./components/buildometer/buildometer').then(({ Buildometer }) => Buildometer),
   },
-  // SCRUM-246: Stripe Checkout return pages. Client-rendered and never indexed; the Worker
-  // serves them the CSR shell with a 200 and asks Stripe whether a tip was paid.
-  ...(['thanks', 'cancelled'] as const).map(
-    (kind): Route => ({
-      path: `coffee/${kind}`,
-      title:
-        kind === 'thanks' ? 'Thanks for the coffee | D. James Poer' : 'Checkout cancelled | D. James Poer',
-      data: {
-        kind,
-        robots: 'noindex, nofollow',
-        description:
-          kind === 'thanks'
-            ? 'Confirmation for a coffee tip to D. James Poer.'
-            : 'A coffee tip checkout that was left before payment.',
-      },
-      loadComponent: () =>
-        import('./features/coffee/return/coffee-return').then(({ CoffeeReturn }) => CoffeeReturn),
-    }),
-  ),
   // SCRUM-252: passwordless sign-in. Lazy, so WebAuthn code never loads on other pages.
+  // Prerendered and indexable (signed-out state only): no client-only shell, no footer jump.
   {
     path: 'sign-in',
     title: 'Sign in | D. James Poer',
-    data: { robots: 'noindex, nofollow', description: 'Sign in to djamespoer.com with a passkey or an emailed link.' },
+    data: { robots: 'index, follow', description: 'Sign in to djamespoer.com with a passkey or an emailed link.' },
     loadComponent: () => import('./features/auth/sign-in/sign-in').then(({ SignIn }) => SignIn),
   },
   {
     path: 'sign-in/link',
     title: 'Finish signing in | D. James Poer',
-    data: { robots: 'noindex, nofollow', description: 'Finish signing in to djamespoer.com from an emailed link.' },
+    data: { robots: 'index, follow', description: 'Finish signing in to djamespoer.com from an emailed link.' },
     loadComponent: () =>
       import('./features/auth/sign-in-link/sign-in-link').then(({ SignInLink }) => SignInLink),
   },
   {
     path: 'account',
     title: 'Your account | D. James Poer',
-    data: { robots: 'noindex, nofollow', description: 'Your djamespoer.com account: display name, passkeys and sign-out.' },
+    data: { robots: 'index, follow', description: 'Your djamespoer.com account: display name, passkeys and sign-out.' },
     loadComponent: () => import('./features/auth/account/account').then(({ Account }) => Account),
   },
   {

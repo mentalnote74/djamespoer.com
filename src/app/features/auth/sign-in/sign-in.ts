@@ -43,7 +43,8 @@ export class SignIn {
   readonly status = signal('');
   readonly busy = signal(false);
   readonly sent = signal(false);
-  readonly passkeys = signal(false);
+  /** Shown from the first paint (nearly every browser has passkeys); removed only if not. */
+  readonly passkeys = signal(true);
   readonly signedInAs = signal<string | null>(null);
   readonly sentMessage = LINK_SENT_MESSAGE;
 

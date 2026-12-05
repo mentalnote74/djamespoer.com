@@ -3,7 +3,7 @@
     @switch (view()) {
       @case ('paid') {
         <p class="coffee-return__eyebrow">{{ copy.thanks.eyebrow }}</p>
-        <h1 #heading tabindex="-1">{{ copy.thanks.heading }}</h1>
+        <h2 #heading id="coffee-heading" tabindex="-1">{{ copy.thanks.heading }}</h2>
         <p class="coffee-return__lead" role="status">{{ copy.thanks.status }}</p>
         <div class="coffee-return__rigby-says">
           <p class="coffee-return__line">{{ copy.thanks.rigbyLine }}</p>
@@ -16,23 +16,23 @@
           {{ copy.thanks.refundWindow }}
         </p>
         <div class="coffee-return__actions">
-          <a class="button-link coffee-return__primary" routerLink="/">{{ copy.thanks.home }}</a>
+          <button type="button" class="coffee-return__primary" (click)="done.emit()">{{ copy.thanks.home }}</button>
         </div>
       }
       @case ('failed') {
-        <h1 #heading tabindex="-1">{{ copy.failed.heading }}</h1>
+        <h2 #heading id="coffee-heading" tabindex="-1">{{ copy.failed.heading }}</h2>
         <p role="status">{{ copy.failed.status }}</p>
         <div class="coffee-return__actions">
           <button type="button" (click)="backToCoffee()">{{ copy.failed.retry }}</button>
-          <a class="button-link" routerLink="/">{{ copy.failed.home }}</a>
+          <button type="button" (click)="done.emit()">{{ copy.failed.home }}</button>
         </div>
       }
       @case ('cancelled') {
-        <h1 #heading tabindex="-1">{{ copy.cancelled.heading }}</h1>
+        <h2 #heading id="coffee-heading" tabindex="-1">{{ copy.cancelled.heading }}</h2>
         <p role="status">{{ copy.cancelled.status }}</p>
         <div class="coffee-return__actions">
           <button type="button" (click)="backToCoffee()">{{ copy.cancelled.back }}</button>
-          <a class="button-link" routerLink="/">{{ copy.cancelled.home }}</a>
+          <button type="button" (click)="done.emit()">{{ copy.cancelled.home }}</button>
         </div>
       }
       @default {
@@ -40,11 +40,11 @@
           <svg class="coffee-return__spinner" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M21 12a9 9 0 1 1-9-9" />
           </svg>
-          <h1 #heading tabindex="-1">{{ copy.confirming.heading }}</h1>
+          <h2 #heading id="coffee-heading" tabindex="-1">{{ copy.confirming.heading }}</h2>
         </div>
         <p role="status">{{ view() === 'slow' ? copy.confirming.slow : copy.confirming.status }}</p>
         <div class="coffee-return__actions">
-          <a class="button-link" routerLink="/">{{ copy.thanks.home }}</a>
+          <button type="button" (click)="done.emit()">{{ copy.thanks.home }}</button>
         </div>
       }
     }

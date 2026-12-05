@@ -69,9 +69,9 @@ export const TIP_DEMO_STATES = [
 export type TipDemoState = (typeof TIP_DEMO_STATES)[number];
 
 /**
- * Dev server only: no network, no Stripe. Checkout "returns" straight to /coffee/thanks with a
- * fake test-mode session ID that encodes the chosen state, so each return state can be opened
- * directly too, e.g. /coffee/thanks?session_id=cs_test_demopending000.
+ * Dev server only: no network, no Stripe. Checkout "returns" straight to Home's Coffee drawer with
+ * a fake test-mode session ID that encodes the chosen state, so each return state can be opened
+ * directly too, e.g. /?coffee=thanks&session_id=cs_test_demopending000.
  */
 export class TipStandIn extends TipApi {
   private readonly document = inject(DOCUMENT);
@@ -88,7 +88,7 @@ export class TipStandIn extends TipApi {
     await new Promise((resolve) => setTimeout(resolve, 600));
     const state = this.demo();
     if (state === 'rate_limited' || state === 'unavailable') return { error: state };
-    return { url: '/coffee/thanks?session_id=cs_test_demo' + state.replace('_', '') + '000' };
+    return { url: '/?coffee=thanks&session_id=cs_test_demo' + state.replace('_', '') + '000' };
   }
 
   async status(sessionId: string): Promise<TipStatus | null> {

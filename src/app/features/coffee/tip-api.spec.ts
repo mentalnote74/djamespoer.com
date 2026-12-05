@@ -46,7 +46,7 @@ describe('TipApi (SCRUM-245/246 boundary)', () => {
       return p;
     };
     const request = { amount: 5, idempotencyKey: 'a'.repeat(20) };
-    expect(await run(api.createSession(request))).toEqual({ url: '/coffee/thanks?session_id=cs_test_demopaid000' });
+    expect(await run(api.createSession(request))).toEqual({ url: '/?coffee=thanks&session_id=cs_test_demopaid000' });
     search.value = '?tip-demo=rate_limited';
     expect(await run(api.createSession(request))).toEqual({ error: 'rate_limited' });
     search.value = '?tip-demo=pending';
