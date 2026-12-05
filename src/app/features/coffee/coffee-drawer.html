@@ -93,99 +93,62 @@
         >
       </section>
     </ng-template>
-
-    @if (phase() === 'result' && result(); as outcome) {
-      <h2 #heading id="coffee-heading" tabindex="-1">{{ verdictHeading() }}</h2>
-      @if (outcome.mode === 'challenge') {
-        @if (verdict() === 'no_verdict') {
-          <p>
-            The scans are incomplete or their settings could not be matched, so there's no verdict.
-            Available scores are below.
-          </p>
-        } @else {
-          <p>
-            <strong>{{ tallyText() }}</strong>
-          </p>
-        }
-        <p class="coffee-drawer__legend">▲ won the matchup · = tie</p>
-      }
-
-      <div class="coffee-results">
-        @if (tests().length > 1) {
-          <!-- All four, wide: one table, four scores per row under grouped site headers. -->
-          <table class="coffee-scores coffee-results__wide">
-            <caption>
-              PageSpeed Insights tests, mobile and desktop
-            </caption>
-            <!-- Sibling column groups give each site's Mobile/Desktop pair a real colgroup scope. -->
-            <colgroup>
-              <col />
-            </colgroup>
-            @for (side of sides(); track side) {
-              <colgroup span="2"></colgroup>
-            }
-            <thead>
-              <tr>
-                <th scope="col" rowspan="2">Category</th>
-                @for (side of sides(); track side) {
-                  <th scope="colgroup" colspan="2">
-                    {{ side === 'visitor' ? visitorLabel() : 'djamespoer.com' }}
-                    @if (outcome.mode === 'challenge') {
-                      <small>{{ side === 'visitor' ? 'You' : 'Me' }}</small>
-                    }
-                  </th>
-                }
-              </tr>
-              <tr>
-                @for (side of sides(); track side) {
-                  @for (test of tests(); track test.id) {
-                    <th scope="col">{{ test.label }}</th>
-                  }
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of rows(); track row.id) {
-                <tr>
-                  <th scope="row">{{ row.label }}</th>
-                  @for (side of sides(); track side) {
-                    @for (test of tests(); track test.id) {
-                      <td>
-                        <ng-container
-                          *ngTemplateOutlet="
-                            score;
-                            context: { $implicit: row.cells[side + '-' + test.id] }
-                          "
-                        />
-                      </td>
-                    }
-                  }
-                </tr>
-              }
-            </tbody>
-          </table>
+    @if (drawer.checkout(); as checkout) {
+      <!-- SCRUM-259: Stripe returned here; the outcome replaces the challenge until left. -->
+      <app-coffee-return
+        [kind]="checkout.kind"
+        [sessionId]="checkout.sessionId"
+        (leave)="leaveCheckout()"
+        (done)="close()"
+      />
+    } @else {
+      @if (phase() === 'result' && result(); as outcome) {
+        <h2 #heading id="coffee-heading" tabindex="-1">{{ verdictHeading() }}</h2>
+        @if (outcome.mode === 'challenge') {
+          @if (verdict() === 'no_verdict') {
+            <p>
+              The scans are incomplete or their settings could not be matched, so there's no verdict.
+              Available scores are below.
+            </p>
+          } @else {
+            <p>
+              <strong>{{ tallyText() }}</strong>
+            </p>
+          }
+          <p class="coffee-drawer__legend">▲ won the matchup · = tie</p>
         }
 
-        <!-- One test, or all four when narrow: a captioned three-column table per test. -->
-        <div
-          class="coffee-results__stacked"
-          [class.coffee-results__stacked--only]="tests().length === 1"
-        >
-          @for (test of tests(); track test.id) {
-            <table class="coffee-scores">
+        <div class="coffee-results">
+          @if (tests().length > 1) {
+            <!-- All four, wide: one table, four scores per row under grouped site headers. -->
+            <table class="coffee-scores coffee-results__wide">
               <caption>
-                {{
-                  test.caption
-                }}
+                PageSpeed Insights tests, mobile and desktop
               </caption>
+              <!-- Sibling column groups give each site's Mobile/Desktop pair a real colgroup scope. -->
+              <colgroup>
+                <col />
+              </colgroup>
+              @for (side of sides(); track side) {
+                <colgroup span="2"></colgroup>
+              }
               <thead>
                 <tr>
-                  <th scope="col">Category</th>
-                  @if (outcome.mode === 'challenge') {
-                    <th scope="col">You</th>
-                    <th scope="col">Me</th>
-                  } @else {
-                    <th scope="col">djamespoer.com</th>
+                  <th scope="col" rowspan="2">Category</th>
+                  @for (side of sides(); track side) {
+                    <th scope="colgroup" colspan="2">
+                      {{ side === 'visitor' ? visitorLabel() : 'djamespoer.com' }}
+                      @if (outcome.mode === 'challenge') {
+                        <small>{{ side === 'visitor' ? 'You' : 'Me' }}</small>
+                      }
+                    </th>
+                  }
+                </tr>
+                <tr>
+                  @for (side of sides(); track side) {
+                    @for (test of tests(); track test.id) {
+                      <th scope="col">{{ test.label }}</th>
+                    }
                   }
                 </tr>
               </thead>
@@ -194,172 +157,218 @@
                   <tr>
                     <th scope="row">{{ row.label }}</th>
                     @for (side of sides(); track side) {
-                      <td>
-                        <ng-container
-                          *ngTemplateOutlet="
-                            score;
-                            context: { $implicit: row.cells[side + '-' + test.id] }
-                          "
-                        />
-                      </td>
+                      @for (test of tests(); track test.id) {
+                        <td>
+                          <ng-container
+                            *ngTemplateOutlet="
+                              score;
+                              context: { $implicit: row.cells[side + '-' + test.id] }
+                            "
+                          />
+                        </td>
+                      }
                     }
                   </tr>
                 }
               </tbody>
             </table>
           }
-          @if (outcome.mode === 'challenge') {
-            <p class="coffee-drawer__key">You = {{ visitorLabel() }} · Me = djamespoer.com</p>
-          }
-        </div>
-      </div>
 
-      @for (side of sides(); track side) {
-        @for (test of tests(); track test.id) {
-          @if (site(side)?.[test.id]; as run) {
-            <p class="coffee-drawer__key">
-              {{ side === 'visitor' ? visitorLabel() : 'djamespoer.com' }}: {{ test.label }},
-              PageSpeed Insights (Lighthouse {{ run.lighthouseVersion || 'version not reported' }}), Chrome
-              {{ run.chromeVersion }}, tested
-              <time [attr.datetime]="run.fetchedAt">{{ run.fetchedAt }}</time
-              >.
-            </p>
-          }
-        }
-      }
-      <p class="coffee-drawer__reports">
-        Measured test results (JSON):
+          <!-- One test, or all four when narrow: a captioned three-column table per test. -->
+          <div
+            class="coffee-results__stacked"
+            [class.coffee-results__stacked--only]="tests().length === 1"
+          >
+            @for (test of tests(); track test.id) {
+              <table class="coffee-scores">
+                <caption>
+                  {{
+                    test.caption
+                  }}
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Category</th>
+                    @if (outcome.mode === 'challenge') {
+                      <th scope="col">You</th>
+                      <th scope="col">Me</th>
+                    } @else {
+                      <th scope="col">djamespoer.com</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of rows(); track row.id) {
+                    <tr>
+                      <th scope="row">{{ row.label }}</th>
+                      @for (side of sides(); track side) {
+                        <td>
+                          <ng-container
+                            *ngTemplateOutlet="
+                              score;
+                              context: { $implicit: row.cells[side + '-' + test.id] }
+                            "
+                          />
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+            @if (outcome.mode === 'challenge') {
+              <p class="coffee-drawer__key">You = {{ visitorLabel() }} · Me = djamespoer.com</p>
+            }
+          </div>
+        </div>
+
         @for (side of sides(); track side) {
-          @if (!$first) {
-            ·
-          }
-          {{ side === 'visitor' ? 'yours' : 'mine' }}
           @for (test of tests(); track test.id) {
             @if (site(side)?.[test.id]; as run) {
-              @if (test.id === 'desktop' && site(side)?.mobile) {
-                /
-              }
-              <a [href]="run.reportUrl" target="_blank" rel="noopener noreferrer"
-                >{{ test.id
-                }}<span class="visually-hidden"> (opens measured results in a new tab)</span></a
-              >
+              <p class="coffee-drawer__key">
+                {{ side === 'visitor' ? visitorLabel() : 'djamespoer.com' }}: {{ test.label }},
+                PageSpeed Insights (Lighthouse {{ run.lighthouseVersion || 'version not reported' }}), Chrome
+                {{ run.chromeVersion }}, tested
+                <time [attr.datetime]="run.fetchedAt">{{ run.fetchedAt }}</time
+                >.
+              </p>
             }
           }
         }
-      </p>
-      @if (outcome.error) {
-        <ng-container *ngTemplateOutlet="manualSteps" />
-      }
-      <div class="coffee-drawer__actions">
-        <a class="coffee-drawer__book" [href]="bookHref()" (click)="booked()">Let's set a time</a>
-        <button type="button" (click)="tryAnother()">
-          {{ outcome.mode === 'solo' ? 'Got a site? Challenge me' : 'Try another site' }}
-        </button>
-      </div>
-      <!-- Run again explicitly chooses the shared mode. -->
-      <section class="coffee-choice" aria-labelledby="coffee-retest-heading">
-        <h3 id="coffee-retest-heading">Run again: which test?</h3>
-        <ng-container *ngTemplateOutlet="choiceButtons" />
-      </section>
-    } @else {
-      <!-- autofocus: the dialog's own focusing steps land on the heading, not the Close button. -->
-      <h2 #heading id="coffee-heading" tabindex="-1" autofocus>Let's grab a coffee.</h2>
-      <p>
-        One catch: we both run Google PageSpeed Insights, and the lower score buys. Drop in your site and let's
-        settle it.
-      </p>
-      <form class="coffee-form" novalidate (submit)="submit($event)">
-        <label for="coffee-url"><strong>Your website</strong></label>
-        <p id="coffee-url-hint" class="coffee-form__hint">yoursite.com works fine</p>
-        <input
-          #field
-          id="coffee-url"
-          name="url"
-          type="text"
-          inputmode="url"
-          autocomplete="url"
-          autocapitalize="off"
-          spellcheck="false"
-          maxlength="2048"
-          [value]="draft()"
-          (input)="draft.set($any($event.target).value)"
-          [readOnly]="phase() === 'scanning'"
-          [attr.aria-invalid]="invalid() || null"
-          [attr.aria-describedby]="
-            invalid() ? 'coffee-url-hint coffee-url-error' : 'coffee-url-hint'
-          "
-        />
-        @if (invalid()) {
-          <p id="coffee-url-error" class="coffee-form__error">
-            <strong
-              >That doesn't look like a public website address. Try something like
-              yoursite.com.</strong
-            >
-          </p>
+        <p class="coffee-drawer__reports">
+          Measured test results (JSON):
+          @for (side of sides(); track side) {
+            @if (!$first) {
+              ·
+            }
+            {{ side === 'visitor' ? 'yours' : 'mine' }}
+            @for (test of tests(); track test.id) {
+              @if (site(side)?.[test.id]; as run) {
+                @if (test.id === 'desktop' && site(side)?.mobile) {
+                  /
+                }
+                <a [href]="run.reportUrl" target="_blank" rel="noopener noreferrer"
+                  >{{ test.id
+                  }}<span class="visually-hidden"> (opens measured results in a new tab)</span></a
+                >
+              }
+            }
+          }
+        </p>
+        @if (outcome.error) {
+          <ng-container *ngTemplateOutlet="manualSteps" />
         }
-        @if (phase() !== 'scanning' && phase() !== 'choose' && !quotaExhausted()) {
-          <button class="coffee-form__submit" type="submit">Who's buying?</button>
-        }
-      </form>
-      @if (phase() === 'choose') {
-        <!-- Explicit mode selection: both sites run the same PageSpeed test. -->
-        <section class="coffee-choice" aria-labelledby="coffee-choice-heading">
-          <h3 #choiceHeading id="coffee-choice-heading" tabindex="-1">Which PageSpeed test?</h3>
-          <p>Choose the mode to use for both sites.</p>
+        <div class="coffee-drawer__actions">
+          <a class="coffee-drawer__book" [href]="bookHref()" (click)="booked()">Let's set a time</a>
+          <button type="button" (click)="tryAnother()">
+            {{ outcome.mode === 'solo' ? 'Got a site? Challenge me' : 'Try another site' }}
+          </button>
+        </div>
+        <!-- Run again explicitly chooses the shared mode. -->
+        <section class="coffee-choice" aria-labelledby="coffee-retest-heading">
+          <h3 id="coffee-retest-heading">Run again: which test?</h3>
           <ng-container *ngTemplateOutlet="choiceButtons" />
         </section>
-      }
-      @if (phase() === 'scanning' && !result()) {
-        <div class="coffee-brewing">
-          <svg class="coffee-brewing__cup" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-            <path class="coffee-brewing__steam" d="M17 14c-2-3 2-5 0-8" />
-            <path
-              class="coffee-brewing__steam"
-              style="animation-delay: 0.6s"
-              d="M24 14c-2-3 2-5 0-8"
-            />
-            <path
-              class="coffee-brewing__steam"
-              style="animation-delay: 1.2s"
-              d="M31 14c-2-3 2-5 0-8"
-            />
-            <path d="M9 20h28v10a10 10 0 0 1-10 10h-8A10 10 0 0 1 9 30Z" />
-            <path d="M37 23h3a4 4 0 0 1 0 8h-3" />
-          </svg>
-          <p>
-            @if (elapsed() < 30) {
-              <strong>Brewing…</strong>
-              PageSpeed Insights is running {{ brewingTest() }} on
-              {{ solo() ? 'djamespoer.com' : 'both sites' }}
-            } @else {
-              <strong>Still brewing…</strong> PageSpeed Insights is still testing
-            }
-            <span class="coffee-brewing__clock">({{ clock() }})</span>
-          </p>
-          <button type="button" (click)="cancel()">Cancel</button>
-        </div>
-      } @else if (phase() !== 'choose' && !quotaExhausted()) {
-        <div class="coffee-solo">
-          <p class="coffee-solo__or">or</p>
-          <p><strong>No website? No problem.</strong></p>
-          <button type="button" (click)="scanSolo()">Just scan djamespoer.com</button>
-        </div>
-      }
-      @if (errorCopy()) {
-        <div class="coffee-drawer__error">
-          <p #errorMessage tabindex="-1">{{ errorCopy() }}</p>
-          @if (!quotaExhausted()) {
-            <button type="button" (click)="retry($event)">Try again</button>
+      } @else {
+        <!-- autofocus: the dialog's own focusing steps land on the heading, not the Close button. -->
+        <h2 #heading id="coffee-heading" tabindex="-1" autofocus>Let's grab a coffee.</h2>
+        <p>
+          One catch: we both run Google PageSpeed Insights, and the lower score buys. Drop in your site and let's
+          settle it.
+        </p>
+        <form class="coffee-form" novalidate (submit)="submit($event)">
+          <label for="coffee-url"><strong>Your website</strong></label>
+          <p id="coffee-url-hint" class="coffee-form__hint">yoursite.com works fine</p>
+          <input
+            #field
+            id="coffee-url"
+            name="url"
+            type="text"
+            inputmode="url"
+            autocomplete="url"
+            autocapitalize="off"
+            spellcheck="false"
+            maxlength="2048"
+            [value]="draft()"
+            (input)="draft.set($any($event.target).value)"
+            [readOnly]="phase() === 'scanning'"
+            [attr.aria-invalid]="invalid() || null"
+            [attr.aria-describedby]="
+              invalid() ? 'coffee-url-hint coffee-url-error' : 'coffee-url-hint'
+            "
+          />
+          @if (invalid()) {
+            <p id="coffee-url-error" class="coffee-form__error">
+              <strong
+                >That doesn't look like a public website address. Try something like
+                yoursite.com.</strong
+              >
+            </p>
           }
-          <ng-container *ngTemplateOutlet="manualSteps" />
-        </div>
+          @if (phase() !== 'scanning' && phase() !== 'choose' && !quotaExhausted()) {
+            <button class="coffee-form__submit" type="submit">Who's buying?</button>
+          }
+        </form>
+        @if (phase() === 'choose') {
+          <!-- Explicit mode selection: both sites run the same PageSpeed test. -->
+          <section class="coffee-choice" aria-labelledby="coffee-choice-heading">
+            <h3 #choiceHeading id="coffee-choice-heading" tabindex="-1">Which PageSpeed test?</h3>
+            <p>Choose the mode to use for both sites.</p>
+            <ng-container *ngTemplateOutlet="choiceButtons" />
+          </section>
+        }
+        @if (phase() === 'scanning' && !result()) {
+          <div class="coffee-brewing">
+            <svg class="coffee-brewing__cup" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+              <path class="coffee-brewing__steam" d="M17 14c-2-3 2-5 0-8" />
+              <path
+                class="coffee-brewing__steam"
+                style="animation-delay: 0.6s"
+                d="M24 14c-2-3 2-5 0-8"
+              />
+              <path
+                class="coffee-brewing__steam"
+                style="animation-delay: 1.2s"
+                d="M31 14c-2-3 2-5 0-8"
+              />
+              <path d="M9 20h28v10a10 10 0 0 1-10 10h-8A10 10 0 0 1 9 30Z" />
+              <path d="M37 23h3a4 4 0 0 1 0 8h-3" />
+            </svg>
+            <p>
+              @if (elapsed() < 30) {
+                <strong>Brewing…</strong>
+                PageSpeed Insights is running {{ brewingTest() }} on
+                {{ solo() ? 'djamespoer.com' : 'both sites' }}
+              } @else {
+                <strong>Still brewing…</strong> PageSpeed Insights is still testing
+              }
+              <span class="coffee-brewing__clock">({{ clock() }})</span>
+            </p>
+            <button type="button" (click)="cancel()">Cancel</button>
+          </div>
+        } @else if (phase() !== 'choose' && !quotaExhausted()) {
+          <div class="coffee-solo">
+            <p class="coffee-solo__or">or</p>
+            <p><strong>No website? No problem.</strong></p>
+            <button type="button" (click)="scanSolo()">Just scan djamespoer.com</button>
+          </div>
+        }
+        @if (errorCopy()) {
+          <div class="coffee-drawer__error">
+            <p #errorMessage tabindex="-1">{{ errorCopy() }}</p>
+            @if (!quotaExhausted()) {
+              <button type="button" (click)="retry($event)">Try again</button>
+            }
+            <ng-container *ngTemplateOutlet="manualSteps" />
+          </div>
+        }
       }
+      <p class="coffee-drawer__fine-print">
+        Live Google PageSpeed Insights tests. Both sites use the same selected test mode. Scores can
+        vary between runs and differ from Lighthouse run in your own browser.
+      </p>
+      <!-- SCRUM-245: the coffee tip, separate from the PageSpeed challenge. -->
+      <app-coffee-tip />
     }
-    <p class="coffee-drawer__fine-print">
-      Live Google PageSpeed Insights tests. Both sites use the same selected test mode. Scores can
-      vary between runs and differ from Lighthouse run in your own browser.
-    </p>
-    <!-- SCRUM-245: the coffee tip, separate from the PageSpeed challenge. -->
-    <app-coffee-tip />
   </div>
 </dialog>

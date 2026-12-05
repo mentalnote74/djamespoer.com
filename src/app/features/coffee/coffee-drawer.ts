@@ -15,6 +15,7 @@ import { LucideX } from '@lucide/angular';
 import { PublicAnalytics, type CoffeeScoreParameter } from '../../services/public-analytics';
 import { CoffeeDrawerService } from './coffee-drawer.service';
 import { CoffeeTip } from './tip/coffee-tip';
+import { CoffeeReturn } from './return/coffee-return';
 import {
   COFFEE_CATEGORIES,
   COFFEE_STRATEGIES,
@@ -61,7 +62,7 @@ const VERDICT_COPY = {
 
 @Component({
   selector: 'app-coffee-drawer',
-  imports: [LucideX, NgTemplateOutlet, CoffeeTip],
+  imports: [LucideX, NgTemplateOutlet, CoffeeTip, CoffeeReturn],
   templateUrl: './coffee-drawer.html',
   styleUrl: './coffee-drawer.scss',
 })
@@ -207,6 +208,12 @@ export class CoffeeDrawer {
         }
       } else if (dialog.open) dialog.close();
     });
+  }
+
+  /** From a checkout outcome back to the challenge, reading from its heading. */
+  leaveCheckout(): void {
+    this.drawer.checkout.set(null);
+    afterNextRender(() => this.heading()?.nativeElement.focus(), { injector: this.injector });
   }
 
   close(event?: Event): void {

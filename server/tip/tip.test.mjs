@@ -68,8 +68,8 @@ test('creates a Checkout Session with cents, the note in metadata and the idempo
   assert.equal(params.get('line_items[0][price_data][currency]'), 'usd');
   assert.equal(params.get('metadata[note]'), 'Loved the cookie hunt');
   assert.equal(params.get('metadata[purpose]'), 'coffee-tip');
-  assert.equal(params.get('success_url'), origin + '/coffee/thanks?session_id={CHECKOUT_SESSION_ID}');
-  assert.equal(params.get('cancel_url'), origin + '/coffee/cancelled');
+  assert.equal(params.get('success_url'), origin + '/?coffee=thanks&session_id={CHECKOUT_SESSION_ID}');
+  assert.equal(params.get('cancel_url'), origin + '/?coffee=cancelled');
   assert.equal(params.has('payment_intent_data[statement_descriptor]'), false);
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
 });

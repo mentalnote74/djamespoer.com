@@ -1,3 +1,10 @@
+## [Claude] SCRUM-259 — Checkout returns open the Coffee drawer; no noindex pages
+
+- Stripe now returns to `/?coffee=thanks&session_id=…` or `/?coffee=cancelled`. `CoffeeDrawerService.resumeCheckout()` reads and strips those parameters, then opens the drawer on `CoffeeReturn`.
+- The old `/coffee/*` URLs 302 to the new ones for checkouts already in flight; their routes and prerender entries are gone.
+- Why: the separate noindex pages pinned Lighthouse SEO at 66 (`is-crawlable`). That was a design miss in SCRUM-246.
+- Verified locally: `wrangler dev` (redirects, drawer states, clean URL) and `ng serve` stand-in (paid, pending→paid, cancelled, focus). Coffee and tip server tests pass. The production Lighthouse run comes after deploy.
+
 ## [Claude] SCRUM-258 — ARD manifest moved to /.well-known/ard.json
 
 - Lighthouse 13.7 gave Agentic Browsing partial credit (`ard-schema` 0.9) because the manifest sat only at the legacy `/.well-known/ai-catalog.json`.
