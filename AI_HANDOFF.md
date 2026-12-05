@@ -1,3 +1,11 @@
+## [Claude] SCRUM-260 — Article share row on site specs
+
+- Rebuilt on the site's specs:
+  - Shared button chrome: `a.button-link` for the networks, a native `button` for sharing.
+  - One share action: "Share…" where a share sheet exists, "Copy link" elsewhere, both with Lucide icons.
+  - Network icons at `.action-icon` size; no underline on hover or focus.
+- Verified on `ng serve` at 1280×800.
+
 ## [Claude] SCRUM-259 — Checkout returns open the Coffee drawer; no noindex pages
 
 - Stripe now returns to `/?coffee=thanks&session_id=…` or `/?coffee=cancelled`. `CoffeeDrawerService.resumeCheckout()` reads and strips those parameters, then opens the drawer on `CoffeeReturn`.

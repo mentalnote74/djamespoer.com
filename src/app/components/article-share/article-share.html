@@ -1,21 +1,16 @@
 <section class="article-share" aria-labelledby="article-share-heading">
   <h2 id="article-share-heading" class="article-share__heading">Share this article</h2>
   <ul class="article-share__list">
-    @if (canShare()) {
-      <li>
-        <button type="button" class="article-share__action" (click)="share()">Share…</button>
-      </li>
-    }
     @for (link of links(); track link.network) {
       <li>
         <a
-          class="article-share__action"
+          class="button-link"
           [href]="link.href"
           target="_blank"
           rel="noopener noreferrer"
           (click)="shared(link.network)"
           ><span
-            class="article-share__glyph"
+            class="action-icon article-share__glyph"
             aria-hidden="true"
             [style.--share-icon]="'url(/assets/social/positive/' + link.network + '.svg)'"
           ></span
@@ -23,8 +18,17 @@
         >
       </li>
     }
+    <!-- One action, not two: the device's share sheet where it has one, otherwise copy. -->
     <li>
-      <button type="button" class="article-share__action" (click)="copy()">Copy link</button>
+      @if (canShare()) {
+        <button type="button" (click)="share()">
+          <svg lucideShare2 class="action-icon" aria-hidden="true" focusable="false"></svg>Share…
+        </button>
+      } @else {
+        <button type="button" (click)="copy()">
+          <svg lucideLink class="action-icon" aria-hidden="true" focusable="false"></svg>Copy link
+        </button>
+      }
     </li>
   </ul>
   <p class="article-share__status" role="status">{{ status() }}</p>
