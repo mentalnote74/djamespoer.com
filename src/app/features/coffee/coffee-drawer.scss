@@ -18,6 +18,8 @@
   max-block-size: 100dvh;
   border: 0;
   border-inline-start: 1px solid var(--panel-border);
+  // The content below is the one scroller; the UA's `overflow: auto` on <dialog> adds a second.
+  overflow: hidden;
   color: var(--page-foreground);
   background-color: var(--section-surface);
   transition:
@@ -42,6 +44,7 @@
     box-sizing: border-box;
     block-size: 100%;
     overflow: auto;
+    overscroll-behavior: contain;
     padding: 1.25rem 1rem 1.5rem;
   }
   h2 {
