@@ -15,7 +15,9 @@
     @case ('signed-out') {
       <p>You're signed out.</p>
       <div class="auth__actions">
-        <a class="button-link auth__primary" routerLink="/sign-in">Sign in</a>
+        <a class="button-link auth__primary" routerLink="/sign-in"
+          ><svg lucideLogIn class="action-icon" aria-hidden="true" focusable="false"></svg>Sign in</a
+        >
       </div>
     }
     @default {
@@ -77,7 +79,7 @@
               <p id="account-name-error" class="auth__error"><strong>{{ message }}</strong></p>
             }
             <div class="auth__actions">
-              <button type="submit">Save name</button>
+              <button type="submit"><svg lucideSave class="action-icon" aria-hidden="true" focusable="false"></svg>Save name</button>
             </div>
           </form>
         </section>
@@ -101,8 +103,10 @@
                         (input)="renameValue.set($any($event.target).value)"
                       />
                       <div class="auth__actions">
-                        <button type="submit">Save</button>
-                        <button type="button" (click)="renaming.set(null)">Cancel</button>
+                        <button type="submit"><svg lucideSave class="action-icon" aria-hidden="true" focusable="false"></svg>Save</button>
+                        <button type="button" (click)="renaming.set(null)">
+                          <svg lucideX class="action-icon" aria-hidden="true" focusable="false"></svg>Cancel
+                        </button>
                       </div>
                     </form>
                   } @else {
@@ -117,10 +121,10 @@
                     </span>
                     <div class="auth__actions">
                       <button type="button" (click)="startRename(passkey)">
-                        Rename<span class="visually-hidden"> {{ passkey.nickname }}</span>
+                        <svg lucidePencil class="action-icon" aria-hidden="true" focusable="false"></svg>Rename<span class="visually-hidden"> {{ passkey.nickname }}</span>
                       </button>
                       <button type="button" (click)="remove(passkey)">
-                        Remove<span class="visually-hidden"> {{ passkey.nickname }}</span>
+                        <svg lucideTrash class="action-icon" aria-hidden="true" focusable="false"></svg>Remove<span class="visually-hidden"> {{ passkey.nickname }}</span>
                       </button>
                     </div>
                   }
@@ -145,7 +149,9 @@
                 (input)="newNickname.set($any($event.target).value)"
               />
               <div class="auth__actions">
-                <button type="submit" class="auth__primary">Add a passkey</button>
+                <button type="submit" class="auth__primary">
+                  <svg lucideKeyRound class="action-icon" aria-hidden="true" focusable="false"></svg>Add a passkey
+                </button>
               </div>
             </form>
           } @else {
@@ -157,8 +163,12 @@
           <h2 id="sessions-heading">Sign out</h2>
           <p>Sign out of this browser, or of every device where you're signed in.</p>
           <div class="auth__actions">
-            <button type="button" (click)="signOut(false)">Sign out</button>
-            <button type="button" (click)="signOut(true)">Sign out everywhere</button>
+            <button type="button" (click)="signOut(false)">
+              <svg lucideLogOut class="action-icon" aria-hidden="true" focusable="false"></svg>Sign out
+            </button>
+            <button type="button" (click)="signOut(true)">
+              <svg lucideMonitorSmartphone class="action-icon" aria-hidden="true" focusable="false"></svg>Sign out everywhere
+            </button>
           </div>
         </section>
 
@@ -174,15 +184,19 @@
               </p>
               <div class="auth__actions">
                 <button type="button" class="auth__primary" (click)="confirmDelete()">
-                  Yes, delete my account
+                  <svg lucideTrash class="action-icon" aria-hidden="true" focusable="false"></svg>Yes, delete my account
                 </button>
-                <button type="button" (click)="cancelDelete()">Keep my account</button>
+                <button type="button" (click)="cancelDelete()">
+                  <svg lucideUndo2 class="action-icon" aria-hidden="true" focusable="false"></svg>Keep my account
+                </button>
               </div>
             </div>
           } @else {
             <p>Deleting your account removes everything stored about you.</p>
             <div class="auth__actions">
-              <button #deleteButton type="button" (click)="askDelete()">Delete account…</button>
+              <button #deleteButton type="button" (click)="askDelete()">
+                <svg lucideUserX class="action-icon" aria-hidden="true" focusable="false"></svg>Delete account…
+              </button>
             </div>
           }
         </section>

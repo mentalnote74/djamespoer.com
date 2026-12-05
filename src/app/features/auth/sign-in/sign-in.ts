@@ -8,6 +8,11 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import {
+  LucideMail,
+  LucideArrowRight,
+  LucideKeyRound,
+} from '@lucide/angular';
 import { Router, RouterLink } from '@angular/router';
 import { PublicAnalytics } from '../../../services/public-analytics';
 import { AUTH_ERROR_COPY, AuthApi } from '../auth-api';
@@ -25,7 +30,7 @@ export function safeNext(next: string | undefined): string {
  */
 @Component({
   selector: 'app-sign-in',
-  imports: [RouterLink],
+  imports: [RouterLink, LucideMail, LucideArrowRight, LucideKeyRound],
   templateUrl: './sign-in.html',
   styleUrl: './sign-in.scss',
 })

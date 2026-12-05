@@ -1,5 +1,9 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, ElementRef, afterNextRender, inject, signal, viewChild } from '@angular/core';
+import {
+  LucideSend,
+  LucideLogIn,
+} from '@lucide/angular';
 import { Router, RouterLink } from '@angular/router';
 import { PublicAnalytics } from '../../../services/public-analytics';
 import { AUTH_ERROR_COPY, AuthApi } from '../auth-api';
@@ -15,7 +19,7 @@ type View = 'ready' | 'missing' | 'failed';
  */
 @Component({
   selector: 'app-sign-in-link',
-  imports: [RouterLink],
+  imports: [RouterLink, LucideSend, LucideLogIn],
   templateUrl: './sign-in-link.html',
   styleUrl: './sign-in-link.scss',
 })
