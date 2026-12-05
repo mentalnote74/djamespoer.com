@@ -14,6 +14,10 @@ const config = mergeApplicationConfig(appConfig, {
     provideServerRendering(
       withRoutes([
         ...PUBLIC_PAGES.map(({ path }) => ({ path, renderMode: RenderMode.Prerender as const })),
+        // Unlisted (noindex) but prerendered: a client-only shell paints the footer before the
+        // lazy page arrives, then shoves it down, a layout shift on every Stripe return.
+        { path: 'coffee/thanks', renderMode: RenderMode.Prerender },
+        { path: 'coffee/cancelled', renderMode: RenderMode.Prerender },
         {
           path: 'product-journal/:date',
           renderMode: RenderMode.Prerender,

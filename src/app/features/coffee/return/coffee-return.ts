@@ -6,6 +6,7 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
@@ -49,7 +50,8 @@ export class CoffeeReturn {
   readonly session_id = input<string>();
 
   readonly copy = TIP_COPY;
-  readonly view = signal<View>('confirming');
+  /** The cancelled page starts as itself, so its prerendered HTML is final, not a placeholder. */
+  readonly view = linkedSignal<View>(() => (this.kind() === 'cancelled' ? 'cancelled' : 'confirming'));
   /** Reduced motion or Rigby's own pause: a still pose. */
   readonly still = signal(true);
   readonly showRigby = computed(
@@ -69,7 +71,6 @@ export class CoffeeReturn {
         this.rigby.paused() || !!view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
       );
       if (this.kind() === 'cancelled') {
-        this.view.set('cancelled');
         this.analytics.track('tip_cancelled', { location: 'page-content' });
         this.focusHeading();
         return;
