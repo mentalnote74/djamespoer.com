@@ -1,4 +1,6 @@
-## [Claude] SCRUM-130 — "Buy James a coffee" tip built (SCRUM-244 to 248), not merged
+## [Claude] SCRUM-130 — "Buy James a coffee" tip live (SCRUM-244 to 248 Done)
+
+**Live (2026-12-04), at James's direction.** PR 72 (be902c5) merged; Workers Builds, test and tag succeeded. PR 74 (cc5c5f2): the live-key host guard also matches restricted `rk_live_` keys. PR 73: `/private/` is git-ignored (James's local credentials live there). Live Stripe uses a restricted key with only Checkout Sessions: Write (a live session was created with it), a webhook destination `https://djamespoer.com/api/tip/webhook` on `checkout.session.completed`, and Worker secrets `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `TIP_EMAIL_TO`. Unsigned webhook returns 400. Support email in Stripe is djamespoer@djamespoer.com, matching `TIP_COPY.support`. Release check: James made a real $3 tip on production and refunded it; he reported it working (refund email still pending when reported). `buildometer:release-check`: observed, no newer recorded eligible release, nothing appended. Not done: axe/screen-reader pass (James stopped it to test on production). Open: SCRUM-249 copy pass (all wording is placeholder) and SCRUM-202 security review.
 
 Branch `SCRUM-130-coffee-tip`, one PR for James's review. Built to SCRUM-158 and its canvas. All copy is SCRUM-249 placeholder in `src/app/features/coffee/tip-copy.ts` (server-side Stripe line-item and email strings: `TIP_COPY` in `server/tip/tip.ts`).
 
