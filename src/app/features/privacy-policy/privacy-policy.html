@@ -46,6 +46,32 @@
     cancelled. It never receives the amount, the note, or the payment ID.
   </p>
 
+  <!-- SCRUM-252: accounts, from the SCRUM-251 design. -->
+  <h2>Accounts</h2>
+  <p>
+    You can sign in to take part in features such as comments. An account holds only your email
+    address and the display name you choose. There are no passwords: you sign in with a passkey
+    saved on your device or with a one-time link sent to your email.
+  </p>
+  <p>
+    Sign-in emails are sent by Brevo, our email provider, which receives your email address to
+    deliver them. Each link works once and expires after 15 minutes. Signing in stores one
+    session cookie, which is needed to keep you signed in and lasts 30 days from your last
+    visit. The site stores only scrambled (hashed) copies of links and sessions, never the
+    originals.
+  </p>
+  <p>
+    Your display name is shown with anything you post. Your email address is never shown.
+    Records of sign-ins keep the type of event and time, never your email address or IP address.
+    Google Analytics receives only that someone signed in or created an account, and whether it
+    was with a passkey or an email link.
+  </p>
+  <p>
+    On your <a routerLink="/account">account page</a> you can change your display name, manage
+    your passkeys, sign out on every device, or delete your account. Deleting it removes your
+    email address, display name, passkeys and sessions.
+  </p>
+
   <h2>Email and privacy questions</h2>
   <p>
     If you email me, I receive your email address and the information you choose to send.

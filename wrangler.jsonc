@@ -11,6 +11,17 @@
     { "name": "COFFEE_LIMITER", "namespace_id": "1047", "simple": { "limit": 5, "period": 60 } },
     // SCRUM-244: about 5 tip checkout sessions per minute per visitor IP.
     { "name": "TIP_LIMITER", "namespace_id": "1048", "simple": { "limit": 5, "period": 60 } },
+    // SCRUM-252: about 10 sign-in attempts per minute per visitor IP and route.
+    { "name": "AUTH_LIMITER", "namespace_id": "1049", "simple": { "limit": 10, "period": 60 } },
+  ],
+  // SCRUM-252: accounts for passwordless sign-in. Schema: server/auth/migrations.
+  "d1_databases": [
+    {
+      "binding": "ACCOUNTS",
+      "database_name": "djamespoer-accounts",
+      "database_id": "b7fe2e60-d45f-4754-80ca-5f3ed47593b9",
+      "migrations_dir": "server/auth/migrations",
+    },
   ],
   // SCRUM-244: each processed Stripe webhook event ID, kept 7 days so replays are no-ops.
   "kv_namespaces": [{ "binding": "TIP_EVENTS", "id": "94fe51c7370d43d39ab37ef97912f92d" }],
@@ -22,7 +33,7 @@
   "assets": {
     "directory": "./dist/djamespoer/browser",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/coffee", "/api/coffee/results/*", "/api/tip/*", "/coffee/thanks", "/coffee/cancelled", "/api/buildometer", "/api/buildometer/reports", "/api/buildometer/reports/*"],
+    "run_worker_first": ["/api/coffee", "/api/coffee/results/*", "/api/tip/*", "/api/auth/*", "/coffee/thanks", "/coffee/cancelled", "/api/buildometer", "/api/buildometer/reports", "/api/buildometer/reports/*"],
     "not_found_handling": "404-page",
     "html_handling": "drop-trailing-slash",
   },

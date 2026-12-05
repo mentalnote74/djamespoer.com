@@ -7,7 +7,8 @@ import { readReports, generateDailyReport, applyDailyHistory, reportDue } from '
 import { dispatchScrumBrief, type ScrumDispatchEnv } from './scrum-dispatch.ts';
 import { handleCoffee, type CoffeeEnv } from '../coffee/coffee';
 import { handleTip, type TipEnv } from '../tip/tip';
-export interface Env extends ScrumDispatchEnv, CoffeeEnv, TipEnv {
+import { handleAuth, type AuthEnv } from '../auth/auth';
+export interface Env extends ScrumDispatchEnv, CoffeeEnv, TipEnv, AuthEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
 export function createHandler(acquire = acquireJira) {
@@ -169,6 +170,7 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (url.pathname === '/api/coffee' || url.pathname.startsWith('/api/coffee/results/'))
     return handleCoffee(request, env);
   if (url.pathname.startsWith('/api/tip/')) return handleTip(request, env);
+  if (url.pathname.startsWith('/api/auth/')) return handleAuth(request, env);
   if (url.pathname === '/coffee/thanks' || url.pathname === '/coffee/cancelled')
     return tipReturnRedirect(request);
   if (url.pathname === '/api/buildometer/reports/dispatch-brief') {

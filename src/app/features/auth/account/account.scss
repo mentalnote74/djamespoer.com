@@ -1,0 +1,26 @@
+@use '../auth';
+
+@include auth.page;
+
+.account__passkeys {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account__passkey {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 0.75rem;
+  border-block-end: 1px solid var(--panel-border);
+}
+
+.account__meta {
+  font-size: 0.9375rem;
+}
+
+.account__danger {
+  border-width: 2px;
+}

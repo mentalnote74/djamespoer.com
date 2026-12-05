@@ -350,6 +350,27 @@ export const interiorRoutes: Routes = [
     loadComponent: () =>
       import('./components/buildometer/buildometer').then(({ Buildometer }) => Buildometer),
   },
+  // SCRUM-252: passwordless sign-in. Lazy, so WebAuthn code never loads on other pages.
+  // Prerendered and indexable (signed-out state only): no client-only shell, no footer jump.
+  {
+    path: 'sign-in',
+    title: 'Sign in | D. James Poer',
+    data: { robots: 'index, follow', description: 'Sign in to djamespoer.com with a passkey or an emailed link.' },
+    loadComponent: () => import('./features/auth/sign-in/sign-in').then(({ SignIn }) => SignIn),
+  },
+  {
+    path: 'sign-in/link',
+    title: 'Finish signing in | D. James Poer',
+    data: { robots: 'index, follow', description: 'Finish signing in to djamespoer.com from an emailed link.' },
+    loadComponent: () =>
+      import('./features/auth/sign-in-link/sign-in-link').then(({ SignInLink }) => SignInLink),
+  },
+  {
+    path: 'account',
+    title: 'Your account | D. James Poer',
+    data: { robots: 'index, follow', description: 'Your djamespoer.com account: display name, passkeys and sign-out.' },
+    loadComponent: () => import('./features/auth/account/account').then(({ Account }) => Account),
+  },
   {
     path: '**',
     title: NOT_FOUND.title,

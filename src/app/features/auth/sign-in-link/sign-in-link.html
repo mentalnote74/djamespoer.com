@@ -1,0 +1,42 @@
+<article class="editorial-content auth">
+  @switch (view()) {
+    @case ('failed') {
+      <h1 #heading tabindex="-1">This link can't sign you in</h1>
+      <p role="status">{{ errorCopy[error() ?? 'link_invalid'] }}</p>
+      <div class="auth__actions">
+        <a class="button-link auth__primary" routerLink="/sign-in">Send a new link</a>
+      </div>
+    }
+    @case ('missing') {
+      <h1>Sign in</h1>
+      <p>
+        This page finishes signing in from an emailed link, but no link was found. Open the link
+        from your email again, or ask for a new one.
+      </p>
+      <div class="auth__actions">
+        <a class="button-link auth__primary" routerLink="/sign-in">Send a new link</a>
+      </div>
+    }
+    @default {
+      <h1>Finish signing in</h1>
+      <p>Press <strong>Sign in</strong> to finish signing in to djamespoer.com on this device.</p>
+      <div class="auth__actions">
+        <button
+          type="button"
+          class="auth__primary"
+          (click)="signIn()"
+          [attr.aria-disabled]="busy() ? 'true' : null"
+        >
+          Sign in
+        </button>
+      </div>
+      @if (error(); as code) {
+        <p class="auth__error"><strong>{{ errorCopy[code] }}</strong></p>
+      }
+      <p class="auth__status" role="status">{{ status() }}</p>
+      <p class="auth__hint">
+        Didn't ask to sign in? Close this page. Nothing happens unless you press the button.
+      </p>
+    }
+  }
+</article>
