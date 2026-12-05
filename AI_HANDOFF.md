@@ -1,3 +1,8 @@
+## [Claude] SCRUM-258 follow-up — legacy /.well-known/ai-catalog.json restored
+
+- Chrome 158 DevTools bundles Lighthouse 13.5, which only probes `/.well-known/ai-catalog.json`. Removing it made `ard-schema` "Not applicable", so Agentic Browsing dropped from 4/4 to 3/3.
+- The same manifest is now served at both paths. Lighthouse 13.6+ reads `ard.json` first, so it gets full credit, and 13.5 counts the check again.
+
 ## [Claude] SCRUM-253 — Blog comments, approved before they appear
 
 - **Schema:** `server/auth/migrations/0002_comments.sql` adds a `comments` table to D1 `djamespoer-accounts`.
