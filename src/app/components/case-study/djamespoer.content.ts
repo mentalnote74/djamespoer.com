@@ -19,7 +19,7 @@ export const DJAMESPOER_CASE_STUDY: CaseStudy = {
         'A feature ships. A real device exposes a usability problem. The problem becomes a bug. The fix is tested and deployed. Performance changes are measured. Architecture changes when the evidence says it should. The deployment history keeps moving.',
         "So this case study isn't really finished either.",
         "You're reading the current version of an ongoing product story.",
-        "I own the product decisions, UX, front-end architecture, accessibility, implementation, performance, analytics, SEO, testing, and delivery. I'm also using the project to explore where AI can accelerate real product development—and where human judgment still has to make the final call.",
+        "I own the product decisions, UX, front-end architecture, accessibility, implementation, performance, analytics, SEO, accounts, payments, security, testing, and delivery. I'm also using the project to explore where AI can accelerate real product development—and where human judgment still has to make the final call.",
         'Rather than saying I can design an experience, build an Angular application, diagnose accessibility problems, improve performance, work with AI, or make product decisions, I can point to the system doing those things right now.',
       ],
     },
@@ -112,7 +112,33 @@ export const DJAMESPOER_CASE_STUDY: CaseStudy = {
       ],
     },
     {
-      heading: 'Using ai without outsourcing judgment',
+      heading: 'Taking real money',
+      paragraphs: [
+        'A portfolio usually stops at describing work. This one now handles payments.',
+        'The Coffee drawer lets a visitor buy me a coffee: a small tip with an optional note, paid through Stripe Checkout.',
+        'Card details never reach my code. Stripe hosts the payment page. A Cloudflare Worker creates the checkout session, and the browser is only ever redirected.',
+        'The Worker also does the checking. It accepts whole-dollar amounts from $3 to $500, strips control characters from the note, sends an idempotency key, and rate-limits requests. It refuses live Stripe keys on any host except djamespoer.com, so a preview or local build can never charge a real card.',
+        "Landing on the thank-you screen doesn't prove anyone paid. Rigby's thank-you appears only after the Worker asks Stripe about that session and gets back a verified payment. Stripe's webhook is accepted only with a valid signature, and each event is processed once.",
+        'The release check was a real $3 tip on production, which was then refunded.',
+        'Measurement caught a design mistake of mine. Checkout first returned to separate pages marked noindex, and Lighthouse SEO on them fell to 66. Checkout now returns to the page the visitor left, with the Coffee drawer open on the result. That removed the problem pages instead of explaining them away.',
+        'The Terms and Privacy pages describe tips and payments in plain language.',
+      ],
+    },
+    {
+      heading: 'Signing in without passwords',
+      paragraphs: [
+        'Accounts exist for one reason: so readers can comment on Blognostisphere articles. An account is an email address and a display name.',
+        "There are no passwords to leak or reset. Readers sign in with a passkey, or with an emailed link that lasts 15 minutes and works once.",
+        'Single use is enforced by the database, not trusted to the client. Redeeming a link is a conditional update that succeeds only if the link is unused. Passkey challenges are stored server-side and consumed once, so a captured response cannot be replayed.',
+        "The link's token sits in the URL fragment, which browsers never send to a server. The page removes it from the address bar at once and sends it only when the reader presses Sign in.",
+        'Sessions use a host-only secure cookie. Every write is a same-origin JSON request, and sign-in routes are rate-limited.',
+        'Comments are plain text, rendered as text, so nothing a reader types becomes markup or a link. I approve each one before it appears, and that permission is checked on the server, not just hidden in the interface. Deleting an account deletes its comments.',
+        "The comment thread loads only as a reader scrolls near it, into space reserved in advance. The article's HTML stays exactly as written, and its layout doesn't shift when the thread arrives.",
+        'Around all of it, the site enforces a Content Security Policy. The build hashes every inline script into the policy and fails if it cannot, so a page can never ship a script the policy does not know about.',
+      ],
+    },
+    {
+      heading: 'Using AI without outsourcing judgment',
       paragraphs: [
         "AI is deeply integrated into how I'm building this project, but not as an autopilot.",
         'I use multiple AI collaborators for research, implementation, analysis, testing, critique, and content development. Work is divided according to the strengths of each system, with Jira providing a shared record of requirements, decisions, evidence, and acceptance.',
@@ -150,7 +176,7 @@ export const DJAMESPOER_CASE_STUDY: CaseStudy = {
     {
       heading: 'Core technologies and practices',
       items: [
-        'Angular · TypeScript · Sass/CSS · Semantic HTML · Responsive Design · WCAG · Accessibility Engineering · axe · Lighthouse · Performance Engineering · Product Ownership · UX Engineering · Front-End Architecture · AI-Assisted Development · CI/CD · Cloudflare · Git/GitHub · Jira · Analytics · SEO',
+        'Angular · TypeScript · Sass/CSS · Semantic HTML · Responsive Design · WCAG · Accessibility Engineering · axe · Lighthouse · Performance Engineering · Product Ownership · UX Engineering · Front-End Architecture · AI-Assisted Development · CI/CD · Cloudflare Workers · D1 · Stripe Checkout · Passkeys / WebAuthn · Content Security Policy · Git/GitHub · Jira · Analytics · SEO',
       ],
     },
   ],
