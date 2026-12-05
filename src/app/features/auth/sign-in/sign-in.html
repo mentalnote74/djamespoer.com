@@ -7,7 +7,9 @@
       <strong>Sign in</strong> on the page it opens.
     </p>
     <div class="auth__actions">
-      <button type="button" (click)="again()">Use a different address</button>
+      <button type="button" (click)="again()">
+        <svg lucideMail class="action-icon" aria-hidden="true" focusable="false"></svg>Use a different address
+      </button>
     </div>
   } @else {
     <h1>Sign in</h1>
@@ -43,10 +45,12 @@
       }
       <div class="auth__actions">
         <button type="submit" class="auth__primary" [attr.aria-disabled]="busy() ? 'true' : null">
-          Continue
+          <svg lucideArrowRight class="action-icon" aria-hidden="true" focusable="false"></svg>Continue
         </button>
         @if (passkeys()) {
-          <button type="button" (click)="passkey()">Sign in with a passkey</button>
+          <button type="button" (click)="passkey()">
+            <svg lucideKeyRound class="action-icon" aria-hidden="true" focusable="false"></svg>Sign in with a passkey
+          </button>
         }
       </div>
     </form>

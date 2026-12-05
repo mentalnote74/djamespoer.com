@@ -10,6 +10,13 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import {
+  LucideRefreshCw,
+  LucideCheck,
+  LucideTrash,
+  LucideSend,
+  LucideLogIn,
+} from '@lucide/angular';
 import { RouterLink } from '@angular/router';
 import { COMMENT_ERROR_COPY, CommentsApi } from './comments-api';
 import {
@@ -30,7 +37,7 @@ type Load = 'loading' | 'ready' | 'failed';
  */
 @Component({
   selector: 'app-article-comments',
-  imports: [RouterLink],
+  imports: [RouterLink, LucideRefreshCw, LucideCheck, LucideTrash, LucideSend, LucideLogIn],
   templateUrl: './article-comments.html',
   styleUrl: './article-comments.scss',
 })

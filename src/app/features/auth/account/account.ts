@@ -8,6 +8,18 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import {
+  LucideLogIn,
+  LucideSave,
+  LucideX,
+  LucidePencil,
+  LucideTrash,
+  LucideKeyRound,
+  LucideLogOut,
+  LucideMonitorSmartphone,
+  LucideUndo2,
+  LucideUserX,
+} from '@lucide/angular';
 import { RouterLink } from '@angular/router';
 import { AUTH_ERROR_COPY, AuthApi, type AuthResult } from '../auth-api';
 import { CommentsApi } from '../../comments/comments-api';
@@ -30,7 +42,7 @@ type View = 'loading' | 'signed-out' | 'account' | 'unavailable';
  */
 @Component({
   selector: 'app-account',
-  imports: [RouterLink],
+  imports: [RouterLink, LucideLogIn, LucideSave, LucideX, LucidePencil, LucideTrash, LucideKeyRound, LucideLogOut, LucideMonitorSmartphone, LucideUndo2, LucideUserX],
   templateUrl: './account.html',
   styleUrl: './account.scss',
 })

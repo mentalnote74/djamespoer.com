@@ -8,7 +8,9 @@
     @case ('failed') {
       <p class="article-comments__note">
         Comments couldn't load.
-        <button type="button" (click)="load.set('loading'); refresh()">Try again</button>
+        <button type="button" (click)="load.set('loading'); refresh()">
+          <svg lucideRefreshCw class="action-icon" aria-hidden="true" focusable="false"></svg>Try again
+        </button>
       </p>
     }
     @default {
@@ -39,11 +41,11 @@
                   <div class="article-comments__actions">
                     @if (viewer().owner && comment.status === 'pending') {
                       <button type="button" (click)="approve(comment)">
-                        Approve<span class="visually-hidden"> the comment from {{ comment.author }}</span>
+                        <svg lucideCheck class="action-icon" aria-hidden="true" focusable="false"></svg>Approve<span class="visually-hidden"> the comment from {{ comment.author }}</span>
                       </button>
                     }
                     <button type="button" (click)="remove(comment)">
-                      Delete<span class="visually-hidden">
+                      <svg lucideTrash class="action-icon" aria-hidden="true" focusable="false"></svg>Delete<span class="visually-hidden">
                         {{ comment.mine ? 'your comment' : 'the comment from ' + comment.author }}</span
                       >
                     </button>
@@ -97,7 +99,7 @@
           <p class="visually-hidden" aria-live="polite">{{ countAnnouncement() }}</p>
           <div class="article-comments__actions">
             <button type="submit" class="article-comments__post" [attr.aria-disabled]="busy()">
-              Post comment
+              <svg lucideSend class="action-icon" aria-hidden="true" focusable="false"></svg>Post comment
             </button>
           </div>
         </form>
@@ -107,7 +109,7 @@
             class="button-link"
             routerLink="/sign-in"
             [queryParams]="{ next: signInLink() }"
-            >Sign in to comment</a
+            ><svg lucideLogIn class="action-icon" aria-hidden="true" focusable="false"></svg>Sign in to comment</a
           >
         </p>
       }

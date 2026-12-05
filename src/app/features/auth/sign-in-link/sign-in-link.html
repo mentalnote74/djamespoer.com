@@ -4,7 +4,9 @@
       <h1 #heading tabindex="-1">This link can't sign you in</h1>
       <p role="status">{{ errorCopy[error() ?? 'link_invalid'] }}</p>
       <div class="auth__actions">
-        <a class="button-link auth__primary" routerLink="/sign-in">Send a new link</a>
+        <a class="button-link auth__primary" routerLink="/sign-in"
+          ><svg lucideSend class="action-icon" aria-hidden="true" focusable="false"></svg>Send a new link</a
+        >
       </div>
     }
     @case ('missing') {
@@ -14,7 +16,9 @@
         from your email again, or ask for a new one.
       </p>
       <div class="auth__actions">
-        <a class="button-link auth__primary" routerLink="/sign-in">Send a new link</a>
+        <a class="button-link auth__primary" routerLink="/sign-in"
+          ><svg lucideSend class="action-icon" aria-hidden="true" focusable="false"></svg>Send a new link</a
+        >
       </div>
     }
     @default {
@@ -27,7 +31,7 @@
           (click)="signIn()"
           [attr.aria-disabled]="busy() ? 'true' : null"
         >
-          Sign in
+          <svg lucideLogIn class="action-icon" aria-hidden="true" focusable="false"></svg>Sign in
         </button>
       </div>
       @if (error(); as code) {
