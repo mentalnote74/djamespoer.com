@@ -119,12 +119,14 @@ export function createHandler(acquire = acquireJira) {
   };
 }
 /**
- * SCRUM-246: Stripe returns visitors to these client-rendered routes. Serve the CSR shell with a
- * 200 rather than the 404 fallback, keep them out of search, and never leak `session_id` in a
- * Referer header.
+ * SCRUM-246: Stripe returns visitors to these routes. Keep them out of search and never leak
+ * `session_id` in a Referer header. SCRUM-256: serve the prerendered page (query dropped, so the
+ * asset lookup is exact), falling back to the CSR shell; the shell alone shifts the footer.
  */
 async function tipReturnPage(request: Request, env: Env): Promise<Response> {
-  const shell = await env.ASSETS.fetch(new Request(new URL('/index.csr', request.url)));
+  const { pathname } = new URL(request.url);
+  let shell = await env.ASSETS.fetch(new Request(new URL(pathname, request.url)));
+  if (!shell.ok) shell = await env.ASSETS.fetch(new Request(new URL('/index.csr', request.url)));
   if (!shell.ok) return env.ASSETS.fetch(request);
   const headers = new Headers(shell.headers);
   headers.set('X-Robots-Tag', 'noindex, nofollow');

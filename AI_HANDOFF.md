@@ -1,3 +1,13 @@
+## [Claude] SCRUM-256 — Coffee return pages no longer shift the footer
+
+- Lighthouse on `/coffee/thanks` measured CLS 0.112 (Performance 95). Cause: the Worker served the CSR shell for `/coffee/thanks` and `/coffee/cancelled`, so the footer painted and was then pushed down by the lazy page.
+- Fix:
+  - Both routes are prerendered (`src/main.server.ts`) but stay unlisted, with no sitemap entry and noindex kept.
+  - `tipReturnPage` serves the prerendered page and falls back to the shell.
+  - `CoffeeReturn.view` is a `linkedSignal` from `kind`.
+- Verified locally with `wrangler dev` at 375×812: CLS 0 on both pages, `session_id` stripped from the URL, X-Robots-Tag, no-referrer, no-store and CSP headers intact. Unit tests were left to CI.
+- SEO 66 on these pages is the intentional `noindex` (`is-crawlable`), not a defect.
+
 ## [Claude] SCRUM-205 and SCRUM-250 — public zips removed; article share row
 
 **2026-12-05, at James's direction ("205 and 250, go on to the next").**
