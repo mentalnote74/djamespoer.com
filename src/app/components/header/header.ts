@@ -9,10 +9,21 @@ import {
   LucideDownload,
   LucideMail,
   LucideCoffee,
+  LucideCircleUserRound,
+  LucideLogIn,
 } from '@lucide/angular';
+import { AuthApi } from '../../features/auth/auth-api';
 import { CoffeeDrawerService } from '../../features/coffee/coffee-drawer.service';
 import { PublicTrack } from '../../services/public-track';
-import { Component, DestroyRef, ElementRef, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Bedlam } from '../bedlam/bedlam';
@@ -31,6 +42,8 @@ import { SOCIAL_PROFILES } from '../../content/social-profiles';
     LucideDownload,
     LucideMail,
     LucideCoffee,
+    LucideCircleUserRound,
+    LucideLogIn,
     PublicTrack,
     RouterLink,
     RouterLinkActive,
@@ -47,6 +60,7 @@ import { SOCIAL_PROFILES } from '../../content/social-profiles';
 export class Header {
   readonly socialProfiles = SOCIAL_PROFILES;
   readonly coffee = inject(CoffeeDrawerService);
+  readonly auth = inject(AuthApi);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly identityPaused = input(false);
   readonly mobileOpen = signal(false);
@@ -90,6 +104,7 @@ export class Header {
   private menuButton: HTMLButtonElement | null = null;
 
   constructor() {
+    afterNextRender(() => this.auth.restoreHint());
     inject(Router)
       .events.pipe(takeUntilDestroyed(inject(DestroyRef)))
       .subscribe((event) => {

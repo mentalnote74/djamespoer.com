@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import type {
   AuthErrorType,
   AuthPasskey,
@@ -22,6 +22,20 @@ const KNOWN_ERRORS: readonly AuthErrorType[] = [
   'unavailable',
 ];
 
+/**
+ * SCRUM-262: a hint, not a credential. It only picks the header's Sign in or Account label, so
+ * pages never ask the Worker who is signed in. Every reply that knows the answer updates it.
+ */
+export const SIGNED_IN_HINT = 'auth.signed-in.v1';
+
+function storage(): Storage | null {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
+
 /** The WebAuthn helper loads only when an auth page first needs it. */
 const webauthn = () => import('@simplewebauthn/browser');
 
@@ -32,6 +46,27 @@ const webauthn = () => import('@simplewebauthn/browser');
  */
 @Injectable({ providedIn: 'root' })
 export class AuthApi {
+  /** False until `restoreHint()` runs after hydration, so prerendered HTML always says Sign in. */
+  readonly signedIn = signal(false);
+
+  restoreHint(): void {
+    try {
+      this.signedIn.set(storage()?.getItem(SIGNED_IN_HINT) === '1');
+    } catch {
+      /* Storage blocked: the header keeps saying Sign in. */
+    }
+  }
+
+  private remember(signedIn: boolean): void {
+    this.signedIn.set(signedIn);
+    try {
+      if (signedIn) storage()?.setItem(SIGNED_IN_HINT, '1');
+      else storage()?.removeItem(SIGNED_IN_HINT);
+    } catch {
+      /* Storage blocked: the hint lasts for this page visit. */
+    }
+  }
+
   private async request<T>(path: string, body?: object): Promise<AuthResult<T>> {
     try {
       const response = await fetch(
@@ -48,8 +83,13 @@ export class AuthApi {
       const value = (await response.json().catch(() => null)) as
         | (T & { error?: AuthErrorType })
         | null;
-      if (response.ok && value) return { ok: true, value };
+      if (response.ok && value) {
+        // Session, sign-in, profile, sign-out and delete replies all say who is signed in now.
+        if ('user' in value) this.remember(!!(value as { user: unknown }).user);
+        return { ok: true, value };
+      }
       const error = value?.error;
+      if (error === 'signed_out') this.remember(false);
       return { ok: false, error: error && KNOWN_ERRORS.includes(error) ? error : 'unavailable' };
     } catch {
       return { ok: false, error: 'unavailable' };

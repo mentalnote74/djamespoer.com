@@ -304,6 +304,36 @@
             Coffee?
           </button>
         </li>
+        <li class="site-header__group">
+          <!-- SCRUM-262: one way in. The label follows a local hint; the Worker decides access. -->
+          @if (auth.signedIn()) {
+            <a
+              publicTrack
+              trackLocation="primary-navigation"
+              trackSource="navigation"
+              class="button-link site-header__account"
+              routerLink="/account"
+              routerLinkActive="site-header__account--active"
+              ariaCurrentWhenActive="page"
+              ><svg lucideCircleUserRound class="action-icon" aria-hidden="true" focusable="false"></svg
+              >
+              <span class="site-header__account-label">Account</span></a
+            >
+          } @else {
+            <a
+              publicTrack
+              trackLocation="primary-navigation"
+              trackSource="navigation"
+              class="button-link site-header__account"
+              routerLink="/sign-in"
+              routerLinkActive="site-header__account--active"
+              ariaCurrentWhenActive="page"
+              ><svg lucideLogIn class="action-icon" aria-hidden="true" focusable="false"></svg
+              >
+              <span class="site-header__account-label">Sign in</span></a
+            >
+          }
+        </li>
       </ul>
     </nav>
   </div>
