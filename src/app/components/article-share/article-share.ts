@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Component, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { LucideLink, LucideShare2 } from '@lucide/angular';
 import { SITE_ORIGIN } from '../../content/public-pages';
+import { SOCIAL_PROFILES } from '../../content/social-profiles';
 import { PublicAnalytics, type ShareNetwork } from '../../services/public-analytics';
 
 type LinkNetwork = Exclude<ShareNetwork, 'native' | 'copy'>;
@@ -31,27 +32,17 @@ export class ArticleShare {
   readonly title = input.required<string>();
 
   readonly url = computed(() => `${SITE_ORIGIN}/blognostisphere/${this.slug()}`);
+  /** Same networks, same order as the nav's social links (SOCIAL_PROFILES). */
   readonly links = computed<ShareLink[]>(() => {
     const url = encodeURIComponent(this.url());
     const title = encodeURIComponent(this.title());
-    return [
-      {
-        network: 'linkedin',
-        label: 'LinkedIn',
-        href: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
-      },
-      {
-        network: 'bluesky',
-        label: 'Bluesky',
-        href: `https://bsky.app/intent/compose?text=${title}%20${url}`,
-      },
-      { network: 'x', label: 'X', href: `https://x.com/intent/post?text=${title}&url=${url}` },
-      {
-        network: 'facebook',
-        label: 'Facebook',
-        href: `https://www.facebook.com/sharer/sharer.php?u=${url}`,
-      },
-    ];
+    const intents: Record<LinkNetwork, string> = {
+      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
+      x: `https://x.com/intent/post?text=${title}&url=${url}`,
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${url}`,
+      bluesky: `https://bsky.app/intent/compose?text=${title}%20${url}`,
+    };
+    return SOCIAL_PROFILES.map(({ id, label }) => ({ network: id, label, href: intents[id] }));
   });
   /** Set after hydration, so the prerendered page and the first client render agree. */
   readonly canShare = signal(false);
