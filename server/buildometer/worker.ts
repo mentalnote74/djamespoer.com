@@ -133,74 +133,104 @@ async function tipReturnPage(request: Request, env: Env): Promise<Response> {
   return new Response(shell.body, { status: 200, headers });
 }
 const handle = createHandler();
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url);
-    if (url.pathname === '/api/coffee' || url.pathname.startsWith('/api/coffee/results/'))
-      return handleCoffee(request, env);
-    if (url.pathname.startsWith('/api/tip/')) return handleTip(request, env);
-    if (url.pathname === '/coffee/thanks' || url.pathname === '/coffee/cancelled')
-      return tipReturnPage(request, env);
-    if (url.pathname === '/api/buildometer/reports/dispatch-brief') {
+/**
+ * SCRUM-254: `_headers` covers static assets only, so Worker-first responses get the same
+ * baseline here. HTML keeps any policy the asset shell already carries. API responses get a
+ * deny-all CSP, since they are never rendered as pages or framed. Existing headers win.
+ */
+export function withSecurityHeaders(response: Response, pathname: string): Response {
+  const headers = new Headers(response.headers);
+  const api = pathname.startsWith('/api/');
+  const baseline: Record<string, string> = {
+    'Strict-Transport-Security': 'max-age=31536000',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'X-Frame-Options': api ? 'DENY' : 'SAMEORIGIN',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+  };
+  if (api) baseline['Content-Security-Policy'] = "default-src 'none'; frame-ancestors 'none'";
+  for (const [name, value] of Object.entries(baseline))
+    if (!headers.has(name)) headers.set(name, value);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+async function route(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  if (url.pathname === '/api/coffee' || url.pathname.startsWith('/api/coffee/results/'))
+    return handleCoffee(request, env);
+  if (url.pathname.startsWith('/api/tip/')) return handleTip(request, env);
+  if (url.pathname === '/coffee/thanks' || url.pathname === '/coffee/cancelled')
+    return tipReturnPage(request, env);
+  if (url.pathname === '/api/buildometer/reports/dispatch-brief') {
+    if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+    if (
+      !env.REPORT_GENERATION_TOKEN ||
+      request.headers.get('Authorization') !== 'Bearer ' + env.REPORT_GENERATION_TOKEN
+    )
+      return new Response('Unauthorized', { status: 401 });
+    if (url.search || (await request.text()) !== '')
+      return new Response('No parameters supported', { status: 400 });
+    try {
+      return Response.json(await dispatchScrumBrief(env), {
+        headers: { 'Cache-Control': 'no-store' },
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Scrum dispatch failed';
+      console.error(message);
+      return Response.json(
+        { error: message },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+  }
+  if (url.pathname.startsWith('/api/buildometer/reports')) {
+    if (url.search) return new Response('No query parameters supported', { status: 400 });
+    if (url.pathname === '/api/buildometer/reports/generate') {
       if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
       if (
         !env.REPORT_GENERATION_TOKEN ||
         request.headers.get('Authorization') !== 'Bearer ' + env.REPORT_GENERATION_TOKEN
       )
         return new Response('Unauthorized', { status: 401 });
-      if (url.search || (await request.text()) !== '')
-        return new Response('No parameters supported', { status: 400 });
       try {
-        return Response.json(await dispatchScrumBrief(env), {
-          headers: { 'Cache-Control': 'no-store' },
-        });
-      } catch (error) {
-        const message = error instanceof Error ? error.message : 'Scrum dispatch failed';
-        console.error(message);
+        const result = await generateDailyReport(env);
         return Response.json(
-          { error: message },
-          { status: 503, headers: { 'Cache-Control': 'no-store' } },
+          { id: result.report.id, date: result.report.date, existing: result.existing },
+          { headers: { 'Cache-Control': 'no-store' } },
         );
-      }
-    }
-    if (url.pathname.startsWith('/api/buildometer/reports')) {
-      if (url.search) return new Response('No query parameters supported', { status: 400 });
-      if (url.pathname === '/api/buildometer/reports/generate') {
-        if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
-        if (
-          !env.REPORT_GENERATION_TOKEN ||
-          request.headers.get('Authorization') !== 'Bearer ' + env.REPORT_GENERATION_TOKEN
-        )
-          return new Response('Unauthorized', { status: 401 });
-        try {
-          const result = await generateDailyReport(env);
-          return Response.json(
-            { id: result.report.id, date: result.report.date, existing: result.existing },
-            { headers: { 'Cache-Control': 'no-store' } },
-          );
-        } catch {
-          console.error('Daily report generation failed; retained archive unchanged.');
-          return new Response('Report generation failed; previous reports retained', {
-            status: 503,
-          });
-        }
-      }
-      if (request.method !== 'GET') return new Response('Method not allowed', { status: 405 });
-      const match = /^\/api\/buildometer\/reports(?:\/(\d{4}-\d{2}-\d{2}))?$/.exec(url.pathname);
-      if (!match) return new Response('Not found', { status: 404 });
-      try {
-        const archive = await readReports(env);
-        const result = match[1] ? archive.reports.find((r) => r.date === match[1]) : archive;
-        return result
-          ? Response.json(result, {
-              headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
-            })
-          : new Response('Report not found', { status: 404 });
       } catch {
-        return new Response('Report archive unavailable', { status: 503 });
+        console.error('Daily report generation failed; retained archive unchanged.');
+        return new Response('Report generation failed; previous reports retained', {
+          status: 503,
+        });
       }
     }
-    return handle(request, env);
+    if (request.method !== 'GET') return new Response('Method not allowed', { status: 405 });
+    const match = /^\/api\/buildometer\/reports(?:\/(\d{4}-\d{2}-\d{2}))?$/.exec(url.pathname);
+    if (!match) return new Response('Not found', { status: 404 });
+    try {
+      const archive = await readReports(env);
+      const result = match[1] ? archive.reports.find((r) => r.date === match[1]) : archive;
+      return result
+        ? Response.json(result, {
+            headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
+          })
+        : new Response('Report not found', { status: 404 });
+    } catch {
+      return new Response('Report archive unavailable', { status: 503 });
+    }
+  }
+  return handle(request, env);
+}
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const response = await route(request, env);
+    // A WebSocket upgrade (101) can't be rebuilt; nothing here serves one, but stay safe.
+    if (response.status === 101) return response;
+    return withSecurityHeaders(response, new URL(request.url).pathname);
   },
   async scheduled(controller: { scheduledTime: number }, env: Env): Promise<void> {
     if (!reportDue(controller.scheduledTime)) return;

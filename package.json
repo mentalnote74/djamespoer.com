@@ -18,7 +18,7 @@
     "build:production": "node scripts/deployment-history/production-refresh.mjs && npm run build",
     "deploy:production": "node scripts/release/guard.mjs && npm run build:production && wrangler deploy",
     "test:release": "node --test scripts/release/release.test.mjs",
-    "postbuild": "node scripts/prepare-public-render.mjs && node scripts/scrum-brief/bind-runtime-secret.mjs",
+    "postbuild": "node scripts/prepare-public-render.mjs && node scripts/scrum-brief/bind-runtime-secret.mjs && node scripts/csp-hashes.mjs",
     "assets:slides": "node scripts/slide-assets/generate.mjs",
     "check:slides": "node scripts/slide-assets/validate.mjs",
     "buildometer:reconcile": "node scripts/buildometer/reconcile.mjs",

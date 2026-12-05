@@ -14,7 +14,12 @@
   - It also adds a **report-only** CSP that matches today's site, with `'unsafe-inline'` for scripts and styles, GA/GTM, the Cloudflare beacon, and the SWV and YouTube frames.
   - Production checked: `curl -sI` shows every header. Creative Town (same-origin frame plus YouTube) renders. The only report was the Cloudflare beacon, which PR 80 allows.
   - Follow-up: replace `'unsafe-inline'` with hashes and enforce the CSP. Also add the headers to Worker-first routes (`/api/*`, `/coffee/thanks`, `/coffee/cancelled`).
-- **Next, in James's order:** SCRUM-251 login design (passkeys plus an emailed sign-in link). James must approve the design in the story before any build. Then SCRUM-252 build, then SCRUM-253 comments.
+- **SCRUM-251 approved** (James: "Approve as recommended"): use Brevo for email (James creates the API key as a Worker secret when needed), sign-in only where needed, rate limits with no Turnstile, display names only. Done.
+- **SCRUM-254:** the CSP is **enforced**. `scripts/csp-hashes.mjs` (last postbuild step) hashes every executable inline script in the built pages into the built `_headers`, replacing `'inline-script-hashes'`. The build fails if that's impossible. Styles keep `'unsafe-inline'` (Angular style bindings).
+  - Worker-first responses get the same baseline headers through `withSecurityHeaders` in `server/buildometer/worker.ts`. API routes also get `default-src 'none'` and DENY framing.
+  - Tested locally with `wrangler dev` on the built site: no CSP errors on home, an article, Creative Town, Thingamajob or `/coffee/cancelled`.
+  - **If a page breaks after a deploy, check the console for CSP errors first.** A new inline script is picked up automatically on the next build.
+- **Next:** SCRUM-252 login build (it needs James's Brevo API key), then SCRUM-253 comments. Previously the plan was SCRUM-251 login design (passkeys plus an emailed sign-in link). James must approve the design in the story before any build. Then SCRUM-252 build, then SCRUM-253 comments.
 
 ## [Claude] SCRUM-130 — "Buy James a coffee" tip live (SCRUM-244 to 248 Done)
 
