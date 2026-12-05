@@ -10,7 +10,11 @@
   - Checked: article and analytics specs passed 56/56. On the dev server, the URLs encode the article URL and title, every control is 44px, and Copy link announced "Link copied."
   - Not checked: the real share sheet on a phone, and each network's compose page.
 - **Jira cleanup (same day):** about 35 stale tickets closed with comments. New stories: SCRUM-250 to 253. SCRUM-110 (the logo hit area) was verified fixed on production and closed with no code change. Group D projects (Erica, Creative Town, Thingamajob Phase 1, SWV, Pig Lips, sprites 37/38) are kept open.
-- **Next, in James's order:** SCRUM-202 security headers (the login release gate), then SCRUM-251 login design (passkeys plus an emailed sign-in link). James must approve the design in the story before any build. Then SCRUM-252 build, then SCRUM-253 comments.
+- **SCRUM-202 (PRs 79 and 80):** a `/*` rule in `public/_headers` adds HSTS (1 year, no preload), nosniff, strict-origin-when-cross-origin, X-Frame-Options SAMEORIGIN, and a Permissions-Policy denying camera, microphone, geolocation and payment.
+  - It also adds a **report-only** CSP that matches today's site, with `'unsafe-inline'` for scripts and styles, GA/GTM, the Cloudflare beacon, and the SWV and YouTube frames.
+  - Production checked: `curl -sI` shows every header. Creative Town (same-origin frame plus YouTube) renders. The only report was the Cloudflare beacon, which PR 80 allows.
+  - Follow-up: replace `'unsafe-inline'` with hashes and enforce the CSP. Also add the headers to Worker-first routes (`/api/*`, `/coffee/thanks`, `/coffee/cancelled`).
+- **Next, in James's order:** SCRUM-251 login design (passkeys plus an emailed sign-in link). James must approve the design in the story before any build. Then SCRUM-252 build, then SCRUM-253 comments.
 
 ## [Claude] SCRUM-130 — "Buy James a coffee" tip live (SCRUM-244 to 248 Done)
 
