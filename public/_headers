@@ -1,14 +1,14 @@
-# SCRUM-202: security headers on every static response. The CSP only reports for now and
-# matches what the site loads today, so it logs nothing (no console noise, no score change).
-# Enforcing it, with hashes in place of 'unsafe-inline', is a follow-up. Framing is enforced
-# by X-Frame-Options, since report-only CSP ignores frame-ancestors.
+# SCRUM-202/254: security headers on every static response. The CSP is enforced. Inline
+# scripts are allowed by hash only: scripts/csp-hashes.mjs replaces 'inline-script-hashes' in
+# the built copy, and the build fails if it can't. Styles keep 'unsafe-inline' because Angular
+# writes style attributes and bindings. Framing is also covered by X-Frame-Options.
 /*
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src 'self' https://shadywhitevan.rocks https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'inline-script-hashes' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src 'self' https://shadywhitevan.rocks https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 
 /assets/perspectives/mobile/*
   Cache-Control: public, max-age=3600
