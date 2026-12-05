@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, afterNextRender, computed, inject, input, signal } from '@angular/core';
+import { LucideLink, LucideShare2 } from '@lucide/angular';
 import { SITE_ORIGIN } from '../../content/public-pages';
 import { PublicAnalytics, type ShareNetwork } from '../../services/public-analytics';
 
@@ -12,10 +13,12 @@ interface ShareLink {
 
 /**
  * SCRUM-250: plain share links, so no network script, SDK or cookie loads until a visitor
- * clicks. The native share sheet appears only where the browser offers one.
+ * clicks. SCRUM-260: one share action, the browser's share sheet where it offers one and a
+ * copied link everywhere else.
  */
 @Component({
   selector: 'app-article-share',
+  imports: [LucideLink, LucideShare2],
   templateUrl: './article-share.html',
   styleUrl: './article-share.scss',
 })

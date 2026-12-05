@@ -1,3 +1,4 @@
+// SCRUM-260: the site's own button chrome and icon size (base/_buttons); only layout lives here.
 :host {
   display: block;
   margin-block: 2rem;
@@ -22,38 +23,12 @@
   }
 }
 
-.article-share__action {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-block-size: 44px;
-  padding: 0 1rem;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  box-shadow: none;
-  font: inherit;
-  line-height: 1.2;
-  text-decoration: none;
-  cursor: pointer;
-
-  &:hover {
-    text-decoration: underline;
-  }
-
-  &:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
-  }
-}
-
+// Network marks drawn in the button's own colour. Their 48-unit artwork centres a 24-unit mark,
+// so the mask is scaled up to match Lucide's 1.125rem action icons.
 .article-share__glyph {
-  inline-size: 1.1em;
-  block-size: 1.1em;
-  flex: none;
+  display: inline-block;
   background: currentColor;
-  mask: var(--share-icon) center / contain no-repeat;
+  mask: var(--share-icon) center / 190% no-repeat;
 }
 
 .article-share__status {
@@ -62,10 +37,6 @@
 }
 
 @media (forced-colors: active) {
-  .article-share__action {
-    border-color: ButtonText;
-  }
-
   .article-share__glyph {
     forced-color-adjust: none;
     background: ButtonText;
