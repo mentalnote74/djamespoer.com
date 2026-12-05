@@ -97,6 +97,7 @@ const rules: Record<keyof EventParameters, Record<string, readonly string[]>> = 
   tip_start: {},
   tip_completed: {},
   tip_cancelled: {},
+  article_share: { network: ['native', 'linkedin', 'bluesky', 'x', 'facebook', 'copy'] },
 };
 const coffeeScores = ['visitor', 'james'].flatMap((side) =>
   ['mobile', 'desktop'].flatMap((test) =>

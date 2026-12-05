@@ -1,3 +1,17 @@
+## [Claude] SCRUM-205 and SCRUM-250 — public zips removed; article share row
+
+**2026-12-05, at James's direction ("205 and 250, go on to the next").**
+
+- **SCRUM-205 (PR 77):** `git rm` of `public/djamespoer-hero-assets-recovered.zip` (12 MB) and `public/djamespoer-favicons(1).zip`. Nothing referenced them, and git history keeps them. After deploy, both URLs should return 404.
+- **SCRUM-250 (PR 78):** `app-article-share` (`src/app/components/article-share`) sits under each article's signature.
+  - Plain share links for LinkedIn, Bluesky, X and Facebook, with Copy link (`role=status`).
+  - The native share sheet shows only where `navigator.share` exists. It's checked after hydration.
+  - No scripts, SDKs or cookies. GA `article_share` sends `network` only, and it's in the allowlist.
+  - Checked: article and analytics specs passed 56/56. On the dev server, the URLs encode the article URL and title, every control is 44px, and Copy link announced "Link copied."
+  - Not checked: the real share sheet on a phone, and each network's compose page.
+- **Jira cleanup (same day):** about 35 stale tickets closed with comments. New stories: SCRUM-250 to 253. SCRUM-110 (the logo hit area) was verified fixed on production and closed with no code change. Group D projects (Erica, Creative Town, Thingamajob Phase 1, SWV, Pig Lips, sprites 37/38) are kept open.
+- **Next, in James's order:** SCRUM-202 security headers (the login release gate), then SCRUM-251 login design (passkeys plus an emailed sign-in link). James must approve the design in the story before any build. Then SCRUM-252 build, then SCRUM-253 comments.
+
 ## [Claude] SCRUM-130 — "Buy James a coffee" tip live (SCRUM-244 to 248 Done)
 
 **Live (2026-12-04), at James's direction.** PR 72 (be902c5) merged; Workers Builds, test and tag succeeded. PR 74 (cc5c5f2): the live-key host guard also matches restricted `rk_live_` keys. PR 73: `/private/` is git-ignored (James's local credentials live there). Live Stripe uses a restricted key with only Checkout Sessions: Write (a live session was created with it), a webhook destination `https://djamespoer.com/api/tip/webhook` on `checkout.session.completed`, and Worker secrets `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `TIP_EMAIL_TO`. Unsigned webhook returns 400. Support email in Stripe is djamespoer@djamespoer.com, matching `TIP_COPY.support`. Release check: James made a real $3 tip on production and refunded it; he reported it working (refund email still pending when reported). `buildometer:release-check`: observed, no newer recorded eligible release, nothing appended. Not done: axe/screen-reader pass (James stopped it to test on production). Open: SCRUM-249 copy pass (all wording is placeholder) and SCRUM-202 security review.

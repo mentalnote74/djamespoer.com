@@ -51,6 +51,8 @@ type CoffeeTestSet = 'mobile' | 'desktop' | 'all';
 type TestSource = 'connection' | 'prompt';
 export type CoffeeScoreParameter = `${'visitor' | 'james'}_${'mobile' | 'desktop'}_${
   'performance' | 'accessibility' | 'best_practices' | 'seo'}`;
+/** SCRUM-250: which share control was used; never the shared URL or any account. */
+export type ShareNetwork = 'native' | 'linkedin' | 'bluesky' | 'x' | 'facebook' | 'copy';
 type Employer = 'djamespoer' | 'exl' | 'ips' | 'tcc' | 'dr';
 type Common = { location: Location };
 export interface EventParameters {
@@ -152,6 +154,7 @@ export interface EventParameters {
   tip_start: Common;
   tip_completed: Common;
   tip_cancelled: Common;
+  article_share: Common & { network: ShareNetwork };
   coffee_book_click: Common & {
     verdict: 'visitor_buys' | 'james_buys' | 'tie' | 'no_verdict' | 'solo';
     site_host?: string;

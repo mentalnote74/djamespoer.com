@@ -7,12 +7,13 @@ import { SlideHero } from '../slide-hero/slide-hero';
 import { HiddenCookie } from '../../features/cookie-hunt/hidden-cookie';
 import { cookiePlacement } from '../../features/cookie-hunt/cookie-trail';
 import { ArticleSignature } from '../article-signature/article-signature';
+import { ArticleShare } from '../article-share/article-share';
 
 const ARTICLE_FALLBACK_HERO = '/work/djamespoer';
 
 @Component({
   selector: 'app-article',
-  imports: [RouterLink, SlideHero, HiddenCookie, ArticleSignature],
+  imports: [RouterLink, SlideHero, HiddenCookie, ArticleSignature, ArticleShare],
   templateUrl: './article.html',
   styleUrl: './article.scss',
   // Authored innerHTML needs descendant styles; every selector is article-prefixed.
