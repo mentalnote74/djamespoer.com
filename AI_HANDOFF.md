@@ -1,3 +1,9 @@
+## [Claude] SCRUM-257 — Coffee drawer: one scrollbar, not three
+
+- The drawer content is now the only scroller: the `<dialog>` gets `overflow: hidden`, and the content gets `overscroll-behavior: contain`.
+- Global `html:has(dialog:modal) { overflow: hidden; }` locks the page while any modal is open.
+- Checked by injecting the CSS on the live site at 1400×900: one scroller while open, and the page scrolls after close. The full build was left to Workers Builds.
+
 ## [Claude] SCRUM-256 — Coffee return pages no longer shift the footer
 
 - Lighthouse on `/coffee/thanks` measured CLS 0.112 (Performance 95). Cause: the Worker served the CSR shell for `/coffee/thanks` and `/coffee/cancelled`, so the footer painted and was then pushed down by the lazy page.

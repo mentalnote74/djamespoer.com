@@ -11,6 +11,12 @@ html {
   line-height: foundation.$body-line-height;
 }
 
+// A modal dialog makes the page inert, so the page has nothing to scroll: one scrollbar, the
+// dialog's own, instead of a second one for the page behind the backdrop.
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
