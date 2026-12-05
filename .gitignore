@@ -62,3 +62,6 @@ career-source/
 # SCRUM-244: local Worker secrets (Stripe test keys) for wrangler dev
 .dev.vars
 .dev.vars.*
+
+# Private local files (credentials, backup codes); never committed
+/private/
