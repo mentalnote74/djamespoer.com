@@ -1,0 +1,88 @@
+@use '../../../styles/abstracts' as foundation;
+
+// SCRUM-252: presentation shared by the three auth pages. Theme tokens only, native controls,
+// 44px targets from the shared button chrome, and nothing that needs a viewport check.
+@mixin page {
+  :host {
+    display: block;
+  }
+
+  .auth {
+    padding-block: 2rem;
+    row-gap: 1.25rem;
+
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+    }
+
+    [tabindex='-1']:focus {
+      outline: none;
+    }
+  }
+
+  .auth__form {
+    display: grid;
+    gap: 0.5rem;
+    max-inline-size: 28rem;
+
+    label {
+      font-weight: 700;
+    }
+  }
+
+  .auth__field {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: foundation.$control-target;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid;
+    border-radius: 0.25rem;
+    font: inherit;
+
+    &[aria-invalid='true'] {
+      border-width: 2px;
+    }
+  }
+
+  .auth__hint,
+  .auth__error {
+    font-size: 0.9375rem;
+  }
+
+  .auth__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block-start: 0.5rem;
+  }
+
+  .auth__primary {
+    border-color: var(--control-border);
+    background: var(--control-active-background);
+    color: var(--control-active-foreground);
+  }
+
+  .auth__panel {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border: 1px solid var(--panel-border);
+    border-radius: 0.5rem;
+  }
+
+  .auth__status:empty {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    .auth__panel {
+      border-color: CanvasText;
+    }
+  }
+}

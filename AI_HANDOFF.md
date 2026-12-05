@@ -1,3 +1,16 @@
+## [Claude] SCRUM-252 — passwordless sign-in built (PR open, not merged)
+
+**2026-12-05, built to the approved SCRUM-251 design.** Branch `SCRUM-252-passwordless-login`. Merging and the production check are James's.
+
+- **Worker** `server/auth/auth.ts`, routed from `server/buildometer/worker.ts` (`/api/auth/*` in `run_worker_first`). Passkeys use `@simplewebauthn/server` with discoverable credentials, and `rpID` is `djamespoer.com` (local hosts use their own hostname). The emailed link lasts 15 minutes and works once; the conditional `UPDATE … WHERE used_at IS NULL` is the guarantee. Sessions use `__Host-djp_session` (30 days, renewed at most once a day). Every write is a same-origin JSON POST. `authorize(request, env, 'owner')` is the server-side role check that SCRUM-253 should use.
+- **D1** `djamespoer-accounts` (b7fe2e60-d45f-4754-80ca-5f3ed47593b9), binding `ACCOUNTS`, schema in `server/auth/migrations/0001_accounts.sql`, already applied remotely. There's one table beyond the design, `auth_challenges`: single-use WebAuthn challenges kept server-side so assertions can't be replayed.
+- **Limits:** `AUTH_LIMITER` (namespace 1049, 10/min per IP per route). A per-address cap of 3 live links is read from D1 rather than KV; once it's hit, the reply stays the same and no email is sent.
+- **Email:** Brevo `/v3/smtp/email`, sender `djamespoer.com <login@djamespoer.com>`, reply-to `djamespoer@djamespoer.com`. **Brevo documents no per-message switch to turn click tracking off.** So the email is plain text only (no HTML anchors to rewrite) and the token sits in the URL fragment; the link page strips it immediately and POSTs it only on **Sign in**. Whether Brevo still wraps plain-text links is unverified until a real email arrives.
+- **Angular:** lazy `/sign-in`, `/sign-in/link` and `/account` (`src/app/features/auth`), served by the Worker's CSR shell with noindex (`CLIENT_SHELL_PATHS`). `@simplewebauthn/browser` loads only in the auth chunks. GA `sign_in`/`sign_up` carry `method` only. The Privacy page has an "Accounts" section.
+- **Owner role:** no code grants it. After James signs up, set it with `npx wrangler d1 execute djamespoer-accounts --remote --command "UPDATE users SET role='owner' WHERE email='<his address>'"`.
+- **Verified:** `node --test server/auth/auth.test.mjs` 13/13 (the real schema on node:sqlite); CI now runs it. `ng test` 510/510. `npm run build` passes and the CSP hash step ran. Its "initial bundle over budget" warning (517 kB) involves no auth code, which ships only in lazy chunks. `tsc` is clean for `server/auth` and `server/buildometer`. Under local `wrangler dev`, with the token seeded into the local D1: link → Sign in → account, display name saved, delete confirmation (focus moves to its heading) → signed out, and a dead link explains itself. axe shows 0 violations on `/sign-in` and `/account`, and there were no CSP console errors.
+- **Not verified:** a real Brevo send, any passkey ceremony (the browser pane has no authenticator), mobile and screen-reader passes. All of these belong to James's production check.
+
 ## [Claude] SCRUM-205 and SCRUM-250 — public zips removed; article share row
 
 **2026-12-05, at James's direction ("205 and 250, go on to the next").**

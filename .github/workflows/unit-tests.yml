@@ -27,3 +27,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx ng test --watch=false
+      # SCRUM-252: the auth Worker's required security tests (real schema on node:sqlite).
+      - run: node --test server/auth/auth.test.mjs

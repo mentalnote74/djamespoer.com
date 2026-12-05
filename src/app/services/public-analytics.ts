@@ -153,6 +153,9 @@ export interface EventParameters {
   /** SCRUM-158 section 7: tip events never carry an amount, note, session ID, name or email. */
   tip_start: Common;
   tip_completed: Common;
+  /** SCRUM-252: the sign-in method only, never anything that identifies a person. */
+  sign_in: Common & { method: 'passkey' | 'email' };
+  sign_up: Common & { method: 'passkey' | 'email' };
   tip_cancelled: Common;
   article_share: Common & { network: ShareNetwork };
   coffee_book_click: Common & {

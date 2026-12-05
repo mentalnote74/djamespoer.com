@@ -1,0 +1,58 @@
+<article class="editorial-content auth">
+  @if (sent()) {
+    <h1 #sentHeading tabindex="-1">Check your email</h1>
+    <p role="status">{{ sentMessage }}</p>
+    <p>
+      The link works once and expires in 15 minutes. Open it on this device, then press
+      <strong>Sign in</strong> on the page it opens.
+    </p>
+    <div class="auth__actions">
+      <button type="button" (click)="again()">Use a different address</button>
+    </div>
+  } @else {
+    <h1>Sign in</h1>
+    @if (signedInAs(); as name) {
+      <p class="auth__panel">
+        You're already signed in as {{ name }}. <a routerLink="/account">Go to your account</a>.
+      </p>
+    }
+    <p>
+      No password needed. Use a passkey saved on this device, or enter your email and we'll send
+      you a one-time sign-in link. New here? The same link creates your account.
+    </p>
+
+    <form class="auth__form" (submit)="submit($event)" novalidate>
+      <label for="sign-in-email">Email address</label>
+      <p id="sign-in-email-hint" class="auth__hint">Saved passkeys appear in this field's suggestions.</p>
+      <input
+        id="sign-in-email"
+        class="auth__field"
+        type="email"
+        name="email"
+        autocomplete="email webauthn"
+        inputmode="email"
+        spellcheck="false"
+        required
+        [value]="email()"
+        (input)="email.set($any($event.target).value)"
+        [attr.aria-invalid]="error() ? 'true' : null"
+        [attr.aria-describedby]="error() ? 'sign-in-email-hint sign-in-error' : 'sign-in-email-hint'"
+      />
+      @if (error(); as message) {
+        <p id="sign-in-error" class="auth__error"><strong>{{ message }}</strong></p>
+      }
+      <div class="auth__actions">
+        <button type="submit" class="auth__primary" [attr.aria-disabled]="busy() ? 'true' : null">
+          Continue
+        </button>
+        @if (passkeys()) {
+          <button type="button" (click)="passkey()">Sign in with a passkey</button>
+        }
+      </div>
+    </form>
+    <p class="auth__status" role="status">{{ status() }}</p>
+    <p class="auth__hint">
+      Signing in stores one session cookie. <a routerLink="/privacy-policy">How accounts work</a>.
+    </p>
+  }
+</article>

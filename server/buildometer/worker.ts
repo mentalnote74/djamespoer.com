@@ -7,7 +7,8 @@ import { readReports, generateDailyReport, applyDailyHistory, reportDue } from '
 import { dispatchScrumBrief, type ScrumDispatchEnv } from './scrum-dispatch.ts';
 import { handleCoffee, type CoffeeEnv } from '../coffee/coffee';
 import { handleTip, type TipEnv } from '../tip/tip';
-export interface Env extends ScrumDispatchEnv, CoffeeEnv, TipEnv {
+import { handleAuth, type AuthEnv } from '../auth/auth';
+export interface Env extends ScrumDispatchEnv, CoffeeEnv, TipEnv, AuthEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
 export function createHandler(acquire = acquireJira) {
@@ -121,9 +122,16 @@ export function createHandler(acquire = acquireJira) {
 /**
  * SCRUM-246: Stripe returns visitors to these client-rendered routes. Serve the CSR shell with a
  * 200 rather than the 404 fallback, keep them out of search, and never leak `session_id` in a
- * Referer header.
+ * Referer header. SCRUM-252: the sign-in and account pages are client-rendered the same way.
  */
-async function tipReturnPage(request: Request, env: Env): Promise<Response> {
+const CLIENT_SHELL_PATHS = new Set([
+  '/coffee/thanks',
+  '/coffee/cancelled',
+  '/sign-in',
+  '/sign-in/link',
+  '/account',
+]);
+async function clientShellPage(request: Request, env: Env): Promise<Response> {
   const shell = await env.ASSETS.fetch(new Request(new URL('/index.csr', request.url)));
   if (!shell.ok) return env.ASSETS.fetch(request);
   const headers = new Headers(shell.headers);
@@ -162,8 +170,8 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (url.pathname === '/api/coffee' || url.pathname.startsWith('/api/coffee/results/'))
     return handleCoffee(request, env);
   if (url.pathname.startsWith('/api/tip/')) return handleTip(request, env);
-  if (url.pathname === '/coffee/thanks' || url.pathname === '/coffee/cancelled')
-    return tipReturnPage(request, env);
+  if (url.pathname.startsWith('/api/auth/')) return handleAuth(request, env);
+  if (CLIENT_SHELL_PATHS.has(url.pathname)) return clientShellPage(request, env);
   if (url.pathname === '/api/buildometer/reports/dispatch-brief') {
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
     if (

@@ -369,6 +369,26 @@ export const interiorRoutes: Routes = [
         import('./features/coffee/return/coffee-return').then(({ CoffeeReturn }) => CoffeeReturn),
     }),
   ),
+  // SCRUM-252: passwordless sign-in. Lazy, so WebAuthn code never loads on other pages.
+  {
+    path: 'sign-in',
+    title: 'Sign in | D. James Poer',
+    data: { robots: 'noindex, nofollow', description: 'Sign in to djamespoer.com with a passkey or an emailed link.' },
+    loadComponent: () => import('./features/auth/sign-in/sign-in').then(({ SignIn }) => SignIn),
+  },
+  {
+    path: 'sign-in/link',
+    title: 'Finish signing in | D. James Poer',
+    data: { robots: 'noindex, nofollow', description: 'Finish signing in to djamespoer.com from an emailed link.' },
+    loadComponent: () =>
+      import('./features/auth/sign-in-link/sign-in-link').then(({ SignInLink }) => SignInLink),
+  },
+  {
+    path: 'account',
+    title: 'Your account | D. James Poer',
+    data: { robots: 'noindex, nofollow', description: 'Your djamespoer.com account: display name, passkeys and sign-out.' },
+    loadComponent: () => import('./features/auth/account/account').then(({ Account }) => Account),
+  },
   {
     path: '**',
     title: NOT_FOUND.title,
