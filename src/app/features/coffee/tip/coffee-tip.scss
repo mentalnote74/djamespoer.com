@@ -1,0 +1,151 @@
+@use '../../../../styles/abstracts' as foundation;
+
+// SCRUM-245: theme tokens only, so every theme restyles the tip with the drawer around it.
+.coffee-tip {
+  display: grid;
+  gap: 1.25rem;
+  margin-block-start: 1.75rem;
+  padding-block-start: 1.75rem;
+  border-block-start: 1px solid var(--panel-border);
+  h3 {
+    margin: 0;
+    font-size: 1.375rem;
+  }
+  p {
+    margin: 0;
+  }
+  &__header {
+    display: grid;
+    gap: 0.375rem;
+  }
+  &__form {
+    display: grid;
+    gap: 1.25rem;
+  }
+  &__amounts {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+    legend {
+      padding: 0;
+      margin-block-end: 0.75rem;
+      font-weight: 700;
+    }
+  }
+  // Five pills on one row; they wrap into fewer columns before they ever shrink below 44px.
+  &__pills {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr));
+    gap: 0.5rem;
+  }
+  &__pill {
+    position: relative;
+    // The real radio stays in the accessibility tree and keyboard order, visually under its pill.
+    input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 3rem;
+      border: 2px solid var(--button-border-rest);
+      border-radius: 0.5rem;
+      background: var(--control-background);
+      color: var(--control-foreground);
+      font-weight: 700;
+      font-size: 1.0625rem;
+      pointer-events: none;
+    }
+    input:hover + span {
+      border-color: var(--button-border-hover);
+    }
+    input:checked + span {
+      border-color: var(--control-border);
+      background: var(--control-active-background);
+      color: var(--control-active-foreground);
+      box-shadow: inset 0 0 0 1px var(--control-active-foreground);
+    }
+    // The input itself is invisible, so its pill shows the shared focus ring.
+    input:focus-visible + span {
+      outline: 3px solid var(--focus-outer);
+      outline-offset: 3px;
+    }
+    @media (forced-colors: active) {
+      input:checked + span {
+        border-width: 4px;
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+      }
+    }
+  }
+  &__other,
+  &__note {
+    display: grid;
+    gap: 0.375rem;
+    margin-block-start: 0.75rem;
+  }
+  &__note {
+    margin-block-start: 0;
+    label {
+      font-weight: 700;
+    }
+  }
+  &__optional {
+    font-weight: 400;
+  }
+  &__dollar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: 1.25rem;
+  }
+  input[type='number'],
+  textarea {
+    box-sizing: border-box;
+    min-block-size: foundation.$control-target;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid;
+    border-radius: 0.25rem;
+    font: inherit;
+  }
+  input[type='number'] {
+    inline-size: 9rem;
+  }
+  textarea {
+    inline-size: 100%;
+    resize: vertical;
+  }
+  &__hint,
+  &__count,
+  &__notice,
+  &__status,
+  &__secure {
+    font-size: 0.875rem;
+  }
+  &__count {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  &__error {
+    font-size: 0.875rem;
+  }
+  &__go {
+    inline-size: 100%;
+    min-block-size: 3.25rem;
+    font-size: 1.0625rem;
+    border-color: var(--control-border);
+    background: var(--control-active-background);
+    color: var(--control-active-foreground);
+  }
+  &__status:empty {
+    display: none;
+  }
+}

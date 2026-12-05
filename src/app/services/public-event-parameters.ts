@@ -94,6 +94,9 @@ const rules: Record<keyof EventParameters, Record<string, readonly string[]>> = 
     ],
   },
   coffee_book_click: { verdict: ['visitor_buys', 'james_buys', 'tie', 'no_verdict', 'solo'] },
+  tip_start: {},
+  tip_completed: {},
+  tip_cancelled: {},
 };
 const coffeeScores = ['visitor', 'james'].flatMap((side) =>
   ['mobile', 'desktop'].flatMap((test) =>

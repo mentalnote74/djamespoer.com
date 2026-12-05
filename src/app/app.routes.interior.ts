@@ -350,6 +350,25 @@ export const interiorRoutes: Routes = [
     loadComponent: () =>
       import('./components/buildometer/buildometer').then(({ Buildometer }) => Buildometer),
   },
+  // SCRUM-246: Stripe Checkout return pages. Client-rendered and never indexed; the Worker
+  // serves them the CSR shell with a 200 and asks Stripe whether a tip was paid.
+  ...(['thanks', 'cancelled'] as const).map(
+    (kind): Route => ({
+      path: `coffee/${kind}`,
+      title:
+        kind === 'thanks' ? 'Thanks for the coffee | D. James Poer' : 'Checkout cancelled | D. James Poer',
+      data: {
+        kind,
+        robots: 'noindex, nofollow',
+        description:
+          kind === 'thanks'
+            ? 'Confirmation for a coffee tip to D. James Poer.'
+            : 'A coffee tip checkout that was left before payment.',
+      },
+      loadComponent: () =>
+        import('./features/coffee/return/coffee-return').then(({ CoffeeReturn }) => CoffeeReturn),
+    }),
+  ),
   {
     path: '**',
     title: NOT_FOUND.title,

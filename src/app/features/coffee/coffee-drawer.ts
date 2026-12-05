@@ -14,6 +14,7 @@ import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { LucideX } from '@lucide/angular';
 import { PublicAnalytics, type CoffeeScoreParameter } from '../../services/public-analytics';
 import { CoffeeDrawerService } from './coffee-drawer.service';
+import { CoffeeTip } from './tip/coffee-tip';
 import {
   COFFEE_CATEGORIES,
   COFFEE_STRATEGIES,
@@ -60,7 +61,7 @@ const VERDICT_COPY = {
 
 @Component({
   selector: 'app-coffee-drawer',
-  imports: [LucideX, NgTemplateOutlet],
+  imports: [LucideX, NgTemplateOutlet, CoffeeTip],
   templateUrl: './coffee-drawer.html',
   styleUrl: './coffee-drawer.scss',
 })

@@ -7,13 +7,22 @@
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "r2_buckets": [{ "binding": "DAILY_REPORTS", "bucket_name": "djamespoer-daily-reports" }],
   // SCRUM-47: about 5 coffee scans per minute per visitor IP. namespace_id is an account-unique integer.
-  "ratelimits": [{ "name": "COFFEE_LIMITER", "namespace_id": "1047", "simple": { "limit": 5, "period": 60 } }],
+  "ratelimits": [
+    { "name": "COFFEE_LIMITER", "namespace_id": "1047", "simple": { "limit": 5, "period": 60 } },
+    // SCRUM-244: about 5 tip checkout sessions per minute per visitor IP.
+    { "name": "TIP_LIMITER", "namespace_id": "1048", "simple": { "limit": 5, "period": 60 } },
+  ],
+  // SCRUM-244: each processed Stripe webhook event ID, kept 7 days so replays are no-ops.
+  "kv_namespaces": [{ "binding": "TIP_EVENTS", "id": "94fe51c7370d43d39ab37ef97912f92d" }],
+  // SCRUM-247: tip emails to James through Cloudflare Email Routing. The recipient is the
+  // TIP_EMAIL_TO Worker secret (a verified Email Routing destination), never a repo value.
+  "send_email": [{ "name": "TIP_EMAIL" }],
   "triggers": { "crons": ["0 * * * *"] },
   "observability": { "enabled": true },
   "assets": {
     "directory": "./dist/djamespoer/browser",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/coffee", "/api/coffee/results/*", "/api/buildometer", "/api/buildometer/reports", "/api/buildometer/reports/*"],
+    "run_worker_first": ["/api/coffee", "/api/coffee/results/*", "/api/tip/*", "/coffee/thanks", "/coffee/cancelled", "/api/buildometer", "/api/buildometer/reports", "/api/buildometer/reports/*"],
     "not_found_handling": "404-page",
     "html_handling": "drop-trailing-slash",
   },

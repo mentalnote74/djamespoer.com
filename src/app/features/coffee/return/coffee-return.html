@@ -1,0 +1,61 @@
+<article class="coffee-return" [class.coffee-return--paid]="view() === 'paid'">
+  <div class="coffee-return__text">
+    @switch (view()) {
+      @case ('paid') {
+        <p class="coffee-return__eyebrow">{{ copy.thanks.eyebrow }}</p>
+        <h1 #heading tabindex="-1">{{ copy.thanks.heading }}</h1>
+        <p class="coffee-return__lead" role="status">{{ copy.thanks.status }}</p>
+        <div class="coffee-return__rigby-says">
+          <p class="coffee-return__line">{{ copy.thanks.rigbyLine }}</p>
+          <p class="coffee-return__aside"><em>{{ copy.thanks.rigbyAside }}</em></p>
+          <p class="coffee-return__canon">{{ copy.thanks.rigbyCanon }}</p>
+        </div>
+        <p class="coffee-return__fine">
+          {{ copy.thanks.refund }}
+          <a [href]="'mailto:' + copy.support">{{ copy.support }}</a>
+          {{ copy.thanks.refundWindow }}
+        </p>
+        <div class="coffee-return__actions">
+          <a class="button-link coffee-return__primary" routerLink="/">{{ copy.thanks.home }}</a>
+        </div>
+      }
+      @case ('failed') {
+        <h1 #heading tabindex="-1">{{ copy.failed.heading }}</h1>
+        <p role="status">{{ copy.failed.status }}</p>
+        <div class="coffee-return__actions">
+          <button type="button" (click)="backToCoffee()">{{ copy.failed.retry }}</button>
+          <a class="button-link" routerLink="/">{{ copy.failed.home }}</a>
+        </div>
+      }
+      @case ('cancelled') {
+        <h1 #heading tabindex="-1">{{ copy.cancelled.heading }}</h1>
+        <p role="status">{{ copy.cancelled.status }}</p>
+        <div class="coffee-return__actions">
+          <button type="button" (click)="backToCoffee()">{{ copy.cancelled.back }}</button>
+          <a class="button-link" routerLink="/">{{ copy.cancelled.home }}</a>
+        </div>
+      }
+      @default {
+        <div class="coffee-return__confirming">
+          <svg class="coffee-return__spinner" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M21 12a9 9 0 1 1-9-9" />
+          </svg>
+          <h1 #heading tabindex="-1">{{ copy.confirming.heading }}</h1>
+        </div>
+        <p role="status">{{ view() === 'slow' ? copy.confirming.slow : copy.confirming.status }}</p>
+        <div class="coffee-return__actions">
+          <a class="button-link" routerLink="/">{{ copy.thanks.home }}</a>
+        </div>
+      }
+    }
+  </div>
+  @if (showRigby()) {
+    <!-- Decorative: the text thank-you above is the announced content. -->
+    <div class="coffee-return__stage" [class.still]="still() || rigby.paused()" aria-hidden="true">
+      <svg class="coffee-return__star" viewBox="0 0 24 24" focusable="false">
+        <path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" />
+      </svg>
+      <div class="coffee-return__rigby"></div>
+    </div>
+  }
+</article>

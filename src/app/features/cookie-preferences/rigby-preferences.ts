@@ -10,6 +10,8 @@ export class RigbyPreferences {
   private readonly document = inject(DOCUMENT);
   private readonly analytics = inject(PublicAnalytics);
   readonly enabled = signal(false);
+  /** The visitor explicitly turned Rigby off, as opposed to never having chosen. */
+  readonly declined = signal(false);
   readonly paused = signal(false);
   readonly anticipating = signal(false);
   readonly saved = signal(true);
@@ -19,8 +21,10 @@ export class RigbyPreferences {
     afterNextRender(() => {
       try {
         this.enabled.set(this.document.defaultView?.localStorage.getItem(KEY) === 'on');
-        if (this.document.defaultView?.localStorage.getItem(KEY) === 'off')
+        if (this.document.defaultView?.localStorage.getItem(KEY) === 'off') {
+          this.declined.set(true);
           this.analytics.rigbySessionState('saved_off');
+        }
         const session = this.document.defaultView?.sessionStorage;
         if (session?.getItem(GREETING_RETRY_KEY) === '1') {
           session.removeItem(GREETING_RETRY_KEY);
@@ -61,6 +65,7 @@ export class RigbyPreferences {
   setEnabled(enabled: boolean, greet = true): void {
     const newlyEnabled = enabled && !this.enabled();
     this.enabled.set(enabled);
+    this.declined.set(!enabled);
     if (newlyEnabled && greet) this.greet();
     try {
       const storage = this.document.defaultView?.localStorage;
