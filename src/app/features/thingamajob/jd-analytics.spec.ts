@@ -185,4 +185,17 @@ describe('SCRUM-141 meaningful evaluator actions', () => {
     observerCallback?.();
     expect(track.mock.calls.some((c) => c[0] === 'evaluation_result_viewed')).toBe(false);
   });
+  // SCRUM-281: opening the sample counts once, and its links say they came from the sample.
+  it('tracks one sample open and tags the sample brief as the sample surface', async () => {
+    const { f, c } = setup();
+    const click = () => c.openSample(new MouseEvent('click'));
+    await click();
+    f.detectChanges();
+    await click(); // refocuses the open sample; not a second open
+    expect(track.mock.calls.filter(([event]) => event === 'thingamajob_sample_open')).toEqual([
+      ['thingamajob_sample_open', { location: 'page-content' }],
+    ]);
+    const brief = f.debugElement.query((el) => el.name === 'app-hiring-brief');
+    expect(brief.componentInstance.surface()).toBe('sample');
+  });
 });
