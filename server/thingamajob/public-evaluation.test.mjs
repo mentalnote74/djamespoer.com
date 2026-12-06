@@ -15,7 +15,7 @@ const id = '00000000-0000-4000-8000-000000000001';
 const session = '00000000-0000-4000-8000-000000000002';
 function fixture() {
   const f = evidenceFixture();
-  for (const file of ['public-evaluation.sql', 'jd-harness-diagnostics.sql'])
+  for (const file of ['public-evaluation.sql', 'jd-harness-diagnostics.sql', 'unmet-review.sql'])
     f.db.exec(readFileSync(new URL(file, import.meta.url), 'utf8'));
   f.bucket.delete = async (keys) => {
     for (const key of keys) f.objects.delete(key);

@@ -72,6 +72,7 @@ async function fixture(reason) {
     'jd-diagnostics.sql',
     'jd-harness-diagnostics.sql',
     'public-evaluation.sql',
+    'unmet-review.sql',
   ])
     f.db.exec(readFileSync(new URL(name, import.meta.url), 'utf8'));
   const root = '/api/thingamajob/workspaces/workspace-one';

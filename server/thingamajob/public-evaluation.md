@@ -67,6 +67,9 @@ opt-out remains honored. No events are posted without a recent evaluation.
 ## Retention and deployment
 
 Apply additive `public-evaluation.sql` to the existing D1 before deployment.
+SCRUM-282 adds `unmet-review.sql` (James's private review labels). Apply it before
+deploying any Worker that includes SCRUM-282: the daily cleanup deletes from that table,
+so a Worker deployed without it fails its retention run.
 The ignored runtime config must mirror the tracked example's `JD_TELEMETRY_LIMIT`,
 version metadata binding and daily `17 4 * * *` trigger (04:17 UTC). Existing
 provider rate limits, secrets, canonical inventory pin and Access remain intact.
