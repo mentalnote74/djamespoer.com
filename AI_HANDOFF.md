@@ -2891,3 +2891,5 @@ The chameleon pigment and the header-sky clouds are per-pixel CPU shaders, paint
 Mobile FCP (about 3 s simulated) is still the limiter.
 
 **Verified:** `ng test` 476; `ng build`. In headless Chrome the chameleon canvas paints and changes frame to frame, and the sky renders.
+
+[Larry] SCRUM-209 production receipt: PR48 deployed29ac274510a17969d6ede153d702597fdc74bd12, Cloudflare16788f5f-8e2e-4d0e-abae-3fc57407dc4e. CI passed. Public SHA and INTERNAL mobile live hero/cards/evaluator/no-overflow checks passed. buildometer:release-check passed observed status (observation2026-11-24T15:01:14.172Z); latest recorded eligible release remains November12, so no claim of reconciliation through this release. No ledger/points changed. James visual acceptance pending.
