@@ -11,6 +11,7 @@ import { Header } from './components/header/header';
 import { Page } from './layout/page/page';
 import { ThemeState } from './services/theme-state';
 import { ModuleRecovery } from './services/module-recovery';
+import { ExternalLinks } from './services/external-links';
 
 @Component({
   imports: [Footer, Header, Page, CookiePreferences, CookieLoadError, CoffeeDrawer],
@@ -26,11 +27,15 @@ export class App {
   readonly cookies = inject(CookiePreferencesService);
   readonly coffee = inject(CoffeeDrawerService);
   readonly delivery = inject(MobileDelivery);
+  private readonly externalLinks = inject(ExternalLinks);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly identityPaused = signal(false);
 
   constructor() {
-    afterNextRender(() => this.coffee.resumeCheckout());
+    afterNextRender(() => {
+      this.externalLinks.start();
+      this.coffee.resumeCheckout();
+    });
   }
 
   skipToMain(event: MouseEvent): void {
