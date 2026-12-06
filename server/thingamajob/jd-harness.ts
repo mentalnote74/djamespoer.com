@@ -32,6 +32,8 @@ export interface JdHarnessEnvironment
   JD_HARNESS_ENABLED?: string;
   JD_HARNESS_LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> };
   JD_TELEMETRY_LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> };
+  /** SCRUM-271: per-visitor limit on evaluate, jd-input and resume, checked before any write. */
+  JD_CLIENT_LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> };
   CF_VERSION_METADATA?: { id: string };
   TEST_UI?: { fetch(request: Request): Promise<Response> };
   PRIVATE_ORIGINALS?: Partial<OriginalBucket> & { delete?(keys: string[]): Promise<void> };
@@ -225,6 +227,18 @@ export async function jdHarness(
       request.headers.get('Sec-Fetch-Site') !== 'same-origin')
   )
     return reply(403, { error: 'Submit from the test page.' });
+  // SCRUM-271: Origin is client-controlled, so every POST is limited per visitor IP before
+  // any D1 or R2 write. JD_HARNESS_LIMIT stays a global provider-cost ceiling only.
+  const telemetry = path === root + '/events';
+  const visitorLimit = telemetry ? env.JD_TELEMETRY_LIMIT : env.JD_CLIENT_LIMIT;
+  if (!visitorLimit) return reply(503, { error: 'The test evaluator is unavailable.' });
+  const visitor = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+  if (!(await visitorLimit.limit({ key: visitor })).success)
+    return reply(429, {
+      error: telemetry
+        ? 'Telemetry rate limit.'
+        : 'Too many requests. Wait a minute and try again.',
+    });
   const identity = attemptIdentity(request);
   const reference = 'jd-' + identity.id;
   const started = Date.now();
@@ -243,11 +257,6 @@ export async function jdHarness(
         !uuid(request.headers.get('X-TAMJ-Session'))
       )
         return reply(400, { error: 'Invalid event identity.' });
-      if (
-        !env.JD_TELEMETRY_LIMIT ||
-        !(await env.JD_TELEMETRY_LIMIT.limit({ key: identity.session! })).success
-      )
-        return reply(429, { error: 'Telemetry rate limit.' });
       const value = JSON.parse(new TextDecoder().decode(await boundedBytes(request.body, 300)));
       if (
         !value ||

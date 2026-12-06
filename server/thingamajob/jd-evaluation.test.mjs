@@ -796,6 +796,7 @@ test('public failures retain private attempt/content/usage while diagnostics and
         JD_HARNESS_ENABLED: 'true',
         TEST_REFERENCE_WORKSPACE: 'workspace-one',
         JD_HARNESS_LIMIT: { limit: async () => ({ success: true }) },
+        JD_CLIENT_LIMIT: { limit: async () => ({ success: true }) },
       };
       const response = await f.worker.fetch(
         new Request('https://djamespoer.com/test/thingamajob/evaluate', {
@@ -850,6 +851,7 @@ test('public summary keeps details private, preserves classification, and quota 
       JD_HARNESS_ENABLED: 'true',
       TEST_REFERENCE_WORKSPACE: 'workspace-one',
       JD_HARNESS_LIMIT: { limit: async () => ({ success: allowed }) },
+      JD_CLIENT_LIMIT: { limit: async () => ({ success: true }) },
     };
     const request = (key = crypto.randomUUID()) =>
       new Request('https://djamespoer.com/test/thingamajob/evaluate', {
