@@ -75,6 +75,7 @@ interface CommentRow {
   body: string;
   status: 'pending' | 'approved';
   created_at: number;
+  owner: number;
 }
 
 const view = (row: CommentRow, viewerId: string | null): CommentView => ({
@@ -84,6 +85,7 @@ const view = (row: CommentRow, viewerId: string | null): CommentView => ({
   createdAt: row.created_at,
   status: row.status,
   mine: row.user_id === viewerId,
+  owner: row.owner === 1,
 });
 
 /** Approved comments for everyone, plus your own pending ones, plus every pending one for the owner. */
@@ -92,7 +94,8 @@ async function list(db: AuthDatabase, slug: string, session: CurrentSession | nu
   const owner = user?.role === 'owner';
   const { results } = await db
     .prepare(
-      `SELECT c.id, c.user_id, u.display_name AS author, c.body, c.status, c.created_at
+      `SELECT c.id, c.user_id, u.display_name AS author, c.body, c.status, c.created_at,
+              (u.role = 'owner') AS owner
        FROM comments c JOIN users u ON u.id = c.user_id
        WHERE c.article_slug = ? AND (c.status = 'approved' OR ? = 1 OR c.user_id = ?)
        ORDER BY c.created_at, c.id`,
@@ -145,6 +148,7 @@ async function post(
     body: text,
     status,
     created_at: now,
+    owner: user.role === 'owner' ? 1 : 0,
   };
   await db
     .prepare(

@@ -189,6 +189,7 @@ export class AuthApi {
 export const AUTH_ERROR_COPY: Record<AuthErrorType, string> = {
   invalid_email: 'Enter an email address, like name@example.com.',
   invalid_request: "That didn't work. Check what you entered and try again.",
+  name_reserved: "That name is reserved for the site's owner. Choose a different display name.",
   link_expired: 'This sign-in link has expired. Links work for 15 minutes.',
   link_used: 'This sign-in link has already been used. Each link works once.',
   link_invalid: "This sign-in link isn't valid. It may have been copied incompletely.",

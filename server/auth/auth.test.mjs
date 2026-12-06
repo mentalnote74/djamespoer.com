@@ -140,6 +140,34 @@ test('an emailed link signs up a new visitor once, then signs them in', async ()
   assert.equal(t.db.raw.prepare('SELECT COUNT(*) AS n FROM users').get().n, 1);
 });
 
+test('SCRUM-272: sign-in links never point at a non-canonical host', async () => {
+  const t = setup();
+  const other = 'https://djamespoer-com.djamespoer.workers.dev';
+  const refused = await handleAuth(
+    new Request(other + '/api/auth/email/start', {
+      method: 'POST',
+      headers: { Origin: other, 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.7' },
+      body: JSON.stringify({ email: 'visitor@example.test' }),
+    }),
+    t.env,
+    t.deps,
+  );
+  assert.equal(refused.status, 503);
+  assert.equal(t.mail.length, 0);
+  assert.equal(t.db.raw.prepare('SELECT COUNT(*) AS n FROM login_tokens').get().n, 0);
+  const www = 'https://www.djamespoer.com';
+  await handleAuth(
+    new Request(www + '/api/auth/email/start', {
+      method: 'POST',
+      headers: { Origin: www, 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.7' },
+      body: JSON.stringify({ email: 'visitor@example.test' }),
+    }),
+    t.env,
+    t.deps,
+  );
+  assert.match(t.mail[0].text, /^https:\/\/djamespoer\.com\/sign-in\/link#token=/m);
+});
+
 test('only hashes are stored: no token in login_tokens or sessions', async () => {
   const t = setup();
   const { cookie } = await t.signIn();

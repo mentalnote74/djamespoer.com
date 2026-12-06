@@ -25,6 +25,7 @@ function fixture() {
     JD_HARNESS_ENABLED: 'true',
     TEST_REFERENCE_WORKSPACE: 'workspace-one',
     JD_HARNESS_LIMIT: { limit: async () => ({ success: true }) },
+    JD_CLIENT_LIMIT: { limit: async () => ({ success: true }) },
     JD_TELEMETRY_LIMIT: { limit: async () => ({ success: true }) },
   };
   return { ...f, env };
@@ -196,4 +197,31 @@ test('paid provider output and usage reach private audit before malformed output
   assert.equal(captured.length, 1);
   assert.equal(captured[0].metadata.cachedInputTokens, 100);
   assert.equal(captured[0].raw.output[0].content[0].text, 'invalid json');
+});
+test('SCRUM-271: a forged Origin is limited per visitor IP before any D1 or R2 write', async () => {
+  const f = fixture();
+  try {
+    const keys = [];
+    const env = {
+      ...f.env,
+      JD_CLIENT_LIMIT: {
+        limit: async ({ key }) => (keys.push(key), { success: false }),
+      },
+    };
+    const response = await jdHarness(
+      request('/evaluate', { jobDescription: 'Fictional job description.' }, {
+        'CF-Connecting-IP': '203.0.113.7',
+      }),
+      env,
+    );
+    assert.equal(response.status, 429);
+    assert.deepEqual(keys, ['203.0.113.7']);
+    assert.equal(f.db.prepare('SELECT count(*) n FROM thingamajob_public_attempts').get().n, 0);
+    assert.equal(f.objects.size, 0);
+    const { JD_CLIENT_LIMIT, ...unbound } = f.env;
+    assert.equal((await jdHarness(request('/jd-input', {}), unbound)).status, 503);
+    assert.equal(f.db.prepare('SELECT count(*) n FROM thingamajob_public_attempts').get().n, 0);
+  } finally {
+    f.db.close();
+  }
 });

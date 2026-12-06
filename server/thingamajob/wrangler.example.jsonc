@@ -22,6 +22,12 @@
           "namespace_id": "120192027",
           "simple": { "limit": 60, "period": 60 },
         },
+        // SCRUM-271: per visitor IP on evaluate, jd-input and resume, before any write.
+        {
+          "name": "JD_CLIENT_LIMIT",
+          "namespace_id": "120192028",
+          "simple": { "limit": 6, "period": 60 },
+        },
       ],
       // OPENAI_API_KEY is a TEST runtime secret, never a build/browser variable.
       "vars": { "JD_EVALUATION_MODEL": "gpt-5.6-sol" },
