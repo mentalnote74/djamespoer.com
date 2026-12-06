@@ -1,3 +1,11 @@
+## [Grok] SCRUM-285 — Standard of craft
+
+- Branch `SCRUM-285-standard-of-craft` from `9241337` (PR #108). Waiting on James. Not merged. #106 / SCRUM-283 was not touched. Baton A (SCRUM-277 onward) was left to Codex.
+- AGENTS.md now has "Standard of craft (non-negotiable)" after Product and Objective. No older hero-lazy-load or fetchpriority ban was in the file to reconcile. Route lazy-loading, "a literal is not a token unless it is a design decision," and the unversioned "Target WCAG AA" line were left as they are; the new section names WCAG 2.2 AA as the floor.
+- The loading bullet adds the Jira clause the draft shortened: the above-the-fold hero/LCP image stays eager with `fetchpriority="high"`; nothing else gets preload or high priority.
+- The public statement is three paragraphs in the djamespoer case study, in "Building the product you're using to evaluate me," after the ownership paragraph. An em dash before "and written..." is the only punctuation change. Both required phrases are exact. Production Performance 99 in that study is unchanged.
+- Verified: `ng test --watch=false` 517/517 (existing jsdom canvas warnings). `npm run build` exit 0, 103 prerenders, existing initial-bundle and component-style budget warnings. Prerendered `/work/djamespoer` includes the statement. Dev server, INTERNAL: that page at 390, 768, and 1280 had page overflow 0, one `main`, one `h1`, and axe WCAG 2/2.1/2.2 A/AA violations 0 (`color-contrast` incomplete only). No Lighthouse run; James tests after deploy. Not a production release, so no Buildometer release check. Local build rewrote `build-info.ts`, `journal-routes.ts`, and `sitemap.xml`; those were reverted.
+
 ## [Claude] 2026-12-06 evening: Thingamajob 1.0 state, new standards, gate changes
 
 **Read this before you start any SCRUM-275 baton.**
