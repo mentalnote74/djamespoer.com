@@ -1,3 +1,15 @@
+## [Larry] SCRUM-215 ? owner manual-score discrepancy, investigation pending
+
+James's manual report shows84/94/100/100 at the sidebar/about/camera-state URL; previous production99 was root/. One exact-report-URL production test returned98/94/100/100 in28s, query retained, INTERNAL/no public GA receipt. URL alone does not explain the gap. Code drops finalDisplayedUrl/finalUrl from summary; local fresh scene was still loading/root at25s. Need the manual84-run Lighthouse JSON to compare actual metrics/config/render state before more scans or behavioral changes. No code/build/deploy changes. Evidence tmp/tom-exact-state-comparison.json and tmp/tom-url-initialized.json. Current production SHA remains40c4d1f; previous release receipt below is transport/two-result evidence, not manual-score equivalence.
+
+## [Larry] SCRUM-215 ? PRODUCTION VERIFIED, November23,2026
+
+Released via PR44/main40c4d1fb7f2cd736e40496edfb938a5aec392006; Cloudflare build4ce91c99-e963-422d-85d5-e8ebc70ac5af SUCCESS; public release marker matches. No separate host, new credential, npm dependency or paid plan. This resolves the earlier incorrect host blocker.
+
+Actual production page -> live Browser Run -> exact previously failing www.tomjohn.design + DJP:99/94/100/100 vs99/100/100/100. Same Chrome152.0.7977.64/Lighthouse13.6.0 and full desktop settings including correct UA. All8 visible table values match the actual response. Measured JSON URL returns200 with the same scores. Exactly one controlled QA-attributed coffee_result accepted HTTP204 (sourceqa/mediumcontrolled_verification/campaignscrum_215_direct_runner); this is transport acceptance, not a processed GA report claim. Profile INTERNAL before startup and restored afterward; both audit contexts INTERNAL, all other collection intercepted. Evidence ignored tmp/production-direct-receipt.json and tmp/direct-deployment.json. No further scans needed.
+
+Validation:5 focused backend checks,41 focused analytics checks, production build84 prerenders, normal CI476/476 and Cloudflare build pass; existing warnings unchanged. Free Browser Run budget10min/account/day remains a real shared limit; explicit error with no paid fallback. Static browser/Lighthouse versions and manual hardware differences are disclosed. Experiment inactive. Owner visual acceptance still belongs to James. This post-release handoff update is local to avoid triggering another redundant deployment.
+
 ## [Larry] SCRUM-215 ? existing Cloudflare execution verified, release pending
 
 Supersedes the standalone Node prototype and incorrect external-host blocker. Existing account Browser Run executes the official pinned browser-compatible Lighthouse13.6 bundle; Worker acquire/script/close lifecycle, sequential fresh contexts in one Chrome, exact desktop/mobile settings, measured JSON summaries in existing R2. No PSI, new npm dependency, host/account/credential, paid plan, fallback score or GitHub production compute. Source/provenance/limits: docs/coffee/controlled-comparison.md and server/coffee/vendor/README.md.
