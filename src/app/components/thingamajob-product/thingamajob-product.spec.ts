@@ -6,7 +6,7 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { routes } from '../../app.routes';
 
 describe('Thingamajob case study integration', () => {
-  it('uses the same unfinished evaluator and preserves the case-study context and page heading', async () => {
+  it('uses the same evaluator and preserves the case-study context and page heading', async () => {
     TestBed.configureTestingModule({
       providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
     });
@@ -20,8 +20,11 @@ describe('Thingamajob case study integration', () => {
     expect(root.querySelector('app-thingamajob-slide a')).toBeNull();
     expect(root.querySelector('app-thingamajob app-jd-evaluation')).not.toBeNull();
     expect(root.querySelector('app-thingamajob-workflow')).toBeNull();
-    expect(root.querySelector('.case-study')?.textContent).toContain('The Library of Truth');
-    expect(root.querySelector('.case-study')?.textContent).toContain('retaining detailed');
+    expect(root.querySelector('.case-study h2')?.textContent).toBe('How Thingamajob works');
+    expect(root.querySelectorAll('.case-study h3')).toHaveLength(7);
+    for (const copy of root.querySelectorAll('.product-introduction, .case-study')) {
+      expect(copy.textContent?.toLowerCase()).not.toContain('ramp');
+    }
     expect(root.querySelector('iframe')).toBeNull();
     TestBed.inject(HttpTestingController).expectNone(() => true);
   });

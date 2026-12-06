@@ -223,9 +223,9 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
   },
   {
     path: 'thingamajob',
-    title: 'Thingamajob: Evidence-Backed Career Tool Prototype | D. James Poer',
+    title: 'Thingamajob: Evidence-Backed Hiring Briefs | D. James Poer',
     description:
-      'Explore D. James Poer’s unfinished Thingamajob prototype: canonical career evidence, human judgment and job-description evaluation with honest qualification boundaries.',
+      'Thingamajob turns a job posting into an evidence-backed hiring brief for D. James Poer: where he fits, the work that proves it, and a résumé tailored to the role.',
     kind: 'work',
   },
   {
