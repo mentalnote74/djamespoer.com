@@ -1,5 +1,5 @@
 import { publicEventParameters } from './public-event-parameters';
-import { analyticsConsent } from './analytics-preferences';
+import { analyticsConsent, INTERNAL_BROWSER_KEY } from './analytics-preferences';
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
@@ -347,6 +347,13 @@ export class PublicAnalytics {
       return '';
     }
   }
+  private internalBrowser(): boolean {
+    try {
+      return this.document.defaultView?.localStorage.getItem(INTERNAL_BROWSER_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
   private enabled(): boolean {
     const window = this.document.defaultView;
     return (
@@ -473,6 +480,8 @@ export class PublicAnalytics {
       'Idempotency-Key': current.attempt,
       'X-TAMJ-Session': current.session,
       'X-TAMJ-Method': method,
+      // SCRUM-282: lets James's private review tag QA runs instead of counting them as visitors.
+      ...(this.internalBrowser() ? { 'X-TAMJ-Internal': '1' } : {}),
     };
   }
   private conversion(

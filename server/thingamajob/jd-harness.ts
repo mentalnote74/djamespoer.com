@@ -50,6 +50,7 @@ function safeDetails(details: Record<string, string | number | null>) {
     'totalTokens',
     'cachedInputTokens',
     'reasoningTokens',
+    'internal',
   ]) {
     const value = details[key];
     if (typeof value === 'number' && Number.isFinite(value) && value >= 0) safe[key] = value;
@@ -280,7 +281,11 @@ export async function jdHarness(
     if (state === 'prepared' && path === root + '/jd-input')
       return reply(409, { error: 'This input was already prepared. Submit a new attempt.' });
     ownsAttempt = true;
-    metadata = safeDetails({ workerVersion: env.CF_VERSION_METADATA?.id ?? null });
+    metadata = safeDetails({
+      workerVersion: env.CF_VERSION_METADATA?.id ?? null,
+      // SCRUM-282: QA browsers carry the INTERNAL marker, so owner review can tag their runs.
+      internal: request.headers.get('X-TAMJ-Internal') === '1' ? 1 : 0,
+    });
     await updateAttempt(env, identity.id, state, stage, metadata);
     await publicEvent(env, identity, 'evaluation_submitted', identity.method);
     if (
@@ -409,6 +414,9 @@ export async function jdHarness(
       policyVersion: JD_POLICY,
       evaluationContext: context,
       canonicalTruthCount: truths.length,
+      // SCRUM-282: owner review shows which posting each unmet row came from.
+      jobTitle: result.jobTitle ?? '',
+      company: result.company ?? '',
       requirements: result.requirements.map((r) => ({
         ...r,
         evidence: r.evidence.map((e) => ({

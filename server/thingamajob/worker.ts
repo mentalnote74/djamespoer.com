@@ -41,6 +41,7 @@ import { intakeJd, JdIntakeError } from './jd-intake.ts';
 import { isJdHarness, jdHarness } from './jd-harness.ts';
 import type { JdHarnessEnvironment } from './jd-harness.ts';
 import { expirePublicEvaluations } from './public-evaluation.ts';
+import { listUnmetReview, setUnmetLabel, ReviewInputError } from './unmet-review.ts';
 import {
   createUnknown,
   answerUnknown,
@@ -98,6 +99,9 @@ export function createWorker(keys?: JWTVerifyGetKey, jdReasoner?: JdReasoner) {
       const workflow = path === '/api/thingamajob/test/workflow';
       const truth = path === '/api/thingamajob/test/truth';
       const jdInput = path === '/api/thingamajob/test/jd-input';
+      // SCRUM-282: James's private review of unmet requirements from public evaluations.
+      const unmetReview = path === '/api/thingamajob/test/unmet-review';
+      const unmetLabel = path === '/api/thingamajob/test/unmet-review/labels';
       const evaluation =
         /^\/api\/thingamajob\/test\/evaluations(?:\/([a-zA-Z0-9_-]{1,100}))?$/.exec(path);
       const uiPrefix = '/api/thingamajob/test/app/';
@@ -157,12 +161,15 @@ export function createWorker(keys?: JWTVerifyGetKey, jdReasoner?: JdReasoner) {
             truth ||
             evaluation ||
             jdInput ||
+            unmetReview ||
+            unmetLabel ||
             ui)
         )
       )
         return reply(404, { error: 'Not found' });
       const expectedMethod =
         jdInput ||
+        unmetLabel ||
         (evaluation && !evaluation[1]) ||
         bootstrap ||
         claims ||
@@ -196,6 +203,7 @@ export function createWorker(keys?: JWTVerifyGetKey, jdReasoner?: JdReasoner) {
         (bootstrap ||
           (evaluation && request.method === 'POST') ||
           jdInput ||
+          unmetLabel ||
           ((extraction ||
             roundtrip ||
             verification ||
@@ -225,7 +233,7 @@ export function createWorker(keys?: JWTVerifyGetKey, jdReasoner?: JdReasoner) {
           // Fixed TEST destinations only. This public redirect grants no data or workspace access.
           // Matches Cloudflare's generateLoginURL contract; no logout of other Access applications.
           const view = new URL(request.url).searchParams.get('view') ?? 'home';
-          if (!['home', 'evaluate', 'admin'].includes(view))
+          if (!['home', 'evaluate', 'admin', 'review'].includes(view))
             return reply(400, { error: 'Invalid return location' });
           const login = new URL('/cdn-cgi/access/login/api-test.djamespoer.com', env.ACCESS_ISSUER);
           login.searchParams.set('kid', env.ACCESS_AUDIENCE);
@@ -244,6 +252,15 @@ export function createWorker(keys?: JWTVerifyGetKey, jdReasoner?: JdReasoner) {
           const scope = await ownStorageWorkspace(env.IDENTITY_DB, identity);
           await recheckWorkspace(scope);
           return reply(200, { authorized: true });
+        }
+        if (unmetReview || unmetLabel) {
+          const scope = await ownStorageWorkspace(env.IDENTITY_DB, identity);
+          return reply(
+            200,
+            unmetReview
+              ? await listUnmetReview(env, scope)
+              : await setUnmetLabel(request, env, scope),
+          );
         }
         if (jdInput) {
           const scope = await ownStorageWorkspace(env.IDENTITY_DB, identity);
@@ -299,7 +316,7 @@ export function createWorker(keys?: JWTVerifyGetKey, jdReasoner?: JdReasoner) {
           if (!env.TEST_UI) return reply(503, { error: 'Presentation unavailable' });
           if (path === uiPrefix && new URL(request.url).searchParams.has('resume')) {
             const view = new URL(request.url).searchParams.get('resume');
-            if (!view || !['home', 'evaluate', 'admin'].includes(view))
+            if (!view || !['home', 'evaluate', 'admin', 'review'].includes(view))
               return reply(400, { error: 'Invalid return location' });
             return new Response(null, {
               status: 302,
@@ -559,6 +576,7 @@ export function createWorker(keys?: JWTVerifyGetKey, jdReasoner?: JdReasoner) {
             code: error.code,
             evaluationId: error.details['evaluationId'],
           });
+        if (error instanceof ReviewInputError) return reply(400, { error: 'Invalid review input' });
         if (error instanceof UnknownInputError)
           return reply(400, { error: 'Invalid UNKNOWN input' });
         if (error instanceof UnknownConflict) return reply(409, { error: 'UNKNOWN conflict' });
