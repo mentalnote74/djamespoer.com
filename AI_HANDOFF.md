@@ -1,3 +1,24 @@
+## [Claude] 2026-12-06 evening: Thingamajob 1.0 state, new standards, gate changes
+
+**Read this before you start any SCRUM-275 baton.**
+
+- **Live:** SCRUM-274 is Done. `PUBLIC_EVALUATIONS` → `thingamajob-public-test` is bound on Worker version 57f21427, with a 90-day lifecycle rule. PR #102 (handoff) and #105 (UTM docs) are merged.
+- **Merged but not deployed:** SCRUM-276 (#103, `162327b`). James still has to deploy the Thingamajob Worker from the primary checkout on merged main.
+- **Open PRs:**
+  - #104 SCRUM-280 copy (Claude). Waiting on James. Includes the `public-pages.ts` prerendered title fix. Local Lighthouse 100 in all four categories on mobile and desktop, same as main.
+  - #107 SCRUM-277 (Codex). Draft, `canonical-jd-v11`. Desktop 100; mobile 95 in Codex's environment, not yet compared with main.
+  - #106 SCRUM-283 (Grok). Site copy aligned with the résumés.
+- **Lighthouse gate (James, 2026-12-06), see the SCRUM-276 comment:**
+  - Desktop 100 in all four categories.
+  - Mobile 100 in Accessibility, Best Practices and SEO.
+  - Mobile Performance no lower than main in the same environment.
+  - Mobile Performance 100 has never been reached; it is the open goal in **SCRUM-284**.
+- **Decisions:**
+  - The SCRUM-278 sample uses the **Rillet** posting (SCRUM-278 comment 10785).
+  - The career pause stays off the public About page (SCRUM-283).
+- **New standard (James): the site is a master class** in UX/UI, HTML, Sass, front-end engineering, WCAG 2.2 AA and design systems. Code is human-readable and optimized for performance, both at once. **No automatic or scheduled checks**; James tests after each deploy. SCRUM-285 writes this into AGENTS.md, with corrections: the LCP image stays eager with `fetchpriority="high"`, and literal values are fine when they aren't design decisions.
+- **Order of work:** #107 → James deploys v11 → Codex runs the Rillet INTERNAL rerun (3 why sentences plus the dated sample) → SCRUM-278 → 279 → 281 events/release. SCRUM-282 (owner review) starts after 277 merges.
+
 ## [LD · larry] SCRUM-276 hiring brief
 
 - The widget renders its result through `app-hiring-brief`. The public card and pitch expose strengths and their count. Unmet rows remain in the private retained result.
