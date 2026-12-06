@@ -15,7 +15,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { withoutPersonalData } from '../../services/public-event-parameters';
 import { PublicAnalytics } from '../../services/public-analytics';
-import { type EvaluationCard, HiringBrief } from './hiring-brief';
+import { type EvaluationCard, type EvaluationStrength, HiringBrief } from './hiring-brief';
 
 export interface JdResult {
   evaluationId: string;
@@ -24,19 +24,33 @@ export interface JdResult {
   summary: string;
   card?: EvaluationCard;
 }
-const isCard = (value: unknown): value is EvaluationCard => {
+function readCard(value: unknown): EvaluationCard | undefined {
   const card = value as Partial<EvaluationCard> | null;
-  return (
-    !!card &&
-    typeof card.verdict === 'string' &&
-    Number.isInteger(card.met) &&
-    typeof card.met === 'number' &&
-    card.met >= 0 &&
-    Array.isArray(card.strengths) &&
-    card.strengths.every((item) => typeof item === 'string') &&
-    typeof card.learnerNote === 'string'
-  );
-};
+  if (
+    !card ||
+    typeof card.verdict !== 'string' ||
+    typeof card.met !== 'number' || !Number.isInteger(card.met) || card.met < 0 ||
+    !Array.isArray(card.strengths) || typeof card.learnerNote !== 'string'
+  ) return undefined;
+  const strengths: EvaluationStrength[] = [];
+  for (const item of card.strengths) {
+    // The production client and Worker deploy separately.
+    if (typeof item === 'string') {
+      strengths.push({ text: item, why: null, evidence: [] });
+      continue;
+    }
+    if (
+      !item || typeof item.text !== 'string' ||
+      (item.why !== null && typeof item.why !== 'string') || !Array.isArray(item.evidence) ||
+      !item.evidence.every((link) =>
+        link && typeof link.id === 'string' && typeof link.label === 'string' &&
+        typeof link.href === 'string' && /^\/[a-z0-9/-]+$/.test(link.href),
+      )
+    ) return undefined;
+    strengths.push(item);
+  }
+  return { ...card, verdict: card.verdict, met: card.met, learnerNote: card.learnerNote, strengths };
+}
 export interface PreparedJd {
   method: 'text' | 'url' | 'file';
   sourceLabel: string;
@@ -271,10 +285,8 @@ export class JdEvaluation {
         !result.summary.trim()
       )
         throw new Error('Incomplete result');
-      if (!isCard(result.card)) {
-        if (this.api.public) throw new Error('Missing public brief');
-        delete result.card;
-      }
+      result.card = readCard(result.card);
+      if (!result.card && this.api.public) throw new Error('Missing public brief');
       this.result.set(result);
       if (this.api.public) {
         this.analytics.track('evaluation_completed', {

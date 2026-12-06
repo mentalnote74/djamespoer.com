@@ -970,7 +970,7 @@ test('concise presentation separates required/preferred gaps, strengths and genu
   const card = evaluationCard({ requirements: rows });
   assert.equal(card.verdict, 'Yes, James can do this job.');
   assert.equal(card.met, 1);
-  assert.deepEqual(card.strengths, ['Generic CI/CD implementation']);
+  assert.deepEqual(card.strengths, [{ text: 'Generic CI/CD implementation', why: null, evidence: [] }]);
   assert.doesNotMatch(JSON.stringify(card), /rampUp|total|requiredMet|Enterprise-scale operations/i);
   assert.match(card.learnerNote, /15\+ years of professional/);
   assert.match(card.clarification, /Can you work onsite in Seattle/);
@@ -1279,4 +1279,95 @@ test('citation choices are constrained compact refs and rebound only to real can
   assert(schema.properties.requirements.items.required.includes('kind'));
   assert(schema.properties.requirements.items.required.includes('materialGaps'));
   assert.equal(validateEvaluation(raw, description, truths).requirements[0].outcome, 'MET');
+});
+
+test('public why is validated against meets citations and dropped without losing the strength', (t) => {
+  const warning = t.mock.method(console, 'warn', () => {});
+  const jd = 'Build accessible apps.';
+  const cited = {
+    truthId: 'fixture-exl-id',
+    statement: 'At EXL, the candidate remediated 15 accessible application defects.',
+    state: 'accepted',
+    qualifications: [],
+  };
+  const context = {
+    ...cited,
+    truthId: 'fixture-context-id',
+    statement: 'At EXL, the candidate documented 50 legacy components.',
+  };
+  const entry = requirement('r1', jd, 'MET', [
+    { truthId: cited.truthId, quote: cited.statement, relation: 'meets' },
+    { truthId: context.truthId, quote: context.statement, relation: 'context' },
+  ]);
+  const validate = (publicWhy) =>
+    validateEvaluation({ requirements: [{ ...entry, publicWhy }] }, jd, [cited, context]);
+  assert.equal(
+    validate('James fixed 15 accessibility defects at EXL.').requirements[0].publicWhy,
+    'James fixed 15 accessibility defects at EXL.',
+  );
+  for (const invalid of [
+    'James ' + 'x'.repeat(155) + '.',
+    'James established canonical support at EXL.',
+    'James referenced fixture-exl-id at EXL.',
+    'James referenced t1 at EXL.',
+    'James fixed 50 accessibility defects at EXL.',
+    'James fixed 1 accessibility defect at EXL.',
+    'James fixed accessibility defects at EXL. He also documented them.',
+  ]) {
+    const result = validate(invalid);
+    assert.equal(result.requirements[0].publicWhy, null);
+    assert.equal(result.requirements[0].outcome, 'MET');
+  }
+  assert.equal(warning.mock.callCount(), 7);
+  assert.equal(validateEvaluation({
+    requirements: [{ ...requirement('r1', jd, 'UNKNOWN'), publicWhy: 'James worked at EXL.' }],
+  }, jd, [cited]).requirements[0].publicWhy, null);
+});
+
+test('public evidence resolves only canonical meets statements through the ranked destination allowlist', () => {
+  const jd = 'Build accessible apps.';
+  const entries = [
+    ['LifePRO and djamespoer.com', 'exl', 'EXL LifePRO', '/case-studies/exl'],
+    ['Ascend', 'tcc', 'TCC Software Solutions', '/case-studies/tcc'],
+    ['PowerSchool', 'ips', 'Indianapolis Public Schools', '/case-studies/ips'],
+    ['D&R', 'dr', 'Dreyer & Reinbold', '/case-studies/dr'],
+    ['Shady White Van', 'swv', 'Shady White Van', '/case-studies/shady-white-van'],
+    ['Creative Town', 'creative-town', 'Creative Town', '/case-studies/creative-town'],
+    ['Buildometer', 'buildometer', 'Buildometer', '/buildometer'],
+    ['djamespoer.com', 'djamespoer', 'djamespoer.com', '/work/djamespoer'],
+    ['Unmatched project', null],
+  ];
+  const truths = entries.map(([name], index) => ({
+    truthId: 'fixture-private-id-' + index,
+    statement: 'Private canonical text about ' + name + '.',
+  }));
+  const citations = truths.map((truth) => ({
+    truthId: truth.truthId, quote: 'Private canonical text', relation: 'meets',
+  }));
+  const row = requirement('r1', jd, 'MET');
+  for (const [index, [, id, label, href]] of entries.entries()) {
+    const card = evaluationCard({ requirements: [{ ...row, evidence: [citations[index]] }] }, truths);
+    assert.deepEqual(card.strengths[0].evidence, id ? [{ id, label, href }] : []);
+  }
+  const moreDr = { truthId: 'fixture-dr-second', statement: 'Another dealership statement.' };
+  const card = evaluationCard({
+    requirements: [{
+      ...row,
+      publicWhy: 'James built accessible apps at Dreyer & Reinbold.',
+      evidence: [
+        ...citations.slice(0, 5),
+        citations[0],
+        { truthId: moreDr.truthId, quote: moreDr.statement, relation: 'meets' },
+        { ...citations[5], relation: 'contradicts' },
+        { ...citations[6], relation: 'context' },
+      ],
+    }],
+  }, [...truths, moreDr]);
+  assert.deepEqual(card.strengths[0].evidence.map(({ id }) => id), ['dr', 'exl', 'tcc']);
+  assert.doesNotMatch(JSON.stringify(card), /fixture-private-id|fixture-dr-second|Private canonical text|Another dealership statement/);
+  const nonSupporting = evaluationCard({ requirements: [{
+    ...row,
+    evidence: [{ ...citations[5], relation: 'contradicts' }, { ...citations[6], relation: 'context' }],
+  }] }, truths);
+  assert.deepEqual(nonSupporting.strengths[0].evidence, []);
 });

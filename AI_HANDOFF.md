@@ -1,3 +1,8 @@
+## [LD · larry] SCRUM-277 evidence-backed strengths
+
+- The public strength card carries the qualification, a validated one-sentence why, and destination links selected server-side from canonical meets citations. Policy is canonical-jd-v11. Raw truth IDs, statements and citations stay private.
+- The client accepts SCRUM-276 cards during the staggered site and Worker rollout. James deploys the Worker after merge. The production Rillet rerun and publication checks follow the rollout.
+
 ## [LD · larry] SCRUM-276 hiring brief
 
 - The widget renders its result through `app-hiring-brief`. The public card and pitch expose strengths and their count. Unmet rows remain in the private retained result.

@@ -17,6 +17,7 @@ const sources = [
   'homepage',
   'work',
   'case-study',
+  'thingamajob-brief',
   'carousel',
   'hero',
   'page-content',
@@ -140,6 +141,8 @@ export function publicEventParameters(
   if (typeof input['location'] !== 'string' || !locations.includes(input['location'])) return null;
   const output: Record<string, string | number> = { location: input['location'] };
   for (const [key, allowed] of Object.entries(rules[event])) {
+    if (event === 'case_study_open' && input['source'] === 'thingamajob-brief' &&
+        key === 'employer' && input[key] === undefined) continue;
     const field = input[key];
     if (typeof field !== 'string' || !allowed.includes(field)) return null;
     output[key] = field;

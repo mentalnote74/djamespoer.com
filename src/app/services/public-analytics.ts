@@ -24,6 +24,7 @@ export type Source =
   | 'carousel'
   | 'hero'
   | 'page-content'
+  | 'thingamajob-brief'
   | 'footer';
 export type Slide =
   | 'engineering'
@@ -68,7 +69,7 @@ export interface EventParameters {
   };
   contact_click: Common & { contact_method: 'email' };
   thingamajob_open: Common & { source: Source; destination_path: '/thingamajob' };
-  case_study_open: Common & { employer: Employer; source: Source };
+  case_study_open: Common & ({ employer: Employer; source: Source } | { source: 'thingamajob-brief'; employer?: Employer });
   work_open: Common & { employer: Employer; source: Source };
   carousel_exposure: Common & { slide: 'shady-white-van' };
   external_project_click: Common & { project: 'shady-white-van' };

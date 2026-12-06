@@ -30,7 +30,7 @@
     <ng-container *ngTemplateOutlet="sectionHeading; context: { $implicit: 'Why he fits' }" />
     <ul>
       @for (strength of card().strengths.slice(0, 5); track $index) {
-        <li>{{ strength }}</li>
+        <li><ng-container *ngTemplateOutlet="strengthItem; context: { $implicit: strength }" /></li>
       }
     </ul>
     @if (card().strengths.length > 5) {
@@ -38,7 +38,7 @@
         <summary>Show all {{ card().strengths.length }}</summary>
         <ul>
           @for (strength of card().strengths.slice(5); track $index) {
-            <li>{{ strength }}</li>
+            <li><ng-container *ngTemplateOutlet="strengthItem; context: { $implicit: strength }" /></li>
           }
         </ul>
       </details>
@@ -55,5 +55,21 @@
     <h4>{{ title }}</h4>
   } @else {
     <h3>{{ title }}</h3>
+  }
+</ng-template>
+
+<ng-template #strengthItem let-strength>
+  <strong>{{ strength.text }}</strong>
+  @if (strength.why) {
+    <p class="strength-why">{{ strength.why }}</p>
+  }
+  @if (strength.evidence.length) {
+    <p class="strength-evidence">
+      See the work:
+      @for (link of strength.evidence; track link.id; let first = $first) {
+        @if (!first) { <span aria-hidden="true"> · </span> }
+        <a [routerLink]="link.href" publicTrack trackSource="thingamajob-brief">{{ link.label }}</a>
+      }
+    </p>
   }
 </ng-template>

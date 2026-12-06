@@ -57,11 +57,19 @@ export class PublicTrack {
         if (route in employers) {
           const employer = employers[route as keyof typeof employers];
           this.analytics.track(
-            source === 'work' ? 'work_open' : 'case_study_open',
+            source === 'work' || (source === 'thingamajob-brief' && target.pathname.startsWith('/work/'))
+              ? 'work_open'
+              : 'case_study_open',
             { location, employer, source },
             page,
           );
         }
+        if (
+          source === 'thingamajob-brief' &&
+          ['/case-studies/shady-white-van', '/case-studies/creative-town', '/buildometer'].includes(
+            target.pathname,
+          )
+        ) this.analytics.track('case_study_open', { location, source }, page);
         // The shared route-link listener records carousel context once for every registered slide.
       } else {
         // Profile types only, never send handles, full URLs or queries. Repositories are not profiles.

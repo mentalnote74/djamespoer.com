@@ -1,10 +1,18 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { PublicTrack } from '../../services/public-track';
 import { Component, computed, ElementRef, input, output, viewChild } from '@angular/core';
+
+export interface EvaluationStrength {
+  text: string;
+  why: string | null;
+  evidence: { id: string; label: string; href: string }[];
+}
 
 export interface EvaluationCard {
   verdict: string;
   met: number;
-  strengths: string[];
+  strengths: EvaluationStrength[];
   learnerNote: string;
   clarification?: string;
   jobTitle?: string;
@@ -13,7 +21,7 @@ export interface EvaluationCard {
 
 @Component({
   selector: 'app-hiring-brief',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, RouterLink, PublicTrack],
   templateUrl: './hiring-brief.html',
   styleUrl: './hiring-brief.scss',
 })

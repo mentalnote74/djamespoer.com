@@ -4,7 +4,7 @@ import {
   needsClarification,
 } from './jd-policy.ts';
 import type { EvaluationContext } from './jd-policy.ts';
-export const JD_POLICY = 'canonical-jd-v10';
+export const JD_POLICY = 'canonical-jd-v11';
 export interface EvaluationTruth {
   truthId: string;
   statement: string;
@@ -33,6 +33,7 @@ export interface EvaluatedRequirement {
   reasoning: string;
   evidence: { truthId: string; quote: string; relation: 'meets' | 'contradicts' | 'context' }[];
   question: string | null;
+  publicWhy: string | null;
 }
 export interface RoleEvaluation {
   requirements: EvaluatedRequirement[];
@@ -78,6 +79,7 @@ export const evaluationSchema = {
           'reasoning',
           'evidence',
           'question',
+          'publicWhy',
         ],
         properties: {
           id: string,
@@ -112,6 +114,7 @@ export const evaluationSchema = {
           materialGaps: { type: 'array', items: string },
           reasoning: string,
           question: { type: ['string', 'null'] },
+          publicWhy: { type: ['string', 'null'] },
           evidence: {
             type: 'array',
             items: {
@@ -146,7 +149,7 @@ Before any professional NOT MET based on absence or related evidence only, searc
 Assess compound requirements by their independently decidable material parts. Split professional qualifications from situational constraints while retaining the same importance and source passage: current degree enrollment is an academic/professional qualification, whereas future availability/location and possession of application documents may be UNKNOWN. Do not classify absent PhD enrollment as historical-current uncertainty merely because a different past degree exists. For professional conjuncts such as statistics AND experimental design, preserve the supported part and the known missing part as separate criteria where useful; do not weaken or hide the gap by calling the whole bundle UNKNOWN. If retaining an AND bundle, a known missing material part prevents MET even if another part is supported or situationally unknown; explain both. For OR alternatives, one fully supported alternative suffices; absent alternatives plus a genuinely unresolved alternative remain UNKNOWN. Do not duplicate both a compound parent and its decomposed children as separate counted requirements.
 If authoritative facts genuinely conflict, return UNKNOWN with basis=conflicting_evidence, cite both sides, and explain the conflict rather than picking a winner. Earlier/later states, planned/actual durations, personal forks/official products and omissions are not conflicts when they can coexist.
 First-party source-established, accepted and corrected truths are equally usable. Historical skill listings are evidence of historical listing/use, not current proficiency, recency, seniority or duration. Set currentEvidenceRequired true for explicit current/recent/latest/active/proficient/expert requirements. For general professional skills and technologies (for example HTML, CSS, JavaScript, TypeScript or a named framework), an expert/advanced/strong/proficient/mastery qualifier IS established, outcome MET with basis supported and relation meets, when the canonical record shows sustained professional practice of that skill across many years AND current or recent professional implementation work using it. That is how hiring managers read expertise; no verbatim proficiency label is required. Cite both the long-running and the current evidence. This rule never applies to licenses, certifications, test scores or named credentials, and a single project or short use does not qualify. Do not back-project later technology into older jobs, equate official product versions with personal forks, sum overlapping employment or infer continuous technology use from employment dates. Approximate values stay approximate. Preserve collaborative attribution, design intent vs implementation and planned contract vs actual tenure. Use UNKNOWN rather than strengthening a claim. A dated past qualification alone does not establish current licensure.
-Cite actual supplied truth IDs with a literal quote from each canonical statement. relation meets means direct entailment, contradicts means explicit incompatibility, context means partial/historical/contextual support. Do not fabricate a negative evidence quote for corpus absence. Reasons must distinguish a known professional absence from explicit incompatibility, conflict, current-state uncertainty and incomplete coverage, preserving relevant dates/qualifications. Do not invent IDs, sources, quotes, proficiency beyond the sustained-plus-current practice rule, metrics, match percentages or recommendations. Return only the strict schema.`;
+Cite actual supplied truth IDs with a literal quote from each canonical statement. relation meets means direct entailment, contradicts means explicit incompatibility, context means partial/historical/contextual support. Do not fabricate a negative evidence quote for corpus absence. Reasons must distinguish a known professional absence from explicit incompatibility, conflict, current-state uncertainty and incomplete coverage, preserving relevant dates/qualifications. Do not invent IDs, sources, quotes, proficiency beyond the sustained-plus-current practice rule, metrics, match percentages or recommendations. For each MET row, publicWhy is one plain-English sentence of at most 160 characters beginning with James or He. State the concrete work that establishes the requirement and name its employer or project, using only facts from this row's meets citations. Paraphrase the cited work. Exclude truth IDs, quotes, internal terms, unsupported claims and any number absent from the cited statements. For other outcomes set publicWhy to null. Return only the strict schema.`;
 
 function record(v: unknown): Record<string, unknown> {
   if (!v || typeof v !== 'object' || Array.isArray(v))
@@ -158,6 +161,43 @@ function words(v: unknown, max = 3000): string {
     throw new EvaluationUnavailable('output_string');
   return v;
 }
+const sentenceSegmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
+const numbers = (text: string) => text.match(/\d+(?:[.,]\d+)*(?:[+%])?/g) ?? [];
+const internalWhyTerms =
+  /\b(?:met|unknown|canonical|truth|t\d+|lot[-_][\w-]+|truth[-_][\w-]+|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\b/i;
+
+function validatedPublicWhy(
+  value: unknown,
+  row: EvaluatedRequirement,
+  truths: EvaluationTruth[],
+): string | null {
+  if (row.outcome !== 'MET' || value == null) return null;
+  const why = typeof value === 'string' ? value.trim() : '';
+  const supporting = row.evidence.filter((item) => item.relation === 'meets');
+  const statements = supporting.map((item) => truths.find((truth) => truth.truthId === item.truthId)!);
+  const citedNumbers = new Set(statements.flatMap((truth) => numbers(truth.statement)));
+  const normalized = why.toLowerCase().replace(/[.!?]$/, '');
+  const tokens = new Set(normalized.split(/[^\w-]+/));
+  const reproduces = (text: string) => {
+    const source = text.trim().toLowerCase().replace(/[.!?]$/, '');
+    return normalized === source || (source.length >= 40 && normalized.includes(source));
+  };
+  if (
+    !why || why.length > 160 || /[\r\n]/.test(why) ||
+    !/^(?:James|He)\s/.test(why) || !/\.$/.test(why) ||
+    Array.from(sentenceSegmenter.segment(why)).length !== 1 ||
+    internalWhyTerms.test(why) ||
+    numbers(why).some((number) => !citedNumbers.has(number)) ||
+    truths.some((truth) => tokens.has(truth.truthId.toLowerCase())) ||
+    statements.some(({ statement }) => reproduces(statement)) ||
+    supporting.some(({ quote }) => reproduces(quote))
+  ) {
+    console.warn('jd-public-why-discarded');
+    return null;
+  }
+  return why;
+}
+
 /** Literal references and conservative outcome guards; semantic reasoning is model-assisted. */
 export function validateEvaluation(
   value: unknown,
@@ -231,6 +271,7 @@ export function validateEvaluation(
       materialGaps: r['materialGaps'].map((gap) => words(gap, 1000)),
       reasoning: words(r['reasoning']),
       evidence,
+      publicWhy: null,
       question: r['question'] === null ? null : words(r['question'], 1000),
     };
     const current =
@@ -328,6 +369,7 @@ export function validateEvaluation(
       result.question = 'Can you clarify whether you meet this requirement?';
     }
     if (result.outcome !== 'UNKNOWN') result.question = null;
+    result.publicWhy = validatedPublicWhy(r['publicWhy'], result, truths);
     return result;
   });
   // Missing routine logistics is neither a career gap nor an invitation to ask
