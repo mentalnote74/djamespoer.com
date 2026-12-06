@@ -99,7 +99,7 @@ describe('SCRUM-141 meaningful evaluator actions', () => {
       });
     await Promise.all([pending, duplicate]);
     f.detectChanges();
-    const heading: HTMLElement = f.nativeElement.querySelector('#evaluation-heading');
+    const heading: HTMLElement = f.nativeElement.querySelector('app-hiring-brief .verdict');
     vi.spyOn(heading, 'getBoundingClientRect').mockReturnValue({ top: 10, bottom: 40 } as DOMRect);
     await new Promise((resolve) => setTimeout(resolve, 5));
     observerCallback?.();
@@ -165,10 +165,16 @@ describe('SCRUM-141 meaningful evaluator actions', () => {
         summary: 'fixture',
         evaluationId: 'fixture',
         evaluatedAt: '2026-11-05',
+        card: {
+          verdict: 'Yes, James can do this job.',
+          met: 0,
+          strengths: [],
+          learnerNote: 'He learned on the job.',
+        },
       });
     await pending;
     f.detectChanges();
-    const heading: HTMLElement = f.nativeElement.querySelector('#evaluation-heading');
+    const heading: HTMLElement = f.nativeElement.querySelector('app-hiring-brief .verdict');
     vi.spyOn(heading, 'getBoundingClientRect').mockReturnValue({
       top: 10000,
       bottom: 10040,

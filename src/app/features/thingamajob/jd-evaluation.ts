@@ -288,7 +288,7 @@ export class JdEvaluation {
         if (this.destroyRef.destroyed || this.result() !== result) return;
         const heading = this.brief()?.verdictElement() ?? this.resultHeading()?.nativeElement;
         heading?.focus();
-        if (!this.api.public || !heading) return;
+        if (!this.api.public || !heading || typeof IntersectionObserver === 'undefined') return;
         let viewed = false;
         const visible = () => {
           if (viewed || this.result() !== result || this.destroyRef.destroyed) return;
