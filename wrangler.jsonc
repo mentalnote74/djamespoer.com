@@ -4,6 +4,8 @@
   "main": "server/buildometer/worker.ts",
   "compatibility_date": "2026-10-03",
   "compatibility_flags": ["nodejs_compat", "enable_request_signal"],
+  // SCRUM-272: serve production only on djamespoer.com, not on a second workers.dev origin.
+  "workers_dev": false,
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "r2_buckets": [{ "binding": "DAILY_REPORTS", "bucket_name": "djamespoer-daily-reports" }],
   // SCRUM-47: about 5 coffee scans per minute per visitor IP. namespace_id is an account-unique integer.

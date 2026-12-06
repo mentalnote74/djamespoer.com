@@ -23,6 +23,7 @@ import {
   LINK_TOKEN_PARAM,
   PASSKEY_NICKNAME_MAX,
   cleanLabel,
+  impersonatesOwner,
   normalEmail,
   type AuthErrorType,
   type AuthPasskey,
@@ -164,6 +165,17 @@ export function rpID(url: URL): string {
   return url.hostname === 'djamespoer.com' || url.hostname.endsWith('.djamespoer.com')
     ? 'djamespoer.com'
     : url.hostname;
+}
+
+/**
+ * SCRUM-272: emailed sign-in links point only at the canonical site (or a local dev host),
+ * never at whatever hostname the request arrived on, such as a workers.dev or preview URL.
+ */
+export function linkOrigin(url: URL): string | null {
+  if (url.hostname === 'djamespoer.com' || url.hostname === 'www.djamespoer.com')
+    return 'https://djamespoer.com';
+  if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return url.origin;
+  return null;
 }
 
 function sessionCookie(token: string, maxAgeMs: number): string {
@@ -383,6 +395,8 @@ const startEmail: Handler = async (request, env, deps, body) => {
   const email = normalEmail(body['email']);
   if (!email) return failure('invalid_email', 400);
   if (!env.BREVO_API_KEY) return failure('unavailable', 503);
+  const site = linkOrigin(new URL(request.url));
+  if (!site) return failure('unavailable', 503);
   const db = env.ACCOUNTS;
   const now = deps.now();
   await db.batch([
@@ -403,7 +417,7 @@ const startEmail: Handler = async (request, env, deps, body) => {
     .prepare('INSERT INTO login_tokens (token_hash, email, expires_at) VALUES (?, ?, ?)')
     .bind(await sha256(token), email, now + LINK_TTL_MS)
     .run();
-  const link = `${new URL(request.url).origin}/sign-in/link#${LINK_TOKEN_PARAM}=${token}`;
+  const link = `${site}/sign-in/link#${LINK_TOKEN_PARAM}=${token}`;
   try {
     await deps.sendEmail(env, signInEmail(email, link));
   } catch {
@@ -642,9 +656,29 @@ const removePasskey: SignedInHandler = async (_request, env, deps, body, { user 
 const updateProfile: SignedInHandler = async (_request, env, _deps, body, { user }) => {
   const displayName = cleanLabel(body['displayName'], DISPLAY_NAME_MAX);
   if (!displayName) return failure('invalid_request', 400);
-  await env.ACCOUNTS.prepare('UPDATE users SET display_name = ? WHERE id = ?')
-    .bind(displayName, user.id)
-    .run();
+  const db = env.ACCOUNTS;
+  if (user.role !== 'owner') {
+    // SCRUM-273: members can't take a name that reads as the owner's.
+    const { results: owners } = await db
+      .prepare("SELECT display_name FROM users WHERE role = 'owner'")
+      .all<{ display_name: string }>();
+    if (owners.some((owner) => impersonatesOwner(displayName, owner.display_name)))
+      return failure('name_reserved', 400);
+  }
+  const statements = [
+    db.prepare('UPDATE users SET display_name = ? WHERE id = ?').bind(displayName, user.id),
+  ];
+  // SCRUM-273: bylines are read live, so a member's new name goes back through moderation
+  // rather than appearing on comments the owner approved under the old one.
+  if (user.role !== 'owner' && displayName !== user.display_name)
+    statements.push(
+      db
+        .prepare(
+          "UPDATE comments SET status = 'pending', approved_at = NULL WHERE user_id = ? AND status = 'approved'",
+        )
+        .bind(user.id),
+    );
+  await db.batch(statements);
   return json({ user: publicUser({ ...user, display_name: displayName }) });
 };
 
