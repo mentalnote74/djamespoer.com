@@ -94,9 +94,6 @@ export interface EventParameters {
     job_title: string;
     company: string;
     met: number;
-    total: number;
-    required_met: number;
-    required_total: number;
   };
   /** SCRUM-197: the raw job text, in order, at GA's 100-character parameter limit. */
   evaluation_job_text: Common & {

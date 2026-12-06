@@ -3,12 +3,9 @@
 }
 @if (headingLevel() === 1) {
   <h1>Is James right for your role?</h1>
-  <p class="lede">Paste a job description. Get an answer and a résumé tailored to it.</p>
+  <p class="lede">Paste a job posting. In under a minute you'll get a hiring brief: where James fits, the work that proves it, and a résumé tailored to the role.</p>
 }
-<p class="hint">
-  Thingamajob is still being finished, so not every part works yet. You can help James test it:
-  upload or paste a real job description and see what it says.
-</p>
+<p class="hint">No job posting handy? <a>See a sample brief</a>.</p>
 <form class="ask" (submit)="evaluate($event)" [attr.aria-busy]="busy()">
   <fieldset [disabled]="busy()">
     <div class="alternatives" role="group" aria-label="Job description input method">
@@ -18,7 +15,7 @@
         [attr.aria-pressed]="mode() === 'text'"
         (click)="choose('text')"
       >
-        Text
+        Paste the posting
       </button>
       <button
         type="button"
@@ -26,7 +23,7 @@
         [attr.aria-pressed]="mode() === 'url'"
         (click)="choose('url')"
       >
-        URL
+        Link to it
       </button>
       <button
         type="button"
@@ -34,19 +31,19 @@
         [attr.aria-pressed]="mode() === 'file'"
         (click)="choose('file')"
       >
-        File
+        Upload it
       </button>
     </div>
     @switch (mode()) {
       @case ('text') {
-        <label for="job-description">Job description</label>
+        <label for="job-description">Job posting</label>
         <textarea
           id="job-description"
           name="jobDescription"
           required
           minlength="20"
           maxlength="100000"
-          placeholder="Paste the full posting here: the role, responsibilities and qualifications."
+          placeholder="Paste the full posting: the role, responsibilities and qualifications."
           [value]="jd()"
           [class.dropping]="dropping()"
           (input)="edit($event)"
@@ -73,7 +70,7 @@
         <p id="url-help" class="hint">
           Use one specific posting. LinkedIn restricts automatic access to its postings. On a
           desktop, open the posting in LinkedIn and copy the full job description into
-          <strong>Text</strong>. On mobile, if copying isn’t available, choose <strong>File</strong>
+          <strong>Paste the posting</strong>. On mobile, if copying isn’t available, choose <strong>Upload it</strong>
           and upload screenshots of the description, including the requirements and qualifications.
         </p>
       }
@@ -100,10 +97,10 @@
       }
     }
     <button type="submit" class="primary">
-      {{ busy() ? 'Working on it…' : 'See how James fits' }}
+      {{ busy() ? 'Working on your brief…' : 'Get the brief' }}
     </button>
     <p class="hint">
-      Your job text is sent to OpenAI to write the answer. Google Analytics gets it with contact
+      Your posting is sent to OpenAI to write the brief, and to Google Analytics with contact
       details removed.
     </p>
     <details class="data-notice">
@@ -121,73 +118,31 @@
     </details>
   </fieldset>
 </form>
-<p role="status" class="status" [class.error]="failed()">{{ status() }}</p>
+<div class="feedback">
+  <p role="status" class="status" [class.error]="failed()">{{ status() }}</p>
+  <p class="timing" [class.pending]="busy()">This usually takes 30 to 45 seconds.</p>
+</div>
 @if (failed() && mode() !== 'text') {
   <button type="button" class="link-button" (click)="useText()">Use pasted text instead</button>
 }
 @if (result(); as evaluation) {
-  <section class="answer" aria-labelledby="evaluation-heading">
-    @if (headingLevel() === 3) {
-      <h3 id="evaluation-heading" class="verdict" #resultHeading tabindex="-1">
-        {{ evaluation.card?.verdict ?? 'Here’s how James fits this job.' }}
-      </h3>
-    } @else {
-      <h2 id="evaluation-heading" class="verdict" #resultHeading tabindex="-1">
-        {{ evaluation.card?.verdict ?? 'Here’s how James fits this job.' }}
-      </h2>
-    }
-    @if (evaluation.card; as card) {
-      @if (card.total) {
-        <p class="score">
-          Meets <strong>{{ card.met }} of {{ card.total }}</strong> listed qualifications{{
-            card.requiredTotal
-              ? ', including ' + card.requiredMet + ' of ' + card.requiredTotal + ' required'
-              : ''
-          }}.
-        </p>
-      }
-    } @else {
-      <p class="evaluation-summary">{{ evaluation.summary }}</p>
-    }
-    @if (canTailor()) {
-      <div class="download">
-        <button type="button" class="primary" (click)="downloadResume()" [disabled]="tailoring()">
-          {{ tailoring() ? 'Building the résumé…' : 'Download James’s résumé for this job (PDF)' }}
-        </button>
-        <p role="status" [class.error]="resumeFailed()">{{ resumeStatus() }}</p>
-      </div>
-    }
-    @if (evaluation.card; as card) {
-      @if (card.strengths.length) {
-        <p class="list-title" role="heading" [attr.aria-level]="headingLevel() + 1">Strengths</p>
-        <ul class="strengths">
-          @for (item of card.strengths; track $index) {
-            <li>{{ item }}</li>
-          }
-        </ul>
-      }
-      @if (card.rampUp.length) {
-        <p class="list-title" role="heading" [attr.aria-level]="headingLevel() + 1">
-          He’ll ramp up on
-        </p>
-        <ul class="ramp-up">
-          @for (item of card.rampUp; track $index) {
-            <li>{{ item }}</li>
-          }
-        </ul>
-        <p class="learner-note">{{ card.learnerNote }}</p>
-      }
-      @if (card.clarification) {
-        <p class="clarification">{{ card.clarification }}</p>
-      }
-    }
-    <p class="next-steps">
-      <a
-        class="contact"
-        href="mailto:djamespoer@djamespoer.com?subject=Your%20role%20and%20James%20Poer"
-        >Contact James</a
-      >
+  @if (evaluation.card; as card) {
+    <app-hiring-brief
+      [card]="card"
+      [verdictLevel]="headingLevel() === 3 ? 3 : 2"
+      [canDownload]="canTailor()"
+      [tailoring]="tailoring()"
+      [resumeStatus]="resumeStatus()"
+      [resumeFailed]="resumeFailed()"
+      [canRestart]="true"
+      (download)="downloadResume()"
+      (restart)="startOver()"
+    />
+  } @else {
+    <section class="answer" aria-labelledby="evaluation-heading">
+      <h2 id="evaluation-heading" #resultHeading tabindex="-1">Here’s how James fits this job.</h2>
+      <p>{{ evaluation.summary }}</p>
       <button type="button" class="link-button" (click)="startOver()">Try another job</button>
-    </p>
-  </section>
+    </section>
+  }
 }

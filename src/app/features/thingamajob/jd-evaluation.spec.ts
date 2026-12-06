@@ -39,7 +39,7 @@ describe('one-action JD evaluator', () => {
     removedLines: 0,
     originalCharacters: text.length,
   });
-  it('one Evaluate normalizes then evaluates, rendering only a safe concise paragraph', async () => {
+  it('one Evaluate normalizes then evaluates, rendering the public brief as text', async () => {
     const { fixture, http, component } = setup();
     component.jd.set('A complete fictional job description.');
     const pending = component.evaluate(new Event('submit'));
@@ -61,15 +61,22 @@ describe('one-action JD evaluator', () => {
       state: 'complete',
       evaluationId: 'fixture',
       evaluatedAt: '2026-10-20',
-      summary: 'Partial fit. <img src=x> is literal text.',
+      summary: 'Private summary must not render.',
+      card: {
+        verdict: 'Yes, James can do this job.',
+        met: 1,
+        strengths: ['<img src=x> is literal text.'],
+        learnerNote: 'He learned on the job.',
+      },
       requirements: [{ evidence: 'Internal detail must not render.' }],
     });
     await pending;
     fixture.detectChanges();
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.querySelectorAll('.evaluation-summary')).toHaveLength(1);
-    expect(root.textContent).toContain('Partial fit.');
+    expect(root.querySelectorAll('app-hiring-brief')).toHaveLength(1);
+    expect(root.textContent).toContain('<img src=x> is literal text.');
+    expect(root.textContent).not.toContain('Private summary must not render.');
     expect(root.textContent).not.toContain('Internal detail must not render');
     expect(root.querySelector('img')).toBeNull();
     expect(root.querySelector('#prepared-jd')).toBeNull();

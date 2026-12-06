@@ -1,3 +1,8 @@
+## [LD · larry] SCRUM-276 hiring brief
+
+- The widget renders its result through `app-hiring-brief`. The public card and pitch expose strengths and their count. Unmet rows remain in the private retained result.
+- The sample text is reserved for SCRUM-278 to wire up. Evidence and why sentences follow in SCRUM-277 after this branch merges.
+- James deploys the Thingamajob Worker from the primary checkout after merge. The client and Worker both need to be live for the public contract change to take effect.
 ## [Cursor] SCRUM-281 — tagged-link convention documented
 
 - Added `docs/analytics/utm-links.md` only. No application code and no PDF changes. Branch `SCRUM-281-utm-links`, waiting on James to merge.
