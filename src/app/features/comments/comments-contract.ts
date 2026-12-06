@@ -24,6 +24,8 @@ export interface CommentView {
   status: CommentStatus;
   /** The signed-in reader wrote it, so they may delete it. */
   mine: boolean;
+  /** SCRUM-273: written by the site owner. Set only by the server from the account's role. */
+  owner: boolean;
 }
 
 export interface CommentViewer {

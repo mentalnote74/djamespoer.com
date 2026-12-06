@@ -248,3 +248,43 @@ test('without the database binding the API says unavailable', async () => {
   const response = await handleComments(new Request(`${origin}/api/comments/${slug}`), {});
   assert.equal(response.status, 503);
 });
+
+test('SCRUM-273: only the owner is marked, nobody can take the owner name, and a rename goes back to moderation', async () => {
+  const t = setup();
+  const ada = await t.user('Ada');
+  const james = await t.user('D. James Poer', 'owner');
+  const id = (await t.postComment(ada, 'Hello')).json.comment.id;
+  await t.call(`/api/comments/${id}/approve`, { cookie: james });
+  t.clock.now += MINUTE;
+  await t.postComment(james, 'Thanks, Ada.');
+  assert.deepEqual(
+    (await t.thread()).comments.map(({ author, owner }) => ({ author, owner })),
+    [
+      { author: 'Ada', owner: false },
+      { author: 'D. James Poer', owner: true },
+    ],
+  );
+  const rename = (cookie, displayName) =>
+    handleAuth(
+      new Request(origin + '/api/auth/profile', {
+        method: 'POST',
+        headers: { Origin: origin, 'Content-Type': 'application/json', Cookie: cookie },
+        body: JSON.stringify({ displayName }),
+      }),
+      t.env,
+    );
+  for (const name of ['D. James Poer', 'd james poer', 'JAMES POER (official)', 'Jarnes Pоer', 'Jámes  P0er']) {
+    const refused = await rename(ada, name);
+    assert.equal(refused.status, 400, name);
+    assert.deepEqual(await refused.json(), { error: 'name_reserved' });
+  }
+  assert.equal((await rename(ada, 'James')).status, 200);
+  assert.deepEqual(
+    (await t.thread()).comments.map(({ author }) => author),
+    ['D. James Poer'],
+  );
+  const pending = (await t.thread(james)).comments.find((comment) => comment.id === id);
+  assert.deepEqual([pending.author, pending.status], ['James', 'pending']);
+  assert.equal((await rename(james, 'D. James Poer')).status, 200);
+  assert.equal((await t.thread()).comments.length, 1);
+});

@@ -28,6 +28,9 @@
                 <header class="article-comments__meta">
                   <h3 class="article-comments__author" [id]="'comment-author-' + comment.id">
                     {{ comment.author }}
+                    @if (comment.owner) {
+                      <span class="article-comments__role"><span class="visually-hidden">, </span>Author</span>
+                    }
                   </h3>
                   <time [attr.datetime]="iso(comment.createdAt)">{{ date(comment.createdAt) }}</time>
                   @if (comment.status === 'pending') {
