@@ -1,0 +1,67 @@
+:host {
+  display: block;
+}
+.brief {
+  margin-block-start: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 2px solid var(--control-border, CanvasText);
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.role {
+  margin-block: 0 0.5rem;
+}
+.verdict {
+  margin-block: 0 0.5rem;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  line-height: 1.2;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-block: 1rem;
+}
+.actions a,
+summary {
+  align-content: center;
+  min-block-size: 2.75rem;
+}
+summary {
+  cursor: pointer;
+}
+button.text {
+  min-block-size: 2.75rem;
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.download-status:empty {
+  margin: 0;
+}
+.error {
+  font-weight: 700;
+}
+:is(button, a, summary):focus-visible,
+.verdict:focus {
+  outline: 3px solid var(--focus-outer, Highlight);
+  outline-offset: 3px;
+}
+button.primary {
+  padding: 0.75rem 1.4rem;
+  font-size: 1.05rem;
+  color: var(--control-background, Canvas);
+  background: var(--control-foreground, CanvasText);
+  border-color: var(--control-foreground, CanvasText);
+  &:hover:not(:disabled) {
+    color: var(--control-background, Canvas);
+    background: var(--control-foreground, CanvasText);
+    border-color: var(--control-border, ButtonBorder);
+    text-decoration: underline;
+  }
+}

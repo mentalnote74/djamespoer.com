@@ -165,7 +165,7 @@ export function publicEventParameters(
     const counts =
       event === 'evaluation_job_text'
         ? ['chunk_index', 'chunk_count']
-        : ['met', 'total', 'required_met', 'required_total'];
+        : ['met'];
     for (const key of texts) {
       const text = input[key];
       // GA rejects parameter values over 100 characters.

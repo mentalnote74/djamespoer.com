@@ -102,97 +102,22 @@ button.primary {
     text-decoration: underline;
   }
 }
-.status:empty {
-  display: none;
+.feedback {
+  min-block-size: 4.75rem;
+  margin-block-start: 0.75rem;
+}
+.status,
+.timing {
+  margin: 0;
+}
+.timing:not(.pending) {
+  visibility: hidden;
 }
 .error {
   font-weight: 700;
 }
-.answer {
-  margin-block-start: 1.5rem;
-  padding: clamp(1rem, 3vw, 1.5rem);
-  border: 2px solid var(--control-border, CanvasText);
-  border-radius: 0.5rem;
-}
-.verdict {
-  margin-block: 0 0.5rem;
-  font-size: clamp(1.4rem, 3vw, 1.9rem);
-  line-height: 1.2;
-}
-.score {
-  margin-block: 0 1rem;
-  font-size: 1.1rem;
-}
-.download {
-  margin-block: 1rem 1.5rem;
-  p:empty {
-    display: none;
-  }
-}
-.list-title {
-  margin-block: 1.25rem 0.5rem;
-  font-weight: 700;
-  font-family: var(--font-ui, inherit);
-}
-.strengths,
-.ramp-up {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  li {
-    position: relative;
-    padding-inline-start: 1.6rem;
-    margin-block: 0.35rem;
-    line-height: 1.5;
-  }
-  li::before {
-    position: absolute;
-    inset-inline-start: 0;
-    font-weight: 700;
-  }
-}
-// The glyphs are decoration; the list headings carry the meaning for assistive tech.
-.strengths li::before {
-  content: '✓' / '';
-}
-.ramp-up li::before {
-  content: '→' / '';
-}
-.learner-note {
-  margin-block: 0.75rem 0;
-  line-height: 1.6;
-}
-.clarification {
-  font-style: italic;
-}
-.evaluation-summary {
-  line-height: 1.65;
-}
-.next-steps {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.5rem;
-  margin-block: 1.5rem 0;
-}
-.contact {
-  font-weight: 700;
-}
-:is(input, textarea, button, a, summary):focus-visible {
+:is(input, textarea, button, a, summary):focus-visible,
+h2:focus {
   outline: 3px solid var(--focus-outer, Highlight);
   outline-offset: 3px;
-}
-:is(h1, h2, h3):focus {
-  outline: 3px solid var(--focus-outer, Highlight);
-  outline-offset: 3px;
-}
-@media (forced-colors: active) {
-  textarea,
-  input[type='url'],
-  .answer {
-    border-color: CanvasText;
-  }
-  button.primary {
-    forced-color-adjust: auto;
-  }
 }

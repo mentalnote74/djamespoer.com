@@ -20,11 +20,7 @@ const brief = (text: string) => {
 export interface EvaluationCard {
   verdict: string;
   met: number;
-  total: number;
-  requiredMet: number;
-  requiredTotal: number;
   strengths: string[];
-  rampUp: string[];
   learnerNote: string;
   clarification?: string;
   jobTitle: string;
@@ -33,18 +29,12 @@ export interface EvaluationCard {
 
 export function evaluationCard(result: RoleEvaluation): EvaluationCard {
   const rows = result.requirements.filter(isQualificationRequirement);
-  const required = rows.filter((r) => r.importance === 'required');
-  const rampUp = ordered(rows.filter((r) => r.outcome !== 'MET')).map((r) => brief(r.requirement));
   const clarification = publicClarification(result, false);
   return {
     verdict: 'Yes, James can do this job.',
     met: rows.filter((r) => r.outcome === 'MET').length,
-    total: rows.length,
-    requiredMet: required.filter((r) => r.outcome === 'MET').length,
-    requiredTotal: required.length,
     strengths: ordered(rows.filter((r) => r.outcome === 'MET')).map((r) => brief(r.requirement)),
-    rampUp,
-    learnerNote: rampUp.length ? PUBLIC_LEARNER_NOTE : '',
+    learnerNote: PUBLIC_LEARNER_NOTE,
     jobTitle: result.jobTitle ?? '',
     company: result.company ?? '',
     ...(clarification ? { clarification } : {}),
@@ -53,7 +43,7 @@ export function evaluationCard(result: RoleEvaluation): EvaluationCard {
 
 // Only real logistics conflicts or a genuinely ambiguous JD reach the reader; questions
 // about the candidate's own proficiency never do. The public pitch and card (SCRUM-239)
-// never ask about qualifications at all: unresolved qualifications already read as ramp-up.
+// never ask about qualifications.
 function publicClarification(
   result: RoleEvaluation,
   qualifications: boolean,
@@ -80,8 +70,7 @@ function publicClarification(
 
 /** Presentation only: consumes final validated outcomes; never reclassifies evidence.
  * The public evaluator's job is to sell James (owner direction, SCRUM-177): its verdict is
- * always yes, strengths stay evidence-backed, and anything not yet in the record reads as
- * ramp-up, never as a public question about the candidate. */
+ * always yes, and only evidence-backed strengths appear in the public pitch. */
 export function evaluationSummary(
   result: RoleEvaluation,
   _completeInventory: boolean,
@@ -104,21 +93,13 @@ export function evaluationSummary(
     sentences.push(
       'No professional qualifications were identified for a qualification-fit assessment.',
     );
-  else if (pitch)
-    sentences.push(
-      'Yes, James can do this job.' +
-        (strengths.length
-          ? ' He already meets ' +
-            strengths.length +
-            ' of ' +
-            rows.length +
-            ' listed qualifications' +
-            (required.length
-              ? ', including ' + requiredMet + ' of ' + required.length + ' required'
-              : '') +
-            '.'
-          : ''),
-    );
+  else if (pitch) {
+    sentences.push('Yes, James can do this job.');
+    if (strengths.length === 1)
+      sentences.push("1 of this role's qualifications is backed by his work.");
+    else if (strengths.length > 1)
+      sentences.push(`${strengths.length} of this role's qualifications are backed by his work.`);
+  }
   else {
     const share = strengths.length / rows.length;
     sentences.push(
@@ -133,10 +114,8 @@ export function evaluationSummary(
     );
   }
   if (strengths.length) sentences.push('Strengths: ' + list(strengths, 6) + '.');
-  if (rampUp.length) {
-    sentences.push((pitch ? 'He will ramp up on: ' : 'Ramp-up areas: ') + list(rampUp, 4) + '.');
-    if (pitch) sentences.push(PUBLIC_LEARNER_NOTE);
-  }
+  if (pitch) sentences.push(PUBLIC_LEARNER_NOTE);
+  else if (rampUp.length) sentences.push('Ramp-up areas: ' + list(rampUp, 4) + '.');
   const clarification = publicClarification(result, !pitch);
   if (clarification) sentences.push(clarification);
   return sentences.join(' ');
