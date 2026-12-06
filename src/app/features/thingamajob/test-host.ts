@@ -29,7 +29,9 @@ export class ThingamajobTestHost implements OnInit {
       ? 'evaluate'
       : location.hash.startsWith('#/admin')
         ? 'admin'
-        : 'home';
+        : location.hash.startsWith('#/review')
+          ? 'review'
+          : 'home';
     return '/api/thingamajob/test/sign-in?view=' + view;
   }
   skip(event: Event) {

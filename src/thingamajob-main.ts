@@ -27,6 +27,13 @@ bootstrapApplication(ThingamajobTestHost, {
             import('./app/features/thingamajob/career-record').then((m) => m.CareerRecord),
         },
         {
+          // SCRUM-282: owner-only review of unmet requirements from public evaluations.
+          path: 'review',
+          title: 'Thingamajob — unmet requirements',
+          loadComponent: () =>
+            import('./app/features/thingamajob/unmet-review').then((m) => m.UnmetReview),
+        },
+        {
           path: 'admin',
           data: { internal: true },
           title: 'Thingamajob internal tools',

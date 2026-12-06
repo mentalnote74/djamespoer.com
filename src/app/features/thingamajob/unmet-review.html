@@ -1,0 +1,112 @@
+<h1>Unmet requirements</h1>
+<p class="lead">
+  Qualifications that public evaluations from the last 90 days didn't find in your Library of
+  Truth. Visitors never see these. Label each one so it can be fixed at the source:
+</p>
+<dl class="label-key">
+  <dt>Missing fact</dt>
+  <dd>It's true, but it isn't in your Library of Truth yet.</dd>
+  <dt>Bad inference</dt>
+  <dd>Your record already supports it, and the evaluation got it wrong.</dd>
+</dl>
+<p>Labels only queue the fix. Nothing on this page changes your Library of Truth.</p>
+<p><a href="#/">Back to your career record</a></p>
+
+<p class="visually-hidden" role="status" aria-live="polite">{{ announcement() }}</p>
+
+@switch (state()) {
+  @case ('loading') {
+    <p role="status">Loading recent evaluations.</p>
+  }
+  @case ('denied') {
+    <p role="alert">Only the owner of the evaluated record can review public evaluations.</p>
+  }
+  @case ('unavailable') {
+    <p role="alert">Recent evaluations couldn't be loaded.</p>
+    <button class="action" type="button" (click)="load()">Try again</button>
+  }
+  @case ('ready') {
+    @if (!review().evaluations.length) {
+      <p>No completed public evaluations in the last 90 days.</p>
+    } @else {
+      <section aria-labelledby="repeated-heading">
+        <h2 id="repeated-heading">Repeated misses</h2>
+        @if (repeated().length) {
+          <ol class="groups">
+            @for (group of repeated(); track group.requirement) {
+              <li>
+                <span class="requirement">{{ group.requirement }}</span>
+                <span class="count"
+                  >{{ group.count }} evaluations ({{ group.visitorCount }} from visitors)</span
+                >
+              </li>
+            }
+          </ol>
+        } @else {
+          <p>No requirement was missed in more than one evaluation.</p>
+        }
+      </section>
+
+      <section aria-labelledby="evaluations-heading">
+        <h2 id="evaluations-heading">Evaluations</h2>
+        @for (evaluation of review().evaluations; track evaluation.attemptId) {
+          <article class="evaluation" [attr.aria-labelledby]="'evaluation-' + evaluation.attemptId">
+            <h3 [id]="'evaluation-' + evaluation.attemptId">{{ title(evaluation) }}</h3>
+            <p class="meta">
+              <time [attr.datetime]="evaluation.evaluatedAt">{{
+                evaluation.evaluatedAt | date: 'MMM d, y, h:mm a'
+              }}</time>
+              · {{ evaluation.met }} met · {{ evaluation.unmet.length }} unmet ·
+              {{ evaluation.policyVersion }}
+              @if (evaluation.internal) {
+                · <strong class="tag">INTERNAL QA run</strong>
+              }
+            </p>
+            @if (!evaluation.unmet.length) {
+              <p>Every qualification was met.</p>
+            } @else {
+              <ul class="rows">
+                @for (row of evaluation.unmet; track row.requirementId) {
+                  <li class="row">
+                    <p class="requirement">{{ row.requirement }}</p>
+                    <p class="meta">
+                      {{ row.importance }} · {{ row.outcome }} · {{ basis(row.basis) }}
+                    </p>
+                    <p>{{ row.reasoning }}</p>
+                    @if (row.materialGaps.length) {
+                      <p>Missing: {{ row.materialGaps.join('; ') }}</p>
+                    }
+                    @if (row.relatedTruths.length) {
+                      <details>
+                        <summary>Related facts cited ({{ row.relatedTruths.length }})</summary>
+                        <ul>
+                          @for (truth of row.relatedTruths; track truth.truthId) {
+                            <li>{{ truth.statement }} <span class="meta">({{ truth.relation }})</span></li>
+                          }
+                        </ul>
+                      </details>
+                    }
+                    <fieldset class="labels">
+                      <legend>Label</legend>
+                      @for (option of labelOptions; track option.text) {
+                        <label>
+                          <input
+                            type="radio"
+                            [name]="'label-' + evaluation.attemptId + '-' + row.requirementId"
+                            [checked]="row.label === option.value"
+                            (change)="setLabel(evaluation, row, option.value)"
+                          />
+                          {{ option.text }}
+                        </label>
+                      }
+                    </fieldset>
+                  </li>
+                }
+              </ul>
+            }
+          </article>
+        }
+      </section>
+    }
+  }
+}

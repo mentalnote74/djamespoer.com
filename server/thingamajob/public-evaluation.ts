@@ -142,6 +142,10 @@ export async function expirePublicEvaluations(env: PublicEvaluationEnvironment) 
         env.IDENTITY_DB.prepare('DELETE FROM thingamajob_public_events WHERE attempt_id=?').bind(
           id,
         ),
+        // SCRUM-282: James's review labels expire with their attempt.
+        env.IDENTITY_DB.prepare('DELETE FROM thingamajob_unmet_labels WHERE attempt_id=?').bind(
+          id,
+        ),
         env.IDENTITY_DB.prepare(
           'DELETE FROM thingamajob_public_attempts WHERE attempt_id=? AND expires_at<=unixepoch()',
         ).bind(id),
