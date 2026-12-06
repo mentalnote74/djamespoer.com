@@ -1,3 +1,7 @@
+## [Larry] SCRUM-209 - About/Resume presentation deployed
+
+PR46/main90425800002550a9c26f60bc76bb0205696e86f4; Cloudflare build13bb8f80-2241-4d44-8a58-a8e7e9deb176 SUCCESS; public release marker matches and CI passed. Live1440/390 smoke passes About/Resume sky/layout, About Coffee pointer/keyboard/modal focus return and valid PDF responses. Source prose/PDF bytes are unchanged, verified locally; scoped Resume axe0 and320px checks passed in the built-artifact pass. All QA INTERNAL and collectors intercepted; zero benchmark/API calls. Evidence ignored tmp/production-style-receipt.json and deployment.json. James retains visual acceptance; rendering/analytics investigation remains parked. This post-release note is local only to avoid redundant deployment.
+
 ## [Larry] SCRUM-209 - About/Resume sky, shared Resume styling, About Coffee action
 
 Owner requested the established tall sky on About pages, current site styling on /resume and Coffee? in the About dropdown. app.scss now includes app-about/app-resume in the existing extended-header-sky policy; no sky renderer/carousel/animation change. Resume reuses approved showcase hero/three-tile vocabulary and container queries, with full-card links/focus inherited from the shared system. Exact existing prose/order, downloads, /thingamajob, publicTrack and hidden cookie preserved; original PDF bytes unchanged. About content untouched.
