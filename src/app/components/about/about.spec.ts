@@ -40,7 +40,20 @@ describe('About', () => {
     const roles = Array.from(root.querySelectorAll('.about-timeline a'), (a) =>
       a.getAttribute('href'),
     );
-    expect(roles).toEqual(['/work/exl', '/work/ips', '/work/tcc', '/work/dr']);
+    expect(roles).toEqual([
+      '/work/djamespoer',
+      '/work/exl',
+      '/work/ips',
+      '/work/tcc',
+      '/work/dr',
+    ]);
+    const current = root.querySelector('.about-timeline li');
+    expect(current).not.toBeNull();
+    expect(text(current!.querySelector('.about-timeline__when'))).toBe('2026–Present');
+    expect(text(current!.querySelector('.about-timeline__where'))).toBe('djamespoer.com');
+    expect(text(current!.querySelector('.about-timeline__what'))).toBe(
+      'UX Engineer / Front-End Architect / Product Owner, remote',
+    );
 
     // One visual primary action per action group, always the résumé.
     for (const group of Array.from(root.querySelectorAll('.showcase-actions'))) {

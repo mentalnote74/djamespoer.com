@@ -1,3 +1,14 @@
+## [Cursor] SCRUM-283 — résumé copy alignment, waiting on James
+
+- Branch `SCRUM-283-site-resume-alignment`. One PR. Not merged. No Jira comment.
+- **Performance 99 was not changed.** Keyless PageSpeed Insights returned HTTP 429 (`RESOURCE_EXHAUSTED`, daily Queries quota, consumer project `583797351490`) on every API attempt, and the PSI web UI did not return a score. Local Lighthouse 13.5.0 against production, clean profile, `?internal=1`, also stayed under 100 on mobile. The receipt stays `Post-fix production acceptance: Performance 99; Agentic Browsing 3/3; axe issues 0.`
+- EXL work history now names the 2021 Gartner recognition for the platform and keeps James's contribution as the UX, accessibility, and front-end work. It does not say he caused the recognition. Career pause stays off the About page.
+- About timeline leads with UX Engineer / Front-End Architect / Product Owner, djamespoer.com, 2026–Present, remote, linked to `/work/djamespoer`.
+- `docs/analytics/utm-links.md` now includes `utm_source=website` and `utm_medium=resume_download` (résumé PDF downloaded from the site). The live PDF is not retagged. The SCRUM-281 open question is closed.
+- **Verified:** `npm test` 516/516. `npm run build` exit 0; existing initial-bundle and component-style budget warnings remain. Generated `build-info.ts`, `journal-routes.ts`, and `sitemap.xml` churn was restored and not committed. Local preview of `/about` and `/work/exl` at 390, 768, and 1280: no horizontal overflow, `portfolio.analytics.internal=1`, no GA or GTM requests. Desktop Lighthouse on that preview: 100/100/100/100. Mobile preview Performance was 94 (`/about`, three runs) and 93, 93, 92 (`/work/exl`). Not a production release, so no Buildometer release check.
+- **Not verified:** a PageSpeed Insights score. The protected Library of Truth store is not in this checkout.
+
+
 ## [Claude] 2026-12-06 evening: Thingamajob 1.0 state, new standards, gate changes
 
 **Read this before you start any SCRUM-275 baton.**
@@ -24,6 +35,7 @@
 - The widget renders its result through `app-hiring-brief`. The public card and pitch expose strengths and their count. Unmet rows remain in the private retained result.
 - The sample text is reserved for SCRUM-278 to wire up. Evidence and why sentences follow in SCRUM-277 after this branch merges.
 - James deploys the Thingamajob Worker from the primary checkout after merge. The client and Worker both need to be live for the public contract change to take effect.
+
 ## [Cursor] SCRUM-281 — tagged-link convention documented
 
 - Added `docs/analytics/utm-links.md` only. No application code and no PDF changes. Branch `SCRUM-281-utm-links`, waiting on James to merge.
