@@ -1,6 +1,13 @@
 import { DOCUMENT } from '@angular/common';
 import { Directive, ElementRef, inject, input } from '@angular/core';
-import { Location, PublicAnalytics, Source, Slide, publicPath } from './public-analytics';
+import {
+  BriefSurface,
+  Location,
+  PublicAnalytics,
+  Source,
+  Slide,
+  publicPath,
+} from './public-analytics';
 @Directive({
   selector: 'a[publicTrack]',
   host: { '(click)': 'activate($event)', '(auxclick)': 'activate($event)' },
@@ -9,6 +16,8 @@ export class PublicTrack {
   readonly trackLocation = input<Location>('page-content');
   readonly trackSource = input<Source>('page-content');
   readonly trackSlide = input<Slide>();
+  /** SCRUM-281: set on hiring-brief links so contact and résumé events say which brief. */
+  readonly trackSurface = input<BriefSurface>();
   private readonly anchor = inject<ElementRef<HTMLAnchorElement>>(ElementRef);
   private readonly document = inject(DOCUMENT);
   private readonly analytics = inject(PublicAnalytics);
@@ -19,7 +28,8 @@ export class PublicTrack {
       const anchor = this.anchor.nativeElement;
       const target = new URL(anchor.href, this.document.location.href);
       const location = this.trackLocation(),
-        source = this.trackSource();
+        source = this.trackSource(),
+        surface = this.trackSurface();
       const page = this.document.location.pathname;
       const resume =
         target.pathname === '/assets/resume/d-james-poer-resume.pdf'
@@ -27,13 +37,15 @@ export class PublicTrack {
           : target.pathname === '/assets/resume/d-james-poer-comprehensive.pdf'
             ? 'public-comprehensive'
             : null;
-      if (target.protocol === 'mailto:')
-        this.analytics.track('contact_click', { location, contact_method: 'email' }, page);
+      if (target.protocol === 'mailto:') {
+        if (surface) this.analytics.track('brief_contact', { location, surface }, page);
+        else this.analytics.track('contact_click', { location, contact_method: 'email' }, page);
+      }
       else if (target.origin === this.document.location.origin) {
         if (anchor.hasAttribute('download') && resume)
           this.analytics.track(
             'resume_download',
-            { location, asset_name: resume, resume_id: resume },
+            { location, asset_name: resume, resume_id: resume, ...(surface ? { surface } : {}) },
             page,
           );
         const route = publicPath(target.pathname);

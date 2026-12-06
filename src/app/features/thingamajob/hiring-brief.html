@@ -18,7 +18,7 @@
         {{ tailoring() ? 'Building the résumé…' : 'Download résumé for this job (PDF)' }}
       </button>
     }
-    <a [href]="email()">Email James about this role</a>
+    <a [href]="email()" publicTrack [trackSurface]="surface()">Email James about this role</a>
     @if (canRestart()) {
       <button type="button" class="text" (click)="restart.emit()">Try another job</button>
     }

@@ -371,6 +371,12 @@ export class JdEvaluation {
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
       this.resumeStatus.set('Your tailored résumé has downloaded: ' + name);
+      this.analytics.track('resume_download', {
+        location: 'page-content',
+        asset_name: 'tailored',
+        resume_id: 'tailored',
+        surface: 'widget',
+      });
     } catch {
       this.resumeFailed.set(true);
       this.resumeStatus.set(
