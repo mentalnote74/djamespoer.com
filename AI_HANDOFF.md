@@ -1,3 +1,9 @@
+## [Larry] SCRUM-219 cookie production receipt / runner hosting block - November 23, 2026
+
+James explicitly selected replacing PSI and deploying cookies. Cookie-only PR42 released as277c0f6464d58db3eec7b6d712e29195e6f05b78; Cloudflare builda4b4cf51-663f-4a91-89d1-ce6d7d1afdaa and main test/tag checks succeeded. Public release marker matches; live compressed assetHTTP200/22,664B. INTERNAL Chrome independently requested the new cookie URL from the real homepage. Prior13-flavor/DPR/transparency evidence reused. No new Lighthouse/full-suite/local build. Post-release receipt local to avoid another publication.
+
+Public PSI replacement remains NOT deployed. Cloudflare containers list explicitly rejects this account: Workers Paid required. Published base is5USD/month plus usage; no plan upgrade or paid resource created. Local Docker also not available in PATH. Runner proof b2de92b remains working/local on its separate branch. Owner hosting/cost question pending; frustration is not approval of charges. Do not claim that cookies release changes the testing engine or that the direct runner is live. No chameleon edits in this release.
+
 ## [Larry] SCRUM-219 cookie sprite compression - November 23, 2026
 
 Owner requested cookie compression first, chameleon later. Latest saved direct-run report flags cookie compression (~63,439B potential savings) and conservatory interior responsive sizing (~14,606B), not chameleon image delivery. Current e5ea851 already contains the separate chameleon/sky worker and registered-layer changes; do not repeat that work or claim only two fixed score deductions. Carousel box-shadow animation is also reported; main-thread/bootup/unused-JS checks passed in this particular desktop run.
