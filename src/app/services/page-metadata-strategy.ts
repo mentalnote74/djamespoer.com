@@ -1,7 +1,12 @@
 import { inject, Injectable } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
-import { publicPageForPath, SITE_ORIGIN, structuredDataForPage } from '../content/public-pages';
+import {
+  publicPageForPath,
+  type ShareImage,
+  SITE_ORIGIN,
+  structuredDataForPage,
+} from '../content/public-pages';
 import { JOURNAL_DATES } from '../generated/journal-routes';
 import {
   ActivatedRouteSnapshot,
@@ -66,6 +71,7 @@ export class PageMetadataStrategy extends TitleStrategy {
       this.meta.removeTag('property="og:description"');
       this.meta.removeTag('name="twitter:description"');
     }
+    this.updateShareImage(page?.image);
     this.document.getElementById('portfolio-structured-data')?.remove();
     if (page && indexable) {
       const script = this.document.createElement('script');
@@ -74,6 +80,26 @@ export class PageMetadataStrategy extends TitleStrategy {
       script.textContent = JSON.stringify(structuredDataForPage(page)).replace(/</g, '\\u003c');
       this.document.head.appendChild(script);
     }
+  }
+
+  /** A page with a share image gets the large link-preview card; every other page the summary card. */
+  private updateShareImage(image: ShareImage | undefined): void {
+    const tags: { attribute: 'property' | 'name'; key: string; content: string | undefined }[] = [
+      { attribute: 'property', key: 'og:image', content: image && SITE_ORIGIN + image.path },
+      { attribute: 'property', key: 'og:image:width', content: image && String(image.width) },
+      { attribute: 'property', key: 'og:image:height', content: image && String(image.height) },
+      { attribute: 'property', key: 'og:image:alt', content: image?.alt },
+      { attribute: 'name', key: 'twitter:image', content: image && SITE_ORIGIN + image.path },
+      { attribute: 'name', key: 'twitter:image:alt', content: image?.alt },
+    ];
+    for (const { attribute, key, content } of tags) {
+      if (content) this.meta.updateTag({ [attribute]: key, content });
+      else this.meta.removeTag(`${attribute}="${key}"`);
+    }
+    this.meta.updateTag({
+      name: 'twitter:card',
+      content: image ? 'summary_large_image' : 'summary',
+    });
   }
 
   private findDeepestPrimaryRoute(route: ActivatedRouteSnapshot): ActivatedRouteSnapshot {

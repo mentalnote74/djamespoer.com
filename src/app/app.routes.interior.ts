@@ -299,7 +299,7 @@ export const interiorRoutes: Routes = [
     title: 'Thingamajob: Evidence-Backed Hiring Briefs | D. James Poer',
     data: {
       description:
-        'Thingamajob turns a job posting into an evidence-backed hiring brief for D. James Poer: where he fits, the work that proves it, and a résumé tailored to the role.',
+        'Thingamajob turns a job posting into an evidence-backed hiring brief for D. James Poer: where he fits, the work that proves it, and a tailored résumé.',
     },
     loadComponent: () =>
       import('./components/thingamajob-product/thingamajob-product').then(

@@ -73,7 +73,10 @@
 </div>
 <div class="tj-copy" [class.slide-surface__copy]="showExplore()">
   @if (pageHeading()) {
-    <h1 [id]="titleId">Thingamajob</h1>
+    <!-- On its own page the h1 says what Thingamajob is, for readers and search engines alike. -->
+    <h1 [id]="titleId">
+      Thingamajob <span class="tj-descriptor">Evidence-backed hiring briefs</span>
+    </h1>
   } @else {
     <h2 [id]="titleId">Thingamajob</h2>
   }
