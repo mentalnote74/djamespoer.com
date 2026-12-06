@@ -79,6 +79,14 @@ export const PUBLIC_PROFILES = [
   'https://github.com/mentalnote74',
 ];
 
+/** A link-preview card (Open Graph / Twitter). Size it 1200×628 so every network shows it whole. */
+export interface ShareImage {
+  path: `/${string}`;
+  width: number;
+  height: number;
+  alt: string;
+}
+
 export interface PublicPage {
   path: string;
   title: string;
@@ -86,6 +94,9 @@ export interface PublicPage {
   kind?: 'profile' | 'work' | 'article';
   lastModified?: string;
   article?: ArticleSummary;
+  image?: ShareImage;
+  /** A page whose work is a usable tool is described to search engines as a WebApplication. */
+  application?: { name: string; category: string };
 }
 
 export const PUBLIC_PAGES: readonly PublicPage[] = [
@@ -225,8 +236,15 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     path: 'thingamajob',
     title: 'Thingamajob: Evidence-Backed Hiring Briefs | D. James Poer',
     description:
-      'Thingamajob turns a job posting into an evidence-backed hiring brief for D. James Poer: where he fits, the work that proves it, and a résumé tailored to the role.',
+      'Thingamajob turns a job posting into an evidence-backed hiring brief for D. James Poer: where he fits, the work that proves it, and a tailored résumé.',
     kind: 'work',
+    image: {
+      path: '/assets/share/thingamajob.jpg',
+      width: 1200,
+      height: 628,
+      alt: 'A brass machine of gears, gauges, fans, and a glowing glass flask.',
+    },
+    application: { name: 'Thingamajob', category: 'BusinessApplication' },
   },
   {
     path: 'buildometer',
@@ -324,7 +342,21 @@ export function structuredDataForPage(page: PublicPage): Record<string, unknown>
         description: page.description,
         isPartOf: website,
         ...(page.kind === 'profile' ? { mainEntity: person } : { about: person }),
-        ...(page.kind === 'work'
+        ...(page.kind === 'work' && page.application
+          ? {
+              mainEntity: {
+                '@type': 'WebApplication',
+                '@id': `${url}#application`,
+                name: page.application.name,
+                url,
+                applicationCategory: page.application.category,
+                operatingSystem: 'Any (web browser)',
+                creator: person,
+                description: page.description,
+                ...(page.image ? { image: SITE_ORIGIN + page.image.path } : {}),
+              },
+            }
+          : page.kind === 'work'
           ? {
               mainEntity: {
                 '@type': 'CreativeWork',

@@ -95,8 +95,13 @@ const events: Record<string, readonly string[]> = {
   case_study_view: ['djamespoer', 'exl', 'ips', 'tcc', 'dr'],
   work_open: ['djamespoer', 'exl', 'ips', 'tcc', 'dr'],
   evidence_view: ['engineering', 'ux-product', 'accessibility', 'ai', 'impact', 'buildometer'],
-  resume_download: ['public-current'],
+  // SCRUM-281: a brief-surface résumé download records where the brief was shown.
+  resume_download: ['public-current', 'widget', 'brief', 'sample'],
   contact_click: ['email'],
+  thingamajob_sample_open: ['sample'],
+  brief_share: ['clipboard', 'manual'],
+  brief_open: ['active', 'expired'],
+  brief_contact: ['widget', 'brief', 'sample'],
   resume_generated: ['pdf'],
   external_profile_click: ['linkedin', 'github'],
 };

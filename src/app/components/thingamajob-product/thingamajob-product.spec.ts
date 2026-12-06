@@ -13,7 +13,10 @@ describe('Thingamajob case study integration', () => {
     const harness = await RouterTestingHarness.create('/thingamajob');
     const root = harness.routeNativeElement!;
     expect(root.querySelectorAll('h1')).toHaveLength(1);
-    expect(root.querySelector('app-thingamajob-slide h1')?.textContent).toBe('Thingamajob');
+    // SCRUM-286: the page h1 says what Thingamajob is, not just its name.
+    expect(root.querySelector('app-thingamajob-slide h1')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Thingamajob Evidence-backed hiring briefs',
+    );
     expect(root.querySelector('app-thingamajob-slide p')?.textContent).toBe(
       'Truth before tailoring.',
     );

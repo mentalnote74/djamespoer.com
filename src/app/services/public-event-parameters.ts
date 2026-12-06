@@ -24,6 +24,8 @@ const sources = [
   'footer',
 ];
 const employers = ['djamespoer', 'exl', 'ips', 'tcc', 'dr'];
+const resumeAssets = ['public-current', 'public-comprehensive', 'tailored'];
+const briefSurfaces = ['widget', 'brief', 'sample'];
 const methods = ['text', 'url', 'file'];
 const testSets = ['mobile', 'desktop', 'all'];
 const testSources = ['connection', 'prompt'];
@@ -33,10 +35,11 @@ const rules: Record<keyof EventParameters, Record<string, readonly string[]>> = 
   },
   rigby_play: { action: ['play', 'sit', 'shake', 'beg', 'roll', 'meet'] },
   rigby_cookie: { action: ['collected', 'fed'], cookie_id: COOKIE_TRAIL.map((stop) => stop.id) },
-  resume_download: {
-    asset_name: ['public-current', 'public-comprehensive'],
-    resume_id: ['public-current', 'public-comprehensive'],
-  },
+  resume_download: { asset_name: resumeAssets, resume_id: resumeAssets },
+  thingamajob_sample_open: {},
+  brief_share: { method: ['clipboard', 'manual'] },
+  brief_open: { state: ['active', 'expired'] },
+  brief_contact: { surface: briefSurfaces },
   contact_click: { contact_method: ['email'] },
   thingamajob_open: { source: sources, destination_path: ['/thingamajob'] },
   case_study_open: { employer: employers, source: sources },
@@ -154,6 +157,11 @@ export function publicEventParameters(
   }
   if (event === 'rigby_encounter' && input['surface'] !== undefined) {
     if (!['encounter', 'companion', 'greeting'].includes(String(input['surface']))) return null;
+    output['surface'] = String(input['surface']);
+  }
+  // SCRUM-281: a résumé downloaded from a hiring brief says which brief; site downloads don't.
+  if (event === 'resume_download' && input['surface'] !== undefined) {
+    if (!briefSurfaces.includes(String(input['surface']))) return null;
     output['surface'] = String(input['surface']);
   }
   if (event === 'evaluation_failed' && input['failure_stage'] !== undefined) {

@@ -27,7 +27,9 @@
         Download James's résumé (PDF)
       </a>
     }
-    <a [href]="email()">{{ sampleDate() ? 'Email James' : 'Email James about this role' }}</a>
+    <a [href]="email()" publicTrack [trackSurface]="surface()">
+      {{ sampleDate() ? 'Email James' : 'Email James about this role' }}
+    </a>
     @if (canRestart()) {
       <button type="button" class="text" (click)="restart.emit()">
         {{ sampleDate() ? 'Try it with your own job' : 'Try another job' }}

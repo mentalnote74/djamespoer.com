@@ -75,7 +75,9 @@ describe('Thingamajob v2 poster-first slide', () => {
     expect(root.querySelector('.tj-poster source')?.getAttribute('srcset')).toContain(
       '/mobile/poster-384.avif 384w',
     );
-    expect(root.querySelector('h1')?.textContent).toBe('Thingamajob');
+    expect(root.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Thingamajob Evidence-backed hiring briefs',
+    );
     expect(root.querySelector('p')?.textContent).toBe('Truth before tailoring.');
     expect(root.querySelector('a')).toBeNull();
     expect(root.querySelector('button')?.textContent?.trim()).toBe('Pause motion');

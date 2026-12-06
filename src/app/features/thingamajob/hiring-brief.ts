@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PublicTrack } from '../../services/public-track';
+import type { BriefSurface } from '../../services/public-analytics';
 import { Component, computed, ElementRef, input, output, viewChild } from '@angular/core';
 
 export interface EvaluationStrength {
@@ -34,6 +35,8 @@ export class HiringBrief {
   readonly resumeStatus = input('');
   readonly resumeFailed = input(false);
   readonly canRestart = input(false);
+  /** SCRUM-281: which brief this is, for the contact and résumé events. */
+  readonly surface = input<BriefSurface>('widget');
   readonly download = output<void>();
   readonly restart = output<void>();
   private readonly verdict = viewChild<ElementRef<HTMLElement>>('verdict');

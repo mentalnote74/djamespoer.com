@@ -3,6 +3,42 @@
 - The sample is the exact public card from the Dec 6 INTERNAL production rerun of Rillet’s Design Engineer posting on canonical-jd-v11. The on-click module retains the card, title, company, evaluation date and policy. The posting text stays outside the repository.
 - The production rerun and five evidence destinations were verified on Worker d080c1fa. Three real why sentences are on SCRUM-277, comment 10792. SCRUM-279 follows after this PR merges.
 
+## [Claude] 2026-12-06 latest: SCRUM-281 events live, Worker 62505360
+
+- **Live:**
+  - PR #115 is merged (8e02815).
+  - James deployed the Thingamajob Worker from 8e02815 as **version 62505360**. That supersedes 812cb061 in the entry below.
+- **New events (all finite values):**
+  - `brief_contact` (surface widget | brief | sample)
+  - `brief_share` (method clipboard | manual)
+  - `brief_open` (state active | expired)
+  - `thingamajob_sample_open`
+  - `resume_download` gains an optional `surface` and a `tailored` asset.
+  - They are allowlisted in `public-analytics.ts`, `public-event-parameters.ts` and the Worker's `public-evaluation.ts`.
+- **Wired now:**
+  - The widget's "Email James about this role" link records `brief_contact`/widget.
+  - The widget's tailored résumé download records `resume_download`/widget.
+- **Still to wire (SCRUM-281 stays open):**
+  - **SCRUM-278 (#112):** once it merges, `openSample()` tracks `thingamajob_sample_open`, and the sample brief passes `surface="sample"` to `app-hiring-brief`. `PublicTrack` has a `trackSurface` input for the sample's résumé link.
+  - **SCRUM-279:** the shared brief page tracks `brief_open`, uses `surface="brief"`, and its copy-link control tracks `brief_share`.
+- **Still open in SCRUM-275:**
+  - Codex: the SCRUM-277 receipt, #112 (SCRUM-278), then SCRUM-279.
+  - Grok: SCRUM-283 (PSI receipt), then the SCRUM-284 investigation.
+  - Claude: the SCRUM-281 sample wiring after #112, then the epic release checks.
+
+## [Claude] 2026-12-06 later: SCRUM-282 live, Worker 812cb061
+
+- **SCRUM-282 is Done.** PR #113 merged (9851d8f). James applied `server/thingamajob/unmet-review.sql` to D1 and deployed the Thingamajob Worker as **version 812cb061**. That supersedes d080c1fa in the entry below.
+- The owner-only review is at `https://api-test.djamespoer.com/api/thingamajob/test/app/#/review`. It shows the unmet qualification rows from public evaluations, groups repeated misses, and takes Missing fact / Bad inference labels in `thingamajob_unmet_labels`, which expire with their attempt.
+- **New contract (affects anyone touching the harness or analytics):**
+  - Stored public results now include `jobTitle` and `company`.
+  - INTERNAL-marked browsers send `X-TAMJ-Internal: 1`, and the harness records it as `internal` in the attempt metadata.
+  - Any Worker deployed from main now needs the `unmet-review.sql` table (it's already applied to the TEST D1).
+- **Still open in SCRUM-275:**
+  - Codex: the SCRUM-277 receipt (Rillet rerun), then SCRUM-278 and 279.
+  - Grok: SCRUM-283 (PSI receipt), then the SCRUM-284 investigation.
+  - Unassigned: the SCRUM-281 events and the epic release checks.
+
 ## [Claude] 2026-12-06 late: SCRUM-276/277/280 live, Worker d080c1fa
 
 - **Live:**
