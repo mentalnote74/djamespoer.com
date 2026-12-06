@@ -1,3 +1,11 @@
+## [Cursor] SCRUM-281 — tagged-link convention documented
+
+- Added `docs/analytics/utm-links.md` only. No application code and no PDF changes. Branch `SCRUM-281-utm-links`, waiting on James to merge.
+- Convention read from SCRUM-281 on djamespoer.atlassian.net: `utm_campaign=job-search`; sources `applyall | linkedin | resume-direct | email-signature`; mediums `resume | profile | post | email`.
+- 2026-12-06 PDF URI dump: the ApplyAll résumé (md5 `a4361d51534f8b412d2034f00280481b`) uses `applyall` / `resume`. The site file `public/assets/resume/d-james-poer-resume.pdf` (PR #101, md5 `fee3f807aed68affc014f5bb7c89a505`) uses `website` / `resume_download`, which are outside the convention. The long-form PDF is untagged.
+- Open for James: add `website` and `resume_download` to the convention, or retag the site PDF. No Jira comment posted from this pass.
+- All 34 `djamespoer.com` links in the doc returned HTTP 200 with no redirect. Spot-checked `/thingamajob` and received the portfolio HTML.
+
 ## [Cursor] Short-form and long-form résumés updated
 
 - Replaced `public/assets/resume/d-james-poer-resume.pdf` with the approved 3-page US Letter file. Path unchanged. md5 `fee3f807aed68affc014f5bb7c89a505`.
