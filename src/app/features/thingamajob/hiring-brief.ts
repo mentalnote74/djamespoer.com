@@ -28,6 +28,7 @@ export interface EvaluationCard {
 })
 export class HiringBrief {
   readonly card = input.required<EvaluationCard>();
+  readonly sampleDate = input<string>();
   readonly verdictLevel = input<2 | 3>(2);
   readonly canDownload = input(false);
   readonly tailoring = input(false);
@@ -39,6 +40,15 @@ export class HiringBrief {
   readonly download = output<void>();
   readonly restart = output<void>();
   private readonly verdict = viewChild<ElementRef<HTMLElement>>('verdict');
+  readonly sampleMonth = computed(() => {
+    const date = this.sampleDate();
+    if (!date) return '';
+    return new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'America/New_York',
+    }).format(new Date(date));
+  });
   readonly role = computed(() =>
     [this.card().jobTitle?.trim(), this.card().company?.trim()].filter(Boolean).join(' at '),
   );

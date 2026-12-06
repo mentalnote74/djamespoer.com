@@ -1,11 +1,16 @@
 <article class="brief">
+  @if (sampleDate(); as generated) {
+    <p id="sample-brief-date" class="role">
+      Sample brief, generated <time [attr.datetime]="generated">{{ sampleMonth() }}</time> from a real posting.
+    </p>
+  }
   @if (role()) {
     <p class="role">{{ role() }}</p>
   }
   @if (verdictLevel() === 3) {
-    <h3 class="verdict" #verdict tabindex="-1">{{ card().verdict }}</h3>
+    <h3 class="verdict" #verdict tabindex="-1" [attr.aria-describedby]="sampleDate() ? 'sample-brief-date' : null">{{ card().verdict }}</h3>
   } @else {
-    <h2 class="verdict" #verdict tabindex="-1">{{ card().verdict }}</h2>
+    <h2 class="verdict" #verdict tabindex="-1" [attr.aria-describedby]="sampleDate() ? 'sample-brief-date' : null">{{ card().verdict }}</h2>
   }
   @if (card().met === 1) {
     <p>1 of this role's qualifications is backed by his work.</p>
@@ -17,10 +22,18 @@
       <button type="button" class="primary" [disabled]="tailoring()" (click)="download.emit()">
         {{ tailoring() ? 'Building the résumé…' : 'Download résumé for this job (PDF)' }}
       </button>
+    } @else if (sampleDate()) {
+      <a class="primary" href="/assets/resume/d-james-poer-resume.pdf" download publicTrack>
+        Download James's résumé (PDF)
+      </a>
     }
-    <a [href]="email()" publicTrack [trackSurface]="surface()">Email James about this role</a>
+    <a [href]="email()" publicTrack [trackSurface]="surface()">
+      {{ sampleDate() ? 'Email James' : 'Email James about this role' }}
+    </a>
     @if (canRestart()) {
-      <button type="button" class="text" (click)="restart.emit()">Try another job</button>
+      <button type="button" class="text" (click)="restart.emit()">
+        {{ sampleDate() ? 'Try it with your own job' : 'Try another job' }}
+      </button>
     }
   </div>
   @if (canDownload()) {
