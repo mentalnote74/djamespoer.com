@@ -23,7 +23,7 @@
         {{ tailoring() ? 'Building the résumé…' : 'Download résumé for this job (PDF)' }}
       </button>
     } @else if (sampleDate()) {
-      <a class="primary" href="/assets/resume/d-james-poer-resume.pdf" download publicTrack>
+      <a class="primary" href="/assets/resume/d-james-poer-resume.pdf" download publicTrack [trackSurface]="surface()">
         Download James's résumé (PDF)
       </a>
     }

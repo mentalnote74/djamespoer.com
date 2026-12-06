@@ -125,6 +125,8 @@ export class JdEvaluation {
       const { SAMPLE_BRIEF } = await import('./sample-brief');
       if (this.destroyRef.destroyed || this.busy()) return;
       this.sample.set(SAMPLE_BRIEF);
+      // SCRUM-281: once per load; refocusing an open sample isn't a new open.
+      this.analytics.track('thingamajob_sample_open', { location: 'page-content' });
       afterNextRender(
         () => this.sampleBrief()?.verdictElement()?.focus(),
         { injector: this.injector },
