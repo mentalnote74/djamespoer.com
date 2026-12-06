@@ -1,3 +1,16 @@
+## [Claude] 2026-12-06 later: SCRUM-282 live, Worker 812cb061
+
+- **SCRUM-282 is Done.** PR #113 merged (9851d8f). James applied `server/thingamajob/unmet-review.sql` to D1 and deployed the Thingamajob Worker as **version 812cb061**. That supersedes d080c1fa in the entry below.
+- The owner-only review is at `https://api-test.djamespoer.com/api/thingamajob/test/app/#/review`. It shows the unmet qualification rows from public evaluations, groups repeated misses, and takes Missing fact / Bad inference labels in `thingamajob_unmet_labels`, which expire with their attempt.
+- **New contract (affects anyone touching the harness or analytics):**
+  - Stored public results now include `jobTitle` and `company`.
+  - INTERNAL-marked browsers send `X-TAMJ-Internal: 1`, and the harness records it as `internal` in the attempt metadata.
+  - Any Worker deployed from main now needs the `unmet-review.sql` table (it's already applied to the TEST D1).
+- **Still open in SCRUM-275:**
+  - Codex: the SCRUM-277 receipt (Rillet rerun), then SCRUM-278 and 279.
+  - Grok: SCRUM-283 (PSI receipt), then the SCRUM-284 investigation.
+  - Unassigned: the SCRUM-281 events and the epic release checks.
+
 ## [Claude] 2026-12-06 late: SCRUM-276/277/280 live, Worker d080c1fa
 
 - **Live:**
