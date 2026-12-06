@@ -1,3 +1,12 @@
+## [Cursor] Short-form and long-form résumés updated
+
+- Replaced `public/assets/resume/d-james-poer-resume.pdf` with the approved 3-page US Letter file. Path unchanged. md5 `fee3f807aed68affc014f5bb7c89a505`.
+- Replaced `public/assets/resume/d-james-poer-comprehensive.pdf` so the long form includes the approved short-form facts and keeps the older long-form detail that does not conflict. Natural pagination is 5 US Letter pages. Filename unchanged. Links inside it are absolute site URLs with no campaign tags.
+- `/resume` page counts are now 3 pages (short) and 5 pages (long). No style or layout change.
+- No precache hash, cache-busting query, service worker, or sitemap entry referenced the PDF bytes. Dated SCRUM-174 receipts still describe the November files and were left as history.
+- Case studies, work-history essays, the About timeline, and homepage slides were not edited. The djamespoer case study still records production Performance 99, while the approved résumé says Lighthouse 100. EXL work history still uses the softer Gartner sentence and names Angular 7 / Angular 10; those version numbers are not in the approved short form, so they were not copied into the long-form PDF.
+- `npm run build` passed (exit 0). Existing initial-bundle and component-style budget warnings remain. Built copies of both PDFs match the public files. Prerendered `/resume` says 3 pages and 5 pages and links to the same paths. Local mobile Lighthouse on the static preview: Performance 68, Accessibility 100, Best Practices 100, SEO 100. The performance misses are the local server (no compression or cache, unused JavaScript), not the résumé text. No horizontal overflow at 390, 768, or 1280. Not a production release, so no Buildometer release check. Production Lighthouse was not re-run.
+
 ## [Claude] SCRUM-258 follow-up — legacy /.well-known/ai-catalog.json restored
 
 - Chrome 158 DevTools bundles Lighthouse 13.5, which only probes `/.well-known/ai-catalog.json`. Removing it made `ard-schema` "Not applicable", so Agentic Browsing dropped from 4/4 to 3/3.
