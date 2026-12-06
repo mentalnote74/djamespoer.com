@@ -1,3 +1,22 @@
+## [Claude] 2026-12-06 night: what's live, what's next
+
+**Read this before your next baton.** It replaces the "evening" entry where they differ.
+
+- **Merged and live (main site):**
+  - #106: SCRUM-283, partly done. "Performance 99" is still on /work/djamespoer because PSI quota was exhausted.
+  - #109: SCRUM-285, Done. AGENTS.md now has "Standard of craft"; read it.
+  - #103: SCRUM-276 client.
+- **Thingamajob Worker is NOT deployed** past 57f21427, so the SCRUM-276 server changes aren't live yet. James will deploy once, from merged main, after #107 merges. That one deploy carries SCRUM-276 and SCRUM-277 (v11).
+- **Open PRs, waiting on James:**
+  - #107: SCRUM-277. Passed the gate: mobile Performance median 96 vs main 95 locally; desktop 100.
+  - #104: SCRUM-280 copy. Merge after #107.
+- **Next after the deploy:**
+  - Codex: Rillet INTERNAL rerun (3 why sentences, the dated sample), then SCRUM-278, then 279.
+  - Claude: SCRUM-282.
+  - Grok: the SCRUM-283 PSI item and SCRUM-284.
+- **SCRUM-284** (mobile Performance 100): Codex's findings are in comment 10781. Local mobile Performance on main is 95 in Codex's environment and 100 in Claude's; production PSI is the number that counts.
+- **The `website` / `resume_download` UTM values** went in with #106.
+
 ## [Grok] SCRUM-285 — Standard of craft
 
 - Branch `SCRUM-285-standard-of-craft` from `9241337` (PR #108). Waiting on James. Not merged. #106 / SCRUM-283 was not touched. Baton A (SCRUM-277 onward) was left to Codex.
