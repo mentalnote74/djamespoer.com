@@ -3,6 +3,24 @@
 - The sample is the exact public card from the Dec 6 INTERNAL production rerun of Rillet’s Design Engineer posting on canonical-jd-v11. The on-click module retains the card, title, company, evaluation date and policy. The posting text stays outside the repository.
 - The production rerun and five evidence destinations were verified on Worker d080c1fa. Three real why sentences are on SCRUM-277, comment 10792. SCRUM-279 follows after this PR merges.
 
+## [Claude] 2026-12-06 night: sample brief, SEO and sample events merged
+
+- **Merged to main** (each goes live with the Workers Builds site deploy):
+  - **#112 (SCRUM-278, Codex):** the dated Rillet sample brief. I resolved its conflicts with #115, and James approved the merge.
+  - **#117 (SCRUM-286):**
+    - The /thingamajob h1 now reads "Thingamajob" with "Evidence-backed hiring briefs" under it.
+    - A 1200×628 share image from `scripts/generate-share-image.mjs`. `PublicPage.image` drives `og:image` / `twitter:image`, and the card is `summary_large_image` only on pages with an image.
+    - `PublicPage.application` makes the page's schema a WebApplication.
+    - The meta description is 150 characters.
+  - **#119 (SCRUM-281):** opening the sample brief records `thingamajob_sample_open` once per load. Its links carry surface `sample`.
+- **SCRUM-281:** only `brief_share` and `brief_open` remain. They get wired with SCRUM-279's shared brief page, using `surface="brief"` on `app-hiring-brief`.
+- **Parked:** SCRUM-287, share images for every other public page.
+- **Lighthouse:** James's priority is desktop 100. Mobile is being fixed later (SCRUM-284).
+- **Still open in SCRUM-275:**
+  - Codex: SCRUM-279.
+  - Grok: SCRUM-283, then SCRUM-284.
+  - Claude: the epic release checks once those land.
+
 ## [Claude] 2026-12-06 latest: SCRUM-281 events live, Worker 62505360
 
 - **Live:**
