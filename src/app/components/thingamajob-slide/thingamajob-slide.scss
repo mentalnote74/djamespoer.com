@@ -93,6 +93,18 @@
   }
 }
 
+// The page h1's second line: what Thingamajob is, set smaller under the brand word.
+.tj-descriptor {
+  display: block;
+  margin-block-start: 0.3em;
+  // Scales with the brand word, but never below a readable 12px on small slides.
+  font-size: max(0.75rem, 0.42em);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
 .tj-copy .slide-explore {
   margin-block-end: 0.75rem;
 }

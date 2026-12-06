@@ -62,6 +62,29 @@ describe('public route metadata', () => {
     expect(document.querySelectorAll('#portfolio-structured-data')).toHaveLength(1);
   });
 
+  // SCRUM-286: a page with a share image gets the large card; leaving it removes the image.
+  it('gives /thingamajob its share card and WebApplication schema, then clears the image', async () => {
+    const harness = await RouterTestingHarness.create('/thingamajob');
+    const document = TestBed.inject(DOCUMENT),
+      meta = TestBed.inject(Meta);
+    expect(meta.getTag('property="og:image"')?.content).toBe(
+      'https://djamespoer.com/assets/share/thingamajob.jpg',
+    );
+    expect(meta.getTag('property="og:image:alt"')?.content).toBeTruthy();
+    expect(meta.getTag('name="twitter:card"')?.content).toBe('summary_large_image');
+    const work = JSON.parse(document.getElementById('portfolio-structured-data')!.textContent!)[
+      '@graph'
+    ][2].mainEntity;
+    expect(work['@type']).toBe('WebApplication');
+    expect(work.name).toBe('Thingamajob');
+    expect(meta.getTag('name="description"')!.content.length).toBeLessThanOrEqual(155);
+
+    await harness.navigateByUrl('/accessibility');
+    expect(meta.getTag('property="og:image"')).toBeNull();
+    expect(meta.getTag('name="twitter:image"')).toBeNull();
+    expect(meta.getTag('name="twitter:card"')?.content).toBe('summary');
+  });
+
   it('keeps test surfaces noindex and clears public schema and descriptions on navigation', async () => {
     const harness = await RouterTestingHarness.create('/work/exl');
     await harness.navigateByUrl('/test/thingamajob');

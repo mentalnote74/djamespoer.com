@@ -91,7 +91,8 @@ test('small JSON-LD graphs share one professional identity and truthful page-spe
     assert.equal(graph[2].url, 'https://djamespoer.com/' + page.path);
     assert.equal(graph[2].isPartOf['@id'], graph[1]['@id']);
     if (page.kind === 'profile') assert.equal(graph[2].mainEntity['@id'], graph[0]['@id']);
-    if (page.kind === 'work') assert.equal(graph[2].mainEntity['@type'], 'CreativeWork');
+    if (page.kind === 'work')
+      assert.equal(graph[2].mainEntity['@type'], page.application ? 'WebApplication' : 'CreativeWork');
     if (page.article) {
       assert.equal(graph[0].alternateName, 'Blognosticator');
       assert.equal(graph[2].mainEntity['@type'], 'BlogPosting');
