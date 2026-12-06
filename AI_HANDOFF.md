@@ -318,6 +318,10 @@ Article has a separate native link to the full SWV site. Owner PROD review follo
 
 # AI Engineering Handoff
 
+## SCRUM-266 homepage narrative — December 5, 2026
+
+Local review in `content/scrum-266-homepage` from `origin/main` at `47ad44f`. The homepage uses the approved narrative and emphasis, links existing project and résumé/contact destinations, and retains carousel, gallery, hidden cookie, Daily Scrum Brief, and Buildometer. Production build and 20 focused app tests passed. The build reported initial bundle and four existing component stylesheet budget warnings. Local Chrome QA ran INTERNAL at 320, 390, and 1440 px. Rendered text matched Jira, reflow had no horizontal overflow, and narrative-scoped axe passed. Runtime performance comparison and end-to-end visitor feature verification remain open. No public passkey, email-link sign-in, discussion/comment, or article-sharing controls were found in this baseline. Stripe checkout wiring exists and a live purchase was not exercised. Keep publication on hold pending claim resolution and explicit authorization.
+
 ## SCRUM-106 production release approved - October 30
 
 Owner accepted live hero and authorized production, specifically adding Creative

@@ -63,12 +63,17 @@ app-carousel {
   line-height: 1.6;
   display: grid;
   gap: 0.75rem;
-  h2 {
+  h1 {
     margin: 0;
     font: 700 clamp(2rem, 3.8vw, 3.5rem)/1.12 var(--font-display);
     letter-spacing: -0.025em;
   }
+  h2 {
+    margin: 1.25em 0 0;
+    font: 700 clamp(1.5rem, 2.5vw, 2.25rem)/1.2 var(--font-display);
+  }
   p {
+    max-inline-size: 68ch;
     margin: 0;
   }
   nav {
@@ -81,19 +86,6 @@ app-carousel {
     }
   }
 }
-@media (min-width: 800px) {
-  .home-opening {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    column-gap: 2rem;
-    h2 {
-      grid-row: 1 / 5;
-    }
-    > :not(h2) {
-      grid-column: 2;
-    }
-  }
-}
-
 @media (width > foundation.breakpoint('artwork-compact')) {
   .home-editorial {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);

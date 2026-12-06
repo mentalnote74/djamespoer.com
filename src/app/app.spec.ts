@@ -155,7 +155,10 @@ describe('App', () => {
     expect(main?.id).toBe('main-content');
     expect(main?.getAttribute('tabindex')).toBe('-1');
     expect(main?.querySelector('app-home')).not.toBeNull();
-    expect(main?.querySelector('app-home > h1')?.textContent).toBe('D. James Poer');
+    expect(main?.querySelectorAll('h1')).toHaveLength(1);
+    expect(main?.querySelector('.home-opening h1')?.textContent).toBe(
+      'Curiosity. Creativity. A dangerous amount of competence.',
+    );
     expect(main?.querySelector('app-carousel')).not.toBeNull();
     expect(main?.querySelector('app-carousel .carousel__indicators')).toBeNull();
     expect(main?.querySelectorAll('app-carousel .carousel__controls button')).toHaveLength(3);
