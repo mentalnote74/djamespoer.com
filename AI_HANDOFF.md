@@ -1,3 +1,27 @@
+## [Claude] 2026-12-06: security fixes live, Library of Truth +14, Thingamajob 1.0 planned
+
+- **Security mediums are live and Done** (PR #98, `v2026.12.06-4`):
+  - SCRUM-271: per-visitor-IP `JD_CLIENT_LIMIT`, checked before any harness write.
+  - SCRUM-272: `workers_dev: false`; sign-in links are pinned to djamespoer.com.
+  - SCRUM-273: display names that impersonate the owner are rejected; renamed comments go back to pending; the owner gets an "Author" badge.
+- **Harness 404 fixed** (PR #99). The Worker's TEST_UI assets now point at `dist/thingamajob-runtime/browser`, which includes `sandbox/`. Always run `npm run build:thingamajob-runtime` before deploying the Worker.
+- **SCRUM-274 is merged but not live** (PR #100). Public harness content moves to the new `PUBLIC_EVALUATIONS` binding (bucket `thingamajob-public-test`). The canonical private config already has the binding. Before it goes live, James must:
+  1. create the bucket;
+  2. add the 90-day lifecycle rule on `thingamajob-originals-test` for `public-evaluations/`;
+  3. redeploy the Worker.
+  
+  Commands are on SCRUM-274.
+- **Library of Truth: 288 → 302.** On 2026-12-06 James confirmed in chat the 14 facts added in run `owner-resume-facts-20261206` (SCRUM-174 owner-source pattern; prior rows unchanged). Details are on SCRUM-163.
+- **Lighthouse 100 is the standard.** Every category, on code shipped under James's name. Only environmental noise excuses less, and a shortfall is fixed immediately.
+- **Jira cleanup:** SCRUM-206, 239 and 265–268 closed as Done; they were already live.
+- **Next: epic SCRUM-275, Thingamajob 1.0 hiring brief** (7 stories, 29 points). The public brief shows only evidence-backed strengths (what, why, where). Ramp-up lists and "X of Y" are being removed, and unmet requirements go to James privately (SCRUM-282). The execution plan and batons are in the SCRUM-275 comments:
+  - Codex: 276 → 277 → 278 → 279 → 281 events and release.
+  - Claude: 280 copy.
+  - Grok: 281 docs.
+  - Claude or Grok: 282.
+  - Blocked on James: the sample posting (278) and the SCRUM-274 rollout (279).
+- **Not verified:** no fresh Lighthouse run today, because the PageSpeed API daily quota was exhausted.
+
 ## [Cursor] Short-form and long-form résumés updated
 
 - Replaced `public/assets/resume/d-james-poer-resume.pdf` with the approved 3-page US Letter file. Path unchanged. md5 `fee3f807aed68affc014f5bb7c89a505`.
