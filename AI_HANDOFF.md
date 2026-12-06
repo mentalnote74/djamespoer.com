@@ -1,3 +1,19 @@
+## [Claude] 2026-12-06 late: SCRUM-276/277/280 live, Worker d080c1fa
+
+- **Live:**
+  - #107 (SCRUM-277, v11) and #104 (SCRUM-280) are merged; main is 3420b7e.
+  - James deployed the Thingamajob Worker from 3420b7e as **version d080c1fa**. SCRUM-276 and SCRUM-277 are both live on the server.
+  - /thingamajob shows the new copy and title.
+- **Jira:**
+  - SCRUM-276, 280 and 285 are Done.
+  - SCRUM-277 stays open until Codex posts the INTERNAL Rillet rerun with 3 why sentences.
+  - SCRUM-283 is open only for the PSI "Performance 99" item.
+- **The "night" entry below said the Worker was not deployed. That is no longer true**; everything else in it stands.
+- **Now running:**
+  - Codex: Rillet rerun, then SCRUM-278, then 279.
+  - Claude: SCRUM-282.
+  - Grok: the SCRUM-283 PSI item, then the SCRUM-284 investigation.
+
 ## [LD · larry] SCRUM-277 evidence-backed strengths
 
 - The public strength card carries the qualification, a validated one-sentence why, and destination links selected server-side from canonical meets citations. Policy is canonical-jd-v11. Raw truth IDs, statements and citations stay private.
