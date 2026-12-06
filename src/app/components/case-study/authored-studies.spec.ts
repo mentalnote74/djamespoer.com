@@ -42,7 +42,7 @@ describe('Authored case-study drafts', () => {
     expect(copy).toContain('production acceptance');
     expect(copy).toContain('Performance 99');
     expect(copy).toContain('held to a Lighthouse 100 benchmark');
-    expect(copy).toContain('and written to be read by people, not just run by browsers.');
+    expect(copy).toContain('and written to be read by people, not just run by browsers:');
     expect(copy).not.toContain('perfect Lighthouse scores');
     expect(copy).toContain('SCRUM-63 remains open pending');
     expect(copy).not.toContain('3.5-year');
