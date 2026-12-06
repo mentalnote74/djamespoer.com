@@ -1,3 +1,8 @@
+## [LD · larry] SCRUM-277 evidence-backed strengths
+
+- The public strength card carries the qualification, a validated one-sentence why, and destination links selected server-side from canonical meets citations. Policy is canonical-jd-v11. Raw truth IDs, statements and citations stay private.
+- The client accepts SCRUM-276 cards during the staggered site and Worker rollout. James deploys the Worker after merge. The production Rillet rerun and publication checks follow the rollout.
+
 ## [Claude] 2026-12-06 night: what's live, what's next
 
 **Read this before your next baton.** It replaces the "evening" entry where they differ.
@@ -34,6 +39,7 @@
 - `docs/analytics/utm-links.md` now includes `utm_source=website` and `utm_medium=resume_download` (résumé PDF downloaded from the site). The live PDF is not retagged. The SCRUM-281 open question is closed.
 - **Verified:** `npm test` 516/516. `npm run build` exit 0; existing initial-bundle and component-style budget warnings remain. Generated `build-info.ts`, `journal-routes.ts`, and `sitemap.xml` churn was restored and not committed. Local preview of `/about` and `/work/exl` at 390, 768, and 1280: no horizontal overflow, `portfolio.analytics.internal=1`, no GA or GTM requests. Desktop Lighthouse on that preview: 100/100/100/100. Mobile preview Performance was 94 (`/about`, three runs) and 93, 93, 92 (`/work/exl`). Not a production release, so no Buildometer release check.
 - **Not verified:** a PageSpeed Insights score. The protected Library of Truth store is not in this checkout.
+
 
 
 

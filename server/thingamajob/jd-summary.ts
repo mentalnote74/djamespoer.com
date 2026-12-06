@@ -1,4 +1,4 @@
-import type { RoleEvaluation, EvaluatedRequirement } from './jd-contract.ts';
+import type { RoleEvaluation, EvaluatedRequirement, EvaluationTruth } from './jd-contract.ts';
 import { isQualificationRequirement, needsClarification } from './jd-policy.ts';
 
 /** Owner-stated positioning for the public portfolio evaluator (SCRUM-177). */
@@ -16,24 +16,85 @@ const brief = (text: string) => {
   return clean.length > 190 ? clean.slice(0, 187).replace(/\s+\S*$/, '') + '…' : clean;
 };
 
+const destinations = [
+  { id: 'exl', label: 'EXL LifePRO', href: '/case-studies/exl', match: /\b(?:EXL|LifePRO)\b/i },
+  { id: 'tcc', label: 'TCC Software Solutions', href: '/case-studies/tcc', match: /\b(?:TCC|Ascend|Oregon|Vertex)\b/i },
+  { id: 'ips', label: 'Indianapolis Public Schools', href: '/case-studies/ips', match: /\b(?:Indianapolis Public Schools|IPS|PowerSchool)\b/i },
+  { id: 'dr', label: 'Dreyer & Reinbold', href: '/case-studies/dr', match: /\b(?:Dreyer & Reinbold|D&R|dealership)\b/i },
+  { id: 'swv', label: 'Shady White Van', href: '/case-studies/shady-white-van', match: /\bShady White Van\b/i },
+  { id: 'creative-town', label: 'Creative Town', href: '/case-studies/creative-town', match: /\bCreative Town\b/i },
+  { id: 'buildometer', label: 'Buildometer', href: '/buildometer', match: /\bBuildometer\b/i },
+  { id: 'djamespoer', label: 'djamespoer.com', href: '/work/djamespoer', match: /\bdjamespoer\.com\b/i },
+] as const;
+
+type DestinationId = (typeof destinations)[number]['id'];
+interface EvidenceLink {
+  id: DestinationId;
+  label: string;
+  href: string;
+}
+interface EvaluationStrength {
+  text: string;
+  why: string | null;
+  evidence: EvidenceLink[];
+}
+
+function evidenceLinks(row: EvaluatedRequirement, statements: ReadonlyMap<string, string>): EvidenceLink[] {
+  const counts = new Map<DestinationId, number>();
+  const supportingIds = new Set(
+    row.evidence.filter((citation) => citation.relation === 'meets').map((citation) => citation.truthId),
+  );
+  for (const truthId of supportingIds) {
+    const statement = statements.get(truthId);
+    if (!statement) continue;
+    const destination = destinations.find(({ match }) => match.test(statement));
+    if (destination) counts.set(destination.id, (counts.get(destination.id) ?? 0) + 1);
+  }
+  return destinations
+    .filter(({ id }) => counts.has(id))
+    .sort((a, b) => counts.get(b.id)! - counts.get(a.id)!)
+    .slice(0, 3)
+    .map(({ id, label, href }) => ({ id, label, href }));
+}
+
 /** Structured public pitch (SCRUM-195) so the widget renders real lists, never parsed prose. */
 export interface EvaluationCard {
   verdict: string;
   met: number;
-  strengths: string[];
+  strengths: EvaluationStrength[];
   learnerNote: string;
   clarification?: string;
   jobTitle: string;
   company: string;
 }
 
-export function evaluationCard(result: RoleEvaluation): EvaluationCard {
-  const rows = result.requirements.filter(isQualificationRequirement);
+export function evaluationCard(
+  result: RoleEvaluation,
+  truths: readonly EvaluationTruth[] = [],
+): EvaluationCard {
+  const statements = new Map(truths.map((truth) => [truth.truthId, truth.statement]));
+  const strengths = result.requirements
+    .filter((row) => row.outcome === 'MET' && isQualificationRequirement(row))
+    .map((row) => ({
+      row,
+      strength: {
+        text: brief(row.requirement),
+        why: row.publicWhy ?? null,
+        evidence: evidenceLinks(row, statements),
+      },
+    }))
+    .sort((a, b) =>
+      Number(b.row.importance === 'required') - Number(a.row.importance === 'required') ||
+      Number(!!b.strength.why && b.strength.evidence.length > 0) -
+        Number(!!a.strength.why && a.strength.evidence.length > 0) ||
+      rank(a.row) - rank(b.row),
+    )
+    .map(({ strength }) => strength);
   const clarification = publicClarification(result, false);
   return {
     verdict: 'Yes, James can do this job.',
-    met: rows.filter((r) => r.outcome === 'MET').length,
-    strengths: ordered(rows.filter((r) => r.outcome === 'MET')).map((r) => brief(r.requirement)),
+    met: strengths.length,
+    strengths,
     learnerNote: PUBLIC_LEARNER_NOTE,
     jobTitle: result.jobTitle ?? '',
     company: result.company ?? '',

@@ -370,9 +370,10 @@ export async function jdHarness(
     };
     stage = 'provider';
     await updateAttempt(env, identity.id, 'evaluating', stage, metadata);
+    const evaluationTruths = withOwnerPositioning(truths);
     const raw = await (
       reasoner ?? openAiReasoner(env.OPENAI_API_KEY!, env.JD_EVALUATION_MODEL!)
-    ).evaluate(jd, withOwnerPositioning(truths), context, async (usage, body) => {
+    ).evaluate(jd, evaluationTruths, context, async (usage, body) => {
       metadata = { ...metadata, ...safeDetails(usage) };
       let failed = false;
       try {
@@ -392,7 +393,7 @@ export async function jdHarness(
     stage = 'validation';
     await updateAttempt(env, identity.id, 'evaluating', stage, safeDetails(metadata));
     await retainPublicContent(env, identity.id, 'unvalidated', raw);
-    const result = validateEvaluation(raw, jd, withOwnerPositioning(truths), context);
+    const result = validateEvaluation(raw, jd, evaluationTruths, context);
     stage = 'canonical_recheck';
     if (JSON.stringify(await snapshot(env)) !== JSON.stringify(truths))
       return await rejected(
@@ -412,7 +413,7 @@ export async function jdHarness(
         ...r,
         evidence: r.evidence.map((e) => ({
           ...e,
-          ...withOwnerPositioning(truths).find((t) => t.truthId === e.truthId)!,
+          ...evaluationTruths.find((t) => t.truthId === e.truthId)!,
         })),
       })),
     };
@@ -434,7 +435,7 @@ export async function jdHarness(
       state: 'complete',
       policyVersion: JD_POLICY,
       summary,
-      card: evaluationCard(result),
+      card: evaluationCard(result, evaluationTruths),
     });
   } catch (error) {
     if (path === root + '/events') return reply(503, { error: 'Telemetry unavailable.' });

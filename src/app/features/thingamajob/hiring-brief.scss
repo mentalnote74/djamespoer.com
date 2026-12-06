@@ -41,6 +41,18 @@ button.text {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+.strength-why,
+.strength-evidence {
+  margin-block: 0.25rem;
+}
+.strength-evidence a {
+  display: inline-block;
+  align-content: center;
+  min-block-size: 1.5rem;
+}
+li + li {
+  margin-block-start: 0.75rem;
+}
 .download-status:empty {
   margin: 0;
 }
