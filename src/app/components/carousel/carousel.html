@@ -20,7 +20,10 @@
           [attr.aria-hidden]="index === currentIndex() ? null : 'true'"
           [hidden]="index !== currentIndex()"
         >
-          <ng-container [ngTemplateOutlet]="slide.template" />
+          <ng-container
+            [ngTemplateOutlet]="slide.template"
+            [ngTemplateOutletContext]="{ active: index === currentIndex() }"
+          />
         </section>
       }
     </div>

@@ -49,6 +49,10 @@
   <ng-template appCarouselSlide label="Impact">
     <app-perspective-candidate facet="impact" />
   </ng-template>
+
+  <ng-template appCarouselSlide label="Shady White Van" let-active="active">
+    <app-swv-showcase [active]="active" />
+  </ng-template>
 </app-carousel>
 
 <div class="home-editorial layout-container editorial-content">

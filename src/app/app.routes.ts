@@ -167,6 +167,15 @@ export const routes: Routes = [
     data: { description: 'About D. James Poer.' },
     loadComponent: () => import('./components/about/about').then(({ About }) => About),
   },
+  {
+    path: 'resume',
+    title: 'Résumé | D. James Poer',
+    data: {
+      description:
+        'Choose a full career résumé, a general-purpose résumé, or Thingamajob customization.',
+    },
+    loadComponent: () => import('./components/resume/resume').then(({ Resume }) => Resume),
+  },
   createProofRoute('engineering', 'Engineering'),
   createProofRoute('ux-product', 'UX & Product'),
   createProofRoute('accessibility', 'Accessibility'),

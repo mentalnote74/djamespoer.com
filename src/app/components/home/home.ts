@@ -6,6 +6,7 @@ import { CarouselSlide } from '../carousel/carousel-slide';
 import { DeploymentHistory } from '../deployment-history/deployment-history';
 import { Hero } from '../hero/hero';
 import { PerspectiveCandidate } from '../perspective-candidate/perspective-candidate';
+import { SwvShowcase } from '../swv-showcase/swv-showcase';
 
 @Component({
   imports: [
@@ -16,6 +17,7 @@ import { PerspectiveCandidate } from '../perspective-candidate/perspective-candi
     Hero,
     DeploymentHistory,
     PerspectiveCandidate,
+    SwvShowcase,
   ],
   selector: 'app-home',
   templateUrl: './home.html',

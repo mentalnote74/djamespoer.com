@@ -144,3 +144,10 @@ No lint script is currently configured; do not claim lint verification unless on
 Report exactly what ran, what passed, what failed, and whether a failure appears to predate the change. Do not claim checks, accessibility audits, browser behavior, or visual verification that were not actually performed.
 
 After meaningful engineering work, update `AI_HANDOFF.md` when the current state, completed work, next task, unresolved decisions, or verification status has materially changed. Keep it concise. Do not turn it into a transcript or duplicate Jira/backlog content. Never place secrets or private `career-source/` content in it.
+
+
+### Internal demos and lean validation ? SCRUM-168
+
+All internal demos, previews and automated/manual QA browser profiles start INTERNAL before the first application/tag execution. Use the existing localStorage marker `portfolio.analytics.internal = '1'`; do not invent another cookie. Nonpublic preview bootstrap sets it automatically. Public production visitors keep default-on analytics. Production QA runners must seed the marker before first navigation for every profile/origin. Include INTERNAL status in demo handoffs. Dedicated analytics transport checks use mocked/intercepted collection or a QA property; necessary live production receipt is an explicitly identified controlled exception with QA attribution, never silent unmarking.
+
+Keep work and validation lean (SCRUM-168 comments 10364/10371). Make the bounded change, then use the next development/integration/release step as validation when it exercises it. Do not automatically add tests, run broad audits/suites, or repeat successful builds/browser checks after small changes. Add a focused check only for a concrete unresolved risk/failure or an explicitly required check; state why, resolve it, then continue. Reuse successful evidence unless relevant changes invalidate it. Required release checks remain; redundant/speculative checks do not. Do not claim visibility into remaining quota/throttling.

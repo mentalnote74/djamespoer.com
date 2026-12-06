@@ -228,16 +228,17 @@ describe('App', () => {
     expect(main?.querySelector('app-carousel')).not.toBeNull();
     expect(main?.querySelector('app-carousel .carousel__indicators')).toBeNull();
     expect(main?.querySelectorAll('app-carousel .carousel__controls button')).toHaveLength(3);
-    expect(main?.querySelectorAll('.carousel__slide')).toHaveLength(7);
+    expect(main?.querySelectorAll('.carousel__slide')).toHaveLength(8);
     const slides = Array.from(main?.querySelectorAll('.carousel__slide') ?? []);
     expect(slides.map((slide) => slide.getAttribute('aria-label'))).toEqual([
-      'Slide 1 of 7: Under Construction / djamespoer.com',
-      'Slide 2 of 7: Engineering',
-      'Slide 3 of 7: UX & Product',
-      'Slide 4 of 7: Accessibility',
-      'Slide 5 of 7: AI & Innovation',
-      'Slide 6 of 7: Creative',
-      'Slide 7 of 7: Impact',
+      'Slide 1 of 8: Under Construction / djamespoer.com',
+      'Slide 2 of 8: Engineering',
+      'Slide 3 of 8: UX & Product',
+      'Slide 4 of 8: Accessibility',
+      'Slide 5 of 8: AI & Innovation',
+      'Slide 6 of 8: Creative',
+      'Slide 7 of 8: Impact',
+      'Slide 8 of 8: Shady White Van',
     ]);
     expect(main?.querySelector('app-home > app-hero')).toBeNull();
     expect(main?.querySelector('app-home > :last-child')?.classList.contains('home-history')).toBe(
@@ -249,15 +250,19 @@ describe('App', () => {
     expect(slides[0].querySelector('a[href="/"]')?.textContent?.trim()).toBe(
       'djamespoer.com — Home',
     );
-    expect(main?.querySelector('.carousel__position')?.textContent?.trim()).toBe('Slide 1 of 7');
+    expect(main?.querySelector('.carousel__position')?.textContent?.trim()).toBe('Slide 1 of 8');
     expect(main?.querySelector('.carousel')?.getAttribute('aria-label')).toBe(
       'Portfolio Perspectives',
     );
     for (const [index, slide] of slides.entries()) {
       if (index === 5) {
         expect(slide.querySelector('h2')).toBeNull();
-        expect(slide.getAttribute('aria-label')).toBe('Slide 6 of 7: Creative');
+        expect(slide.getAttribute('aria-label')).toBe('Slide 6 of 8: Creative');
         expect(slide.querySelector('img.home-creative')).not.toBeNull();
+      } else if (index === 7) {
+        expect(slide.querySelector('h2')?.textContent?.trim()).toBe('Shady White Van');
+        // The live 3D scene mounts only once its slide is first shown.
+        expect(slide.querySelector('iframe')).toBeNull();
       } else {
         expect(slide.querySelector('h2')).not.toBeNull();
       }
