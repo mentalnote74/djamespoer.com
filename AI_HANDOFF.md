@@ -1,3 +1,7 @@
+## [Larry] SCRUM-215 manual fallback ? deployed and verified
+
+PR45/main dbdd95e80caf907316fcc13a9abd51c0639db42f; Cloudflare build ef5ee200-9071-4415-ade3-273370f098e4 SUCCESS; live release marker matches, CI passed. Production UI with intercepted429 quota response passes both links, final reset/reload text, keyboard focus,1440/390/320 reflow and no repeated request. QA INTERNAL; zero live browser audits/public analytics. Six mocked handler checks and production build passed. Evidence ignored tmp/production-manual-fallback.json and tmp/deployment.json. Scope remains quota/manual fallback only, no capacity/plan change; automated-rendering discrepancy parked. This post-release receipt is local only to avoid a redundant deployment.
+
 ## [Larry] SCRUM-215 ? manual fallback for exhausted automation allowance
 
 Quota errors now show a native-HTML manual Lighthouse guide in the existing Coffee drawer, with validated links to the entered site and DJP. Instructions cover desktop Chrome/Incognito, same window/DevTools layout, loaded page and full state URL, Navigation + selected device, the same four categories/storage/throttling, JSON export and sequential runs. Loading/error previews do not count as completed tests. Automated submit/solo/retry controls are suppressed for the exhausted state, including Enter; reload after the midnight-UTC allowance reset. Existing styles/focus/consent/INTERNAL behavior reused; no new component/dependency/stylesheet.
