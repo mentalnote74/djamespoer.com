@@ -91,11 +91,7 @@ describe('SCRUM-141 meaningful evaluator actions', () => {
         card: {
           verdict: 'Yes, James can do this job.',
           met: 3,
-          total: 4,
-          requiredMet: 2,
-          requiredTotal: 2,
           strengths: [],
-          rampUp: [],
           learnerNote: '',
           jobTitle: 'Senior UX Engineer',
           company: 'Fictional Co',
@@ -120,9 +116,6 @@ describe('SCRUM-141 meaningful evaluator actions', () => {
       job_title: 'Senior UX Engineer',
       company: 'Fictional Co',
       met: 3,
-      total: 4,
-      required_met: 2,
-      required_total: 2,
     });
     const chunks = track.mock.calls.filter((c) => c[0] === 'evaluation_job_text');
     const text = chunks.map((c) => c[1].job_text).join('');

@@ -1,3 +1,9 @@
+## [LD · larry] SCRUM-276 hiring brief
+
+- The widget renders its result through `app-hiring-brief`. The public card and pitch expose strengths and their count. Unmet rows remain in the private retained result.
+- The sample text is reserved for SCRUM-278 to wire up. Evidence and why sentences follow in SCRUM-277 after this branch merges.
+- James deploys the Thingamajob Worker from the primary checkout after merge. The client and Worker both need to be live for the public contract change to take effect.
+
 ## [Cursor] Short-form and long-form résumés updated
 
 - Replaced `public/assets/resume/d-james-poer-resume.pdf` with the approved 3-page US Letter file. Path unchanged. md5 `fee3f807aed68affc014f5bb7c89a505`.

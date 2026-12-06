@@ -4,7 +4,7 @@ import { provideHttpClientTesting, HttpTestingController } from '@angular/common
 import { provideRouter } from '@angular/router';
 import { Thingamajob } from './thingamajob';
 
-describe('public unfinished Thingamajob', () => {
+describe('public Thingamajob', () => {
   it('mounts the portable one-action evaluator without historical demo or startup requests', () => {
     TestBed.configureTestingModule({
       imports: [Thingamajob],
@@ -21,7 +21,7 @@ describe('public unfinished Thingamajob', () => {
     expect(root.querySelectorAll('input[type=radio]')).toHaveLength(0);
     expect(root.querySelector('textarea')).not.toBeNull();
     expect(root.querySelectorAll('button[type=submit]')).toHaveLength(1);
-    expect(root.querySelector('button[type=submit]')?.textContent?.trim()).toBe('See how James fits');
+    expect(root.querySelector('button[type=submit]')?.textContent?.trim()).toBe('Get the brief');
     TestBed.inject(HttpTestingController).expectNone(() => true);
   });
 });

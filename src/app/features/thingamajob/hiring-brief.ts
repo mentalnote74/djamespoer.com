@@ -1,0 +1,41 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, ElementRef, input, output, viewChild } from '@angular/core';
+
+export interface EvaluationCard {
+  verdict: string;
+  met: number;
+  strengths: string[];
+  learnerNote: string;
+  clarification?: string;
+  jobTitle?: string;
+  company?: string;
+}
+
+@Component({
+  selector: 'app-hiring-brief',
+  imports: [NgTemplateOutlet],
+  templateUrl: './hiring-brief.html',
+  styleUrl: './hiring-brief.scss',
+})
+export class HiringBrief {
+  readonly card = input.required<EvaluationCard>();
+  readonly verdictLevel = input<2 | 3>(2);
+  readonly canDownload = input(false);
+  readonly tailoring = input(false);
+  readonly resumeStatus = input('');
+  readonly resumeFailed = input(false);
+  readonly canRestart = input(false);
+  readonly download = output<void>();
+  readonly restart = output<void>();
+  private readonly verdict = viewChild<ElementRef<HTMLElement>>('verdict');
+  readonly role = computed(() =>
+    [this.card().jobTitle?.trim(), this.card().company?.trim()].filter(Boolean).join(' at '),
+  );
+  readonly email = computed(
+    () => 'mailto:djamespoer@djamespoer.com?subject=' + encodeURIComponent(this.role() || 'Your role'),
+  );
+
+  verdictElement(): HTMLElement | undefined {
+    return this.verdict()?.nativeElement;
+  }
+}

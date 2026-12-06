@@ -875,6 +875,11 @@ test('public summary keeps details private, preserves classification, and quota 
     assert(!body.summary.includes('\n'));
     assert.equal(body.requirements, undefined);
     assert.equal(body.canonicalTruthCount, undefined);
+    assert.deepEqual(
+      Object.keys(body.card).filter((key) => key !== 'clarification').sort(),
+      ['company', 'jobTitle', 'learnerNote', 'met', 'strengths', 'verdict'],
+    );
+    assert.doesNotMatch(body.summary, /ramp.up|\d+ of \d+/i);
     const stored = await env.PUBLIC_EVALUATIONS.get(
       'public-evaluations/v1/' + body.evaluationId + '/result.json',
     );
@@ -952,21 +957,21 @@ test('concise presentation separates required/preferred gaps, strengths and genu
   assert.match(preferred, /Ramp-up areas: Enterprise-scale operations/);
   assert(!/James has/.test(preferred), 'The learner pitch is public-only');
   const pitched = evaluationSummary({ requirements: rows }, true, true);
-  assert.match(pitched, /^Yes, James can do this job\. He already meets 1 of 2/);
-  assert.match(pitched, /He will ramp up on: Enterprise-scale operations/);
+  assert.match(pitched, /^Yes, James can do this job\. 1 of this role's qualifications is backed by his work\./);
+  assert.doesNotMatch(pitched, /ramp.up|Enterprise-scale operations|\d+ of \d+/i);
   assert.match(
     pitched,
     /23\+ years of experience working with the web, including 15\+ years of professional experience.*learned on the job/,
   );
   assert.match(
     evaluationSummary({ requirements: [{ ...rows[0], importance: 'required' }] }, true, true),
-    /^Yes, James can do this job\. He will ramp up on/,
+    /^Yes, James can do this job\. James has/,
   );
   const card = evaluationCard({ requirements: rows });
   assert.equal(card.verdict, 'Yes, James can do this job.');
-  assert.deepEqual([card.met, card.total], [1, 2]);
+  assert.equal(card.met, 1);
   assert.deepEqual(card.strengths, ['Generic CI/CD implementation']);
-  assert.deepEqual(card.rampUp, ['Enterprise-scale operations']);
+  assert.doesNotMatch(JSON.stringify(card), /rampUp|total|requiredMet|Enterprise-scale operations/i);
   assert.match(card.learnerNote, /15\+ years of professional/);
   assert.match(card.clarification, /Can you work onsite in Seattle/);
   assert.equal(rows[0].outcome, 'NOT MET');

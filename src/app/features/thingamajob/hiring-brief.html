@@ -1,0 +1,59 @@
+<article class="brief">
+  @if (role()) {
+    <p class="role">{{ role() }}</p>
+  }
+  @if (verdictLevel() === 3) {
+    <h3 class="verdict" #verdict tabindex="-1">{{ card().verdict }}</h3>
+  } @else {
+    <h2 class="verdict" #verdict tabindex="-1">{{ card().verdict }}</h2>
+  }
+  @if (card().met === 1) {
+    <p>1 of this role's qualifications is backed by his work.</p>
+  } @else if (card().met > 1) {
+    <p>{{ card().met }} of this role's qualifications are backed by his work.</p>
+  }
+  <div class="actions">
+    @if (canDownload()) {
+      <button type="button" class="primary" [disabled]="tailoring()" (click)="download.emit()">
+        {{ tailoring() ? 'Building the résumé…' : 'Download résumé for this job (PDF)' }}
+      </button>
+    }
+    <a [href]="email()">Email James about this role</a>
+    @if (canRestart()) {
+      <button type="button" class="text" (click)="restart.emit()">Try another job</button>
+    }
+  </div>
+  @if (canDownload()) {
+    <p role="status" class="download-status" [class.error]="resumeFailed()">{{ resumeStatus() }}</p>
+  }
+  @if (card().strengths.length) {
+    <ng-container *ngTemplateOutlet="sectionHeading; context: { $implicit: 'Why he fits' }" />
+    <ul>
+      @for (strength of card().strengths.slice(0, 5); track $index) {
+        <li>{{ strength }}</li>
+      }
+    </ul>
+    @if (card().strengths.length > 5) {
+      <details>
+        <summary>Show all {{ card().strengths.length }}</summary>
+        <ul>
+          @for (strength of card().strengths.slice(5); track $index) {
+            <li>{{ strength }}</li>
+          }
+        </ul>
+      </details>
+    }
+  }
+  <ng-container *ngTemplateOutlet="sectionHeading; context: { $implicit: 'How he works' }" />
+  <p>{{ card().learnerNote }}</p>
+  @if (card().clarification) {
+    <p>{{ card().clarification }}</p>
+  }
+</article>
+<ng-template #sectionHeading let-title>
+  @if (verdictLevel() === 3) {
+    <h4>{{ title }}</h4>
+  } @else {
+    <h3>{{ title }}</h3>
+  }
+</ng-template>

@@ -15,38 +15,25 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { withoutPersonalData } from '../../services/public-event-parameters';
 import { PublicAnalytics } from '../../services/public-analytics';
+import { type EvaluationCard, HiringBrief } from './hiring-brief';
 
 export interface JdResult {
   evaluationId: string;
   state: 'complete';
   evaluatedAt: string;
   summary: string;
-  /** SCRUM-195: structured pitch; absent from older Workers, so the summary stays the fallback. */
-  card?: JdCard;
+  card?: EvaluationCard;
 }
-export interface JdCard {
-  verdict: string;
-  met: number;
-  total: number;
-  requiredMet: number;
-  requiredTotal: number;
-  strengths: string[];
-  rampUp: string[];
-  learnerNote: string;
-  clarification?: string;
-  /** SCRUM-197: quoted verbatim from the posting; absent from older Workers. */
-  jobTitle?: string;
-  company?: string;
-}
-const isCard = (value: unknown): value is JdCard => {
-  const card = value as Partial<JdCard> | null;
+const isCard = (value: unknown): value is EvaluationCard => {
+  const card = value as Partial<EvaluationCard> | null;
   return (
     !!card &&
     typeof card.verdict === 'string' &&
-    [card.met, card.total, card.requiredMet, card.requiredTotal].every(Number.isInteger) &&
-    [card.strengths, card.rampUp].every(
-      (list) => Array.isArray(list) && list.every((item) => typeof item === 'string'),
-    ) &&
+    Number.isInteger(card.met) &&
+    typeof card.met === 'number' &&
+    card.met >= 0 &&
+    Array.isArray(card.strengths) &&
+    card.strengths.every((item) => typeof item === 'string') &&
     typeof card.learnerNote === 'string'
   );
 };
@@ -72,7 +59,7 @@ export const JD_EVALUATION_API = new InjectionToken<{
 });
 @Component({
   selector: 'app-jd-evaluation',
-  imports: [RouterLink],
+  imports: [RouterLink, HiringBrief],
   templateUrl: './jd-evaluation.html',
   styleUrl: './jd-evaluation.scss',
 })
@@ -96,6 +83,7 @@ export class JdEvaluation {
   readonly result = signal<JdResult | null>(null);
   readonly status = signal('');
   readonly failed = signal(false);
+  private readonly brief = viewChild(HiringBrief);
   readonly resultHeading = viewChild<ElementRef<HTMLElement>>('resultHeading');
   readonly tailoring = signal(false);
   readonly resumeStatus = signal('');
@@ -191,9 +179,6 @@ export class JdEvaluation {
       job_title: withoutPersonalData(card?.jobTitle ?? '').slice(0, 100),
       company: withoutPersonalData(card?.company ?? '').slice(0, 100),
       met: card?.met ?? 0,
-      total: card?.total ?? 0,
-      required_met: card?.requiredMet ?? 0,
-      required_total: card?.requiredTotal ?? 0,
     });
     const characters = Array.from(withoutPersonalData(jobDescription));
     const chunk_count = Math.ceil(characters.length / 100);
@@ -238,10 +223,20 @@ export class JdEvaluation {
     this.attemptHeaders = headers;
     this.resumeStatus.set('');
     this.resumeFailed.set(false);
+    this.status.set('Reading the posting…');
+    const checking = setTimeout(
+      () => this.status.set("Checking each requirement against James's career record…"),
+      4000,
+    );
+    const writing = setTimeout(() => this.status.set('Writing your brief…'), 22000);
+    const stopProgress = () => {
+      clearTimeout(checking);
+      clearTimeout(writing);
+    };
+    const unregisterProgress = this.destroyRef.onDestroy(stopProgress);
     let stage: 'input' | 'evaluation' = this.prepared() ? 'evaluation' : 'input';
     try {
       if (!this.prepared()) {
-        this.status.set('Reading the job…');
         let body: object;
         if (this.mode() === 'file') {
           if (!this.files.length) throw new Error('Choose a file.');
@@ -263,7 +258,6 @@ export class JdEvaluation {
           input_method: method,
         });
       stage = 'evaluation';
-      this.status.set('Matching it to James’s record. This can take up to a minute…');
       const result = await firstValueFrom(
         this.http.post<JdResult>(
           this.api.evaluate,
@@ -277,7 +271,10 @@ export class JdEvaluation {
         !result.summary.trim()
       )
         throw new Error('Incomplete result');
-      if (!isCard(result.card)) delete result.card;
+      if (!isCard(result.card)) {
+        if (this.api.public) throw new Error('Missing public brief');
+        delete result.card;
+      }
       this.result.set(result);
       if (this.api.public) {
         this.analytics.track('evaluation_completed', {
@@ -286,10 +283,10 @@ export class JdEvaluation {
         });
         this.sendJob(result, this.prepared()!.jobDescription);
       }
-      this.status.set('Your answer is ready.');
+      this.status.set('');
       setTimeout(() => {
         if (this.destroyRef.destroyed || this.result() !== result) return;
-        const heading = this.resultHeading()?.nativeElement;
+        const heading = this.brief()?.verdictElement() ?? this.resultHeading()?.nativeElement;
         heading?.focus();
         if (!this.api.public || !heading) return;
         let viewed = false;
@@ -333,6 +330,8 @@ export class JdEvaluation {
         ),
       );
     } finally {
+      stopProgress();
+      if (!this.destroyRef.destroyed) unregisterProgress();
       this.busy.set(false);
     }
   }
