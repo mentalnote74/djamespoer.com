@@ -33,7 +33,7 @@
       "vars": { "JD_EVALUATION_MODEL": "gpt-5.6-sol" },
       "assets": {
         "binding": "TEST_UI",
-        "directory": "../../dist/thingamajob-test/browser",
+        "directory": "../../dist/thingamajob-runtime/browser",
         "run_worker_first": true,
         "html_handling": "none",
       },
