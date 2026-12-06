@@ -797,6 +797,8 @@ test('public failures retain private attempt/content/usage while diagnostics and
         TEST_REFERENCE_WORKSPACE: 'workspace-one',
         JD_HARNESS_LIMIT: { limit: async () => ({ success: true }) },
         JD_CLIENT_LIMIT: { limit: async () => ({ success: true }) },
+        PUBLIC_EVALUATIONS: f.env.PRIVATE_ORIGINALS,
+        PRIVATE_ORIGINALS: undefined,
       };
       const response = await f.worker.fetch(
         new Request('https://djamespoer.com/test/thingamajob/evaluate', {
@@ -852,6 +854,8 @@ test('public summary keeps details private, preserves classification, and quota 
       TEST_REFERENCE_WORKSPACE: 'workspace-one',
       JD_HARNESS_LIMIT: { limit: async () => ({ success: allowed }) },
       JD_CLIENT_LIMIT: { limit: async () => ({ success: true }) },
+      PUBLIC_EVALUATIONS: f.env.PRIVATE_ORIGINALS,
+      PRIVATE_ORIGINALS: undefined,
     };
     const request = (key = crypto.randomUUID()) =>
       new Request('https://djamespoer.com/test/thingamajob/evaluate', {
@@ -871,7 +875,7 @@ test('public summary keeps details private, preserves classification, and quota 
     assert(!body.summary.includes('\n'));
     assert.equal(body.requirements, undefined);
     assert.equal(body.canonicalTruthCount, undefined);
-    const stored = await f.env.PRIVATE_ORIGINALS.get(
+    const stored = await env.PUBLIC_EVALUATIONS.get(
       'public-evaluations/v1/' + body.evaluationId + '/result.json',
     );
     assert(stored);

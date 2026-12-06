@@ -6,7 +6,8 @@ export const PUBLIC_RETENTION_SECONDS = 90 * 86400;
 export const PUBLIC_PREFIX = 'public-evaluations/v1/';
 export interface PublicEvaluationEnvironment {
   IDENTITY_DB: IdentityDatabase;
-  PRIVATE_ORIGINALS?: Partial<OriginalBucket> & { delete?(keys: string[]): Promise<void> };
+  /** SCRUM-274: anonymous harness content lives in its own bucket, never in PRIVATE_ORIGINALS. */
+  PUBLIC_EVALUATIONS?: Partial<OriginalBucket> & { delete?(keys: string[]): Promise<void> };
 }
 export const uuid = (value: string | null): value is string =>
   typeof value === 'string' &&
@@ -77,7 +78,7 @@ export async function retainPublicContent(
   part: 'input' | 'submitted' | 'evaluated' | 'provider' | 'result' | 'unvalidated',
   value: unknown,
 ) {
-  const stored = await env.PRIVATE_ORIGINALS?.put?.(
+  const stored = await env.PUBLIC_EVALUATIONS?.put?.(
     PUBLIC_PREFIX + id + '/' + part + '.json',
     new TextEncoder().encode(JSON.stringify(value)),
     { onlyIf: { etagDoesNotMatch: '*' } },
@@ -121,7 +122,7 @@ export async function publicEvent(
  * Only this new table/prefix is eligible. No workspaces/, LoT, archives or legacy evaluations.
  */
 export async function expirePublicEvaluations(env: PublicEvaluationEnvironment) {
-  if (!env.PRIVATE_ORIGINALS?.delete) throw new Error('Public retention storage unavailable');
+  if (!env.PUBLIC_EVALUATIONS?.delete) throw new Error('Public retention storage unavailable');
   let deleted = 0;
   for (let batch = 0; batch < 10; batch++) {
     const row = await env.IDENTITY_DB.prepare(
@@ -132,7 +133,7 @@ export async function expirePublicEvaluations(env: PublicEvaluationEnvironment) 
     if (!ids.length) break;
     for (const id of ids) {
       if (!uuid(id)) throw new Error('Invalid public retention identity');
-      await env.PRIVATE_ORIGINALS.delete(
+      await env.PUBLIC_EVALUATIONS.delete(
         ['input', 'submitted', 'evaluated', 'provider', 'result', 'unvalidated', 'resume', 'resume-provider'].map(
           (part) => PUBLIC_PREFIX + id + '/' + part + '.json',
         ),
