@@ -101,7 +101,7 @@ export const EXL_WORK_HISTORY = {
         'Some demonstrated approaches that could reduce future implementation cost.',
         'Some exposed larger architectural problems that remained unresolved when I left.',
         'LifePRO was still running Angular 7 in production. My Angular 10 fork had demonstrated that the framework itself could move while identifying surrounding Bootstrap, Sass, and front-end architectural debt that would have to be addressed for production modernization.',
-        "The product continued to operate in a significant enterprise insurance-software market and was included in Gartner's Magic Quadrant research during this broader period. That recognition belongs to the LifePRO product and organization as a whole; my contribution was the UX, accessibility, and front-end work I performed within the product being developed and evaluated.",
+        'EXL LifePRO was named a Leader in the 2021 Gartner Magic Quadrant for Life Insurance Policy Administration Systems, North America. That recognition belongs to the LifePRO product and organization as a whole; my contribution was the UX, accessibility, and front-end work I performed within the product being developed and evaluated.',
         'My EXL tenure ultimately expanded the way I defined my own role.',
         'I had arrived with a UX-oriented title.',
         'The work increasingly demonstrated that the most useful place for me was between design and engineering—close enough to the user to recognize the experience problem and close enough to the implementation to determine where that problem actually belonged.',

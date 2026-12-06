@@ -9,11 +9,11 @@ Measurement ID: `G-WQBYGF4Z8F`. This property records a visit only when the brow
 | Parameter | Value |
 | --- | --- |
 | `utm_campaign` | `job-search` |
-| `utm_source` | `applyall`, `linkedin`, `resume-direct`, or `email-signature` |
-| `utm_medium` | `resume`, `profile`, `post`, or `email` |
+| `utm_source` | `applyall`, `linkedin`, `resume-direct`, `email-signature`, or `website` |
+| `utm_medium` | `resume`, `profile`, `post`, `email`, or `resume_download` |
 | `utm_content` | One slug per link. See below. |
 
-`resume-direct` is a résumé sent directly or to a recruiter, outside ApplyAll. `email-signature` is the signature on mail James sends.
+`resume-direct` is a résumé sent directly or to a recruiter, outside ApplyAll. `email-signature` is the signature on mail James sends. `utm_source=website` with `utm_medium=resume_download` means a résumé PDF downloaded from djamespoer.com. The live file `public/assets/resume/d-james-poer-resume.pdf` already uses that pair, and this convention does not retag it.
 
 ### How to choose `utm_content`
 
@@ -34,7 +34,7 @@ Letters, digits, underscore, dot, and hyphen only, 1 to 80 characters. The landi
 
 ## Where to read the results
 
-In GA4, open **Reports > Acquisition > Traffic acquisition** and set the dimension to **Session source / medium**. These links show as `applyall / resume`, `linkedin / profile`, `linkedin / post`, `resume-direct / resume`, or `email-signature / email`, with session campaign `job-search`. Break the same report down by session manual ad content to see `utm_content`.
+In GA4, open **Reports > Acquisition > Traffic acquisition** and set the dimension to **Session source / medium**. These links show as `applyall / resume`, `linkedin / profile`, `linkedin / post`, `resume-direct / resume`, `email-signature / email`, or `website / resume_download`, with session campaign `job-search`. Break the same report down by session manual ad content to see `utm_content`.
 
 Collection runs when analytics is allowed. The preference defaults to allowed when it has never been set. A saved denial turns collection off, and a browser with `portfolio.analytics.internal` set to `1` is suppressed as well. A visit with analytics off does not create a session in this property.
 
@@ -170,17 +170,12 @@ https://djamespoer.com/case-studies/tcc?utm_source=website&utm_medium=resume_dow
 https://djamespoer.com/case-studies/dr?utm_source=website&utm_medium=resume_download&utm_campaign=job-search&utm_content=dreyer-reinbold
 ```
 
-`website` and `resume_download` are outside the SCRUM-281 convention. The convention's sources are `applyall`, `linkedin`, `resume-direct`, and `email-signature`. Its mediums are `resume`, `profile`, `post`, and `email`. The collector still forwards `website` and `resume_download`, because both match the character pattern. Visits from this file show up in Traffic acquisition as `website / resume_download`.
+`website` and `resume_download` are part of this convention. Visits from this file show up in Traffic acquisition as `website / resume_download`. The PDF is not retagged.
 
 ### Long-form PDF
 
 `public/assets/resume/d-james-poer-comprehensive.pdf` links the same paths with no `utm_*` parameters. It is live and untagged.
 
-## Open question for James
+## Resolved
 
-The site-download résumé is already public with `utm_source=website` and `utm_medium=resume_download`. Two ways to make the convention and the file agree:
-
-1. Add `website` and `resume_download` to this convention, and keep the deployed PDF as it is.
-2. Retag that PDF onto a convention pair (the direct-send pair is `resume-direct` / `resume`) and replace the file in a later change.
-
-This document does not choose, and it does not change the PDF.
+`utm_source=website` and `utm_medium=resume_download` are in the convention above. They mean a résumé PDF downloaded from the site. The deployed file stays as it is. This document does not retag it.
