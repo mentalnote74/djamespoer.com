@@ -55,6 +55,10 @@ export type CoffeeScoreParameter = `${'visitor' | 'james'}_${'mobile' | 'desktop
 /** SCRUM-250: which share control was used; never the shared URL or any account. */
 export type ShareNetwork = 'native' | 'linkedin' | 'bluesky' | 'x' | 'facebook' | 'copy';
 type Employer = 'djamespoer' | 'exl' | 'ips' | 'tcc' | 'dr';
+/** SCRUM-281: where a hiring brief is shown. The live widget, a shared brief page, or the sample. */
+export type BriefSurface = 'widget' | 'brief' | 'sample';
+/** The approved static résumés, plus the per-job PDF the brief builds. */
+type ResumeAsset = 'public-current' | 'public-comprehensive' | 'tailored';
 type Common = { location: Location };
 export interface EventParameters {
   rigby_encounter: Common & {
@@ -64,9 +68,15 @@ export interface EventParameters {
   rigby_play: Common & { action: 'play' | 'sit' | 'shake' | 'beg' | 'roll' | 'meet' };
   rigby_cookie: Common & { action: 'collected' | 'fed'; cookie_id: string; cookie_flavor: number };
   resume_download: Common & {
-    asset_name: 'public-current' | 'public-comprehensive';
-    resume_id: 'public-current' | 'public-comprehensive';
+    asset_name: ResumeAsset;
+    resume_id: ResumeAsset;
+    surface?: BriefSurface;
   };
+  /** SCRUM-281 hiring-brief events. Finite values only: never the link, role or company. */
+  thingamajob_sample_open: Common;
+  brief_share: Common & { method: 'clipboard' | 'manual' };
+  brief_open: Common & { state: 'active' | 'expired' };
+  brief_contact: Common & { surface: BriefSurface };
   contact_click: Common & { contact_method: 'email' };
   thingamajob_open: Common & { source: Source; destination_path: '/thingamajob' };
   case_study_open: Common & ({ employer: Employer; source: Source } | { source: 'thingamajob-brief'; employer?: Employer });
@@ -491,21 +501,8 @@ export class PublicAnalytics {
     const current = this.currentCorrelation();
     const window = this.document.defaultView;
     if (!current || !window?.fetch) return;
-    const p = parameters as unknown as Record<string, string>;
-    const context =
-      event === 'evaluation_result_viewed'
-        ? p['input_method']
-        : event === 'external_profile_click'
-          ? p['profile']
-          : event === 'case_study_open' || event === 'case_study_view' || event === 'work_open'
-            ? p['employer']
-            : event === 'resume_download'
-              ? 'public-current'
-              : event === 'contact_click'
-                ? 'email'
-                : event === 'evidence_view'
-                  ? p['evidence']
-                  : null;
+    const p = parameters as unknown as Record<string, string | undefined>;
+    const context = this.conversionContext(event, p);
     if (!context) return;
     // Only finite event/context enums go to the Worker, never the original link, JD or filename.
     void window
@@ -521,6 +518,38 @@ export class PublicAnalytics {
         body: JSON.stringify({ event, context }),
       })
       .catch(() => {});
+  }
+  /** The one finite value the Worker stores per event; null means the event isn't a conversion. */
+  private conversionContext(
+    event: keyof EventParameters,
+    p: Record<string, string | undefined>,
+  ): string | null {
+    switch (event) {
+      case 'evaluation_result_viewed':
+        return p['input_method'] ?? null;
+      case 'external_profile_click':
+        return p['profile'] ?? null;
+      case 'case_study_open':
+      case 'case_study_view':
+      case 'work_open':
+        return p['employer'] ?? null;
+      case 'resume_download':
+        return p['surface'] ?? 'public-current';
+      case 'contact_click':
+        return 'email';
+      case 'evidence_view':
+        return p['evidence'] ?? null;
+      case 'thingamajob_sample_open':
+        return 'sample';
+      case 'brief_share':
+        return p['method'] ?? null;
+      case 'brief_open':
+        return p['state'] ?? null;
+      case 'brief_contact':
+        return p['surface'] ?? null;
+      default:
+        return null;
+    }
   }
   track<E extends keyof EventParameters>(
     event: E,

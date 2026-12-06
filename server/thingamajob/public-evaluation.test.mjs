@@ -138,6 +138,31 @@ test('event endpoint accepts only finite content-free contexts and requires matc
     f.db.close();
   }
 });
+// SCRUM-281: each brief event stores one finite value; anything else is rejected.
+test('brief events accept only their allowlisted values', async () => {
+  const f = fixture();
+  try {
+    await beginAttempt(f.env, { id, session, method: 'text' });
+    const accepted = [
+      ['brief_contact', 'widget'],
+      ['brief_share', 'clipboard'],
+      ['brief_open', 'expired'],
+      ['thingamajob_sample_open', 'sample'],
+      ['resume_download', 'sample'],
+    ];
+    for (const [event, context] of accepted)
+      assert.equal((await jdHarness(request('/events', { event, context }), f.env)).status, 200);
+    assert.equal(f.db.prepare('SELECT count(*) n FROM thingamajob_public_events').get().n, 5);
+    for (const [event, context] of [
+      ['brief_contact', 'email'],
+      ['brief_share', 'https://djamespoer.com/brief/private'],
+      ['brief_open', 'deleted'],
+    ])
+      assert.equal((await jdHarness(request('/events', { event, context }), f.env)).status, 400);
+  } finally {
+    f.db.close();
+  }
+});
 test('90-day deletion is retry-safe and leaves career/history/legacy records untouched', async (t) => {
   t.mock.method(console, 'info', () => {});
   const f = fixture();
