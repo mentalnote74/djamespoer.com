@@ -1,3 +1,11 @@
+## [Grok] SCRUM-285 — Standard of craft
+
+- Branch `SCRUM-285-standard-of-craft` from `9241337` (PR #108). Waiting on James. Not merged. #106 / SCRUM-283 was not touched. Baton A (SCRUM-277 onward) was left to Codex.
+- AGENTS.md now has "Standard of craft (non-negotiable)" after Product and Objective. No older hero-lazy-load or fetchpriority ban was in the file to reconcile. Route lazy-loading, "a literal is not a token unless it is a design decision," and the unversioned "Target WCAG AA" line were left as they are; the new section names WCAG 2.2 AA as the floor.
+- The loading bullet adds the Jira clause the draft shortened: the above-the-fold hero/LCP image stays eager with `fetchpriority="high"`; nothing else gets preload or high priority.
+- The public statement is three paragraphs in the djamespoer case study, in "Building the product you're using to evaluate me," after the ownership paragraph. An em dash before "and written..." is the only punctuation change. Both required phrases are exact. Production Performance 99 in that study is unchanged.
+- Verified: `ng test --watch=false` 517/517 (existing jsdom canvas warnings). `npm run build` exit 0, 103 prerenders, existing initial-bundle and component-style budget warnings. Prerendered `/work/djamespoer` includes the statement. Dev server, INTERNAL: that page at 390, 768, and 1280 had page overflow 0, one `main`, one `h1`, and axe WCAG 2/2.1/2.2 A/AA violations 0 (`color-contrast` incomplete only). No Lighthouse run; James tests after deploy. Not a production release, so no Buildometer release check. Local build rewrote `build-info.ts`, `journal-routes.ts`, and `sitemap.xml`; those were reverted.
+
 ## [Cursor] SCRUM-283 — résumé copy alignment, waiting on James
 
 - Branch `SCRUM-283-site-resume-alignment`. One PR. Not merged. No Jira comment.
@@ -7,6 +15,7 @@
 - `docs/analytics/utm-links.md` now includes `utm_source=website` and `utm_medium=resume_download` (résumé PDF downloaded from the site). The live PDF is not retagged. The SCRUM-281 open question is closed.
 - **Verified:** `npm test` 516/516. `npm run build` exit 0; existing initial-bundle and component-style budget warnings remain. Generated `build-info.ts`, `journal-routes.ts`, and `sitemap.xml` churn was restored and not committed. Local preview of `/about` and `/work/exl` at 390, 768, and 1280: no horizontal overflow, `portfolio.analytics.internal=1`, no GA or GTM requests. Desktop Lighthouse on that preview: 100/100/100/100. Mobile preview Performance was 94 (`/about`, three runs) and 93, 93, 92 (`/work/exl`). Not a production release, so no Buildometer release check.
 - **Not verified:** a PageSpeed Insights score. The protected Library of Truth store is not in this checkout.
+
 
 
 ## [Claude] 2026-12-06 evening: Thingamajob 1.0 state, new standards, gate changes

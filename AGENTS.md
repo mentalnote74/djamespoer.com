@@ -8,6 +8,21 @@ Treat James as the product owner and an experienced UX/frontend engineer. Explai
 
 Never invent career facts, employers, projects, outcomes, metrics, technologies, dates, or evidence. A missing fact is unknown, not false. Surface genuine source conflicts for James to resolve.
 
+## Standard of craft (non-negotiable)
+
+djamespoer.com is a master class in UX/UI, HTML, Sass (.scss), front-end engineering, WCAG 2.2 AA, and design and design systems. Every change is held to that bar.
+
+- Lighthouse 100 in Performance, Accessibility, Best Practices, and SEO is the benchmark. A score under 100 is a defect to fix, not variance to explain. Mobile Performance 100 is the open goal tracked in SCRUM-284.
+- WCAG 2.2 AA is the floor: semantic HTML first, real headings and landmarks, full keyboard access, visible focus, sufficient contrast.
+- Design system first: reuse the shared tokens, styles, and components. A literal value is fine when it isn't a design decision.
+- Sass is structured, token-driven, and free of dead code.
+- Loading: lazy-load everything below the fold. The above-the-fold hero/LCP image stays eager with `fetchpriority="high"`; nothing else gets preload or high priority. Animation uses transform and opacity only.
+- All code is human-readable and optimized for maximum performance, both at once: clear names, plain structure, small focused units, and comments where intent isn't obvious. No clever one-liners or unexplained tricks; don't trade readability for speed or speed for readability. Production builds handle minification; source is written for people.
+- Check every visual change at 390, 768, and 1280 before handoff.
+- Invent nothing. Copy comes from the Library of Truth.
+- Don't set up scheduled or automatic checks; James tests after each deploy.
+- If you can't meet the bar, stop and say so. Don't ship "close enough."
+
 ## Current Delivery Sequence
 
 Work in this order unless James explicitly directs otherwise:
