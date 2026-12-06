@@ -11,7 +11,6 @@ import { evaluationCard, evaluationSummary } from './jd-summary.ts';
 import { composeResume, validateResume, renderResumePdf, resumeFileName, RESUME_POLICY } from './jd-resume.ts';
 import { PUBLIC_PREFIX } from './public-evaluation.ts';
 import { withOwnerPositioning } from './owner-positioning.ts';
-import type { OriginalBucket } from './original-storage.ts';
 import {
   attemptIdentity,
   beginAttempt,
@@ -36,7 +35,6 @@ export interface JdHarnessEnvironment
   JD_CLIENT_LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> };
   CF_VERSION_METADATA?: { id: string };
   TEST_UI?: { fetch(request: Request): Promise<Response> };
-  PRIVATE_ORIGINALS?: Partial<OriginalBucket> & { delete?(keys: string[]): Promise<void> };
 }
 const root = '/test/thingamajob';
 
@@ -288,7 +286,7 @@ export async function jdHarness(
     if (
       !env.TEST_REFERENCE_WORKSPACE ||
       !env.JD_HARNESS_LIMIT ||
-      !env.PRIVATE_ORIGINALS?.put ||
+      !env.PUBLIC_EVALUATIONS?.put ||
       (!reasoner && (!env.OPENAI_API_KEY || !env.JD_EVALUATION_MODEL))
     )
       throw new EvaluationUnavailable('configuration');
@@ -481,7 +479,7 @@ async function tailoredResume(
     .bind(identity.id, identity.session)
     .first<{ status: string }>();
   if (row?.status !== 'complete') return reply(409, { error: 'Evaluate a job description first.' });
-  const bucket = env.PRIVATE_ORIGINALS;
+  const bucket = env.PUBLIC_EVALUATIONS;
   if (!bucket?.get || !bucket.put) throw new EvaluationUnavailable('configuration');
   const read = async (part: string) => {
     const object = await bucket.get!(PUBLIC_PREFIX + identity.id + '/' + part + '.json');

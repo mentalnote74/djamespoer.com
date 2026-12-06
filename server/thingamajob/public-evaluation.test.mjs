@@ -27,6 +27,9 @@ function fixture() {
     JD_HARNESS_LIMIT: { limit: async () => ({ success: true }) },
     JD_CLIENT_LIMIT: { limit: async () => ({ success: true }) },
     JD_TELEMETRY_LIMIT: { limit: async () => ({ success: true }) },
+    // SCRUM-274: the harness gets only its own bucket, never the private originals.
+    PUBLIC_EVALUATIONS: f.bucket,
+    PRIVATE_ORIGINALS: undefined,
   };
   return { ...f, env };
 }

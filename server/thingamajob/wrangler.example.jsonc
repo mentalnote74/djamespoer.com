@@ -46,6 +46,8 @@
       ],
       "r2_buckets": [
         { "binding": "PRIVATE_ORIGINALS", "bucket_name": "REPLACE_WITH_PRIVATE_TEST_R2_NAME" },
+        // SCRUM-274: anonymous harness content, kept out of the private originals bucket.
+        { "binding": "PUBLIC_EVALUATIONS", "bucket_name": "REPLACE_WITH_PUBLIC_EVALUATIONS_R2_NAME" },
       ],
       "workers_dev": false,
       "preview_urls": false,
