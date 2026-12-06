@@ -63,6 +63,7 @@ li + li {
 .verdict:focus {
   outline: 3px solid var(--focus-outer, Highlight);
   outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--focus-inner, Canvas);
 }
 .actions a.primary {
   box-sizing: border-box;
