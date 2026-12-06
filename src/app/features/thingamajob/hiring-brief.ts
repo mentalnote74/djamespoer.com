@@ -1,4 +1,4 @@
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PublicTrack } from '../../services/public-track';
 import { Component, computed, ElementRef, input, output, viewChild } from '@angular/core';
@@ -21,7 +21,7 @@ export interface EvaluationCard {
 
 @Component({
   selector: 'app-hiring-brief',
-  imports: [DatePipe, NgTemplateOutlet, RouterLink, PublicTrack],
+  imports: [NgTemplateOutlet, RouterLink, PublicTrack],
   templateUrl: './hiring-brief.html',
   styleUrl: './hiring-brief.scss',
 })
@@ -37,6 +37,15 @@ export class HiringBrief {
   readonly download = output<void>();
   readonly restart = output<void>();
   private readonly verdict = viewChild<ElementRef<HTMLElement>>('verdict');
+  readonly sampleMonth = computed(() => {
+    const date = this.sampleDate();
+    if (!date) return '';
+    return new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'America/New_York',
+    }).format(new Date(date));
+  });
   readonly role = computed(() =>
     [this.card().jobTitle?.trim(), this.card().company?.trim()].filter(Boolean).join(' at '),
   );

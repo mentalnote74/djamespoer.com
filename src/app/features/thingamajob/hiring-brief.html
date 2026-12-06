@@ -1,7 +1,7 @@
 <article class="brief">
   @if (sampleDate(); as generated) {
     <p id="sample-brief-date" class="role">
-      Sample brief, generated <time [attr.datetime]="generated">{{ generated | date: 'MMMM yyyy' : 'UTC' }}</time> from a real posting.
+      Sample brief, generated <time [attr.datetime]="generated">{{ sampleMonth() }}</time> from a real posting.
     </p>
   }
   @if (role()) {
