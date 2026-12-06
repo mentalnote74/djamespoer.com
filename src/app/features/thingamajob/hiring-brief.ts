@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PublicTrack } from '../../services/public-track';
 import { Component, computed, ElementRef, input, output, viewChild } from '@angular/core';
@@ -21,12 +21,13 @@ export interface EvaluationCard {
 
 @Component({
   selector: 'app-hiring-brief',
-  imports: [NgTemplateOutlet, RouterLink, PublicTrack],
+  imports: [DatePipe, NgTemplateOutlet, RouterLink, PublicTrack],
   templateUrl: './hiring-brief.html',
   styleUrl: './hiring-brief.scss',
 })
 export class HiringBrief {
   readonly card = input.required<EvaluationCard>();
+  readonly sampleDate = input<string>();
   readonly verdictLevel = input<2 | 3>(2);
   readonly canDownload = input(false);
   readonly tailoring = input(false);

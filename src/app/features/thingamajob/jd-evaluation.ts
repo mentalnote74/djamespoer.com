@@ -1,7 +1,9 @@
 import {
+  afterNextRender,
   Component,
   ElementRef,
   inject,
+  Injector,
   InjectionToken,
   input,
   signal,
@@ -83,9 +85,15 @@ export class JdEvaluation {
   private readonly analytics = inject(PublicAnalytics);
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private stopViewing: (() => void) | undefined;
   readonly showBackLink = input(true);
   readonly headingLevel = input(1);
+  readonly showSampleLink = this.api.public === true;
+  readonly sample = signal<typeof import('./sample-brief').SAMPLE_BRIEF | null>(null);
+  readonly sampleStatus = signal('');
+  private sampleLoading = false;
+  private readonly sampleBrief = viewChild<HiringBrief>('sampleBrief');
   readonly jd = signal('');
   readonly mode = signal<'text' | 'url' | 'file'>('text');
   readonly url = signal('');
@@ -104,6 +112,37 @@ export class JdEvaluation {
   readonly resumeFailed = signal(false);
   readonly canTailor = computed(() => !!this.api.resume && !!this.result());
   private attemptHeaders: Record<string, string> = {};
+  async openSample(event: MouseEvent) {
+    event.preventDefault();
+    if (this.sampleLoading || this.busy()) return;
+    if (this.sample()) {
+      this.sampleBrief()?.verdictElement()?.focus();
+      return;
+    }
+    this.sampleLoading = true;
+    this.sampleStatus.set('');
+    try {
+      const { SAMPLE_BRIEF } = await import('./sample-brief');
+      if (this.destroyRef.destroyed || this.busy()) return;
+      this.sample.set(SAMPLE_BRIEF);
+      afterNextRender(
+        () => this.sampleBrief()?.verdictElement()?.focus(),
+        { injector: this.injector },
+      );
+    } catch {
+      if (!this.destroyRef.destroyed) this.sampleStatus.set('The sample brief could not load. Try again.');
+    } finally {
+      this.sampleLoading = false;
+    }
+  }
+  tryOwnJob() {
+    this.sample.set(null);
+    this.choose('text');
+    afterNextRender(
+      () => this.document.getElementById('job-description')?.focus(),
+      { injector: this.injector },
+    );
+  }
   private reset() {
     this.stopViewing?.();
     this.prepared.set(null);
@@ -226,6 +265,7 @@ export class JdEvaluation {
   async evaluate(event: Event) {
     event.preventDefault();
     if (this.busy()) return;
+    this.sample.set(null);
     this.busy.set(true);
     this.failed.set(false);
     this.result.set(null);

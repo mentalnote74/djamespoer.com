@@ -1,3 +1,8 @@
+## [LD · larry] SCRUM-278 dated Rillet sample
+
+- The sample is the exact public card from the Dec 6 INTERNAL production rerun of Rillet’s Design Engineer posting on canonical-jd-v11. The on-click module retains the card, title, company, evaluation date and policy. The posting text stays outside the repository.
+- The production rerun and five evidence destinations were verified on Worker d080c1fa. Three real why sentences are on SCRUM-277, comment 10792. SCRUM-279 follows after this PR merges.
+
 ## [Claude] 2026-12-06 late: SCRUM-276/277/280 live, Worker d080c1fa
 
 - **Live:**

@@ -5,7 +5,10 @@
   <h1>Is James right for your role?</h1>
   <p class="lede">Paste a job posting. In under a minute you'll get a hiring brief: where James fits, the work that proves it, and a résumé tailored to the role.</p>
 }
-<p class="hint">No job posting handy? <a>See a sample brief</a>.</p>
+@if (showSampleLink) {
+  <p class="hint">No job posting handy? <a href="#thingamajob-sample" (click)="openSample($event)">See a sample brief</a>.</p>
+  <p role="status" class="sample-status">{{ sampleStatus() }}</p>
+}
 <form class="ask" (submit)="evaluate($event)" [attr.aria-busy]="busy()">
   <fieldset [disabled]="busy()">
     <div class="alternatives" role="group" aria-label="Job description input method">
@@ -125,7 +128,17 @@
 @if (failed() && mode() !== 'text') {
   <button type="button" class="link-button" (click)="useText()">Use pasted text instead</button>
 }
-@if (result(); as evaluation) {
+@if (sample(); as example) {
+  <app-hiring-brief
+    id="thingamajob-sample"
+    #sampleBrief
+    [card]="example.card"
+    [sampleDate]="example.date"
+    [verdictLevel]="headingLevel() === 3 ? 3 : 2"
+    [canRestart]="true"
+    (restart)="tryOwnJob()"
+  />
+} @else if (result(); as evaluation) {
   @if (evaluation.card; as card) {
     <app-hiring-brief
       [card]="card"
