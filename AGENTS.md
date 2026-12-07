@@ -83,13 +83,15 @@ Work in this order unless James explicitly directs otherwise:
 
 1. Finish the reusable page/container and semantic landmark architecture.
 2. Implement primary navigation.
-3. Scaffold the six portfolio point-of-view routes.
+3. Scaffold the portfolio point-of-view routes.
 4. Build the homepage carousel shell.
 5. Move the existing construction/hero experience into the carousel.
 
 Do not implement later stages opportunistically while completing an earlier one.
 
-The homepage concept calls for exactly six initial slides at approximately five seconds each, creating an unstated roughly 30-second recruiter elevator pitch. Each slide presents a different perspective on the same career and links to a substantive, indexable route with supporting evidence. The six routes share reusable components and evidence; they are not independent mini-sites.
+The homepage carousel is an unstated recruiter elevator pitch. Each slide presents a different perspective on the same career and links to a substantive, indexable route with supporting evidence. The routes share reusable components and evidence; they are not independent mini-sites.
+
+Don't hard-code the number of slides or the rotation interval in copy, docs, or code. Where a count or interval is needed, such as the carousel's "Slide N of M" or the pause button's "every N seconds", derive it from the slides and the interval constant so it stays correct when slides change.
 
 ## Repository and Stack
 
