@@ -27,10 +27,17 @@
         Download James's résumé (PDF)
       </a>
     }
+    @if (canShare()) {
+      <button type="button" class="text" [attr.aria-disabled]="sharePending()" (click)="share.emit()">
+        Copy link to this brief
+      </button>
+    }
     <a [href]="email()" publicTrack [trackSurface]="surface()">
       {{ sampleDate() ? 'Email James' : 'Email James about this role' }}
     </a>
-    @if (canRestart()) {
+    @if (surface() === 'brief') {
+      <a routerLink="/thingamajob">Check a different job</a>
+    } @else if (canRestart()) {
       <button type="button" class="text" (click)="restart.emit()">
         {{ sampleDate() ? 'Try it with your own job' : 'Try another job' }}
       </button>

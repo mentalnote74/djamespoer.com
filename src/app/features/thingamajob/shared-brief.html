@@ -1,0 +1,38 @@
+<h1>Hiring brief</h1>
+@let page = view();
+@switch (page.state) {
+  @case ('loading') {
+    <p role="status">Loading the hiring brief…</p>
+  }
+  @case ('active') {
+    <p>
+      Someone shared this Thingamajob brief with you. It compares this role with D. James Poer's
+      career record, and every strength links to the work behind it.
+    </p>
+    <app-hiring-brief
+      [card]="page.brief.card"
+      surface="brief"
+      [shareUrl]="link(page.token)"
+      [canDownload]="page.brief.resumeAvailable"
+      [tailoring]="tailoring()"
+      [resumeStatus]="resumeStatus()"
+      [resumeFailed]="resumeFailed()"
+      (download)="downloadResume(page.token)"
+    />
+    <p class="availability">
+      This brief was generated on
+      <time [attr.datetime]="page.brief.createdAt">{{ date(page.brief.createdAt) }}</time> and is
+      available until
+      <time [attr.datetime]="page.brief.expiresAt">{{ date(page.brief.expiresAt) }}</time
+      >.
+    </p>
+  }
+  @case ('expired') {
+    <p role="status">This brief is no longer available. Briefs last 90 days.</p>
+    <a routerLink="/thingamajob">Check a job yourself</a>
+  }
+  @case ('unavailable') {
+    <p role="status">This brief could not load. Please try again in a minute.</p>
+    <a routerLink="/thingamajob">Check a job yourself</a>
+  }
+}

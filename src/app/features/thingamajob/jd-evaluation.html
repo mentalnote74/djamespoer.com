@@ -149,9 +149,27 @@
       [resumeStatus]="resumeStatus()"
       [resumeFailed]="resumeFailed()"
       [canRestart]="true"
+      [canShare]="canShare()"
+      [sharePending]="sharePending()"
+      [shareUrl]="shareUrl()"
+      (share)="copyShare()"
       (download)="downloadResume()"
       (restart)="startOver()"
     />
+    @if (canShare()) {
+      <p class="share-status" role="status">{{ shareStatus() }}</p>
+    }
+    @if (shareManual()) {
+      <label for="brief-share-url">Copy this link to share the brief</label>
+      <input
+        id="brief-share-url"
+        #shareField
+        type="url"
+        readonly
+        [value]="shareUrl()"
+        (copy)="manualShare($event)"
+      />
+    }
   } @else {
     <section class="answer" aria-labelledby="evaluation-heading">
       <h2 id="evaluation-heading" #resultHeading tabindex="-1">Here’s how James fits this job.</h2>

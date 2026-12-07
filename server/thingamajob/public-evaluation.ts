@@ -85,6 +85,14 @@ export async function retainPublicContent(
   );
   if (!stored) throw new EvaluationUnavailable('audit_store');
 }
+export async function readPublicContent<T>(
+  env: PublicEvaluationEnvironment,
+  attemptId: string,
+  part: 'result' | 'unvalidated' | 'evaluated' | 'resume',
+): Promise<T | null> {
+  const object = await env.PUBLIC_EVALUATIONS?.get?.(PUBLIC_PREFIX + attemptId + '/' + part + '.json');
+  return object ? JSON.parse(new TextDecoder().decode(await object.arrayBuffer())) as T : null;
+}
 // Strict finite vocabulary, never caller-supplied URLs, filenames, text or arbitrary GA parameters.
 const events: Record<string, readonly string[]> = {
   evaluation_submitted: ['text', 'url', 'file', 'unknown'],
@@ -151,6 +159,7 @@ export async function expirePublicEvaluations(env: PublicEvaluationEnvironment) 
         env.IDENTITY_DB.prepare('DELETE FROM thingamajob_unmet_labels WHERE attempt_id=?').bind(
           id,
         ),
+        // SCRUM-279: the attempt deletion also cascades to its share hashes.
         env.IDENTITY_DB.prepare(
           'DELETE FROM thingamajob_public_attempts WHERE attempt_id=? AND expires_at<=unixepoch()',
         ).bind(id),

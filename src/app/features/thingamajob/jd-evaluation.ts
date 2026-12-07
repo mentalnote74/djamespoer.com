@@ -17,6 +17,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { withoutPersonalData } from '../../services/public-event-parameters';
 import { PublicAnalytics } from '../../services/public-analytics';
+import { saveBriefResume } from './download-brief-resume';
 import { type EvaluationCard, type EvaluationStrength, HiringBrief } from './hiring-brief';
 
 export interface JdResult {
@@ -66,6 +67,7 @@ export const JD_EVALUATION_API = new InjectionToken<{
   evaluate: string;
   public?: boolean;
   resume?: string;
+  share?: string;
 }>('JD_EVALUATION_API', {
   providedIn: 'root',
   factory: () => ({
@@ -111,6 +113,12 @@ export class JdEvaluation {
   readonly resumeStatus = signal('');
   readonly resumeFailed = signal(false);
   readonly canTailor = computed(() => !!this.api.resume && !!this.result());
+  readonly canShare = computed(() => !!this.api.share && !!this.result()?.card);
+  readonly shareUrl = signal('');
+  readonly sharePending = signal(false);
+  readonly shareManual = signal(false);
+  readonly shareStatus = signal('');
+  private readonly shareField = viewChild<ElementRef<HTMLInputElement>>('shareField');
   private attemptHeaders: Record<string, string> = {};
   async openSample(event: MouseEvent) {
     event.preventDefault();
@@ -147,6 +155,7 @@ export class JdEvaluation {
   }
   private reset() {
     this.stopViewing?.();
+    this.clearShare();
     this.prepared.set(null);
     this.result.set(null);
     this.status.set('');
@@ -268,6 +277,7 @@ export class JdEvaluation {
     event.preventDefault();
     if (this.busy()) return;
     this.sample.set(null);
+    this.clearShare();
     this.busy.set(true);
     this.failed.set(false);
     this.result.set(null);
@@ -389,6 +399,62 @@ export class JdEvaluation {
       this.busy.set(false);
     }
   }
+  private clearShare() {
+    this.shareUrl.set('');
+    this.shareManual.set(false);
+    this.shareStatus.set('');
+  }
+  async copyShare() {
+    const current = this.result();
+    if (!this.api.share || !current?.card || this.sharePending()) return;
+    this.sharePending.set(true);
+    this.shareStatus.set('');
+    try {
+      let url = this.shareUrl();
+      if (!url) {
+        const shared = await firstValueFrom(
+          this.http.post<{ url: string }>(this.api.share, {}, { headers: this.attemptHeaders }),
+        );
+        if (this.result() !== current || this.destroyRef.destroyed) return;
+        url = shared.url;
+        if (!/^https:\/\/djamespoer\.com\/thingamajob\/brief\/[\w-]{22}$/.test(url))
+          throw new Error('Invalid brief URL');
+        this.shareUrl.set(url);
+      }
+      try {
+        await this.document.defaultView!.navigator.clipboard.writeText(url);
+        if (this.result() === current && !this.destroyRef.destroyed) this.shared('clipboard');
+      } catch {
+        if (this.result() !== current || this.destroyRef.destroyed) return;
+        this.shareManual.set(true);
+        afterNextRender(() => {
+          const field = this.shareField()?.nativeElement;
+          field?.focus();
+          field?.select();
+        }, { injector: this.injector });
+      }
+    } catch {
+      if (this.result() === current && !this.destroyRef.destroyed)
+        this.shareStatus.set('The link could not be created. Please try again.');
+    } finally {
+      this.sharePending.set(false);
+    }
+  }
+  manualShare(event: ClipboardEvent) {
+    const field = this.shareField()?.nativeElement;
+    if (!field) return;
+    if (event.clipboardData) {
+      event.clipboardData.setData('text/plain', field.value);
+      event.preventDefault();
+    } else if (field.selectionStart !== 0 || field.selectionEnd !== field.value.length) {
+      return;
+    }
+    this.shared('manual');
+  }
+  private shared(method: 'clipboard' | 'manual') {
+    this.shareStatus.set('Link copied. Anyone with it can view this brief for 90 days.');
+    this.analytics.track('brief_share', { location: 'page-content', method });
+  }
   /** SCRUM-194: the server builds the PDF from the completed evaluation; the browser saves it. */
   async downloadResume() {
     if (!this.api.resume || this.tailoring()) return;
@@ -403,15 +469,7 @@ export class JdEvaluation {
           { headers: this.attemptHeaders, observe: 'response', responseType: 'blob' },
         ),
       );
-      const name =
-        /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') ?? '')?.[1] ??
-        'D-James-Poer-Resume.pdf';
-      const url = URL.createObjectURL(response.body!);
-      const link = this.document.createElement('a');
-      link.href = url;
-      link.download = name;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      const name = saveBriefResume(this.document, response);
       this.resumeStatus.set('Your tailored résumé has downloaded: ' + name);
       this.analytics.track('resume_download', {
         location: 'page-content',

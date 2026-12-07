@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { PublicAnalytics } from '../../services/public-analytics';
 import { JdEvaluation, JD_EVALUATION_API } from './jd-evaluation';
 
 describe('one-action JD evaluator', () => {
@@ -19,6 +20,7 @@ describe('one-action JD evaluator', () => {
             input: '/test/thingamajob/jd-input',
             evaluate: '/test/thingamajob/evaluate',
             public: true,
+            share: '/test/thingamajob/share',
           },
         },
       ],
@@ -39,6 +41,47 @@ describe('one-action JD evaluator', () => {
     removedLines: 0,
     originalCharacters: text.length,
   });
+  it('tracks clipboard sharing and only reports manual sharing on copy', async () => {
+    const { component, fixture, http } = setup();
+    const track = vi.spyOn(TestBed.inject(PublicAnalytics), 'track');
+    const url = 'https://djamespoer.com/thingamajob/brief/' + 'a'.repeat(22);
+    const clipboard = { writeText: vi.fn().mockResolvedValue(undefined) };
+    const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: clipboard });
+    try {
+      component.result.set({
+        evaluationId: 'fixture',
+        evaluatedAt: '2026-12-06',
+        state: 'complete',
+        summary: 'Fixture summary.',
+        card: { verdict: 'Yes, James can do this job.', met: 0, strengths: [], learnerNote: 'Fixture.' },
+      });
+      fixture.detectChanges();
+      const sharing = component.copyShare();
+      http.expectOne('/test/thingamajob/share').flush({ url });
+      await sharing;
+      expect(clipboard.writeText).toHaveBeenCalledWith(url);
+      expect(track).toHaveBeenCalledWith('brief_share', { location: 'page-content', method: 'clipboard' });
+
+      clipboard.writeText.mockRejectedValueOnce(new Error('Clipboard unavailable'));
+      track.mockClear();
+      await component.copyShare();
+      fixture.detectChanges();
+      expect(track).not.toHaveBeenCalledWith('brief_share', expect.anything());
+      const field = fixture.nativeElement.querySelector('#brief-share-url') as HTMLInputElement;
+      expect(field.readOnly).toBe(true);
+      expect(field.value).toBe(url);
+      const setData = vi.fn();
+      component.manualShare({ clipboardData: { setData }, preventDefault: vi.fn() } as unknown as ClipboardEvent);
+      expect(setData).toHaveBeenCalledWith('text/plain', url);
+      expect(track).toHaveBeenCalledWith('brief_share', { location: 'page-content', method: 'manual' });
+      http.expectNone('/test/thingamajob/share');
+    } finally {
+      if (original) Object.defineProperty(navigator, 'clipboard', original);
+      else Reflect.deleteProperty(navigator, 'clipboard');
+    }
+  });
+
   it('one Evaluate normalizes then evaluates, rendering the public brief as text', async () => {
     const { fixture, http, component } = setup();
     component.jd.set('A complete fictional job description.');

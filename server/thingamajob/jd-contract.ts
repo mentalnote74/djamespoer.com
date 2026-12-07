@@ -397,7 +397,7 @@ export function validateEvaluation(
 }
 
 /** A posting's own title or hiring company, only when the JD states it verbatim. */
-function postingName(value: unknown, key: 'jobTitle' | 'company', jd: string): string {
+export function postingName(value: unknown, key: 'jobTitle' | 'company', jd: string): string {
   const name = record(value)[key];
   if (typeof name !== 'string') return '';
   const text = name.replace(/\s+/g, ' ').trim().slice(0, 100);

@@ -26,6 +26,20 @@ describe('Public analytics transport', () => {
       ],
     });
   });
+  it('keeps a shared brief token out of analytics paths and payloads', () => {
+    const token = 'test-token-that-must-not-leak';
+    window.location = new URL('https://djamespoer.com/thingamajob/brief/' + token);
+    expect(publicPath(window.location.pathname)).toBe('/thingamajob');
+    expect(TestBed.inject(PublicAnalytics).track('brief_open', {
+      location: 'page-content',
+      state: 'active',
+    })).toBe(true);
+    expect(gtag).toHaveBeenCalledWith('event', 'brief_open', expect.objectContaining({
+      state: 'active',
+      page_path: '/thingamajob',
+    }));
+    expect(JSON.stringify(gtag.mock.calls)).not.toContain(token);
+  });
   it('preserves homepage attribution and legacy fields with normalized typed context', () => {
     TestBed.inject(PublicAnalytics).track('thingamajob_open', {
       location: 'home-thingamajob',
