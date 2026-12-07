@@ -111,7 +111,7 @@ export async function preparePublicRender(
     html = html.replace(/<link\b[^>]*\bdata-home-lcp\b[^>]*>/g, '');
     const imageHint =
       file === resolve(directory, 'browser', 'index.html') ? homeLcpPreloads(html) : '';
-    const hint = `<script data-route-preloads>if(location.pathname.replace(/\\/$/,'')==='/thingamajob'){for(const href of ${JSON.stringify(assets)}){const link=document.createElement('link');link.rel='modulepreload';link.href='/'+href;document.head.append(link);}}</script>`;
+    const hint = `<script data-route-preloads>if(location.pathname.replace(/\\/$/,'')==='/thingamajob'){for(const href of ${JSON.stringify(assets)}){const link=document.createElement('link');link.rel='modulepreload';link.fetchPriority='low';link.href='/'+href;document.head.append(link);}}</script>`;
     // Responsive preloads must follow viewport metadata, or mobile's initial
     // layout viewport can trigger the desktop candidate before the viewport changes.
     if (imageHint) {
@@ -130,6 +130,12 @@ export async function preparePublicRender(
         (meta) => meta + posterHints.join(''),
       );
     }
+    // SCRUM-284: the page is prerendered, so its first paint needs no JavaScript. Fetch the app
+    // bundle and its preloaded chunks at low priority so the hero image and fonts load first;
+    // hydration follows a moment later. Only the hero image keeps high priority.
+    html = html
+      .replace(/<script src="(main-[\w-]+\.js)" type="module">/, '<script src="$1" type="module" fetchpriority="low">')
+      .replace(/<link rel="modulepreload" href="([\w-]+\.js)">/g, '<link rel="modulepreload" href="$1" fetchpriority="low">');
     await writeFile(
       file,
       html
