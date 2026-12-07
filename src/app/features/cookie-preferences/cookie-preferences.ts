@@ -1,5 +1,6 @@
 import { AnalyticsPreferences } from '../../services/analytics-preferences';
-import { LucideX } from '@lucide/angular';
+import { Icon } from '../../components/icon/icon';
+import { xIcon } from '../../components/icon/icons/x';
 import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CookiePreferencesService } from './cookie-preferences.service';
@@ -9,11 +10,12 @@ import { CookieHuntService } from '../cookie-hunt/cookie-hunt.service';
 import { CookieSprite } from '../cookie-hunt/cookie-sprite';
 @Component({
   selector: 'app-cookie-preferences',
-  imports: [LucideX, RouterLink, CookieSprite],
+  imports: [Icon, RouterLink, CookieSprite],
   templateUrl: './cookie-preferences.html',
   styleUrl: './cookie-preferences.scss',
 })
 export class CookiePreferences {
+  protected readonly icons = { x: xIcon };
   readonly analytics = inject(AnalyticsPreferences);
   readonly hunt = inject(CookieHuntService);
   readonly rigby = inject(RigbyPreferences);

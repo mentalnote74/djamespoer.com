@@ -12,7 +12,9 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucidePause, LucidePlay } from '@lucide/angular';
+import { Icon } from '../icon/icon';
+import { pauseIcon } from '../icon/icons/pause';
+import { playIcon } from '../icon/icons/play';
 import { PublicTrack } from '../../services/public-track';
 
 interface ArtworkBatch {
@@ -22,11 +24,12 @@ interface ArtworkBatch {
 
 @Component({
   selector: 'app-big-dumb-bass-slide',
-  imports: [RouterLink, PublicTrack, LucidePause, LucidePlay],
+  imports: [Icon, RouterLink, PublicTrack],
   templateUrl: './big-dumb-bass-slide.html',
   styleUrls: ['./big-dumb-bass-slide.scss', './big-dumb-bass-slide.motion.scss'],
 })
 export class BigDumbBassSlide {
+  protected readonly icons = { pause: pauseIcon, play: playIcon };
   readonly active = input(true);
   readonly hero = input(false);
   readonly priority = input(false);

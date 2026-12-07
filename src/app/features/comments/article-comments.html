@@ -9,7 +9,13 @@
       <p class="article-comments__note">
         Comments couldn't load.
         <button type="button" (click)="load.set('loading'); refresh()">
-          <svg lucideRefreshCw class="action-icon" aria-hidden="true" focusable="false"></svg>Try again
+          <svg
+            [appIcon]="icons.refreshCw"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg
+          >Try again
         </button>
       </p>
     }
@@ -29,10 +35,14 @@
                   <h3 class="article-comments__author" [id]="'comment-author-' + comment.id">
                     {{ comment.author }}
                     @if (comment.owner) {
-                      <span class="article-comments__role"><span class="visually-hidden">, </span>Author</span>
+                      <span class="article-comments__role"
+                        ><span class="visually-hidden">, </span>Author</span
+                      >
                     }
                   </h3>
-                  <time [attr.datetime]="iso(comment.createdAt)">{{ date(comment.createdAt) }}</time>
+                  <time [attr.datetime]="iso(comment.createdAt)">{{
+                    date(comment.createdAt)
+                  }}</time>
                   @if (comment.status === 'pending') {
                     <strong class="article-comments__badge">{{
                       viewer().owner ? 'Pending' : 'Waiting for approval'
@@ -44,12 +54,28 @@
                   <div class="article-comments__actions">
                     @if (viewer().owner && comment.status === 'pending') {
                       <button type="button" (click)="approve(comment)">
-                        <svg lucideCheck class="action-icon" aria-hidden="true" focusable="false"></svg>Approve<span class="visually-hidden"> the comment from {{ comment.author }}</span>
+                        <svg
+                          [appIcon]="icons.check"
+                          class="action-icon"
+                          aria-hidden="true"
+                          focusable="false"
+                        ></svg
+                        >Approve<span class="visually-hidden">
+                          the comment from {{ comment.author }}</span
+                        >
                       </button>
                     }
                     <button type="button" (click)="remove(comment)">
-                      <svg lucideTrash class="action-icon" aria-hidden="true" focusable="false"></svg>Delete<span class="visually-hidden">
-                        {{ comment.mine ? 'your comment' : 'the comment from ' + comment.author }}</span
+                      <svg
+                        [appIcon]="icons.trash"
+                        class="action-icon"
+                        aria-hidden="true"
+                        focusable="false"
+                      ></svg
+                      >Delete<span class="visually-hidden">
+                        {{
+                          comment.mine ? 'your comment' : 'the comment from ' + comment.author
+                        }}</span
                       >
                     </button>
                   </div>
@@ -78,7 +104,9 @@
             }}
           </p>
           @if (error(); as message) {
-            <p id="comment-error" class="article-comments__error"><strong>{{ message }}</strong></p>
+            <p id="comment-error" class="article-comments__error">
+              <strong>{{ message }}</strong>
+            </p>
           }
           <textarea
             #field
@@ -102,17 +130,26 @@
           <p class="visually-hidden" aria-live="polite">{{ countAnnouncement() }}</p>
           <div class="article-comments__actions">
             <button type="submit" class="article-comments__post" [attr.aria-disabled]="busy()">
-              <svg lucideSend class="action-icon" aria-hidden="true" focusable="false"></svg>Post comment
+              <svg
+                [appIcon]="icons.send"
+                class="action-icon"
+                aria-hidden="true"
+                focusable="false"
+              ></svg
+              >Post comment
             </button>
           </div>
         </form>
       } @else {
         <p>
-          <a
-            class="button-link"
-            routerLink="/sign-in"
-            [queryParams]="{ next: signInLink() }"
-            ><svg lucideLogIn class="action-icon" aria-hidden="true" focusable="false"></svg>Sign in to comment</a
+          <a class="button-link" routerLink="/sign-in" [queryParams]="{ next: signInLink() }"
+            ><svg
+              [appIcon]="icons.logIn"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg
+            >Sign in to comment</a
           >
         </p>
       }

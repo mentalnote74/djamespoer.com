@@ -1,5 +1,9 @@
 import { MobileDelivery } from '../../services/mobile-delivery';
-import { LucideChevronLeft, LucideChevronRight, LucidePause, LucidePlay } from '@lucide/angular';
+import { Icon } from '../icon/icon';
+import { chevronLeftIcon } from '../icon/icons/chevron-left';
+import { chevronRightIcon } from '../icon/icons/chevron-right';
+import { pauseIcon } from '../icon/icons/pause';
+import { playIcon } from '../icon/icons/play';
 import {
   afterNextRender,
   AfterContentInit,
@@ -19,12 +23,18 @@ import { CarouselSlide } from './carousel-slide';
 export const CAROUSEL_INTERVAL_MS = 9_000;
 
 @Component({
-  imports: [LucideChevronLeft, LucideChevronRight, LucidePause, LucidePlay, NgTemplateOutlet],
+  imports: [Icon, NgTemplateOutlet],
   selector: 'app-carousel',
   styleUrl: './carousel.scss',
   templateUrl: './carousel.html',
 })
 export class Carousel implements AfterContentInit {
+  protected readonly icons = {
+    chevronLeft: chevronLeftIcon,
+    chevronRight: chevronRightIcon,
+    pause: pauseIcon,
+    play: playIcon,
+  };
   private readonly destroyRef = inject(DestroyRef);
   private readonly browserReady = signal(false);
 

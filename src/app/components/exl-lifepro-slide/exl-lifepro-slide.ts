@@ -9,18 +9,21 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucidePause, LucidePlay } from '@lucide/angular';
+import { Icon } from '../icon/icon';
+import { pauseIcon } from '../icon/icons/pause';
+import { playIcon } from '../icon/icons/play';
 import { SlideImage } from '../slide-image/slide-image';
 import { PublicTrack } from '../../services/public-track';
 
 @Component({
   host: { '[class.hero-view]': 'hero()' },
   selector: 'app-exl-lifepro-slide',
-  imports: [SlideImage, RouterLink, PublicTrack, LucidePause, LucidePlay],
+  imports: [Icon, SlideImage, RouterLink, PublicTrack],
   templateUrl: './exl-lifepro-slide.html',
   styleUrls: ['./exl-lifepro-slide.scss', '../slide-visual/hero-presentation.scss'],
 })
 export class ExlLifeproSlide {
+  protected readonly icons = { pause: pauseIcon, play: playIcon };
   readonly active = input(true);
   readonly hero = input(false);
   readonly motionPaused = signal(false);

@@ -8,18 +8,17 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import {
-  LucideLogIn,
-  LucideSave,
-  LucideX,
-  LucidePencil,
-  LucideTrash,
-  LucideKeyRound,
-  LucideLogOut,
-  LucideMonitorSmartphone,
-  LucideUndo2,
-  LucideUserX,
-} from '@lucide/angular';
+import { Icon } from '../../../components/icon/icon';
+import { logInIcon } from '../../../components/icon/icons/log-in';
+import { saveIcon } from '../../../components/icon/icons/save';
+import { xIcon } from '../../../components/icon/icons/x';
+import { pencilIcon } from '../../../components/icon/icons/pencil';
+import { trashIcon } from '../../../components/icon/icons/trash';
+import { keyRoundIcon } from '../../../components/icon/icons/key-round';
+import { logOutIcon } from '../../../components/icon/icons/log-out';
+import { monitorSmartphoneIcon } from '../../../components/icon/icons/monitor-smartphone';
+import { undo2Icon } from '../../../components/icon/icons/undo-2';
+import { userXIcon } from '../../../components/icon/icons/user-x';
 import { RouterLink } from '@angular/router';
 import { AUTH_ERROR_COPY, AuthApi, type AuthResult } from '../auth-api';
 import { CommentsApi } from '../../comments/comments-api';
@@ -42,11 +41,23 @@ type View = 'loading' | 'signed-out' | 'account' | 'unavailable';
  */
 @Component({
   selector: 'app-account',
-  imports: [RouterLink, LucideLogIn, LucideSave, LucideX, LucidePencil, LucideTrash, LucideKeyRound, LucideLogOut, LucideMonitorSmartphone, LucideUndo2, LucideUserX],
+  imports: [Icon, RouterLink],
   templateUrl: './account.html',
   styleUrl: './account.scss',
 })
 export class Account {
+  protected readonly icons = {
+    logIn: logInIcon,
+    save: saveIcon,
+    x: xIcon,
+    pencil: pencilIcon,
+    trash: trashIcon,
+    keyRound: keyRoundIcon,
+    logOut: logOutIcon,
+    monitorSmartphone: monitorSmartphoneIcon,
+    undo2: undo2Icon,
+    userX: userXIcon,
+  };
   private readonly document = inject(DOCUMENT);
   private readonly api = inject(AuthApi);
   private readonly commentsApi = inject(CommentsApi);

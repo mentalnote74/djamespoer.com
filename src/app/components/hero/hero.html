@@ -54,7 +54,8 @@
           class="hero__button hero__button--secondary"
           href="mailto:djamespoer@djamespoer.com"
         >
-          <svg lucideMail class="action-icon" aria-hidden="true" focusable="false"></svg>Contact Me
+          <svg [appIcon]="icons.mail" class="action-icon" aria-hidden="true" focusable="false"></svg
+          >Contact Me
         </a>
 
         <a
@@ -64,8 +65,13 @@
           class="hero__button hero__button--primary"
           routerLink="/resume"
         >
-          <svg lucideDownload class="action-icon" aria-hidden="true" focusable="false"></svg>Choose
-          Resume
+          <svg
+            [appIcon]="icons.download"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg
+          >Choose Resume
         </a>
       </div>
     </div>

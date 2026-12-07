@@ -22,11 +22,18 @@
     <li>
       @if (canShare()) {
         <button type="button" (click)="share()">
-          <svg lucideShare2 class="action-icon" aria-hidden="true" focusable="false"></svg>Share…
+          <svg
+            [appIcon]="icons.share2"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg
+          >Share…
         </button>
       } @else {
         <button type="button" (click)="copy()">
-          <svg lucideLink class="action-icon" aria-hidden="true" focusable="false"></svg>Copy link
+          <svg [appIcon]="icons.link" class="action-icon" aria-hidden="true" focusable="false"></svg
+          >Copy link
         </button>
       }
     </li>

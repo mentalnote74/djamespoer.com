@@ -2,13 +2,15 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PublicTrack } from '../../services/public-track';
 import { ARTICLES } from '../../content/public-pages';
-import { LucideArrowUpRight } from '@lucide/angular';
+import { Icon } from '../icon/icon';
+import { arrowUpRightIcon } from '../icon/icons/arrow-up-right';
 @Component({
   selector: 'app-project-gallery',
-  imports: [RouterLink, PublicTrack, LucideArrowUpRight],
+  imports: [Icon, RouterLink, PublicTrack],
   templateUrl: './project-gallery.html',
   styleUrl: './project-gallery.scss',
 })
 export class ProjectGallery {
+  protected readonly icons = { arrowUpRight: arrowUpRightIcon };
   readonly articles = ARTICLES.slice(0, 3);
 }

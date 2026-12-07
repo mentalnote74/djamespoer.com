@@ -10,13 +10,12 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import {
-  LucideRefreshCw,
-  LucideCheck,
-  LucideTrash,
-  LucideSend,
-  LucideLogIn,
-} from '@lucide/angular';
+import { Icon } from '../../components/icon/icon';
+import { refreshCwIcon } from '../../components/icon/icons/refresh-cw';
+import { checkIcon } from '../../components/icon/icons/check';
+import { trashIcon } from '../../components/icon/icons/trash';
+import { sendIcon } from '../../components/icon/icons/send';
+import { logInIcon } from '../../components/icon/icons/log-in';
 import { RouterLink } from '@angular/router';
 import { COMMENT_ERROR_COPY, CommentsApi } from './comments-api';
 import {
@@ -37,11 +36,18 @@ type Load = 'loading' | 'ready' | 'failed';
  */
 @Component({
   selector: 'app-article-comments',
-  imports: [RouterLink, LucideRefreshCw, LucideCheck, LucideTrash, LucideSend, LucideLogIn],
+  imports: [Icon, RouterLink],
   templateUrl: './article-comments.html',
   styleUrl: './article-comments.scss',
 })
 export class ArticleComments {
+  protected readonly icons = {
+    refreshCw: refreshCwIcon,
+    check: checkIcon,
+    trash: trashIcon,
+    send: sendIcon,
+    logIn: logInIcon,
+  };
   private readonly api = inject(CommentsApi);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);

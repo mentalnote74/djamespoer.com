@@ -4,10 +4,19 @@
       <h2 id="social-heading" class="visually-hidden">Find me on</h2>
       @for (profile of socialProfiles; track profile.id) {
         @if (profile.url) {
-          <a publicTrack trackLocation="footer" [href]="profile.url" target="_blank"
-            rel="me noopener noreferrer" [attr.aria-label]="'D. James Poer on ' + profile.label">
-            <span class="site-footer__social-glyph" aria-hidden="true"
-              [style.--social-icon]="'url(/assets/social/positive/' + profile.id + '.svg)'"></span>
+          <a
+            publicTrack
+            trackLocation="footer"
+            [href]="profile.url"
+            target="_blank"
+            rel="me noopener noreferrer"
+            [attr.aria-label]="'D. James Poer on ' + profile.label"
+          >
+            <span
+              class="site-footer__social-glyph"
+              aria-hidden="true"
+              [style.--social-icon]="'url(/assets/social/positive/' + profile.id + '.svg)'"
+            ></span>
           </a>
         }
       }
@@ -21,14 +30,24 @@
         [attr.aria-expanded]="accessibilityStatementOpen()"
         aria-controls="accessibility-statement"
       >
-        <svg lucideAccessibility class="action-icon" aria-hidden="true" focusable="false"></svg>
+        <svg
+          [appIcon]="icons.accessibility"
+          class="action-icon"
+          aria-hidden="true"
+          focusable="false"
+        ></svg>
         <span>Committed to Accessibility</span>
       </button>
 
       <nav class="site-footer__cookies" aria-label="Site preferences and policies">
         <button type="button" (click)="openCookieSettings($event)">
-          <svg lucideCookie class="action-icon" aria-hidden="true" focusable="false"></svg>Cookie
-          Jar
+          <svg
+            [appIcon]="icons.cookie"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg
+          >Cookie Jar
         </button>
         <div
           #themePanel
@@ -44,10 +63,15 @@
             aria-controls="theme-navigation"
             (click)="themeOpen.update(toggleTheme)"
           >
-            <svg lucidePalette class="action-icon" aria-hidden="true" focusable="false"></svg>
+            <svg
+              [appIcon]="icons.palette"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>
             Theme
             <svg
-              lucideChevronDown
+              [appIcon]="icons.chevronDown"
               class="action-icon site-footer__theme-chevron"
               aria-hidden="true"
               focusable="false"
@@ -81,11 +105,21 @@
           </ul>
         </div>
         <a class="button-link" href="/privacy-policy">
-          <svg lucideShieldCheck class="action-icon" aria-hidden="true" focusable="false"></svg>
+          <svg
+            [appIcon]="icons.shieldCheck"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg>
           Privacy Policy
         </a>
         <a class="button-link" href="/terms-of-service">
-          <svg lucideScrollText class="action-icon" aria-hidden="true" focusable="false"></svg>
+          <svg
+            [appIcon]="icons.scrollText"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg>
           Terms of Service
         </a>
       </nav>
@@ -110,7 +144,9 @@
         aria-labelledby="accessibility-statement-heading"
         (keydown.escape)="closeAccessibilityStatement(); $event.stopPropagation()"
       >
-        <h2 #accessibilityHeading id="accessibility-statement-heading" tabindex="-1">Accessibility Statement</h2>
+        <h2 #accessibilityHeading id="accessibility-statement-heading" tabindex="-1">
+          Accessibility Statement
+        </h2>
 
         <p>
           D. James Poer is committed to making djamespoer.com accessible to everyone, including
@@ -127,7 +163,9 @@
           Accessibility is an ongoing process. If you encounter a barrier while using this site,
           please contact me so I can investigate and correct it.
         </p>
-        <button type="button" (click)="closeAccessibilityStatement()">Close accessibility statement</button>
+        <button type="button" (click)="closeAccessibilityStatement()">
+          Close accessibility statement
+        </button>
       </section>
     }
   </div>

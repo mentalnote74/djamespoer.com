@@ -1,9 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, ElementRef, afterNextRender, inject, signal, viewChild } from '@angular/core';
-import {
-  LucideSend,
-  LucideLogIn,
-} from '@lucide/angular';
+import { Icon } from '../../../components/icon/icon';
+import { sendIcon } from '../../../components/icon/icons/send';
+import { logInIcon } from '../../../components/icon/icons/log-in';
 import { Router, RouterLink } from '@angular/router';
 import { PublicAnalytics } from '../../../services/public-analytics';
 import { AUTH_ERROR_COPY, AuthApi } from '../auth-api';
@@ -19,11 +18,12 @@ type View = 'ready' | 'missing' | 'failed';
  */
 @Component({
   selector: 'app-sign-in-link',
-  imports: [RouterLink, LucideSend, LucideLogIn],
+  imports: [Icon, RouterLink],
   templateUrl: './sign-in-link.html',
   styleUrl: './sign-in-link.scss',
 })
 export class SignInLink {
+  protected readonly icons = { send: sendIcon, logIn: logInIcon };
   private readonly document = inject(DOCUMENT);
   private readonly api = inject(AuthApi);
   private readonly router = inject(Router);

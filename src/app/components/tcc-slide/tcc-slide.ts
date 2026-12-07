@@ -9,16 +9,19 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucidePause, LucidePlay } from '@lucide/angular';
+import { Icon } from '../icon/icon';
+import { pauseIcon } from '../icon/icons/pause';
+import { playIcon } from '../icon/icons/play';
 import { PublicTrack } from '../../services/public-track';
 
 @Component({
   selector: 'app-tcc-slide',
-  imports: [RouterLink, PublicTrack, LucidePause, LucidePlay],
+  imports: [Icon, RouterLink, PublicTrack],
   templateUrl: './tcc-slide.html',
   styleUrl: './tcc-slide.scss',
 })
 export class TccSlide {
+  protected readonly icons = { pause: pauseIcon, play: playIcon };
   readonly active = input(true);
   readonly motionPaused = signal(false);
   readonly pageVisible = signal(false);

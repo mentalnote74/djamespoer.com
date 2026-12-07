@@ -1,4 +1,6 @@
-import { LucideMail, LucideDownload } from '@lucide/angular';
+import { Icon } from '../icon/icon';
+import { mailIcon } from '../icon/icons/mail';
+import { downloadIcon } from '../icon/icons/download';
 import { PublicTrack } from '../../services/public-track';
 import { AfterViewInit, Component, input, OnDestroy } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -10,19 +12,22 @@ type ParticlesJs = {
 
 type ParticlesWindow = Window & {
   particlesJS?: ParticlesJs;
-  pJSDom?: { pJS: {
-    canvas: { el: HTMLCanvasElement };
-    fn: { drawAnimFrame?: number; checkAnimFrame?: number; vendors: { draw(): void } };
-  } }[];
+  pJSDom?: {
+    pJS: {
+      canvas: { el: HTMLCanvasElement };
+      fn: { drawAnimFrame?: number; checkAnimFrame?: number; vendors: { draw(): void } };
+    };
+  }[];
 };
 
 @Component({
-  imports: [LucideMail, LucideDownload, PublicTrack, RouterLink],
+  imports: [Icon, PublicTrack, RouterLink],
   selector: 'app-hero',
   styleUrl: './hero.scss',
   templateUrl: './hero.html',
 })
 export class Hero implements AfterViewInit, OnDestroy {
+  protected readonly icons = { mail: mailIcon, download: downloadIcon };
   readonly carouselPresentation = input(false);
   readonly lastUpdated = new Date(BUILD_TIME).toLocaleString('en-US', {
     month: 'long',
@@ -39,7 +44,7 @@ export class Hero implements AfterViewInit, OnDestroy {
   private readonly motionChanged = (): void => {
     window.clearTimeout(this.particleTimer);
     const instance = (window as ParticlesWindow).pJSDom?.find(
-      item => item.pJS.canvas.el.parentElement?.id === 'hero-particles',
+      (item) => item.pJS.canvas.el.parentElement?.id === 'hero-particles',
     );
     if (this.motion?.matches || this.destroyed) {
       for (const frame of [instance?.pJS.fn.drawAnimFrame, instance?.pJS.fn.checkAnimFrame])

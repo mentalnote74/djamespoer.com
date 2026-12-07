@@ -8,7 +8,8 @@
     </p>
     <div class="auth__actions">
       <button type="button" (click)="again()">
-        <svg lucideMail class="action-icon" aria-hidden="true" focusable="false"></svg>Use a different address
+        <svg [appIcon]="icons.mail" class="action-icon" aria-hidden="true" focusable="false"></svg
+        >Use a different address
       </button>
     </div>
   } @else {
@@ -19,13 +20,15 @@
       </p>
     }
     <p>
-      No password needed. Use a passkey saved on this device, or enter your email and we'll send
-      you a one-time sign-in link. New here? The same link creates your account.
+      No password needed. Use a passkey saved on this device, or enter your email and we'll send you
+      a one-time sign-in link. New here? The same link creates your account.
     </p>
 
     <form class="auth__form" (submit)="submit($event)" novalidate>
       <label for="sign-in-email">Email address</label>
-      <p id="sign-in-email-hint" class="auth__hint">Saved passkeys appear in this field's suggestions.</p>
+      <p id="sign-in-email-hint" class="auth__hint">
+        Saved passkeys appear in this field's suggestions.
+      </p>
       <input
         id="sign-in-email"
         class="auth__field"
@@ -38,18 +41,34 @@
         [value]="email()"
         (input)="email.set($any($event.target).value)"
         [attr.aria-invalid]="error() ? 'true' : null"
-        [attr.aria-describedby]="error() ? 'sign-in-email-hint sign-in-error' : 'sign-in-email-hint'"
+        [attr.aria-describedby]="
+          error() ? 'sign-in-email-hint sign-in-error' : 'sign-in-email-hint'
+        "
       />
       @if (error(); as message) {
-        <p id="sign-in-error" class="auth__error"><strong>{{ message }}</strong></p>
+        <p id="sign-in-error" class="auth__error">
+          <strong>{{ message }}</strong>
+        </p>
       }
       <div class="auth__actions">
         <button type="submit" class="auth__primary" [attr.aria-disabled]="busy() ? 'true' : null">
-          <svg lucideArrowRight class="action-icon" aria-hidden="true" focusable="false"></svg>Continue
+          <svg
+            [appIcon]="icons.arrowRight"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg
+          >Continue
         </button>
         @if (passkeys()) {
           <button type="button" (click)="passkey()">
-            <svg lucideKeyRound class="action-icon" aria-hidden="true" focusable="false"></svg>Sign in with a passkey
+            <svg
+              [appIcon]="icons.keyRound"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg
+            >Sign in with a passkey
           </button>
         }
       </div>
