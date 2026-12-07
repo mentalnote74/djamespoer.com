@@ -96,7 +96,11 @@ export class JdEvaluation {
   readonly sampleStatus = signal('');
   private sampleLoading = false;
   private readonly sampleBrief = viewChild<HiringBrief>('sampleBrief');
-  readonly jd = signal('');
+  // Native typing can precede hydration on the prerendered widget.
+  readonly jd = signal(
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+      .querySelector<HTMLTextAreaElement>('#job-description')?.value ?? '',
+  );
   readonly mode = signal<'text' | 'url' | 'file'>('text');
   readonly url = signal('');
   readonly prepared = signal<PreparedJd | null>(null);

@@ -17,6 +17,7 @@ djamespoer.com is a master class in UX/UI, HTML, Sass (.scss), front-end enginee
 - Design system first: reuse the shared tokens, styles, and components. A literal value is fine when it isn't a design decision.
 - Sass is structured, token-driven, and free of dead code.
 - Loading: lazy-load everything below the fold. The above-the-fold hero/LCP image stays eager with `fetchpriority="high"`; nothing else gets preload or high priority. Animation uses transform and opacity only.
+- Prerendered first paint must work without hydration. When changing startup order, verify early keyboard input, the generated Content Security Policy, and both desktop and mobile before release. Use the same Lighthouse configuration on the same page and keep a known-good baseline.
 - All code is human-readable and optimized for maximum performance, both at once: clear names, plain structure, small focused units, and comments where intent isn't obvious. No clever one-liners or unexplained tricks; don't trade readability for speed or speed for readability. Production builds handle minification; source is written for people.
 - Check every visual change at 390, 768, and 1280 before handoff.
 - Invent nothing. Copy comes from the Library of Truth.

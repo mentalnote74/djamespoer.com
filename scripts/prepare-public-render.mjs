@@ -57,6 +57,71 @@ export function homeLcpPreloads(html) {
     })
     .join('');
 }
+// Serializes into the prerendered page. Keep the first paint independent of hydration
+// while starting immediately on desktop or when the visitor interacts.
+function startThingamajob(entry, dependencies) {
+  let started = false;
+  let observer;
+  let fallback;
+  const start = () => {
+    if (started) return;
+    started = true;
+    observer?.disconnect();
+    clearTimeout(fallback);
+    window.removeEventListener('pointerdown', start);
+    window.removeEventListener('keydown', start);
+
+    for (const path of dependencies) {
+      const href = '/' + path;
+      if (document.querySelector('link[rel="modulepreload"][href="' + href + '"]')) continue;
+      const hint = document.createElement('link');
+      hint.rel = 'modulepreload';
+      hint.fetchPriority = 'low';
+      hint.href = href;
+      document.head.append(hint);
+    }
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.fetchPriority = 'low';
+    script.src = '/' + entry;
+    document.head.append(script);
+  };
+
+  if (!matchMedia('(max-width: 700px)').matches || !('PerformanceObserver' in window)) {
+    start();
+    return;
+  }
+  window.addEventListener('pointerdown', start, { once: true });
+  window.addEventListener('keydown', start, { once: true });
+  // Background tabs and browsers without paint timing must still start normally.
+  fallback = setTimeout(start, 650);
+  try {
+    observer = new PerformanceObserver((list) => {
+      if (list.getEntries().some(({ name }) => name === 'first-contentful-paint')) start();
+    });
+    observer.observe({ type: 'paint', buffered: true });
+  } catch {
+    start();
+  }
+}
+
+function scheduleThingamajobHydration(html, assets) {
+  const entry = html.match(/<script src="(main-[\w-]+\.js)" type="module" fetchpriority="low"><\/script>/);
+  if (!entry) return html;
+  const hints = /<link rel="modulepreload" href="([\w-]+\.js)" fetchpriority="low">/g;
+  const dependencies = [...new Set([
+    ...assets.filter((asset) => asset !== entry[1]),
+    ...Array.from(html.matchAll(hints), (match) => match[1]),
+  ])];
+  // HTML parsing normalizes line breaks before CSP checks a script hash.
+  const startup = startThingamajob.toString().replace(/\r\n/g, '\n');
+  const invocation = '(' + startup + ')(' +
+    JSON.stringify(entry[1]) + ',' + JSON.stringify(dependencies) + ');';
+  return html
+    .replace(hints, '')
+    .replace(entry[0], '<script data-thingamajob-hydration>' + invocation + '</script>');
+}
+
 export async function preparePublicRender(
   directory = fileURLToPath(new URL('../dist/djamespoer/', import.meta.url)),
 ) {
@@ -136,12 +201,22 @@ export async function preparePublicRender(
     html = html
       .replace(/<script src="(main-[\w-]+\.js)" type="module">/, '<script src="$1" type="module" fetchpriority="low">')
       .replace(/<link rel="modulepreload" href="([\w-]+\.js)">/g, '<link rel="modulepreload" href="$1" fetchpriority="low">');
+    const isThingamajob = file === resolve(directory, 'browser', 'thingamajob', 'index.html');
+    if (isThingamajob) {
+      html = scheduleThingamajobHydration(html, assets);
+      // Desktop keeps the original early, low-priority fetches. The mobile decision
+      // follows viewport metadata so it uses the actual layout viewport.
+      const desktopHint = hint.replace('if(location.', "if(!matchMedia('(max-width: 700px)').matches&&location.");
+      html = html
+        .replace(/<script data-thingamajob-desktop-hints>[\s\S]*?<\/script>/, '')
+        .replace('</head>', desktopHint.replace('data-route-preloads', 'data-thingamajob-desktop-hints') + '</head>');
+    }
     await writeFile(
       file,
       html
         .replace(/<script data-route-preloads>[\s\S]*?<\/script>/, '')
         .replace(/<script data-home-artwork-preload>[\s\S]*?<\/script>/, '')
-        .replace('<head>', '<head>' + hint),
+        .replace('<head>', '<head>' + (isThingamajob ? '' : hint)),
     );
   }
   // Native Cloudflare 404 fallback, retaining Angular's CSR shell for unknown URLs
