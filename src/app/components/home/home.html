@@ -197,11 +197,15 @@
       }
     </div>
   </section>
-  @defer (on idle; on viewport) {
-    <app-project-gallery />
-  } @placeholder {
-    <div class="fold-slot fold-slot--gallery" aria-hidden="true"></div>
-  }
+  <!-- The rail is the cards' grid cell, so the sliding stack stays between the opening heading
+       and the end of the essay (SCRUM-296). -->
+  <div class="home-gallery-rail">
+    @defer (on idle; on viewport) {
+      <app-project-gallery />
+    } @placeholder {
+      <div class="fold-slot fold-slot--gallery" aria-hidden="true"></div>
+    }
+  </div>
   @defer (on idle; on viewport) {
     <app-daily-scrum-brief [collapsible]="true" data-rigby-anchor="journal" />
   } @placeholder {
