@@ -1,3 +1,11 @@
+## [Grok] 2026-12-07: Cloudflare beacon token for the deferred loader (SCRUM-284)
+
+- Set `<meta name="cf-beacon-token">` in `src/index.html` to the public site token `e494f32efa974187a9c6bd823d1ed2e0`. That meta is defined only there. Prerendered `/` and `/thingamajob` inherit it. The Thingamajob test and sandbox shells do not include it.
+- `/js/cloudflare-beacon.js` still reads that meta after `window` load, then idle, and sets `data-cf-beacon` to `{"token":"e494f32efa974187a9c6bd823d1ed2e0"}`. It does not add `spa`. An empty token, or a beacon Cloudflare already injected, still leaves the loader inert.
+- The meta is not an inline script, so the CSP placeholder in `public/_headers` is unchanged. A rebuild with the token emptied produced the same 17 inline-script hashes.
+- Checked: production build, 538 unit tests, and the three beacon loader tests. Built `/` and `/thingamajob` differ from that empty-token build only in this meta and its comment. `creative-town-hero/index.html` is a separate static page and has no beacon meta.
+- James turns off automatic beacon injection in the Cloudflare dashboard. No Lighthouse or PSI from here.
+
 ## [Grok] 2026-12-06: first paint is the opening screen (SCRUM-284)
 
 - **Branch:** `cursor/scrum-284-defer-first-paint-chunks-beeb`. Not merged. James runs Lighthouse after deploy. No production Lighthouse/PSI run from here.
