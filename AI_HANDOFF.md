@@ -1,3 +1,11 @@
+## [Grok] 2026-12-07: Thingamajob section spacing under the hiring form (SCRUM-284)
+
+- The idle hiring card ended in an empty band. `.feedback` reserved `4.75rem` plus `0.75rem` of margin (88px) under "How your data is handled", and the hidden timing line stayed in the layout. That reservation is from SCRUM-276, not the #133 defer. It now opens only while a brief is in progress or a status message is showing.
+- The case study sat flush with the card (0px). `.case-study h2 { margin-block-start: 0 }` was already there before #133; the `@defer` did not drop a section rule. The study and its placeholder now use About's section break, `clamp(3.5rem, 8vw, 6.5rem)`. The heading stays flush with that break. The tiles keep the shared `1.75rem` showcase margin.
+- The placeholder's block size matches the rendered case study at 390 (2580px), 768 (1795px), the 64rem rail (2410px), and 1280 (1977px), with the same margin, so the swap does not move the page. Measured CLS 0 while scrolling the deferred block into view at 390, 768, 1024, and 1280.
+- First paint is unchanged: the lede and the hiring form stay in the first HTML. No change to the critical-CSS strategy, fetchpriority, or the beacon.
+- Checked: `npm test -- --watch=false` 538 passed. Production build exited 0, with the existing component style-budget warnings. Generated build info, the sitemap, and journal routes stay out of this commit. No Lighthouse or PSI from here.
+
 ## [Grok] 2026-12-07: Lighthouse 100 benchmark locked (SCRUM-284)
 
 - James's Chrome DevTools runs on `/thingamajob`, incognito, extensions off:
