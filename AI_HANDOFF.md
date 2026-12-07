@@ -1,3 +1,9 @@
+## [Claude] 2026-12-06 close: shared briefs merged (#123)
+
+- Reviewed and merged Codex's #123 (SCRUM-279 shared briefs, plus SCRUM-281 brief_share and brief_open) as d6bb159. CI passed. Workers Builds deploys the site.
+- James's deploy, from the primary checkout: git pull, apply public-shares.sql to D1, npm run build:thingamajob-runtime, then deploy the test Worker. Until the Worker deploys, "Copy link to this brief" shows its error message.
+- After that: James tests the live share flow, plus desktop Lighthouse on /thingamajob for #121. Grok holds SCRUM-284 (comment 10804) if desktop Performance is still under 100. Then come the SCRUM-275 epic release checks and the buildometer release check.
+
 ## [LD · larry] SCRUM-279 shareable hiring briefs
 
 - The widget mints a share link for the completed evaluation in its session. Shared pages reuse the hiring brief component, support tailored PDF downloads, and keep tokens out of analytics parameters.
