@@ -128,7 +128,7 @@ export class Carousel implements AfterContentInit {
   constructor() {
     afterNextRender(() => {
       // A pause key or click that arrived before hydration still wins over autoplay.
-      if (document.documentElement.dataset.carouselPaused === 'true') {
+      if (document.documentElement.dataset['carouselPaused'] === 'true') {
         this.rotationRequested.set(false);
       }
       const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
