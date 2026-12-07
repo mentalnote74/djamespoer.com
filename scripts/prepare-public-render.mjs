@@ -86,8 +86,8 @@ export async function preparePublicRender(
     // The embedded saved Town demo is a standalone document, not Angular output.
     if (file === resolve(directory, 'browser', 'creative-town-hero', 'index.html')) continue;
     let html = await readFile(file, 'utf8');
-    // The production config disables Angular's critical CSS pass. Inline the
-    // public stylesheet here once, before the prerendered component styles.
+    // The complete public stylesheet is only ~2 kB compressed. Inline it to remove
+    // a render-blocking round trip; Angular's critical-CSS scanner cannot see lazy views.
     if (!html.includes('data-public-styles')) {
       const link = html.match(/<link rel="stylesheet" href="(styles-[\w-]+\.css)"[^>]*>/);
       if (!link) throw new Error('Public stylesheet unavailable.');
