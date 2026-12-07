@@ -1,5 +1,4 @@
 @use '../../../styles/themes/coast';
-@use '../../../styles/abstracts' as foundation;
 
 :host {
   @include coast.environment;
@@ -94,30 +93,6 @@ app-carousel {
   }
 }
 
-@media (width > foundation.breakpoint('artwork-compact')) {
-  .home-editorial {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    > .home-opening {
-      grid-column: 1 / -1;
-    }
-    > app-daily-scrum-brief,
-    > .fold-slot--brief {
-      grid-column: 1;
-    }
-    > .home-buildometer,
-    > .fold-slot--meter {
-      grid-column: 2;
-      margin-block-start: 0;
-    }
-  }
-}
-.home-buildometer {
-  min-inline-size: 0;
-}
-.home-editorial > .editorial-wide {
-  grid-column: 1 / -1;
-}
-
 // Fixed stand-in for sections that are not in the first paint. The slot is below
 // the fold, so swapping in the real section does not move the opening screen.
 .fold-slot {
@@ -131,8 +106,8 @@ app-carousel {
     min-block-size: 36rem;
   }
 
-  &--brief,
-  &--meter {
-    min-block-size: 16rem;
+  // The brief arrives collapsed to its headline.
+  &--brief {
+    min-block-size: 5rem;
   }
 }

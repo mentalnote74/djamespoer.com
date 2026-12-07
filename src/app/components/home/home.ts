@@ -1,6 +1,5 @@
 import { PORTFOLIO_SLIDES, shufflePortfolioDeck } from '../../content/portfolio-slides';
 import { SlideVisual } from '../slide-visual/slide-visual';
-import { BuildometerTeaser } from '../buildometer/buildometer-teaser';
 import { DailyScrumBrief } from '../daily-scrum-brief/daily-scrum-brief';
 import { PublicTrack } from '../../services/public-track';
 import { afterNextRender, Component, computed, signal } from '@angular/core';
@@ -13,7 +12,6 @@ import { ProjectGallery } from '../project-gallery/project-gallery';
 @Component({
   imports: [
     SlideVisual,
-    BuildometerTeaser,
     DailyScrumBrief,
     PublicTrack,
     RouterLink,
