@@ -119,6 +119,17 @@ export async function preparePublicRender(
         throw new Error('Homepage viewport unavailable.');
       html = html.replace(/<meta\b[^>]*name="viewport"[^>]*>/, (meta) => meta + imageHint);
     }
+    // SCRUM-284: Angular renders the Thingamajob poster preloads at the end of <head>, behind
+    // ~85 KB of inline styles. Move them up beside the viewport, as the homepage does, so the
+    // LCP image is requested as soon as the browser reads the top of the document.
+    const posterHints = html.match(/<link\b[^>]*\bdata-thingamajob-poster\b[^>]*>/g);
+    if (posterHints) {
+      for (const tag of posterHints) html = html.replace(tag, '');
+      html = html.replace(
+        /<meta\b[^>]*name="viewport"[^>]*>/,
+        (meta) => meta + posterHints.join(''),
+      );
+    }
     await writeFile(
       file,
       html

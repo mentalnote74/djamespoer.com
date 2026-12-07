@@ -90,3 +90,53 @@ test('built hints and inline CSS are idempotent and preload only the requested p
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+// SCRUM-284: the LCP poster preload moves up beside the viewport, once, on every run.
+test('moves the Thingamajob poster preloads to the top of <head>', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'public-render-'));
+  try {
+    await mkdir(join(dir, 'browser', 'thingamajob'), { recursive: true });
+    await writeFile(join(dir, 'browser', 'styles-abc.css'), 'body{color:#17212b}');
+    const styles = '<link rel="stylesheet" href="styles-abc.css">';
+    await writeFile(
+      join(dir, 'browser-stats.json'),
+      JSON.stringify({
+        outputs: {
+          'main-abc.js': { entryPoint: 'src/main.ts', imports: [] },
+          'route-abc.js': {
+            entryPoint: 'src/app/components/thingamajob-product/thingamajob-product.ts',
+            imports: [],
+          },
+        },
+      }),
+    );
+    await writeFile(
+      join(dir, 'browser', 'index.csr.html'),
+      `<html><head>${styles}</head><body><app-root></app-root></body></html>`,
+    );
+    await writeFile(
+      join(dir, 'browser', 'index.html'),
+      `<html><head>${styles}</head><body></body></html>`,
+    );
+    const poster = (family) =>
+      `<link rel="preload" as="image" data-thingamajob-poster="${family}">`;
+    const page = join(dir, 'browser', 'thingamajob', 'index.html');
+    await writeFile(
+      page,
+      `<html><head><meta name="viewport" content="width=device-width"><style>${'x'.repeat(
+        1000,
+      )}</style>${styles}${poster('desktop')}${poster('mobile')}</head><body></body></html>`,
+    );
+    for (let run = 0; run < 2; run++) {
+      await preparePublicRender(dir);
+      const html = await readFile(page, 'utf8');
+      assert.match(
+        html,
+        /<meta name="viewport"[^>]*><link[^>]*"desktop"><link[^>]*"mobile"><style>/,
+      );
+      assert.equal(html.match(/data-thingamajob-poster/g).length, 2);
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
