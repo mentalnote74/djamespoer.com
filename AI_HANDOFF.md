@@ -1,3 +1,16 @@
+## [Claude] 2026-12-07: Buildometer card joins the project cards; brief collapses (SCRUM-292)
+
+- James asked to move the Buildometer out from beside the Executive Scrum Brief into the "What's happening here?" cards, in its own hue, and to collapse the brief to its headline.
+- `project-gallery` has a sixth card, `.project--meter`: a gauge mark, BUILDOMETER, an `h3` link to `/buildometer`, the teaser's existing copy, and a live stat line ("79.7% estimated project complete", "763 / 957 known story points shipped"). Its `--hue-turn` is 225, the middle of the 180–270 gap. Above 800px the six cards sit in two rows of three. The full gauge stays on `/buildometer`; on the card it made the second row about twice as tall.
+- `completion-metric.ts` is now the single source for the completion metric, shared by the teaser and the card.
+- `DailyScrumBrief` has `collapsible` (default false). Home renders it in the shared native `.disclosure` accordion: `<details>`/`<summary>` with the `h2` headline and a chevron. Product Journal is unchanged.
+- Home dropped the two-column brief/meter grid, `.home-buildometer`, the meter fold slot, and the teaser's home-only card rule. The brief's fold slot shrank to 5rem.
+- Checked on a local `ng build`:
+  - At 390/768/1280: six distinct hues, no horizontal overflow, the brief starts collapsed, and Enter/Space toggle it.
+  - Tab runs from the Buildometer card link to the brief summary to the footer.
+  - Edge's accessibility tree: the summary is a focusable disclosure named by the headline, with `expanded` false/true, and the headline is still a level-2 heading.
+- Not checked: a live NVDA pass (Windows wouldn't give Edge the foreground, so the safety guard stopped before any key was sent), unit tests (CI runs them), Lighthouse (James runs it after deploy).
+
 ## [Claude] 2026-12-07: Keyboard reaches deferred homepage content and the footer (SCRUM-289)
 
 - NVDA audit of production `/` and `/thingamajob` (Guidepup-driven NVDA 2026.3.2 in Edge). One failure: on `/`, Tab stopped after "Daily Scrum Brief" and never reached the rest of the homepage or the footer. WCAG 2.1.1 Keyboard (Level A); Lighthouse can't see it.

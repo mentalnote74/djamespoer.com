@@ -4,6 +4,7 @@ import { PublicTrack } from '../../services/public-track';
 import { ARTICLES } from '../../content/public-pages';
 import { Icon } from '../icon/icon';
 import { arrowUpRightIcon } from '../icon/icons/arrow-up-right';
+import { COMPLETION_METRICS } from '../buildometer/completion-metric';
 @Component({
   selector: 'app-project-gallery',
   imports: [Icon, RouterLink, PublicTrack],
@@ -13,4 +14,6 @@ import { arrowUpRightIcon } from '../icon/icons/arrow-up-right';
 export class ProjectGallery {
   protected readonly icons = { arrowUpRight: arrowUpRightIcon };
   readonly articles = ARTICLES.slice(0, 3);
+  /** Live completion from the generated Buildometer summary; the full gauge lives on /buildometer. */
+  readonly completion = COMPLETION_METRICS[0];
 }

@@ -46,6 +46,22 @@
 .project--writing {
   --hue-turn: 120;
 }
+// Centered in the widest gap left between the other cards (180 and 270).
+.project--meter {
+  --hue-turn: 225;
+}
+.project .meter-stat {
+  margin-block-start: 1rem;
+  strong {
+    display: block;
+    font: 700 clamp(2rem, 4vw, 2.75rem)/1 var(--font-display);
+    letter-spacing: -0.025em;
+  }
+  small {
+    display: block;
+    margin-block-start: 0.25rem;
+  }
+}
 .card-heading {
   display: flex;
   align-items: center;
@@ -195,9 +211,6 @@
   }
   .project {
     grid-column: span 2;
-  }
-  .project:nth-child(n + 4) {
-    grid-column: span 3;
   }
 }
 @media (forced-colors: active) {

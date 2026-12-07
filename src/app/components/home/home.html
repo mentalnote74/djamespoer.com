@@ -192,18 +192,13 @@
     }
   </section>
   @defer (on idle; on viewport) {
-    <app-project-gallery class="editorial-wide" />
+    <app-project-gallery />
   } @placeholder {
-    <div class="fold-slot fold-slot--gallery editorial-wide" aria-hidden="true"></div>
+    <div class="fold-slot fold-slot--gallery" aria-hidden="true"></div>
   }
   @defer (on idle; on viewport) {
-    <app-daily-scrum-brief class="surface-card portfolio-card" data-rigby-anchor="journal" />
+    <app-daily-scrum-brief [collapsible]="true" data-rigby-anchor="journal" />
   } @placeholder {
     <div class="fold-slot fold-slot--brief" aria-hidden="true"></div>
-  }
-  @defer (on idle; on viewport) {
-    <app-buildometer-teaser class="home-buildometer" data-rigby-anchor="telemetry" />
-  } @placeholder {
-    <div class="fold-slot fold-slot--meter" aria-hidden="true"></div>
   }
 </div>

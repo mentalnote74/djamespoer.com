@@ -46,13 +46,3 @@ small {
     color: CanvasText;
   }
 }
-
-// The home page sets this class. Kept on the component so the card treatment
-// is not in the first-paint stylesheet.
-:host(.home-buildometer) .teaser {
-  padding: var(--surface-padding);
-  border: 1px solid color-mix(in srgb, var(--page-foreground) 22%, transparent);
-  background-color: var(--surface-card);
-  background-image: var(--surface-highlight);
-  box-shadow: var(--elevation-raised);
-}
