@@ -129,8 +129,10 @@
     <p>You're here to participate, not complete an obstacle course.</p>
 
     <!-- Below the first screen at 390, 768 and 1280. Kept out of the prerender so it
-         does not join the style and layout work before first paint. -->
-    @defer (on viewport; prefetch on idle) {
+         does not join the style and layout work before first paint. Every block below renders
+         on idle as well as on viewport: Tab can't scroll an empty placeholder into view, so a
+         viewport-only trigger left this content unreachable by keyboard (SCRUM-289). -->
+    @defer (on idle; on viewport) {
       <div class="home-opening__rest">
         <h3>There's considerably more going on under the hood.</h3>
         <p>
@@ -189,17 +191,17 @@
       <div class="fold-slot fold-slot--essay" aria-hidden="true"></div>
     }
   </section>
-  @defer (on viewport; prefetch on idle) {
+  @defer (on idle; on viewport) {
     <app-project-gallery class="editorial-wide" />
   } @placeholder {
     <div class="fold-slot fold-slot--gallery editorial-wide" aria-hidden="true"></div>
   }
-  @defer (on viewport; prefetch on idle) {
+  @defer (on idle; on viewport) {
     <app-daily-scrum-brief class="surface-card portfolio-card" data-rigby-anchor="journal" />
   } @placeholder {
     <div class="fold-slot fold-slot--brief" aria-hidden="true"></div>
   }
-  @defer (on viewport; prefetch on idle) {
+  @defer (on idle; on viewport) {
     <app-buildometer-teaser class="home-buildometer" data-rigby-anchor="telemetry" />
   } @placeholder {
     <div class="fold-slot fold-slot--meter" aria-hidden="true"></div>

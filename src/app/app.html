@@ -8,7 +8,8 @@
   </aside>
 }
 <app-page></app-page>
-@defer (on viewport; prefetch on idle) {
+<!-- Renders on idle too, so keyboard users can Tab into the footer without scrolling (SCRUM-289). -->
+@defer (on idle; on viewport) {
   <app-footer [(identityPaused)]="identityPaused"></app-footer>
 } @placeholder {
   <footer class="site-footer site-footer--slot" aria-label="Site footer"></footer>
