@@ -1,3 +1,13 @@
+## [Grok] 2026-12-07: Lighthouse 100 benchmark locked (SCRUM-284)
+
+- James's Chrome DevTools runs on `/thingamajob`, incognito, extensions off:
+  - Mobile, about 1:46 AM ET, Lighthouse 13.x: Performance 100, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 4/4. FCP 1.0s. LCP 1.7s.
+  - Desktop, 1:47 AM ET, Lighthouse 13.5.0: Performance 100, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 4/4. FCP 0.4s, LCP 0.8s, Speed Index 0.7s, TBT 0 ms, CLS 0.006.
+- The floor and the recipe are in `AGENTS.md` under "Performance benchmark: Lighthouse 100 (locked)". Standard of craft and the Loading rule are unchanged; that section cross-references them. A score under 100 on any category, mobile or desktop, is a defect to fix before handoff.
+- Keep the recipe from PRs #128, #132, #133, and #134: first paint is only the first screen; critical CSS stays inlined (#130 dropped mobile Performance from 98 to 95, #131 rolled it back); `main.js` and modulepreloads stay `fetchpriority="low"` with hydration after first paint; Cloudflare Web Analytics stays manual snippet mode (`auto_install` false). Leave the site enabled. `enabled: false` rejects beacon hits with a CORS console error and dropped Best Practices to 96.
+- Chain result: mobile FCP 1.7s to 1.0s, LCP 1.9s to about 1.0-1.7s. Prerendered `/thingamajob` HTML 173 KB to 114 KB.
+- Docs only. Checked locally: `ng test --watch=false` 538 passed; auth and comments tests 24 passed; Thingamajob evaluation tests 22 passed; `npm run build` exited 0. The build printed the existing component style-budget warnings and rewrote generated build info, the sitemap, and journal routes; those generated files stay out of this commit. No Lighthouse or PSI from here. James still runs scores after deploy.
+
 ## [Grok] 2026-12-07: Cloudflare beacon token for the deferred loader (SCRUM-284)
 
 - Set `<meta name="cf-beacon-token">` in `src/index.html` to the public site token `e494f32efa974187a9c6bd823d1ed2e0`. That meta is defined only there. Prerendered `/` and `/thingamajob` inherit it. The Thingamajob test and sandbox shells do not include it.
