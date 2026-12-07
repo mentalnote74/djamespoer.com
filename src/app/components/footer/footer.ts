@@ -1,3 +1,4 @@
+import { NearViewport } from '../../layout/near-viewport/near-viewport';
 import { Icon } from '../icon/icon';
 import { accessibilityIcon } from '../icon/icons/accessibility';
 import { cookieIcon } from '../icon/icons/cookie';
@@ -24,7 +25,7 @@ import { PublicTrack } from '../../services/public-track';
 import { BUILD_CHANNEL, BUILD_COMMIT, BUILD_VERSION } from '../../generated/build-info';
 
 @Component({
-  imports: [Icon, PublicTrack],
+  imports: [Icon, PublicTrack, NearViewport],
   selector: 'app-footer',
   styleUrl: './footer.scss',
   templateUrl: './footer.html',

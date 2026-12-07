@@ -165,8 +165,17 @@
 .site-footer__social-glyph {
   inline-size: 52%;
   block-size: 52%;
+}
+// The glyph files load only as the footer nears the viewport (see NearViewport).
+.site-footer__social[data-near-viewport] .site-footer__social-glyph {
   background: currentColor;
   mask: var(--social-icon) center / contain no-repeat;
+}
+@media (scripting: none) {
+  .site-footer__social-glyph {
+    background: currentColor;
+    mask: var(--social-icon) center / contain no-repeat;
+  }
 }
 .site-footer__statement {
   margin-block-start: 1rem;

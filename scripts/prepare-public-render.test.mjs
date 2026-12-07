@@ -33,7 +33,7 @@ test('built hints and inline CSS are idempotent and preload only the requested p
     await writeFile(join(dir, 'browser', 'styles-abc.css'), 'body{color:#17212b}');
     await writeFile(
       join(dir, 'browser', 'index.html'),
-      '<html><head><link rel="stylesheet" href="styles-abc.css" media="print"><noscript><link rel="stylesheet" href="styles-abc.css"></noscript></head><body></body></html>',
+      '<html><head><link rel="stylesheet" href="styles-abc.css" media="print"><noscript><link rel="stylesheet" href="styles-abc.css"></noscript><link rel="modulepreload" href="core-abc.js"></head><body><script src="main-abc.js" type="module"></script></body></html>',
     );
     await writeFile(
       join(dir, 'browser-stats.json'),
@@ -77,6 +77,9 @@ test('built hints and inline CSS are idempotent and preload only the requested p
     assert.equal(await readFile(join(dir, 'browser', 'index.html'), 'utf8'), first);
     assert.equal((first.match(/data-public-styles/g) || []).length, 1);
     assert.equal(first.includes('rel="stylesheet"'), false);
+    // The app bundle and its preloads never compete with the hero image.
+    assert.match(first, /<script src="main-abc\.js" type="module" fetchpriority="low">/);
+    assert.match(first, /<link rel="modulepreload" href="core-abc\.js" fetchpriority="low">/);
     const script = first.match(/<script data-route-preloads>([\s\S]*?)<\/script>/)[1];
     for (const pathname of ['/thingamajob', '/thingamajob/', '/about']) {
       const links = [];
@@ -85,6 +88,7 @@ test('built hints and inline CSS are idempotent and preload only the requested p
         document: { createElement: () => ({}), head: { append: (link) => links.push(link) } },
       });
       assert.equal(links.length, pathname.startsWith('/thingamajob') ? 3 : 0);
+      assert.equal(links.every((link) => link.fetchPriority === 'low'), true);
     }
   } finally {
     await rm(dir, { recursive: true, force: true });
