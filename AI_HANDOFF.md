@@ -1,3 +1,10 @@
+## [Claude] 2026-12-07: Project card stack slides in the left column (SCRUM-296)
+
+- James: slide the card stack up and down in the left column. At 800px and wider the gallery ("What's happening here?" and its six cards) is bottom-aligned and `position: sticky` with `inset-block-end: 2rem`. It rests under the opening heading, rides down with the window once its last card is in view, and stops level with the end of the essay. Scrolling up reverses it. CSS only, no script. The opening heading stays put at the top of the essay.
+- The stack is taller than the window, so it pins its bottom rather than its top, which keeps every card reachable.
+- `home.html`: the gallery's defer block sits in `div.home-gallery-rail`, which fills the cards' grid cell. Chrome bounds sticky by the parent box, and without the rail the stack rose over the heading. The rail is a grid at every width, so the gallery's heading margin stays inside it, as before.
+- Checked on the dev server: at 1280x900 the stack top is 834 at rest, slides from about scroll 1850, and its bottom stops at 3506 = essay end, above the brief. 768 and 390 match the previous positions (not sticky, same order, no overflow). Unit tests and the production build left to CI and Workers Builds. James runs Lighthouse after deploy.
+
 ## [Claude] 2026-12-07: Project cards fill the opening's left column (SCRUM-295)
 
 - James: the opening heading left a large empty left column beside the long essay on desktop. At 800px and wider the six project cards now stack under the heading in the left column; the essay fills the right one and the brief stays full width below. Below 800px nothing moved: heading, essay, cards, brief.

@@ -86,6 +86,11 @@ app-carousel {
   display: grid;
   gap: 0.75rem;
 }
+// A grid keeps the gallery's own heading margin inside it, as when the gallery was a direct
+// child of .home-editorial, so the rail adds no space at any width.
+.home-gallery-rail {
+  display: grid;
+}
 // SCRUM-295: at 800px and wider the opening heading and the project cards share the left
 // column while the essay fills the right one. Rows are heading, then the 1fr row the cards
 // sit in and the essay stretches across, then the full-width brief. The opening is a subgrid,
@@ -111,10 +116,20 @@ app-carousel {
     grid-column: 2;
     grid-row: 1 / 3;
   }
-  app-project-gallery,
-  .fold-slot--gallery {
+  // The rail fills the cards' grid cell; sticky positioning is bounded by its parent box, so
+  // the rail keeps the stack below the heading and above the brief.
+  .home-gallery-rail {
     grid-column: 1;
     grid-row: 2;
+    align-self: stretch;
+  }
+  // SCRUM-296: the card stack is taller than the window, so it pins its bottom edge rather
+  // than its top. It rests at the top of the rail, rides down with the window once its last
+  // card is in view, and comes to rest level with the end of the essay. Scrolling up reverses it.
+  app-project-gallery {
+    align-self: end;
+    position: sticky;
+    inset-block-end: 2rem;
   }
   .home-editorial > :last-child {
     grid-column: 1 / -1;
