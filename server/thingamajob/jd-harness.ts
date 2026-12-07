@@ -11,6 +11,7 @@ import { evaluationCard, evaluationSummary } from './jd-summary.ts';
 import { composeResume, validateResume, renderResumePdf, resumeFileName, RESUME_POLICY } from './jd-resume.ts';
 import { PUBLIC_PREFIX } from './public-evaluation.ts';
 import { withOwnerPositioning } from './owner-positioning.ts';
+import { createPublicShare, findPublicShare, readSharedCard } from './public-shares.ts';
 import {
   attemptIdentity,
   beginAttempt,
@@ -18,6 +19,7 @@ import {
   retainPublicContent,
   updateAttempt,
   publicEvent,
+  readPublicContent,
   uuid,
 } from './public-evaluation.ts';
 import type { PublicEvaluationEnvironment } from './public-evaluation.ts';
@@ -187,6 +189,9 @@ export async function jdHarness(
 ) {
   if (!isJdHarness(request, env)) return reply(404, { error: 'Not found' });
   const path = new URL(request.url).pathname;
+  if (request.method === 'GET' && path.startsWith(root + '/brief/')) {
+    return sharedBrief(request, env, path.slice((root + '/brief/').length));
+  }
   if (request.method === 'GET') {
     const asset = path === root || path === root + '/' ? 'index.html' : path.slice(root.length + 1);
     if (
@@ -216,6 +221,7 @@ export async function jdHarness(
     path !== root + '/evaluate' &&
     path !== root + '/jd-input' &&
     path !== root + '/events' &&
+    path !== root + '/share' &&
     path !== root + '/resume'
   )
     return reply(404, { error: 'Not found' });
@@ -239,6 +245,16 @@ export async function jdHarness(
         : 'Too many requests. Wait a minute and try again.',
     });
   const identity = attemptIdentity(request);
+  if (path === root + '/share') {
+    if (!uuid(request.headers.get('Idempotency-Key')) || !identity.session)
+      return reply(404, { error: 'Brief unavailable.' });
+    try {
+      const url = await createPublicShare(env, identity);
+      return url ? reply(200, { url }) : reply(404, { error: 'Brief unavailable.' });
+    } catch {
+      return reply(503, { error: 'Brief unavailable.' });
+    }
+  }
   const reference = 'jd-' + identity.id;
   const started = Date.now();
   let stage = 'configuration';
@@ -474,6 +490,41 @@ export async function jdHarness(
   }
 }
 
+async function sharedBrief(request: Request, env: JdHarnessEnvironment, suffix: string) {
+  const visitor = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+  try {
+    if (!env.JD_TELEMETRY_LIMIT) return reply(503, { error: 'Brief unavailable.' });
+    if (!(await env.JD_TELEMETRY_LIMIT.limit({ key: visitor })).success)
+      return reply(429, { error: 'Too many requests. Wait a minute and try again.' });
+    const [token, action, ...remaining] = suffix.split('/');
+    if (remaining.length || (action !== undefined && action !== 'resume'))
+      return reply(404, { error: 'Brief unavailable.' });
+    const share = await findPublicShare(env, token);
+    if (!share) return reply(404, { error: 'Brief unavailable.' });
+
+    if (action === 'resume') {
+      if (!env.JD_CLIENT_LIMIT) return reply(503, { error: 'The résumé builder is unavailable.' });
+      if (!(await env.JD_CLIENT_LIMIT.limit({ key: visitor })).success)
+        return reply(429, { error: 'Too many requests. Wait a minute and try again.' });
+      return await renderTailoredResume(env, share.attempt_id);
+    }
+
+    const brief = await readSharedCard(env, share.attempt_id);
+    if (!brief) return reply(404, { error: 'Brief unavailable.' });
+    const resumeAvailable = Boolean(
+      (env.OPENAI_API_KEY && env.JD_EVALUATION_MODEL && env.JD_HARNESS_LIMIT && env.PUBLIC_EVALUATIONS?.put) ||
+      await env.PUBLIC_EVALUATIONS?.get?.(PUBLIC_PREFIX + share.attempt_id + '/resume.json'),
+    );
+    return reply(200, {
+      ...brief,
+      expiresAt: new Date(share.expires_at * 1000).toISOString(),
+      resumeAvailable,
+    });
+  } catch {
+    return reply(503, { error: 'Brief unavailable.' });
+  }
+}
+
 /** SCRUM-194: tailored résumé PDF for a completed evaluation in the same session. */
 async function tailoredResume(
   env: JdHarnessEnvironment,
@@ -488,26 +539,30 @@ async function tailoredResume(
     .bind(identity.id, identity.session)
     .first<{ status: string }>();
   if (row?.status !== 'complete') return reply(409, { error: 'Evaluate a job description first.' });
+  return renderTailoredResume(env, identity.id, identity);
+}
+
+async function renderTailoredResume(
+  env: JdHarnessEnvironment,
+  attemptId: string,
+  identity?: ReturnType<typeof attemptIdentity>,
+): Promise<Response> {
   const bucket = env.PUBLIC_EVALUATIONS;
-  if (!bucket?.get || !bucket.put) throw new EvaluationUnavailable('configuration');
-  const read = async (part: string) => {
-    const object = await bucket.get!(PUBLIC_PREFIX + identity.id + '/' + part + '.json');
-    return object ? JSON.parse(new TextDecoder().decode(await object.arrayBuffer())) : null;
-  };
+  if (!bucket?.get) throw new EvaluationUnavailable('configuration');
   const store = async (part: string, value: unknown) => {
     await bucket.put!(
-      PUBLIC_PREFIX + identity.id + '/' + part + '.json',
+      PUBLIC_PREFIX + attemptId + '/' + part + '.json',
       new TextEncoder().encode(JSON.stringify(value)),
       { onlyIf: { etagDoesNotMatch: '*' } },
     );
   };
-  let resume = await read('resume');
+  let resume = await readPublicContent<ReturnType<typeof validateResume>>(env, attemptId, 'resume');
   if (!resume) {
-    if (!env.OPENAI_API_KEY || !env.JD_EVALUATION_MODEL || !env.JD_HARNESS_LIMIT)
+    if (!bucket.put || !env.OPENAI_API_KEY || !env.JD_EVALUATION_MODEL || !env.JD_HARNESS_LIMIT)
       throw new EvaluationUnavailable('configuration');
     if (!(await env.JD_HARNESS_LIMIT.limit({ key: 'temporary-jd-harness' })).success)
       return reply(429, { error: 'The résumé builder is busy. Wait a minute and try again.' });
-    const evaluated = await read('evaluated');
+    const evaluated = await readPublicContent<{ jobDescription: unknown }>(env, attemptId, 'evaluated');
     if (typeof evaluated?.jobDescription !== 'string')
       return reply(409, { error: 'Evaluate a job description first.' });
     const truths = withOwnerPositioning(await snapshot(env));
@@ -517,16 +572,16 @@ async function tailoredResume(
       evaluated.jobDescription,
       truths,
       async (metadata, body) => {
-        await updateAttempt(env, identity.id, 'complete', 'resume_provider', {
+        await updateAttempt(env, attemptId, 'complete', 'resume_provider', {
           resume: safeDetails(metadata),
         });
         await store('resume-provider', { metadata, response: body });
       },
     );
-    resume = { policy: RESUME_POLICY, ...validateResume(raw, truths) };
-    await store('resume', resume);
+    resume = validateResume(raw, truths);
+    await store('resume', { policy: RESUME_POLICY, ...resume });
   }
-  await publicEvent(env, identity, 'resume_generated', 'pdf');
+  if (identity) await publicEvent(env, identity, 'resume_generated', 'pdf');
   const pdf = await renderResumePdf(resume);
   return new Response(new Blob([pdf as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), {
     status: 200,
@@ -535,6 +590,8 @@ async function tailoredResume(
       'Content-Disposition': 'attachment; filename="' + resumeFileName(resume.headline) + '"',
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
+      'X-Robots-Tag': 'noindex, nofollow',
+      'Referrer-Policy': 'no-referrer',
     },
   });
 }

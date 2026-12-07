@@ -173,6 +173,8 @@ export interface EventParameters {
   };
 }
 export function publicPath(path: string): PublicPath | '/other' {
+  // Shared-link tokens are bearer credentials. Attribute events to the public product page.
+  if (path.startsWith('/thingamajob/brief/')) return '/thingamajob';
   const page = publicPageForPath(path);
   if (
     !page ||

@@ -9,6 +9,7 @@ import { JdEvaluation, JD_EVALUATION_API } from '../../features/thingamajob/jd-e
         input: '/test/thingamajob/jd-input',
         evaluate: '/test/thingamajob/evaluate',
         resume: '/test/thingamajob/resume',
+        share: '/test/thingamajob/share',
         public: true,
       },
     },

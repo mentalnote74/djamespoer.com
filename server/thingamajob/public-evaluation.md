@@ -100,3 +100,24 @@ canonical-isolation, GA/privacy and failure tests. Production smoke may use a
 deliberately invalid fictional input that fails intake before any provider call;
 identify it as operator verification, never as real visitor or live evaluation
 acceptance. Release receipts/evidence belong in SCRUM-141.
+
+
+### Shared hiring briefs (SCRUM-279)
+
+Apply the additive schema before the Worker update:
+
+```sh
+npx wrangler d1 execute IDENTITY_DB --remote --env test --config server/thingamajob/wrangler.private.jsonc --file server/thingamajob/public-shares.sql
+```
+
+Each authorized share request mints an independent random link. D1 keeps only the
+SHA-256 hash, its evaluation reference and dates. This avoids a recoverable token
+or a new encryption secret. The widget reuses its current link while that result
+is open. Links inherit the original evaluation's expiry, and the existing daily
+retention job removes their hashes when it deletes the expired attempt.
+
+Opening a shared brief projects the public card from the privately retained result.
+The page, JSON and PDF carry noindex and no-referrer headers. The shared page
+deliberately fails Lighthouse's indexability audit because the link grants access
+to a privately shared brief. Verify the audit and response headers on production
+after the site and Worker have both deployed.

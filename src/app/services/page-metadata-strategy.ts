@@ -28,7 +28,8 @@ export class PageMetadataStrategy extends TitleStrategy {
     url.queryParams = {};
     url.fragment = null;
     const page = publicPageForPath(this.urlSerializer.serialize(url));
-    const path = page ? `/${page.path}` : this.urlSerializer.serialize(url);
+    const route = this.findDeepestPrimaryRoute(routerState.root);
+    const path = page ? `/${page.path}` : route.data['canonicalPath'] ?? this.urlSerializer.serialize(url);
     const canonicalUrl = `${SITE_ORIGIN}${path}`;
     let canonical = this.document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
@@ -44,7 +45,6 @@ export class PageMetadataStrategy extends TitleStrategy {
       this.title.setTitle(title);
     }
 
-    const route = this.findDeepestPrimaryRoute(routerState.root);
     const description: unknown = page?.description ?? route.data['description'];
     const published =
       !!page &&

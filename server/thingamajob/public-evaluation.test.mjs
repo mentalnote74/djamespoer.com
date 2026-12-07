@@ -15,7 +15,7 @@ const id = '00000000-0000-4000-8000-000000000001';
 const session = '00000000-0000-4000-8000-000000000002';
 function fixture() {
   const f = evidenceFixture();
-  for (const file of ['public-evaluation.sql', 'jd-harness-diagnostics.sql', 'unmet-review.sql'])
+  for (const file of ['public-evaluation.sql', 'jd-harness-diagnostics.sql', 'unmet-review.sql', 'public-shares.sql'])
     f.db.exec(readFileSync(new URL(file, import.meta.url), 'utf8'));
   f.bucket.delete = async (keys) => {
     for (const key of keys) f.objects.delete(key);
@@ -163,6 +163,133 @@ test('brief events accept only their allowlisted values', async () => {
     f.db.close();
   }
 });
+test('share creation is gated, checks ownership and stores expiring hashes of independent random tokens', async () => {
+  const f = fixture();
+  try {
+    const identity = { id, session, method: 'text' };
+    assert.equal((await jdHarness(request('/share', {}), f.env)).status, 404);
+    await beginAttempt(f.env, identity);
+    assert.equal((await jdHarness(request('/share', {}), f.env)).status, 404);
+    f.db.prepare("UPDATE thingamajob_public_attempts SET status='complete'").run();
+    assert.equal((await jdHarness(request('/share', {}, { 'X-TAMJ-Session': crypto.randomUUID() }), f.env)).status, 404);
+    assert.equal((await jdHarness(request('/share', {}, { 'Sec-Fetch-Site': 'cross-site' }), f.env)).status, 403);
+    const limited = {
+      ...f.env,
+      JD_CLIENT_LIMIT: { async limit({ key }) {
+        assert.equal(key, 'fixture-ip');
+        return { success: false };
+      } },
+    };
+    assert.equal((await jdHarness(request('/share', {}, { 'CF-Connecting-IP': 'fixture-ip' }), limited)).status, 429);
+    assert.equal(f.db.prepare('SELECT COUNT(*) n FROM thingamajob_public_shares').get().n, 0);
+    assert.equal(f.objects.size, 0);
+    const tokens = [];
+    for (let i = 0; i < 2; i++) {
+      const response = await jdHarness(request('/share', {}), f.env);
+      assert.equal(response.status, 200);
+      const { url } = await response.json();
+      assert.match(url, /^https:\/\/djamespoer\.com\/thingamajob\/brief\/[\w-]{22}$/);
+      tokens.push(url.split('/').at(-1));
+    }
+    assert.notEqual(tokens[0], tokens[1]);
+    const attempt = f.db.prepare('SELECT expires_at FROM thingamajob_public_attempts').get();
+    const shares = f.db.prepare('SELECT * FROM thingamajob_public_shares').all();
+    assert.equal(shares.length, 2);
+    for (const token of tokens) {
+      assert.equal(Buffer.from(token, 'base64url').length, 16);
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+      const hash = Buffer.from(digest).toString('hex');
+      assert(shares.some((row) => row.token_hash === hash &&
+        row.attempt_id === id && row.expires_at === attempt.expires_at));
+      assert(!JSON.stringify(shares).includes(token));
+    }
+    f.db.prepare('UPDATE thingamajob_public_attempts SET expires_at=unixepoch()-1').run();
+    assert.equal((await jdHarness(request('/share', {}), f.env)).status, 404);
+    assert.equal(f.db.prepare('SELECT COUNT(*) n FROM thingamajob_public_shares').get().n, 2);
+  } finally {
+    f.db.close();
+  }
+});
+
+test('public share GET returns only the card and allows cached PDF access without a session', async (t) => {
+  t.mock.method(console, 'info', () => {});
+  const f = fixture();
+  try {
+    await beginAttempt(f.env, { id, session, method: 'text' });
+    f.db.prepare("UPDATE thingamajob_public_attempts SET status='complete'").run();
+    const createdAt = '2026-12-06T12:00:00.000Z';
+    await retainPublicContent(f.env, id, 'result', {
+      evaluatedAt: createdAt,
+      jobDescription: 'Engineering Lead at Fixture Company. Private posting text.',
+      requirements: [{
+        requirement: 'Build accessible applications',
+        importance: 'required',
+        outcome: 'MET',
+        kind: 'professional_qualification',
+        publicWhy: 'James built accessible apps at EXL.',
+        evidence: [{
+          truthId: 'private-truth-id',
+          quote: 'Private evidence quote',
+          statement: 'Private canonical statement about EXL.',
+          relation: 'meets',
+        }],
+      }],
+    });
+    await retainPublicContent(f.env, id, 'unvalidated', {
+      jobTitle: 'Engineering Lead',
+      company: 'Fixture Company',
+    });
+    await f.bucket.put('public-evaluations/v1/' + id + '/resume.json',
+      new TextEncoder().encode(JSON.stringify({
+        headline: 'Engineering Lead', summary: 'Fictional summary', skills: [],
+        roles: [],
+      })));
+    const created = await jdHarness(request('/share', {}), f.env);
+    const { url } = await created.json();
+    const token = url.split('/').at(-1);
+    const get = (suffix) => new Request(root + '/brief/' + suffix, {
+      headers: { 'CF-Connecting-IP': 'recipient-ip' },
+    });
+    const unknown = await jdHarness(get('a'.repeat(22)), f.env);
+    assert.equal(unknown.status, 404);
+    const response = await jdHarness(get(token), f.env);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+    assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
+    const brief = await response.json();
+    assert.deepEqual(Object.keys(brief).sort(),
+      ['card', 'company', 'createdAt', 'expiresAt', 'jobTitle', 'resumeAvailable']);
+    assert.equal(brief.createdAt, createdAt);
+    assert.equal(brief.jobTitle, 'Engineering Lead');
+    assert.equal(brief.company, 'Fixture Company');
+    assert.equal(brief.resumeAvailable, true);
+    assert.equal(brief.card.strengths[0].evidence[0].href, '/case-studies/exl');
+    assert.doesNotMatch(JSON.stringify(brief), /Private posting|private-truth-id|Private canonical|Private evidence|token_hash/);
+    const denied = { ...f.env, JD_TELEMETRY_LIMIT: { async limit({ key }) {
+      assert.equal(key, 'recipient-ip');
+      return { success: false };
+    } } };
+    assert.equal((await jdHarness(get(token), denied)).status, 429);
+    assert.equal((await jdHarness(get(token + '/resume'), {
+      ...f.env, JD_CLIENT_LIMIT: { limit: async () => ({ success: false }) },
+    })).status, 429);
+    const pdf = await jdHarness(get(token + '/resume'), f.env);
+    assert.equal(pdf.status, 200);
+    assert.equal(pdf.headers.get('Content-Type'), 'application/pdf');
+    assert.match(new TextDecoder().decode((await pdf.arrayBuffer()).slice(0, 8)), /^%PDF-/);
+    f.db.prepare('UPDATE thingamajob_public_attempts SET expires_at=unixepoch()-1').run();
+    const expired = await jdHarness(get(token), f.env);
+    assert.equal(expired.status, 404);
+    assert.equal(await expired.text(), await unknown.text());
+    assert.equal((await jdHarness(get(token + '/resume'), f.env)).status, 404);
+    assert.equal(await expirePublicEvaluations(f.env), 1);
+    assert.equal(f.db.prepare('SELECT COUNT(*) n FROM thingamajob_public_shares').get().n, 0);
+  } finally {
+    f.db.close();
+  }
+});
+
 test('90-day deletion is retry-safe and leaves career/history/legacy records untouched', async (t) => {
   t.mock.method(console, 'info', () => {});
   const f = fixture();

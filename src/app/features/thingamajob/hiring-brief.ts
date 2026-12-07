@@ -35,6 +35,10 @@ export class HiringBrief {
   readonly resumeStatus = input('');
   readonly resumeFailed = input(false);
   readonly canRestart = input(false);
+  readonly canShare = input(false);
+  readonly sharePending = input(false);
+  readonly shareUrl = input('');
+  readonly share = output<void>();
   /** SCRUM-281: which brief this is, for the contact and résumé events. */
   readonly surface = input<BriefSurface>('widget');
   readonly download = output<void>();
@@ -52,9 +56,11 @@ export class HiringBrief {
   readonly role = computed(() =>
     [this.card().jobTitle?.trim(), this.card().company?.trim()].filter(Boolean).join(' at '),
   );
-  readonly email = computed(
-    () => 'mailto:djamespoer@djamespoer.com?subject=' + encodeURIComponent(this.role() || 'Your role'),
-  );
+  readonly email = computed(() => {
+    const subject = encodeURIComponent(this.role() || 'Your role');
+    const body = this.shareUrl() ? '&body=' + encodeURIComponent(this.shareUrl()) : '';
+    return 'mailto:djamespoer@djamespoer.com?subject=' + subject + body;
+  });
 
   verdictElement(): HTMLElement | undefined {
     return this.verdict()?.nativeElement;

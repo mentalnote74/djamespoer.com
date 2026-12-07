@@ -295,6 +295,13 @@ export const interiorRoutes: Routes = [
     loadComponent: () => import('./components/resume/resume').then(({ Resume }) => Resume),
   },
   {
+    path: 'thingamajob/brief/:token',
+    title: 'Hiring brief | D. James Poer',
+    data: { robots: 'noindex, nofollow', canonicalPath: '/thingamajob' },
+    loadComponent: () =>
+      import('./features/thingamajob/shared-brief').then(({ SharedBrief }) => SharedBrief),
+  },
+  {
     path: 'thingamajob',
     title: 'Thingamajob: Evidence-Backed Hiring Briefs | D. James Poer',
     data: {

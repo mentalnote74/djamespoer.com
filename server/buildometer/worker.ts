@@ -171,6 +171,18 @@ interface WaitUntil {
 }
 async function route(request: Request, env: Env, ctx?: WaitUntil): Promise<Response> {
   const url = new URL(request.url);
+  if (/^\/thingamajob\/brief\/[^/]+\/?$/.test(url.pathname)) {
+    if (request.method !== 'GET' && request.method !== 'HEAD')
+      return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
+    const shell = await env.ASSETS.fetch(new Request(new URL('/index.csr', url), {
+      method: request.method,
+    }));
+    const headers = new Headers(shell.headers);
+    headers.set('Cache-Control', 'no-store');
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
+    headers.set('Referrer-Policy', 'no-referrer');
+    return new Response(shell.body, { status: shell.status, headers });
+  }
   if (url.pathname === '/api/coffee' || url.pathname.startsWith('/api/coffee/results/'))
     return handleCoffee(request, env);
   if (url.pathname.startsWith('/api/tip/')) return handleTip(request, env);

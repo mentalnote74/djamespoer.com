@@ -1,3 +1,9 @@
+## [LD · larry] SCRUM-279 shareable hiring briefs
+
+- The widget mints a share link for the completed evaluation in its session. Shared pages reuse the hiring brief component, support tailored PDF downloads, and keep tokens out of analytics parameters.
+- Apply the additive public-shares.sql migration before the Thingamajob Worker deployment. The public site serves the noindex SPA shell, so both the site build and Worker rollout are needed. See server/thingamajob/public-evaluation.md.
+- The same PR wires SCRUM-281 brief_share (clipboard or manual) and brief_open (active or expired). James verifies the live share flow and Lighthouse after deployment.
+
 ## [LD · larry] SCRUM-278 dated Rillet sample
 
 - The sample is the exact public card from the Dec 6 INTERNAL production rerun of Rillet’s Design Engineer posting on canonical-jd-v11. The on-click module retains the card, title, company, evaluation date and policy. The posting text stays outside the repository.
