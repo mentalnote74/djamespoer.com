@@ -1,3 +1,9 @@
+## SCRUM-288 Flex desktop first paint (December 7, 2026)
+
+Desktop Lighthouse reported Performance 99 while mobile reached 100. INTERNAL Chrome traces linked intermittent plate presentation delay to Angular startup. On desktop Flex the app entry waits for the prerendered plate's LCP event, with immediate startup on input and a 650 ms fallback. The early motion button carries pause state into hydration. Mobile starts immediately.
+
+Production build and CSP generation passed. INTERNAL Chrome verified the gate at 768 and 1280 px, immediate mobile startup at 390 px, and early keyboard pause at 1024 px with a delayed plate. James owns the clean production Lighthouse retest.
+
 ## SCRUM-288 Flex Lighthouse follow-up (December 7, 2026)
 
 The attached Lighthouse 13.5 report measured Performance 91 and Best Practices 96. Browser extensions accounted for about 736 KiB of flagged unused JS and one 254 ms task. The route also had a 332 ms document-attributed task. Flex now declares intrinsic sprite dimensions, gives the intentionally stretched mirror sheen a CSS background, and drops the transform/opacity layer hint from every artwork layer so the browser can promote layers as needed.

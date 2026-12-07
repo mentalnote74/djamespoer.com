@@ -190,6 +190,62 @@ export function startHome(entry, dependencies) {
   }
 }
 
+// Keep desktop Angular startup out of the frame that presents the Flex plate.
+function startFlex(entry) {
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    observer?.disconnect();
+    clearTimeout(fallback);
+    window.removeEventListener('pointerdown', start);
+    window.removeEventListener('keydown', start);
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.fetchPriority = 'low';
+    script.src = '/' + entry;
+    document.head.append(script);
+  };
+  let observer;
+  let fallback;
+  if (!matchMedia('(min-width: 701px)').matches ||
+      !window.PerformanceObserver?.supportedEntryTypes?.includes('largest-contentful-paint')) {
+    start();
+    return;
+  }
+  const hero = document.querySelector('app-flex-hero-slide');
+  const control = hero?.querySelector('.motion-control');
+  if (control) {
+    const pauseBeforeHydration = (event) => {
+      event.stopImmediatePropagation();
+      const paused = hero.toggleAttribute('data-flex-paused');
+      control.textContent = paused ? 'Resume artwork motion' : 'Pause artwork motion';
+      start();
+    };
+    control.addEventListener('click', pauseBeforeHydration, true);
+    hero.addEventListener('flex-motion-ready', () => {
+      control.removeEventListener('click', pauseBeforeHydration, true);
+    }, { once: true });
+  }
+  window.addEventListener('pointerdown', start);
+  window.addEventListener('keydown', start);
+  // A hidden, scrolled, or failed hero may never become the LCP candidate.
+  fallback = setTimeout(start, 650);
+  observer = new PerformanceObserver((list) => {
+    if (list.getEntries().some((entry) =>
+      entry.element?.matches('app-flex-hero-slide .plate'))) start();
+  });
+  observer.observe({ type: 'largest-contentful-paint', buffered: true });
+}
+
+function scheduleFlexHydration(html) {
+  return html.replace(
+    /<script src="(main-[\w-]+\.js)" type="module" fetchpriority="low"><\/script>/,
+    (_script, entry) => '<script data-flex-hydration>(' +
+      startFlex.toString().replace(/\r\n/g, '\n') + ')(' + JSON.stringify(entry) + ');</script>',
+  );
+}
+
 function scheduleHomeHydration(html) {
   if (!html.includes('data-home-lcp')) return html;
   const entry = html.match(/<script src="(main-[\w-]+\.js)" type="module" fetchpriority="low"><\/script>/);
@@ -311,6 +367,9 @@ export async function preparePublicRender(
       html = html
         .replace(/<script data-thingamajob-desktop-hints>[\s\S]*?<\/script>/, '')
         .replace('</head>', desktopHint.replace('data-route-preloads', 'data-thingamajob-desktop-hints') + '</head>');
+    }
+    if (file === resolve(directory, 'browser', 'blognostisphere', 'flex', 'index.html')) {
+      html = scheduleFlexHydration(html);
     }
     html = scheduleHomeHydration(html);
     await writeFile(
