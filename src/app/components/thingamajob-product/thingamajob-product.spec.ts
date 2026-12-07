@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideHttpClient } from '@angular/common/http';
@@ -23,12 +23,18 @@ describe('Thingamajob case study integration', () => {
     expect(root.querySelector('app-thingamajob-slide a')).toBeNull();
     expect(root.querySelector('app-thingamajob app-jd-evaluation')).not.toBeNull();
     expect(root.querySelector('app-thingamajob-workflow')).toBeNull();
+    expect(root.querySelector('iframe')).toBeNull();
+    expect(root.querySelector('.product-introduction')?.textContent?.toLowerCase()).not.toContain(
+      'ramp',
+    );
+    // The case study is below the fold and is not in the first paint.
+    expect(root.querySelector('.case-study')).toBeNull();
+    for (const block of await harness.fixture.getDeferBlocks()) {
+      await block.render(DeferBlockState.Complete);
+    }
     expect(root.querySelector('.case-study h2')?.textContent).toBe('How Thingamajob works');
     expect(root.querySelectorAll('.case-study h3')).toHaveLength(7);
-    for (const copy of root.querySelectorAll('.product-introduction, .case-study')) {
-      expect(copy.textContent?.toLowerCase()).not.toContain('ramp');
-    }
-    expect(root.querySelector('iframe')).toBeNull();
+    expect(root.querySelector('.case-study')?.textContent?.toLowerCase()).not.toContain('ramp');
     TestBed.inject(HttpTestingController).expectNone(() => true);
   });
 });

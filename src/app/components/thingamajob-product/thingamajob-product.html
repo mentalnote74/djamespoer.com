@@ -7,6 +7,7 @@
     <p>AI may propose. Evidence supports. The person decides.</p>
   </header>
   <app-thingamajob class="product-workspace" />
+  @defer (on viewport; prefetch on idle) {
   <article class="case-study" aria-labelledby="case-study-heading">
     <h2 id="case-study-heading">How Thingamajob works</h2>
     <div class="showcase-tiles">
@@ -85,4 +86,7 @@
       </section>
     </div>
   </article>
+  } @placeholder {
+    <div class="fold-slot fold-slot--story" aria-hidden="true"></div>
+  }
 </div>

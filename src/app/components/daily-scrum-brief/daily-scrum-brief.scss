@@ -2,3 +2,11 @@
   display: block;
   min-inline-size: 0;
 }
+
+// Home places the brief in a card. The rules live here so they ship with the
+// deferred brief instead of the first-paint stylesheet.
+:host(.portfolio-card) {
+  padding: var(--surface-padding);
+  border: 1px solid color-mix(in srgb, var(--page-foreground) 22%, transparent);
+  overflow-wrap: anywhere;
+}

@@ -1,10 +1,9 @@
 import { PORTFOLIO_SLIDES, shufflePortfolioDeck } from '../../content/portfolio-slides';
 import { SlideVisual } from '../slide-visual/slide-visual';
-import { MobileDelivery } from '../../services/mobile-delivery';
 import { BuildometerTeaser } from '../buildometer/buildometer-teaser';
 import { DailyScrumBrief } from '../daily-scrum-brief/daily-scrum-brief';
 import { PublicTrack } from '../../services/public-track';
-import { afterNextRender, Component, computed, inject, signal } from '@angular/core';
+import { afterNextRender, Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Carousel } from '../carousel/carousel';
 import { CarouselSlide } from '../carousel/carousel-slide';
@@ -36,5 +35,4 @@ export class Home {
   constructor() {
     afterNextRender(() => this.deck.set(shufflePortfolioDeck(this.slides)));
   }
-  readonly delivery = inject(MobileDelivery);
 }

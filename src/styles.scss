@@ -37,29 +37,3 @@
   src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
 }
 
-.portfolio-card {
-  min-inline-size: 0;
-  padding: var(--surface-padding);
-  border: 1px solid color-mix(in srgb, var(--page-foreground) 22%, transparent);
-  overflow-wrap: anywhere;
-}
-.home-buildometer .teaser {
-  padding: var(--surface-padding);
-  border: 1px solid color-mix(in srgb, var(--page-foreground) 22%, transparent);
-  background-color: var(--surface-card);
-  background-image: var(--surface-highlight);
-  box-shadow: var(--elevation-raised);
-}
-
-.portfolio-cards {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-around;
-  gap: 1rem;
-}
-.portfolio-cards > :is(.portfolio-card, li) {
-  flex: 1 1 20rem;
-  max-inline-size: 28rem;
-  min-inline-size: 0;
-}
-.portfolio-cards .portfolio-card > :first-child { margin-block-start: 0; }

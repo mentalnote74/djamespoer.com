@@ -128,69 +128,80 @@
     </p>
     <p>You're here to participate, not complete an obstacle course.</p>
 
-    <h3>There's considerably more going on under the hood.</h3>
-    <p>
-      Every experience here is an opportunity to explore the relationship between design,
-      engineering, accessibility, security, performance, infrastructure, and human behavior.
-    </p>
-    <p>
-      The architecture is real. The payments are real. The authentication is real. The development
-      pipeline is real. The engineering decisions have real consequences.
-    </p>
-    <p>
-      Artificial intelligence is both a subject of exploration and an active participant in the
-      development process. Managing it has introduced an entirely new appreciation for the phrase
-      “trust, but verify.”
-    </p>
-    <p>
-      The objective isn't merely to demonstrate that these technologies work. It's to discover how
-      well they can work together without sacrificing the experience of the person on the other side
-      of the screen.
-    </p>
-    <p>
-      Because nobody has ever abandoned a terrible website thinking,
-      <em>Well, at least their dependency injection was elegant.</em>
-    </p>
+    <!-- Below the first screen at 390, 768 and 1280. Kept out of the prerender so it
+         does not join the style and layout work before first paint. -->
+    @defer (on viewport; prefetch on idle) {
+      <div class="home-opening__rest">
+        <h3>There's considerably more going on under the hood.</h3>
+        <p>
+          Every experience here is an opportunity to explore the relationship between design,
+          engineering, accessibility, security, performance, infrastructure, and human behavior.
+        </p>
+        <p>
+          The architecture is real. The payments are real. The authentication is real. The development
+          pipeline is real. The engineering decisions have real consequences.
+        </p>
+        <p>
+          Artificial intelligence is both a subject of exploration and an active participant in the
+          development process. Managing it has introduced an entirely new appreciation for the phrase
+          “trust, but verify.”
+        </p>
+        <p>
+          The objective isn't merely to demonstrate that these technologies work. It's to discover how
+          well they can work together without sacrificing the experience of the person on the other side
+          of the screen.
+        </p>
+        <p>
+          Because nobody has ever abandoned a terrible website thinking,
+          <em>Well, at least their dependency injection was elegant.</em>
+        </p>
 
-    <h3>Imagine what we could build together.</h3>
-    <p>I'm looking for my next professional adventure.</p>
-    <p>
-      I bring the perspective of a designer, the discipline of an engineer, the curiosity of a
-      researcher, the imagination of an artist, and the practical experience of someone who
-      understands that eventually somebody has to ship the damned thing.
-    </p>
-    <p>
-      I want to work with people who enjoy difficult questions, appreciate thoughtful craftsmanship,
-      challenge assumptions, and still get excited when an idea becomes something real.
-    </p>
-    <p>
-      If you're looking for someone who can bridge design and engineering, understand the bigger
-      picture without losing sight of the details, and bring a little imagination to the
-      proceedings, I suspect we'll have plenty to talk about.
-    </p>
-    <p>
-      In the meantime, make yourself comfortable. Explore. Experiment. Read something. Disagree with
-      something. Start a conversation. Find the hidden surprises.
-    </p>
-    <p>I've built the place.</p>
-    <p><strong>You make it interesting.</strong></p>
-    <nav aria-label="Start exploring">
-      <a publicTrack routerLink="/work/djamespoer">Explore My Work</a>
-      <a publicTrack routerLink="/about">About James</a>
-      <a publicTrack routerLink="/resume">Get My Résumé</a>
-    </nav>
-    <app-hidden-cookie />
+        <h3>Imagine what we could build together.</h3>
+        <p>I'm looking for my next professional adventure.</p>
+        <p>
+          I bring the perspective of a designer, the discipline of an engineer, the curiosity of a
+          researcher, the imagination of an artist, and the practical experience of someone who
+          understands that eventually somebody has to ship the damned thing.
+        </p>
+        <p>
+          I want to work with people who enjoy difficult questions, appreciate thoughtful craftsmanship,
+          challenge assumptions, and still get excited when an idea becomes something real.
+        </p>
+        <p>
+          If you're looking for someone who can bridge design and engineering, understand the bigger
+          picture without losing sight of the details, and bring a little imagination to the
+          proceedings, I suspect we'll have plenty to talk about.
+        </p>
+        <p>
+          In the meantime, make yourself comfortable. Explore. Experiment. Read something. Disagree with
+          something. Start a conversation. Find the hidden surprises.
+        </p>
+        <p>I've built the place.</p>
+        <p><strong>You make it interesting.</strong></p>
+        <nav aria-label="Start exploring">
+          <a publicTrack routerLink="/work/djamespoer">Explore My Work</a>
+          <a publicTrack routerLink="/about">About James</a>
+          <a publicTrack routerLink="/resume">Get My Résumé</a>
+        </nav>
+        <app-hidden-cookie />
+      </div>
+    } @placeholder {
+      <div class="fold-slot fold-slot--essay" aria-hidden="true"></div>
+    }
   </section>
-  <app-project-gallery class="editorial-wide" />
-  @defer (
-    on immediate;
-    hydrate when !delivery.mobile();
-    hydrate on viewport;
-    hydrate on interaction
-  ) {
-    <app-daily-scrum-brief class="surface-card portfolio-card" data-rigby-anchor="journal" />
+  @defer (on viewport; prefetch on idle) {
+    <app-project-gallery class="editorial-wide" />
+  } @placeholder {
+    <div class="fold-slot fold-slot--gallery editorial-wide" aria-hidden="true"></div>
   }
-  @defer (on immediate; hydrate on viewport; hydrate on interaction) {
+  @defer (on viewport; prefetch on idle) {
+    <app-daily-scrum-brief class="surface-card portfolio-card" data-rigby-anchor="journal" />
+  } @placeholder {
+    <div class="fold-slot fold-slot--brief" aria-hidden="true"></div>
+  }
+  @defer (on viewport; prefetch on idle) {
     <app-buildometer-teaser class="home-buildometer" data-rigby-anchor="telemetry" />
+  } @placeholder {
+    <div class="fold-slot fold-slot--meter" aria-hidden="true"></div>
   }
 </div>

@@ -1,6 +1,5 @@
 import { CookiePreferencesService } from './features/cookie-preferences/cookie-preferences.service';
 import { RigbyPreferences } from './features/cookie-preferences/rigby-preferences';
-import { MobileDelivery } from './services/mobile-delivery';
 import { CookieLoadError } from './features/cookie-preferences/cookie-load-error';
 import { CookiePreferences } from './features/cookie-preferences/cookie-preferences';
 import { CoffeeDrawer } from './features/coffee/coffee-drawer';
@@ -26,7 +25,6 @@ export class App {
   readonly rigby = inject(RigbyPreferences);
   readonly cookies = inject(CookiePreferencesService);
   readonly coffee = inject(CoffeeDrawerService);
-  readonly delivery = inject(MobileDelivery);
   private readonly externalLinks = inject(ExternalLinks);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly identityPaused = signal(false);

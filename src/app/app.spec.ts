@@ -1,5 +1,5 @@
 import { PREFERENCE_COOKIE } from './features/cookie-preferences/preferences';
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideRouter, Router, TitleStrategy, withComponentInputBinding } from '@angular/router';
 import { App } from './app';
 import { By } from '@angular/platform-browser';
@@ -22,6 +22,21 @@ describe('App', () => {
   // Route/landmark tests model a returning visitor; first-visit dialog is browser-tested separately.
   beforeEach(() => {
     document.cookie = PREFERENCE_COOKIE + '=1.0; Path=/';
+    // jsdom has no IntersectionObserver. Viewport defer keeps its placeholder.
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+        takeRecords() {
+          return [];
+        }
+      },
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
   it.each(['/', '/thingamajob', '/about'])(
     'skips to the shared current main on %s without router navigation',
@@ -121,6 +136,10 @@ describe('App', () => {
   });
   it('connects the footer motion control to the header identity', async () => {
     const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    for (const block of await fixture.getDeferBlocks()) {
+      await block.render(DeferBlockState.Complete);
+    }
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
     const control = Array.from(root.querySelectorAll<HTMLButtonElement>('footer button')).find(
@@ -178,7 +197,9 @@ describe('App', () => {
     });
     const ids = Array.from(compiled.querySelectorAll('[id]'), (element) => element.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(compiled.querySelector('app-page + app-footer')).not.toBeNull();
+    expect(
+      compiled.querySelector('app-page + app-footer, app-page + footer.site-footer--slot'),
+    ).not.toBeNull();
     expect(document.title).toContain('D. James Poer');
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       'https://djamespoer.com/',

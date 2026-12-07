@@ -25,7 +25,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { preparePublicRender } from './prepare-public-render.mjs';
+import { preparePublicRender, releaseFullStylesheet } from './prepare-public-render.mjs';
 test('built hints and inline CSS are idempotent and preload only the requested public route', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'public-render-'));
   try {
@@ -149,4 +149,21 @@ test('moves the Thingamajob poster preloads to the top of <head>', async () => {
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('keeps critical CSS and does not inline the rest of the sheet', () => {
+  const css = 'body{color:#17212b}';
+  const page = `<head><style>${css}</style><link rel="stylesheet" href="styles-abc.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="styles-abc.css"></noscript></head>`;
+  const released = releaseFullStylesheet(page);
+  assert.ok(released);
+  assert.match(released, /<style>body\{color:#17212b\}<\/style>/);
+  assert.match(
+    released,
+    /<link rel="stylesheet" href="styles-abc\.css" media="print" data-public-styles><script src="\/js\/public-styles\.js" defer><\/script>/,
+  );
+  assert.doesNotMatch(released, /onload=/);
+  assert.equal((released.match(/data-public-styles/g) || []).length, 1);
+  assert.match(released, /<noscript><link rel="stylesheet" href="styles-abc\.css"><\/noscript>/);
+  assert.equal(releaseFullStylesheet(released), released);
+  assert.equal(releaseFullStylesheet('<link rel="stylesheet" href="styles-abc.css">'), null);
 });

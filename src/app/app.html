@@ -8,13 +8,10 @@
   </aside>
 }
 <app-page></app-page>
-@defer (
-  on immediate;
-  hydrate when !delivery.mobile();
-  hydrate on viewport;
-  hydrate on interaction
-) {
+@defer (on viewport; prefetch on idle) {
   <app-footer [(identityPaused)]="identityPaused"></app-footer>
+} @placeholder {
+  <footer class="site-footer site-footer--slot" aria-label="Site footer"></footer>
 }
 @defer (when cookies.opened()) {
   <app-cookie-preferences />

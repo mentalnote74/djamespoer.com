@@ -86,14 +86,15 @@ export class Carousel implements AfterContentInit {
   private readonly warm = signal(false);
 
   /**
-   * SCRUM-235/236: a deferred slide is not prerendered; it renders when it is shown. On wider
-   * screens the next slide also renders after load, so it is ready before rotation reaches it.
-   * Prerendering and hydrating every hidden slide was most of the homepage's startup cost.
+   * SCRUM-284: only the opening slide is prerendered. The rest prefetch on idle and render
+   * once the page has loaded, so the next slide and any preloaded embed are ready before the
+   * 9s rotation without joining the first paint. Rendering every hidden slide at startup was
+   * most of the homepage's cost.
    */
   slideReady(slide: CarouselSlide): boolean {
     return (
       slide === this.currentSlide() ||
-      (this.warm() && !this.delivery.mobile() && slide === this.nextSlide())
+      (this.warm() && (slide === this.nextSlide() || slide.preload()))
     );
   }
 

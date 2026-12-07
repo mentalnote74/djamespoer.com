@@ -1,3 +1,22 @@
+## [Grok] 2026-12-06: first paint is the opening screen (SCRUM-284)
+
+- **Branch:** `cursor/scrum-284-defer-first-paint-chunks-beeb`. Not merged. James runs Lighthouse after deploy. No production Lighthouse/PSI run from here.
+- **First paint:** slide 1 (conservatory) stays eager, `fetchpriority="high"`, preloaded. Slides 2..N are `@defer (when slideReady; prefetch on idle)` and are not in the prerender. The next slide and the Shady White Van preload mount after `window` load, then idle, so they are ready before the 9s rotation. Carousel controls, reduced motion, and the keyboard pause stay in the shell.
+- **Below the fold** on `/` and `/thingamajob` is `@defer (on viewport; prefetch on idle)` with a fixed-size placeholder: the lower home essay, project gallery, scrum brief, Buildometer teaser, Thingamajob case study, and the footer. The Thingamajob lede and the hiring form stay in the first HTML (the lede is the measured LCP).
+- **CSS:** Angular's critical `<style>` stays. The rest of the public sheet is a `media=print` link applied by `/js/public-styles.js` after it downloads (CSP blocks an `onload` handler). Card rules that only the deferred brief and teaser used moved into those components. Dead `.portfolio-cards` rules were removed.
+- **Routes:** every non-home route was already `loadComponent` / `loadChildren`. The production trace's `chunk-BGZtwFc_` is not in this build. Initial JS is `main.js` (Angular core, router, header, cookie hunt). The hunt stays in the shell so Rigby can find the cookie. The home route chunk dropped because the gallery left it.
+- **Production build, before → after** (raw / estimated transfer):
+  - Initial total: 464.86 kB / 122.30 kB → 463.69 kB / 122.15 kB
+  - `main.js`: 430.88 kB / 116.09 kB → 430.36 kB / 116.04 kB
+  - Largest shared chunk (no entry): 37.69 kB / 5.83 kB → 37.69 kB / 5.86 kB
+  - Initial CSS file: 33.99 kB / 6.20 kB → 33.33 kB / 6.11 kB
+  - Prerendered `/`: 216,892 bytes (102,494 of style) → 123,258 bytes (44,351 of style)
+  - Prerendered `/thingamajob`: 173,324 bytes (76,632 of style) → 113,825 bytes (32,928 of style)
+  - Home route chunk: 37.96 kB / 10.16 kB → 27.33 kB / 7.79 kB
+- **Checked in Chrome** on the production build, INTERNAL, at 390 / 768 / 1280: overflow 0, one `main`, one `h1`, CLS 0 during load, full stylesheet applied, gallery and case study absent until scrolled into view, footer absent until scrolled, reduced motion disables rotation. No Lighthouse.
+- **Beacon (separate commit):** `beacon.min.js` is not in the repo. Cloudflare still auto-injects it. `/js/cloudflare-beacon.js` loads the beacon after `window` load, then idle, and does nothing while `<meta name="cf-beacon-token">` is empty. **James must turn off automatic injection in the Cloudflare dashboard and put the site token in that meta.** The public CSP now allows `static.cloudflareinsights.com` and `cloudflareinsights.com` on both `script-src` and `connect-src`. Same-origin `/cdn-cgi/rum` stays covered by `'self'`.
+- **Not done:** a local Lighthouse before/after. Mobile Performance 100 is still James's measurement.
+
 ## [Claude] 2026-12-07: scripts and below-fold images load after the hero (#128)
 
 - Why: James's Lighthouse run after #126 still scored desktop 99 on /thingamajob, with FCP 0.66 s and LCP 0.80 s each scoring 0.98. Lighthouse's simulation counts High-priority scripts against FCP, and counts everything fetched before the largest paint against LCP. `main.js` (140 KB) began evaluating 2 ms before first paint, and the cookie sprite and footer glyphs downloaded during the critical window.
