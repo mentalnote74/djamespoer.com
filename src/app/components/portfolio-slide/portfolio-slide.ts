@@ -1,3 +1,4 @@
+import { afterPageSettles } from '../../after-page-settles';
 import { ConservatoryMotion } from './conservatory-motion';
 import { DOCUMENT } from '@angular/common';
 import {
@@ -63,13 +64,18 @@ export class PortfolioSlide {
     afterNextRender(() => {
       const view = this.document.defaultView;
       if (!view) return;
-      this.motion = new ConservatoryMotion(
-        this.element.nativeElement,
-        () => this.transitionAt(),
-        () => this.hero(),
-      );
-      this.motionReady.set(true);
       const media = view.matchMedia('(prefers-reduced-motion: reduce)');
+      // SCRUM-296: the prerendered scene paints first; the animation loop and the chameleon's
+      // shader start only once the page has settled, outside the first-load blocking window.
+      const cancelStart = afterPageSettles(view, () => {
+        this.motion = new ConservatoryMotion(
+          this.element.nativeElement,
+          () => this.transitionAt(),
+          () => this.hero(),
+        );
+        if (media.matches) this.motion.reveal();
+        this.motionReady.set(true);
+      });
       const updateVisibility = () => this.visible.set(!this.document.hidden);
       const updateMotion = () => {
         this.reduced.set(media.matches);
@@ -87,6 +93,7 @@ export class PortfolioSlide {
         this.document.removeEventListener('visibilitychange', updateVisibility);
         media.removeEventListener('change', updateMotion);
         observer.disconnect();
+        cancelStart();
         this.motion?.destroy();
       });
     });
