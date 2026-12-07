@@ -16,7 +16,8 @@ djamespoer.com is a master class in UX/UI, HTML, Sass (.scss), front-end enginee
 - WCAG 2.2 AA is the floor: semantic HTML first, real headings and landmarks, full keyboard access, visible focus, sufficient contrast.
 - Design system first: reuse the shared tokens, styles, and components. A literal value is fine when it isn't a design decision.
 - Sass is structured, token-driven, and free of dead code.
-- Loading: lazy-load everything below the fold. The above-the-fold hero/LCP image stays eager with `fetchpriority="high"`; nothing else gets preload or high priority. Animation uses transform and opacity only.
+- Loading: lazy-load below-the-fold assets, including CSS images, as they approach the viewport. Keep the above-the-fold hero/LCP image eager with high fetch priority. Put its responsive preload immediately after viewport metadata and match the rendered image's slot. Keep hydration scripts and existing route module hints low priority on prerendered pages. Animation uses transform and opacity only.
+- First paint on prerendered pages comes from HTML and CSS. Keep a single owner for public stylesheet inlining. Preserve keyboard interaction and layout stability when changing load order. Verify the emitted HTML and request priorities when changing the rendering pipeline.
 - All code is human-readable and optimized for maximum performance, both at once: clear names, plain structure, small focused units, and comments where intent isn't obvious. No clever one-liners or unexplained tricks; don't trade readability for speed or speed for readability. Production builds handle minification; source is written for people.
 - Check every visual change at 390, 768, and 1280 before handoff.
 - Invent nothing. Copy comes from the Library of Truth.
