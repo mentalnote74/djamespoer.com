@@ -121,7 +121,7 @@
     </details>
   </fieldset>
 </form>
-<div class="feedback">
+<div class="feedback" [class.feedback--active]="busy() || !!status()">
   <p role="status" class="status" [class.error]="failed()">{{ status() }}</p>
   <p class="timing" [class.pending]="busy()">This usually takes 30 to 45 seconds.</p>
 </div>
