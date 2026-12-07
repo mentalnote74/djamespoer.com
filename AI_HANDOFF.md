@@ -1,3 +1,11 @@
+## [Claude] 2026-12-07: Keyboard reaches deferred homepage content and the footer (SCRUM-289)
+
+- NVDA audit of production `/` and `/thingamajob` (Guidepup-driven NVDA 2026.3.2 in Edge). One failure: on `/`, Tab stopped after "Daily Scrum Brief" and never reached the rest of the homepage or the footer. WCAG 2.1.1 Keyboard (Level A); Lighthouse can't see it.
+- Cause: `@defer (on viewport; prefetch on idle)` renders only when scrolled into view, and Tab can't scroll an empty placeholder into view. Footer in `src/app/app.html`, four blocks in `home.html`.
+- Fix: those five blocks are now `@defer (on idle; on viewport)`. First paint and prerendered HTML are unchanged; content renders once the browser is idle.
+- Checked: `ng build` passed (existing style-budget warnings). On that build at 1280, Tab reaches all 44 stops on `/` through Terms of Service; `/thingamajob` order is unchanged. Not run: unit tests (CI runs them), Lighthouse. James re-runs Lighthouse mobile and desktop after deploy, since idle rendering adds post-load work.
+- Not changed: the article comments block is still viewport-only (`article.html`), so keyboard users may not reach comments. Parked as SCRUM-290.
+
 ## [Grok] 2026-12-07: Thingamajob section spacing under the hiring form (SCRUM-284)
 
 - The idle hiring card ended in an empty band. `.feedback` reserved `4.75rem` plus `0.75rem` of margin (88px) under "How your data is handled", and the hidden timing line stayed in the layout. That reservation is from SCRUM-276, not the #133 defer. It now opens only while a brief is in progress or a status message is showing.
