@@ -205,14 +205,6 @@
     background: color-mix(in srgb, var(--project-color) 20%, transparent);
   }
 }
-@media (width > 800px) {
-  .home-projects__list {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .project {
-    grid-column: span 2;
-  }
-}
 @media (forced-colors: active) {
   .project {
     color: CanvasText;

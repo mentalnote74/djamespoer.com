@@ -1,3 +1,11 @@
+## [Claude] 2026-12-07: Project cards fill the opening's left column (SCRUM-295)
+
+- James: the opening heading left a large empty left column beside the long essay on desktop. At 800px and wider the six project cards now stack under the heading in the left column; the essay fills the right one and the brief stays full width below. Below 800px nothing moved: heading, essay, cards, brief.
+- `home.html`: the essay is wrapped in one `div.home-opening__copy`. No copy changed. `home.scss`: `.home-editorial` is the two-column grid (rows: heading, a `1fr` row for cards and essay, brief) and `.home-opening` is a subgrid using the parent's gaps. `project-gallery.scss`: the viewport rule that laid cards three across is gone; the cards are one column everywhere (the left column tops out near 530px at 1280).
+- DOM order is unchanged, so on desktop Tab goes through the essay links, then the cards, like main content then a sidebar.
+- Also fixed: the deferred second half of the essay had no space between paragraphs; it now matches the first half (0.75rem).
+- Checked on the dev server at 390, 768 and 1280: column alignment, order, no horizontal overflow. At 1280 the cards end about 580px above the end of the essay. `npm run build` passed with only the existing budget warnings. Unit tests left to GitHub Actions. James runs Lighthouse after deploy.
+
 ## [Claude] 2026-12-07: Brief accordion matches Rigby's Doghouse (SCRUM-292 follow-up)
 
 - James: the home brief accordion should match the Doghouse. They stay separate accordions (the Doghouse is site-wide layout chrome; the brief is home content) but now look the same.
