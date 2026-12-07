@@ -23,7 +23,14 @@
 }
 .sheen {
   height: 100%;
-  top: 0 !important;
+  top: 0;
+  left: 43.05%;
+  width: 5%;
+  background-image: image-set(
+    url("/assets/registered-slides/flex-hero/sheen-64.avif") type("image/avif"),
+    url("/assets/registered-slides/flex-hero/sheen-64.webp") type("image/webp")
+  );
+  background-size: 100% 100%;
   animation: sheen 9s ease-in-out infinite;
 }
 .veil {

@@ -1,3 +1,9 @@
+## SCRUM-288 Flex Lighthouse follow-up (December 7, 2026)
+
+The attached Lighthouse 13.5 report measured Performance 91 and Best Practices 96. Browser extensions accounted for about 736 KiB of flagged unused JS and one 254 ms task. The route also had a 332 ms document-attributed task. Flex now declares intrinsic sprite dimensions, gives the intentionally stretched mirror sheen a CSS background, and drops the transform/opacity layer hint from every artwork layer so the browser can promote layers as needed.
+
+Production build and postbuild passed with existing style-budget warnings. All three focused slide-hero tests passed. INTERNAL Chrome checks at 390, 768, and 1280 px covered stage geometry, screenshots and keyboard pause. Reduced motion fetched only the poster. Changes are local to the attached fix/scrum-288-flex-performance worktree. The clean production Lighthouse score and the cause of the first-party long task are unverified.
+
 ## SCRUM-288 Flex article and hero (December 7, 2026)
 
 Local branch `feature/scrum-288-flex` uses the approved Jira copy at `/blognostisphere/flex`. The article is first in All Articles and uses the existing sitemap, GA path, `article-flex` Rigby cookie, and coffee drawer with page-content attribution. The supplied v9 hero is shared with the homepage carousel. The article prioritizes the plate or reduced-motion poster and keeps the heading below the 3:1 stage. Animation declarations and keyframes stay together by layer group to meet the component style error limit.
