@@ -37,6 +37,12 @@ export class FlexHeroSlide {
 
   constructor() {
     afterNextRender(() => {
+      const host = this.element.nativeElement;
+      if (host.hasAttribute('data-flex-paused')) {
+        this.paused.set(true);
+        host.removeAttribute('data-flex-paused');
+      }
+      host.dispatchEvent(new Event('flex-motion-ready'));
       const updateVisibility = () => this.visible.set(!this.document.hidden);
       const observer = new IntersectionObserver(([entry]) => {
         this.inView.set(entry.isIntersecting);
