@@ -5,6 +5,7 @@
 - DOM order is unchanged, so on desktop Tab goes through the essay links, then the cards, like main content then a sidebar.
 - Also fixed: the deferred second half of the essay had no space between paragraphs; it now matches the first half (0.75rem).
 - Checked on the dev server at 390, 768 and 1280: column alignment, order, no horizontal overflow. At 1280 the cards end about 580px above the end of the essay. `npm run build` passed with only the existing budget warnings. Unit tests left to GitHub Actions. James runs Lighthouse after deploy.
+- Released 2026-12-07 (PR #144). James: live, Lighthouse 100 in every category. SCRUM-295 and SCRUM-292 moved to Done. `npm run buildometer:release-check`: observed, no newer recorded eligible release, nothing appended.
 
 ## [Claude] 2026-12-07: Brief accordion matches Rigby's Doghouse (SCRUM-292 follow-up)
 
