@@ -3,6 +3,7 @@
 - After #146 mobile Performance was 99; #147 held the whole opening animation until the page settled and mobile fell to 93 (TBT 97 -> 290 ms, Speed Index 2.3 -> 3.3 s). The late start put its work inside Lighthouse's window. This branch reverts #147.
 - James: defer only the chameleon and split the chunk in two. Chunk A (`conservatory-motion.ts`: scene loop, water, tongue, fly) still starts at first render, as in #146. Chunk B (`living-chameleon.ts` + kernel + worker; built as its own ~4.6 kB chunk, not preloaded) loads by dynamic `import()` after window `load` and an idle callback (2 s timeout). The motion takes the skin through `attachSkin()`; until then the static `.chameleon-body` image shows, since `.chameleon-material` stays at opacity 0 until painted. Reduced motion still paints one still frame when the skin arrives.
 - Checked: unit tests 538 passed; `npm run build` passed (existing SCSS budget warnings only); chunk B is not referenced by the prerendered `index.html`. Not checked in a browser. James runs Lighthouse after deploy.
+- Released 2026-12-07 (PR #148). James: live, Lighthouse 100 in every category. SCRUM-296 moved to Done. `npm run buildometer:release-check`: observed, no newer recorded eligible release, nothing appended.
 
 ## [Claude] 2026-12-07: Project card stack slides in the left column (SCRUM-296)
 
