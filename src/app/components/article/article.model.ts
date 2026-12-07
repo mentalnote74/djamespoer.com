@@ -5,5 +5,6 @@ export interface Article extends ArticleSummary {
   heading?: string;
   /** Trusted, statically authored HTML. Angular retains its normal sanitization. */
   body: string;
+  coffeeTip?: boolean;
   sources: readonly { label: string; url: string }[];
 }

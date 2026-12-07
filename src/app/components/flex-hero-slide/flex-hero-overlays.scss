@@ -1,0 +1,508 @@
+.beam {
+  transform-origin: 100% 50%;
+  mix-blend-mode: screen;
+  animation: sweep 9s linear infinite;
+}
+.beam.mirrored {
+  animation-name: sweep-m;
+}
+.flare {
+  animation: flare 9s linear infinite;
+}
+.tw {
+  animation: twinkle 2.8s ease-in-out infinite;
+}
+.t2 {
+  animation-delay: -0.9s;
+}
+.t3 {
+  animation-delay: -1.8s;
+}
+.t4 {
+  animation-delay: -2.3s;
+}
+.sheen {
+  height: 100%;
+  top: 0 !important;
+  animation: sheen 9s ease-in-out infinite;
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(226, 234, 240, 0.22);
+}
+/* Score overlay: cyan corner brackets lock on, then the green ring + 100 fades in over the medal and the category label to its right */
+.lock {
+  opacity: 0;
+  transform-origin: 50% 50%;
+}
+.holo-pos {
+  transform-style: preserve-3d;
+}
+.lk0 {
+  animation: k-lock-0 9s ease-out infinite;
+}
+.hp0 {
+  animation: k-holo-0 9s ease-out infinite;
+}
+.lb0 {
+  animation: k-holo-0 9s ease-out infinite;
+}
+.lk1 {
+  animation: k-lock-1 9s ease-out infinite;
+}
+.hp1 {
+  animation: k-holo-1 9s ease-out infinite;
+}
+.lb1 {
+  animation: k-holo-1 9s ease-out infinite;
+}
+.lk2 {
+  animation: k-lock-2 9s ease-out infinite;
+}
+.hp2 {
+  animation: k-holo-2 9s ease-out infinite;
+}
+.lb2 {
+  animation: k-holo-2 9s ease-out infinite;
+}
+.lk3 {
+  animation: k-lock-3 9s ease-out infinite;
+}
+.hp3 {
+  animation: k-holo-3 9s ease-out infinite;
+}
+.lb3 {
+  animation: k-holo-3 9s ease-out infinite;
+}
+.lk4 {
+  animation: k-lock-4 9s ease-out infinite;
+}
+.hp4 {
+  animation: k-holo-4 9s ease-out infinite;
+}
+.lb4 {
+  animation: k-holo-4 9s ease-out infinite;
+}
+.body-frame {
+  opacity: 0;
+  animation: k-body 9s linear infinite;
+}
+.body-sweep {
+  opacity: 0;
+  transform-box: view-box;
+  animation: k-body-sweep 9s linear infinite;
+}
+.waist {
+  opacity: 0;
+  animation: k-waist 9s linear infinite;
+}
+.overflow {
+  opacity: 0;
+  animation: k-overflow 9s linear infinite;
+}
+.thought svg * {
+  transform-box: fill-box;
+}
+.bubble {
+  opacity: 0;
+  transform-origin: 0% 100%;
+  animation: k-bubble 9s ease-out infinite;
+}
+.dot {
+  opacity: 0;
+  transform-origin: center;
+}
+.dot-0 {
+  animation: k-dot-0 9s linear infinite;
+}
+.dot-1 {
+  animation: k-dot-1 9s linear infinite;
+}
+@keyframes k-body-sweep {
+  0%,
+  50.00% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  50.56% {
+    opacity: 1;
+  }
+  58.33% {
+    opacity: 1;
+    transform: translateY(1386px);
+  }
+  58.89%,
+  100% {
+    opacity: 0;
+    transform: translateY(1386px);
+  }
+}
+@keyframes k-waist {
+  0% {
+    opacity: 0;
+  }
+  55.00% {
+    opacity: 0;
+  }
+  56.11% {
+    opacity: 1;
+  }
+  73.89% {
+    opacity: 1;
+  }
+  75.00% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes k-overflow {
+  0%,
+  74.33% {
+    opacity: 0;
+  }
+  75.00% {
+    opacity: 1;
+  }
+  76.11% {
+    opacity: 0.2;
+  }
+  77.22%,
+  95.56% {
+    opacity: 1;
+  }
+  97.78%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes k-bubble {
+  0%,
+  59.44% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  61.44% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  62.78%,
+  73.56% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  75.56%,
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+@keyframes k-dot-0 {
+  0%,
+  58.11% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  59.22%,
+  74.44% {
+    opacity: 1;
+    transform: none;
+  }
+  75.56%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes k-dot-1 {
+  0%,
+  58.78% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  59.89%,
+  74.44% {
+    opacity: 1;
+    transform: none;
+  }
+  75.56%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes k-lock-0 {
+  0%,
+  5.56% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+  7.56%,
+  95.00% {
+    opacity: 1;
+    transform: none;
+  }
+  97.22%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes k-holo-0 {
+  0%,
+  6.89% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+  8.89%,
+  95.00% {
+    opacity: 1;
+    transform: none;
+  }
+  97.22%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes k-lock-1 {
+  0%,
+  9.78% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+  11.78%,
+  95.00% {
+    opacity: 1;
+    transform: none;
+  }
+  97.22%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes k-holo-1 {
+  0%,
+  11.11% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+  13.11%,
+  95.00% {
+    opacity: 1;
+    transform: none;
+  }
+  97.22%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes k-lock-2 {
+  0%,
+  14.00% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+  16.00%,
+  95.00% {
+    opacity: 1;
+    transform: none;
+  }
+  97.22%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes k-holo-2 {
+  0%,
+  15.33% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+  17.33%,
+  95.00% {
+    opacity: 1;
+    transform: none;
+  }
+  97.22%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes k-lock-3 {
+  0%,
+  18.22% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+  20.22%,
+  95.00% {
+    opacity: 1;
+    transform: none;
+  }
+  97.22%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes k-holo-3 {
+  0%,
+  19.56% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+  21.56%,
+  95.00% {
+    opacity: 1;
+    transform: none;
+  }
+  97.22%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes k-lock-4 {
+  0%,
+  22.44% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+  24.44%,
+  95.00% {
+    opacity: 1;
+    transform: none;
+  }
+  97.22%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes k-holo-4 {
+  0%,
+  23.78% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+  25.78%,
+  95.00% {
+    opacity: 1;
+    transform: none;
+  }
+  97.22%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes sweep {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  22% {
+    transform: scaleX(0.08);
+    opacity: 1;
+  }
+  25% {
+    transform: scaleX(-0.08);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleX(-1);
+    opacity: 0.85;
+  }
+  72% {
+    transform: scaleX(-0.08);
+    opacity: 0.15;
+  }
+  75% {
+    transform: scaleX(0.08);
+    opacity: 0.15;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+}
+@keyframes sweep-m {
+  0% {
+    transform: scaleX(-0.7);
+    opacity: 0.85;
+  }
+  22% {
+    transform: scaleX(-0.06);
+    opacity: 1;
+  }
+  25% {
+    transform: scaleX(0.06);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleX(0.7);
+    opacity: 0.85;
+  }
+  72% {
+    transform: scaleX(0.06);
+    opacity: 0.15;
+  }
+  75% {
+    transform: scaleX(-0.06);
+    opacity: 0.15;
+  }
+  100% {
+    transform: scaleX(-0.7);
+    opacity: 0.85;
+  }
+}
+@keyframes flare {
+  0%,
+  50%,
+  100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  23.5% {
+    opacity: 1;
+    transform: scale(1.7);
+  }
+  73.5% {
+    opacity: 0.5;
+    transform: scale(0.8);
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1) rotate(25deg);
+  }
+}
+@keyframes sheen {
+  0%,
+  55% {
+    transform: translateX(-150%) skewX(-18deg);
+    opacity: 0;
+  }
+  60% {
+    opacity: 0.7;
+  }
+  88% {
+    transform: translateX(1300%) skewX(-18deg);
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(1300%) skewX(-18deg);
+  }
+}

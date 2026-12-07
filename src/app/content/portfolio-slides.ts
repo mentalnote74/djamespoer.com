@@ -1,4 +1,4 @@
-﻿export type SlideVisualKind =
+export type SlideVisualKind =
   | 'perspective'
   | 'creative'
   | 'thingamajob'
@@ -12,7 +12,8 @@
   | 'tcc-pig'
   | 'big-dumb-bass'
   | 'shady-white-van'
-  | 'the-tyranny-of-good-enough';
+  | 'the-tyranny-of-good-enough'
+  | 'flex-hero';
 export interface HeroCopyZone {
   width: number;
   alignment: 'start' | 'center' | 'end';
@@ -28,6 +29,7 @@ const LEFT: HeroCopyZone = {
   mobileAlignment: 'start',
 };
 const HERO_COPY: Record<SlideVisualKind, HeroCopyZone> = {
+  'flex-hero': LEFT,
   'shady-white-van': LEFT,
   perspective: LEFT,
   creative: {
@@ -159,6 +161,12 @@ const definitions: readonly PortfolioSlideDefinition[] = [
     label: 'Like a Big Dumb Bass',
     destination: '/blognostisphere/like-a-big-dumb-bass',
     visual: 'big-dumb-bass',
+  },
+  {
+    id: 'flex-hero',
+    label: 'Flexbox. Flex Bots. Flex.',
+    destination: '/blognostisphere/flex',
+    visual: 'flex-hero',
   },
   {
     id: 'the-tyranny-of-good-enough',

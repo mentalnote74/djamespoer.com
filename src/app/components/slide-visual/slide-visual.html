@@ -1,4 +1,15 @@
 @switch (slide().visual) {
+  @case ('flex-hero') {
+    @defer (on immediate; hydrate when active()) {
+      <app-flex-hero-slide
+        slideVisualReady
+        (slideVisualReady)="ready.emit()"
+        [active]="active()"
+        [hero]="hero()"
+        [priority]="priority()"
+      />
+    }
+  }
   @case ('shady-white-van') {
     @defer (on immediate; hydrate on immediate) {
       <app-swv-slide

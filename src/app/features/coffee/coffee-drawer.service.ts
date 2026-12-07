@@ -19,12 +19,12 @@ export class CoffeeDrawerService {
   readonly checkout = signal<CheckoutReturn | null>(null);
   private returnTarget: HTMLElement | null = null;
 
-  open(): void {
+  open(location: 'primary-navigation' | 'page-content' = 'primary-navigation'): void {
     this.returnTarget =
       this.document.activeElement instanceof HTMLElement ? this.document.activeElement : null;
     this.checkout.set(null);
     this.opened.set(true);
-    this.analytics.track('coffee_open', { location: 'primary-navigation' });
+    this.analytics.track('coffee_open', { location });
   }
 
   /**

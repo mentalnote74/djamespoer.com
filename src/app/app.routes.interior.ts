@@ -137,7 +137,9 @@ export const interiorRoutes: Routes = [
     path: `blognostisphere/${article.slug}`,
     resolve: {
       article: () =>
-        article.slug === 'the-tyranny-of-good-enough'
+        article.slug === 'flex'
+          ? import('./components/article/flex.content').then(({ ARTICLE }) => ARTICLE)
+          : article.slug === 'the-tyranny-of-good-enough'
           ? import('./components/article/tyranny-of-good-enough.content').then(
               ({ ARTICLE }) => ARTICLE,
             )

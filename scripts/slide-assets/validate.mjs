@@ -52,6 +52,7 @@ export async function validate() {
   )
     throw new Error('SWV exhibit must retain its native 3:1 embed contract');
   covered.add('shady-white-van');
+  covered.add('flex-hero');
   for (const visual of visuals)
     if (!covered.has(visual)) throw new Error('No asset geometry coverage for ' + visual);
   // Historical URLs stay available, but cannot bypass the live canvas contract.
@@ -76,6 +77,17 @@ export async function validate() {
       failures.push(error.message);
     }
   }
+  // Flex uses full 3:1 plates with separately trimmed sprites.
+  for (const [layer, sizes] of [
+    ['plate', [600, 768, 1200]],
+    ['poster', [600, 768, 1200, 1800, 2172]],
+  ])
+    for (const width of sizes)
+      for (const ext of ['avif', 'webp'])
+        await check(`public/assets/registered-slides/flex-hero/${layer}-${width}.${ext}`, [
+          width,
+          width / 3,
+        ]);
   for (const set of sets)
     for (const family of ['desktop', 'mobile']) {
       for (const width of family === 'mobile'
