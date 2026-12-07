@@ -26,7 +26,7 @@ djamespoer.com is a master class in UX/UI, HTML, Sass (.scss), front-end enginee
 
 ## Performance benchmark: Lighthouse 100 (locked)
 
-This locks the Lighthouse benchmark in Standard of craft. The Loading rule there still decides what may ship on first paint. This section records the runs that closed the SCRUM-284 goal, how James measures them, and the recipe that stays in place on every deploy. Claude, Codex, Larry, Cursor, and Grok follow it.
+This locks the Lighthouse benchmark in Standard of craft. The Loading rule there still decides what may ship on first paint. This section records the runs that closed the SCRUM-284 goal, how James measures them, and the recipe that stays in place on every deploy. Claude, Larry (Codex), and Grok (including its Cursor cloud agents) follow it.
 
 ### The floor
 
@@ -43,13 +43,20 @@ James runs the scores after deploy. Agents do not run PageSpeed Insights or Ligh
 
 A valid run is incognito, extensions off, DevTools Lighthouse, mobile and desktop, on `/` and `/thingamajob`. Adblock Plus and Google Translate injected about 237 ms of total blocking time and console errors in a non-incognito run. Keep those extensions out of the measurement.
 
+Incognito still follows the INTERNAL analytics rule. Before the first navigation, set `portfolio.analytics.internal` to `'1'` in localStorage. That is the same marker the rule already requires for every QA profile.
+
 ### The recipe
 
 PRs #128, #132, #133, and #134 produced the score. Keep all four:
 
 1. **First paint ships only the first screen.** This is the Loading rule applied: slide 1 / the hero / the LCP image stays eager with `fetchpriority="high"`. Carousel slides 2..N and everything below the fold are Angular `@defer` (prefetch on idle / on viewport) with fixed-size placeholders so CLS stays 0.
 2. **Critical CSS stays inlined.** Leave that stylesheet in the document. PR #130 removed it wholesale and mobile Performance fell from 98 to 95. PR #131 rolled that change back. The non-critical stylesheet is a `media=print` link, promoted by `/js/public-styles.js`. Promotion uses no inline `onload` handler, because the Content Security Policy does not allow one.
-3. **Application script waits for first paint.** `main.js` and the modulepreloads use `fetchpriority="low"`. Hydration is deferred past first paint. That is how the Standard of craft rule is held: prerendered first paint must work without hydration.
+3. **Application script waits for first paint.** `main.js` and the modulepreloads use `fetchpriority="low"`. This recipe keeps prerendered first paint working before hydration. `scripts/prepare-public-render.mjs` holds the script on two pages, then fetches `main.js` and its modulepreloads at low priority:
+
+   - **`/thingamajob`.** A viewport matching `(max-width: 700px)` waits for `first-contentful-paint`. `pointerdown`, `keydown`, and a 650 ms timeout start it when paint timing does not. If `PerformanceObserver` is unavailable, or the viewport is wider than 700 px, startup is immediate. The wider viewport also injects those low-priority modulepreloads while the head is parsed.
+   - **Home (`/`).** PR #133 adds a separate wait for the hero image. A viewport matching `(max-width: 700px)` waits for `img[fetchpriority="high"]` to load or error. `pointerdown`, `keydown`, and an 8 s timeout are the other starts. If that image is already complete, or the page has no such image, startup is immediate. Wider than 700 px, the homepage starts immediately with the same low-priority module fetches.
+
+   Other prerendered routes keep the low priority and do not hold the script for paint or for the hero.
 4. **Cloudflare Web Analytics stays on the manual snippet.** The edge-injected beacon was the last ~790 ms on simulated mobile FCP. Lighthouse treats a high-priority script that finishes before FCP as render-blocking. In the Cloudflare dashboard, Web Analytics for `djamespoer.com` is in manual snippet mode (`auto_install` false). Leave automatic injection off. `/js/cloudflare-beacon.js` loads `beacon.min.js` after `window` load and `requestIdleCallback`, using the public site token in `<meta name="cf-beacon-token">`. The CSP in `public/_headers` allows `static.cloudflareinsights.com` and `cloudflareinsights.com` on `script-src` and `connect-src`. Leave the site enabled. `enabled: false` makes Cloudflare reject beacon hits with a CORS error in the console, and that error dropped Best Practices to 96.
 
 ### What the chain changed
@@ -62,15 +69,13 @@ A new above-the-fold resource, third-party script, font, or inline script stays 
 
 ### Sign-off
 
-Every agent working on djamespoer.com must sign this benchmark before its next change to the site, by commenting `Signed: <agent>` on PR #135 (https://github.com/mentalnote74/djamespoer.com/pull/135) and filling in its row below in the same PR as that change, or in a separate one. An agent that hasn't signed may not open site PRs.
+Every agent working on djamespoer.com must sign this benchmark before its next change to the site, by commenting `Signed: <agent>` on PR #135 (https://github.com/mentalnote74/djamespoer.com/pull/135) and filling in its row below in the same PR as that change, or in a separate one. An agent that hasn't signed may not open site PRs. Future handoff entries from Grok's cloud agents should be headed `[Grok]`, not `[Cursor]`.
 
 | Agent | Signed | Date |
 | --- | --- | --- |
-| Grok | Signed | 2026-12-07 |
-| Claude | Pending | — |
-| Codex | Pending | — |
-| Larry | Pending | — |
-| Cursor | Pending | — |
+| Grok (includes Cursor cloud agents) | Signed | 2026-12-07 |
+| Claude | Signed | 2026-12-07 |
+| Larry (Codex) | Signed | 2026-12-07 |
 
 ## Current Delivery Sequence
 
