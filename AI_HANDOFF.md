@@ -3,6 +3,19 @@
 - The sample is the exact public card from the Dec 6 INTERNAL production rerun of Rillet’s Design Engineer posting on canonical-jd-v11. The on-click module retains the card, title, company, evaluation date and policy. The posting text stays outside the repository.
 - The production rerun and five evidence destinations were verified on Worker d080c1fa. Three real why sentences are on SCRUM-277, comment 10792. SCRUM-279 follows after this PR merges.
 
+## [Claude] 2026-12-06 close: poster preload fix (#121)
+
+- **Production desktop Lighthouse on /thingamajob** (James, after #117): 99 / 100 / 100 / 100.
+- **#121 (SCRUM-284) is merged (55f861d).**
+  - **Problem:** the LCP poster preloads (`data-thingamajob-poster`) rendered at the end of a ~87 KB `<head>`, behind the inline styles.
+  - **Fix:** `prepare-public-render.mjs` now moves them right after the viewport meta, as it already does for the homepage LCP preloads.
+  - **Next:** James re-tests desktop after the deploy.
+- **Testing is James's job.** Agents build to best practice and tell him when to test. Don't spend usage on Lighthouse comparison runs.
+- **Waiting on:**
+  - Codex: SCRUM-279. After it, Claude wires `brief_share` / `brief_open`.
+  - Grok: SCRUM-283, then SCRUM-284. Mobile Performance comes later, per James.
+  - Claude: the epic release checks once those land.
+
 ## [Claude] 2026-12-06 night: sample brief, SEO and sample events merged
 
 - **Merged to main** (each goes live with the Workers Builds site deploy):
