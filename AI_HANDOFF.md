@@ -1,3 +1,10 @@
+## [Claude] 2026-12-07: SCRUM-275 epic closed
+
+- James deployed the shared-briefs Worker (public-shares.sql applied) and confirmed it.
+- **Desktop Lighthouse on /thingamajob after #121:** 99 / 100 / 100 / 100. The run had Chrome extensions active. James accepted 99 as close enough, so no further desktop work on this page. SCRUM-284 stays open for mobile Performance only.
+- **Jira:** SCRUM-277, 278, 279, 281, 286 and the epic SCRUM-275 moved to Done, since all are live. SCRUM-276, 280 and 282 were already Done. The scores are logged on SCRUM-284, comment 10806.
+- **`npm run buildometer:release-check`** (on 53a1adc): status observed, latestEligibleReleaseAt 2026-11-12T15:37:47Z, no newer recorded eligible release. Daily progress is reconciled from Jira Done status by the morning brief (SCRUM-213), so moving these stories to Done is what counts them. No manual scope change was needed.
+
 ## [Claude] 2026-12-06 close: shared briefs merged (#123)
 
 - Reviewed and merged Codex's #123 (SCRUM-279 shared briefs, plus SCRUM-281 brief_share and brief_open) as d6bb159. CI passed. Workers Builds deploys the site.
