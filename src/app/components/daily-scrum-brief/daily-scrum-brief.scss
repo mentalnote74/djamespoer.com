@@ -3,17 +3,7 @@
   min-inline-size: 0;
 }
 
-// Collapsed on home: the headline is the shared disclosure's summary.
-summary h2 {
-  margin: 0;
-}
-// Scaled up to sit with the heading-size summary text.
-summary .disclosure-chevron {
-  flex: 0 0 1.5rem;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-}
+// Collapsed on home inside the shared .disclosure; its chrome comes from there.
 .disclosure-content {
-  padding: var(--surface-padding);
   overflow-wrap: anywhere;
 }

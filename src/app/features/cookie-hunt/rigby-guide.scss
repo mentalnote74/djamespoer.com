@@ -1,4 +1,5 @@
 @use './rigby-frames' as frames;
+@use '../../../styles/themes/coast';
 :host {
   display: block;
 }
@@ -232,6 +233,10 @@
   padding-block: 1rem;
   margin-block-start: 1rem;
   scroll-margin-block-start: 8rem;
+}
+// Same card surface as the homepage accordions and the coast footer below it.
+.doghouse {
+  @include coast.card;
 }
 p {
   margin: 0 0 0.5rem;

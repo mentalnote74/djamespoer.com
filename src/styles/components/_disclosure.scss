@@ -16,6 +16,13 @@
   list-style: none;
   cursor: pointer;
 }
+// A summary may carry a real heading (for heading navigation) and still read as
+// one accordion label, matching summaries that use a plain span.
+.disclosure > summary > :is(h2, h3, h4) {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
 .disclosure > summary::-webkit-details-marker {
   display: none;
 }

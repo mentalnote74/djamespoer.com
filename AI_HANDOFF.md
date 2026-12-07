@@ -1,3 +1,11 @@
+## [Claude] 2026-12-07: Brief accordion matches Rigby's Doghouse (SCRUM-292 follow-up)
+
+- James: the home brief accordion should match the Doghouse. They stay separate accordions (the Doghouse is site-wide layout chrome; the brief is home content) but now look the same.
+- Brief: newspaper icon, headline at the shared summary typography, standard chevron and content padding. Its own overrides are gone.
+- `_disclosure.scss`: an `h2`–`h4` inside a `.disclosure` summary inherits the summary's type, so a heading-titled accordion keeps heading navigation and matches one labelled with a plain span. Documented in `src/styles/README.md`.
+- `_coast.scss`: new `card` mixin (the tokens `.surface-card` needs). `environment` includes it, so nothing is duplicated. `.doghouse` uses `coast.card`, giving it the same card surface as the homepage cards and the coast footer. Effect on other pages: the Doghouse there now uses the coast card color too, like the footer below it.
+- Checked on a local `ng build` with Rigby on: summary font, size, weight, padding, height, chevron and background are identical at 390, 768 and 1280. CSS: `rigby-guide.scss` 7.75 kB (8 kB error limit; it was already over the 4 kB warning).
+
 ## [Claude] 2026-12-07: Buildometer card joins the project cards; brief collapses (SCRUM-292)
 
 - James asked to move the Buildometer out from beside the Executive Scrum Brief into the "What's happening here?" cards, in its own hue, and to collapse the brief to its headline.
