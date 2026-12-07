@@ -1,8 +1,8 @@
 // Cloudflare Web Analytics, after the load event.
 // The site token is public (it ships in the snippet) and is read from
 // <meta name="cf-beacon-token">. With an empty token this file does nothing.
-// Do not invent a token: automatic edge injection is still what loads the
-// beacon until that injection is turned off and the meta content is set.
+// The token is not hardcoded here. If Cloudflare already injected the beacon,
+// this file leaves that copy alone.
 (function () {
   var meta = document.querySelector('meta[name="cf-beacon-token"]');
   var token = meta && meta.content ? meta.content.trim() : '';
