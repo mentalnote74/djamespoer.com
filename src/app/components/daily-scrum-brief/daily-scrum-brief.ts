@@ -3,6 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../icon/icon';
 import { chevronDownIcon } from '../icon/icons/chevron-down';
+import { newspaperIcon } from '../icon/icons/newspaper';
 import type { ScrumBrief } from './brief.model';
 import { DAILY_SCRUM_BRIEF } from './brief.generated';
 @Component({
@@ -18,6 +19,7 @@ export class DailyScrumBrief {
   /** Home shows the brief collapsed to its headline; the Product Journal shows it open. */
   readonly collapsible = input(false);
   protected readonly chevronDown = chevronDownIcon;
+  protected readonly newspaper = newspaperIcon;
   readonly displayDate = computed(() =>
     new Intl.DateTimeFormat('en-US', {
       year: 'numeric',

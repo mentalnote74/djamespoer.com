@@ -1,25 +1,38 @@
 // Homepage pilot: one coastal environment, not nine component palettes.
 // Existing drink tokens supply the sky; these anchors supply earth and water.
 // light-dark follows the existing theme polarity, including Living Mode.
-@mixin environment {
+
+// The coast card: just what .surface-card needs, for coast-themed pieces that sit
+// outside a full environment (Rigby's Doghouse beside the homepage accordions).
+@mixin card {
   color-scheme: var(--native-color-scheme, light);
-  --coast-sand: light-dark(#eadcc5, #302c2a);
   --coast-shell: light-dark(#fff9ee, #393736);
   --coast-water: light-dark(#157f8c, #3da5b1);
-  --coast-sea-glass: light-dark(#a4d9d2, #21434b);
   --coast-light: light-dark(rgb(255 255 255 / 0.72), rgb(211 234 229 / 0.08));
-  --coast-ground: color-mix(in srgb, var(--page-background) 65%, var(--coast-sand));
   --coast-card: color-mix(in srgb, var(--panel-surface) 60%, var(--coast-shell));
-  --coast-recess: color-mix(in srgb, var(--coast-ground) 88%, var(--coast-sea-glass));
   --coast-reflection: color-mix(in srgb, var(--coast-water) 9%, transparent);
-
-  // Shared material/depth roles; control, focus and selected tokens are untouched.
   --surface-card: var(--coast-card);
-  --surface-feature: var(--coast-card);
-  --surface-inset: var(--coast-recess);
   --surface-highlight:
     linear-gradient(135deg, var(--coast-light), transparent 55%),
     linear-gradient(325deg, var(--coast-reflection), transparent 65%);
+
+  @media (forced-colors: active) {
+    --coast-card: Canvas;
+    --surface-highlight: none;
+  }
+}
+
+// The full environment: the coast card plus ground, recess and lit background.
+@mixin environment {
+  @include card;
+  --coast-sand: light-dark(#eadcc5, #302c2a);
+  --coast-sea-glass: light-dark(#a4d9d2, #21434b);
+  --coast-ground: color-mix(in srgb, var(--page-background) 65%, var(--coast-sand));
+  --coast-recess: color-mix(in srgb, var(--coast-ground) 88%, var(--coast-sea-glass));
+
+  // Shared material/depth roles; control, focus and selected tokens are untouched.
+  --surface-feature: var(--coast-card);
+  --surface-inset: var(--coast-recess);
   --surface-texture: var(--surface-highlight);
   --texture-size: 100% 100%;
   --elevation-feature:
@@ -56,9 +69,7 @@
   @media (forced-colors: active) {
     --coast-environment-background: Canvas;
     background: Canvas;
-    --coast-card: Canvas;
     --coast-recess: Canvas;
-    --surface-highlight: none;
     --teaser-highlight: none;
     --carousel-surface: Canvas;
     --component-text: CanvasText;

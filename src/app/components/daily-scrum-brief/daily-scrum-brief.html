@@ -31,6 +31,7 @@
     <!-- Shared native accordion (styles/components/_disclosure.scss): collapsed to the headline. -->
     <details class="disclosure surface-card surface-raised">
       <summary>
+        <svg [appIcon]="newspaper" class="action-icon" aria-hidden="true"></svg>
         <ng-container [ngTemplateOutlet]="headline" />
         <svg [appIcon]="chevronDown" class="action-icon disclosure-chevron" aria-hidden="true"></svg>
       </summary>

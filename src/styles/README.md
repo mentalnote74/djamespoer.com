@@ -40,6 +40,8 @@ The gzip comparison compresses concatenated extracted CSS; it is not an actual n
 Use `<details class="disclosure surface-card surface-raised">` with a native
 `<summary>`, an optional decorative `.disclosure-chevron` SVG, and a
 `.disclosure-content` body. Leave off `open` for the collapsed default.
+A heading inside the summary (`h2`–`h4`) takes the summary's typography, so a
+heading-titled accordion matches one labelled with a plain `<span>`.
 `components/_disclosure.scss` owns only header/body layout and open-state geometry.
 Existing surface classes own colors/radius/shadows; shared base styles own UI
 fonts, action icons and keyboard focus. No component-specific accordion chrome
