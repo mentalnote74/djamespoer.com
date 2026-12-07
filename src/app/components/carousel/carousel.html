@@ -28,7 +28,7 @@
           [class.carousel__slide--preloading]="slide !== currentSlide() && slide.preload()"
           [attr.inert]="slide !== currentSlide() && slide.preload() ? '' : null"
         >
-          @if (!mobileProfile() || index === 0 || slide.preload()) {
+          @if (!mobileProfile() || index === 0) {
             <ng-container
               [ngTemplateOutlet]="slide.template"
               [ngTemplateOutletContext]="{
@@ -37,8 +37,8 @@
               }"
             />
           } @else {
-            <!-- SCRUM-236: not prerendered; rendered in the browser when shown or next up. -->
-            @defer (when slideReady(slide)) {
+            <!-- Opening slide only in the prerender. Later slides prefetch after paint. -->
+            @defer (when slideReady(slide); prefetch on idle) {
               <ng-container
                 [ngTemplateOutlet]="slide.template"
                 [ngTemplateOutletContext]="{

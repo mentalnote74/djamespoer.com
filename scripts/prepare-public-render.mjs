@@ -105,6 +105,92 @@ function startThingamajob(entry, dependencies) {
   }
 }
 
+// Angular already inlined the first-screen rules. Inlining the rest of the sheet
+// again made the prerender ~34 KB heavier and delayed first paint. The full sheet
+// stays a print stylesheet so it cannot block paint; an external script applies it
+// after download. An onload attribute would violate the site's script policy.
+export function releaseFullStylesheet(html) {
+  if (!/<style>/.test(html)) return null;
+  const noscripts = [];
+  let next = html.replace(/<noscript>[\s\S]*?<\/noscript>/gi, (block) => {
+    noscripts.push(block);
+    return `<!--PUBLIC_NOSCRIPT_${noscripts.length - 1}-->`;
+  });
+  let kept = false;
+  next = next.replace(/<link rel="stylesheet" href="(styles-[\w-]+\.css)"[^>]*>/g, (_match, href) => {
+    if (kept) return '';
+    kept = true;
+    return `<link rel="stylesheet" href="${href}" media="print" data-public-styles>`;
+  });
+  next = next.replace(/<!--PUBLIC_NOSCRIPT_(\d+)-->/g, (_match, index) => noscripts[Number(index)]);
+  if (kept && !next.includes('/js/public-styles.js')) {
+    next = next.replace(
+      'data-public-styles>',
+      'data-public-styles><script src="/js/public-styles.js" defer></script>',
+    );
+  }
+  return kept ? next : null;
+}
+
+// Mobile home waits for the hero image, which is the LCP, before fetching the app.
+// Script that finishes before that image is counted against LCP (SCRUM-284 #131).
+function startHome(entry, dependencies) {
+  let started = false;
+  let fallback;
+  const start = () => {
+    if (started) return;
+    started = true;
+    clearTimeout(fallback);
+    window.removeEventListener('pointerdown', start);
+    window.removeEventListener('keydown', start);
+    const hero = document.querySelector('img[fetchpriority="high"]');
+    hero?.removeEventListener('load', start);
+    hero?.removeEventListener('error', start);
+
+    for (const path of dependencies) {
+      const href = '/' + path;
+      if (document.querySelector('link[rel="modulepreload"][href="' + href + '"]')) continue;
+      const hint = document.createElement('link');
+      hint.rel = 'modulepreload';
+      hint.fetchPriority = 'low';
+      hint.href = href;
+      document.head.append(hint);
+    }
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.fetchPriority = 'low';
+    script.src = '/' + entry;
+    document.head.append(script);
+  };
+
+  if (!matchMedia('(max-width: 700px)').matches) {
+    start();
+    return;
+  }
+  window.addEventListener('pointerdown', start, { once: true });
+  window.addEventListener('keydown', start, { once: true });
+  fallback = setTimeout(start, 8000);
+  const hero = document.querySelector('img[fetchpriority="high"]');
+  if (hero && !hero.complete) {
+    hero.addEventListener('load', start, { once: true });
+    hero.addEventListener('error', start, { once: true });
+  } else start();
+}
+
+function scheduleHomeHydration(html) {
+  if (!html.includes('data-home-lcp')) return html;
+  const entry = html.match(/<script src="(main-[\w-]+\.js)" type="module" fetchpriority="low"><\/script>/);
+  if (!entry) return html;
+  const hints = /<link rel="modulepreload" href="([\w-]+\.js)" fetchpriority="low">/g;
+  const dependencies = [...new Set(Array.from(html.matchAll(hints), (match) => match[1]))];
+  const startup = startHome.toString().replace(/\r\n/g, '\n');
+  const invocation = '(' + startup + ')(' +
+    JSON.stringify(entry[1]) + ',' + JSON.stringify(dependencies) + ');';
+  return html
+    .replace(hints, '')
+    .replace(entry[0], '<script data-home-hydration>' + invocation + '</script>');
+}
+
 function scheduleThingamajobHydration(html, assets) {
   const entry = html.match(/<script src="(main-[\w-]+\.js)" type="module" fetchpriority="low"><\/script>/);
   if (!entry) return html;
@@ -151,9 +237,11 @@ export async function preparePublicRender(
     // The embedded saved Town demo is a standalone document, not Angular output.
     if (file === resolve(directory, 'browser', 'creative-town-hero', 'index.html')) continue;
     let html = await readFile(file, 'utf8');
-    // The complete public stylesheet is only ~2 kB compressed. Inline it to remove
-    // a render-blocking round trip; Angular's critical-CSS scanner cannot see lazy views.
-    if (!html.includes('data-public-styles')) {
+    // Keep Angular's critical <style> and load the rest of the sheet after paint.
+    // Pages without that block still inline the sheet so first paint is never unstyled.
+    const released = releaseFullStylesheet(html);
+    if (released) html = released;
+    else if (!html.includes('data-public-styles')) {
       const link = html.match(/<link rel="stylesheet" href="(styles-[\w-]+\.css)"[^>]*>/);
       if (!link) throw new Error('Public stylesheet unavailable.');
       const css = await readFile(resolve(directory, 'browser', link[1]), 'utf8');
@@ -211,6 +299,7 @@ export async function preparePublicRender(
         .replace(/<script data-thingamajob-desktop-hints>[\s\S]*?<\/script>/, '')
         .replace('</head>', desktopHint.replace('data-route-preloads', 'data-thingamajob-desktop-hints') + '</head>');
     }
+    html = scheduleHomeHydration(html);
     await writeFile(
       file,
       html

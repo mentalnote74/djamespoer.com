@@ -55,3 +55,9 @@
     left: 1rem;
   }
 }
+
+// Reserves the footer row until the real footer scrolls near the viewport.
+.site-footer--slot {
+  display: block;
+  min-block-size: 18rem;
+}

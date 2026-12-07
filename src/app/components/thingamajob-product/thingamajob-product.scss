@@ -54,6 +54,11 @@
   margin-block-start: 0.75rem;
 }
 
+// The case study sits below the hero, the introduction and the lede.
+.fold-slot--story {
+  min-block-size: 32rem;
+}
+
 .product-page > app-thingamajob-slide {
   display: block;
   inline-size: 100%;
