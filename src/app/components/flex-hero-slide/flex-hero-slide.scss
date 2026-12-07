@@ -1,0 +1,641 @@
+/* Flex hero v9 animation. All motion is transform/opacity. One 9 s loop. */
+
+/* 3:1 stage; every layer is positioned in % so the scene scales at any width */
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3/1;
+  overflow: hidden;
+  contain: paint;
+}
+.l {
+  position: absolute;
+  display: block;
+  height: auto;
+  will-change: transform, opacity;
+}
+.l > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.plate {
+  inset: 0;
+  width: 100%;
+}
+.plate-pic {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.plate-pic .plate {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* <picture> wrappers must not create boxes: the absolutely positioned <img> inside stays placed against the stage */
+picture {
+  display: contents;
+}
+.clip {
+  position: absolute;
+  inset: 0;
+}
+.glass {
+  clip-path: polygon(43.05% -4.68%, 86.56% -4.68%, 86.56% 82.67%, 43.05% 67.92%);
+}
+.win-room {
+  clip-path: polygon(0% 0%, 21.64% 0%, 21.64% 53.63%, 0% 58.08%);
+}
+.win-mirror {
+  clip-path: polygon(43.05% 0%, 48.75% 0%, 48.75% 39.58%, 43.05% 41.22%);
+}
+/* .body = squash, stretch and hop for the whole figure, anchored at the feet; the dad's is 0.85x */
+.body {
+  position: absolute;
+  inset: 0;
+}
+.botbody {
+  transform-origin: 58% 97%;
+  animation: k-body-bot 9s ease-in-out infinite;
+}
+.dadbody {
+  transform-origin: 71.5% 86.95%;
+  animation: k-body-dad 9s ease-in-out infinite;
+}
+/* pose sprites: one 9 s clock, ~100 ms crossfades */
+.b-down,
+.d-down {
+  animation: k-down 9s linear infinite;
+}
+.b-kneeL,
+.d-kneeL {
+  opacity: 0;
+  animation: k-kneeL 9s linear infinite;
+}
+.b-kneeR,
+.d-kneeR {
+  opacity: 0;
+  animation: k-kneeR 9s linear infinite;
+}
+.b-jack,
+.d-jack {
+  opacity: 0;
+  animation: k-jack 9s linear infinite;
+}
+.d-flex {
+  opacity: 0;
+  animation: k-flex 9s linear infinite;
+}
+.b-up {
+  opacity: 0;
+  animation: k-up 9s linear infinite;
+}
+.d-boxers {
+  opacity: 0;
+  animation: k-boxers 9s linear infinite;
+}
+.d-shorts {
+  opacity: 0;
+  transform-origin: 50% 71.13%; /* hem of the shorts, in the cropped dad canvas */
+  animation: k-shorts 9s ease-in infinite;
+}
+.button {
+  opacity: 0;
+  animation: k-pop 9s linear infinite;
+}
+.burst {
+  opacity: 0;
+  animation: k-burst 9s ease-out infinite;
+}
+.contact {
+  transform-origin: 50% 50%;
+  animation: k-contact 9s ease-in-out infinite;
+}
+.dcast {
+  opacity: 0.55;
+}
+@keyframes k-down {
+  0.00% {
+    opacity: 1;
+  }
+  0.00% {
+    opacity: 1;
+  }
+  9.00% {
+    opacity: 1;
+  }
+  10.11% {
+    opacity: 0;
+  }
+  17.44% {
+    opacity: 0;
+  }
+  18.56% {
+    opacity: 1;
+  }
+  21.89% {
+    opacity: 1;
+  }
+  23.00% {
+    opacity: 0;
+  }
+  30.33% {
+    opacity: 0;
+  }
+  31.44% {
+    opacity: 1;
+  }
+  33.89% {
+    opacity: 1;
+  }
+  35.00% {
+    opacity: 0;
+  }
+  41.67% {
+    opacity: 0;
+  }
+  42.78% {
+    opacity: 1;
+  }
+  48.33% {
+    opacity: 1;
+  }
+  49.44% {
+    opacity: 0;
+  }
+  96.11% {
+    opacity: 0;
+  }
+  97.22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes k-kneeL {
+  0% {
+    opacity: 0;
+  }
+  9.00% {
+    opacity: 0;
+  }
+  10.11% {
+    opacity: 1;
+  }
+  17.44% {
+    opacity: 1;
+  }
+  18.56% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes k-kneeR {
+  0% {
+    opacity: 0;
+  }
+  21.89% {
+    opacity: 0;
+  }
+  23.00% {
+    opacity: 1;
+  }
+  30.33% {
+    opacity: 1;
+  }
+  31.44% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes k-jack {
+  0% {
+    opacity: 0;
+  }
+  33.89% {
+    opacity: 0;
+  }
+  35.00% {
+    opacity: 1;
+  }
+  41.67% {
+    opacity: 1;
+  }
+  42.78% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes k-flex {
+  0% {
+    opacity: 0;
+  }
+  48.33% {
+    opacity: 0;
+  }
+  49.44% {
+    opacity: 1;
+  }
+  73.89% {
+    opacity: 1;
+  }
+  75.00% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes k-up {
+  0% {
+    opacity: 0;
+  }
+  48.33% {
+    opacity: 0;
+  }
+  49.44% {
+    opacity: 1;
+  }
+  96.11% {
+    opacity: 1;
+  }
+  97.22% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes k-boxers {
+  0% {
+    opacity: 0;
+  }
+  74.11% {
+    opacity: 0;
+  }
+  74.78% {
+    opacity: 1;
+  }
+  96.33% {
+    opacity: 1;
+  }
+  97.00% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes k-shorts {
+  0%,
+  74.11% {
+    opacity: 0;
+    transform: none;
+  }
+  74.78%,
+  77.78% {
+    opacity: 1;
+    transform: none;
+  }
+  80.00% {
+    transform: translateY(6.7%);
+  }
+  83.33% {
+    opacity: 1;
+    transform: translateY(27%) scaleY(0.55);
+  }
+  96.11% {
+    opacity: 1;
+    transform: translateY(27%) scaleY(0.55);
+  }
+  97.22%,
+  100% {
+    opacity: 0;
+    transform: translateY(27%) scaleY(0.55);
+  }
+}
+@keyframes k-body-bot {
+  0.00% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  7.78% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  8.89% {
+    transform: translateY(0%) scale(1.012, 0.975);
+  }
+  10.22% {
+    transform: translateY(-0.5%) scale(0.995, 1.01);
+  }
+  12.00% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  17.22% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  18.44% {
+    transform: translateY(0%) scale(1.012, 0.98);
+  }
+  20.00% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  21.33% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  22.00% {
+    transform: translateY(0%) scale(1.012, 0.975);
+  }
+  23.33% {
+    transform: translateY(-0.5%) scale(0.995, 1.01);
+  }
+  24.89% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  30.00% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  31.11% {
+    transform: translateY(0%) scale(1.012, 0.98);
+  }
+  32.22% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  33.33% {
+    transform: translateY(0%) scale(1.022, 0.95);
+  }
+  34.67% {
+    transform: translateY(-2.2%) scale(0.985, 1.03);
+  }
+  36.00% {
+    transform: translateY(-0.7%) scale(0.995, 1.01);
+  }
+  36.89% {
+    transform: translateY(0%) scale(1.026, 0.945);
+  }
+  38.33% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  40.00% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  40.78% {
+    transform: translateY(0%) scale(1.016, 0.962);
+  }
+  42.22% {
+    transform: translateY(-2%) scale(0.99, 1.025);
+  }
+  43.67% {
+    transform: translateY(0%) scale(1.022, 0.952);
+  }
+  45.11% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  47.44% {
+    transform: translateY(0%) scale(1.01, 0.98);
+  }
+  49.11% {
+    transform: translateY(-0.3%) scale(0.99, 1.02);
+  }
+  50.67% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  74.44% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  75.11% {
+    transform: translateY(-0.9%) scale(1.02, 1.02);
+  }
+  77.22% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  100.00% {
+    transform: translateY(0%) scale(1, 1);
+  }
+}
+@keyframes k-body-dad {
+  0.00% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  7.78% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  8.89% {
+    transform: translateY(0%) scale(1.012, 0.975);
+  }
+  10.22% {
+    transform: translateY(-0.42%) scale(0.995, 1.01);
+  }
+  12.00% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  17.22% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  18.44% {
+    transform: translateY(0%) scale(1.012, 0.98);
+  }
+  20.00% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  21.33% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  22.00% {
+    transform: translateY(0%) scale(1.012, 0.975);
+  }
+  23.33% {
+    transform: translateY(-0.42%) scale(0.995, 1.01);
+  }
+  24.89% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  30.00% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  31.11% {
+    transform: translateY(0%) scale(1.012, 0.98);
+  }
+  32.22% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  33.33% {
+    transform: translateY(0%) scale(1.022, 0.95);
+  }
+  34.67% {
+    transform: translateY(-1.87%) scale(0.985, 1.03);
+  }
+  36.00% {
+    transform: translateY(-0.59%) scale(0.995, 1.01);
+  }
+  36.89% {
+    transform: translateY(0%) scale(1.026, 0.945);
+  }
+  38.33% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  40.00% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  40.78% {
+    transform: translateY(0%) scale(1.016, 0.962);
+  }
+  42.22% {
+    transform: translateY(-1.7%) scale(0.99, 1.025);
+  }
+  43.67% {
+    transform: translateY(0%) scale(1.022, 0.952);
+  }
+  45.11% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  47.44% {
+    transform: translateY(0%) scale(1.01, 0.98);
+  }
+  49.11% {
+    transform: translateY(-0.26%) scale(0.99, 1.02);
+  }
+  50.67% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  74.44% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  75.11% {
+    transform: translateY(-0.77%) scale(1.02, 1.02);
+  }
+  77.22% {
+    transform: translateY(0%) scale(1, 1);
+  }
+  100.00% {
+    transform: translateY(0%) scale(1, 1);
+  }
+}
+@keyframes k-contact {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  34.00% {
+    opacity: 1;
+    transform: none;
+  }
+  35.33% {
+    opacity: 0.45;
+    transform: scale(0.78);
+  }
+  36.67% {
+    opacity: 1;
+    transform: none;
+  }
+  41.33% {
+    opacity: 1;
+    transform: none;
+  }
+  42.44% {
+    opacity: 0.45;
+    transform: scale(0.78);
+  }
+  43.56% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes k-pop {
+  0%,
+  74.22% {
+    opacity: 0;
+    transform: none;
+  }
+  74.44% {
+    opacity: 1;
+    transform: none;
+  }
+  78.33% {
+    opacity: 1;
+    transform: translate(-500%, -700%) rotate(540deg);
+  }
+  83.33% {
+    opacity: 1;
+    transform: translate(-900%, 600%) rotate(1080deg);
+  }
+  83.89%,
+  100% {
+    opacity: 0;
+    transform: translate(-950%, 700%) rotate(1100deg);
+  }
+}
+@keyframes k-burst {
+  0%,
+  74.22% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  75.33% {
+    opacity: 1;
+    transform: scale(1.7) rotate(30deg);
+  }
+  80.00%,
+  100% {
+    opacity: 0;
+    transform: scale(2.6) rotate(60deg);
+  }
+}
+@keyframes k-body {
+  0%,
+  50.00% {
+    opacity: 0;
+    transform: translateX(6%) scale(0.92);
+  }
+  50.89% {
+    opacity: 0.9;
+    transform: none;
+  }
+  51.33% {
+    opacity: 0.35;
+  }
+  52.22%,
+  95.56% {
+    opacity: 1;
+    transform: none;
+  }
+  98.33%,
+  100% {
+    opacity: 0;
+    transform: translateX(-4%);
+  }
+}
+/* Reduced motion: show only the poster (the approved still). Hide every animated layer so nothing doubles up. */
+@media (prefers-reduced-motion: reduce) {
+  .stage > :not(.plate-pic) {
+    display: none;
+  }
+}
+
+:host,
+.slide-surface {
+  display: block;
+  position: relative;
+}
+
+.slide-surface:not(.running) .stage * {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-control {
+    display: none;
+  }
+}

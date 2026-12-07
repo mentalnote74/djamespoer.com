@@ -34,7 +34,8 @@ export type Slide =
   | 'impact'
   | 'big-dumb-bass'
   | 'shady-white-van'
-  | 'the-tyranny-of-good-enough';
+  | 'the-tyranny-of-good-enough'
+  | 'flex-hero';
 export const PUBLIC_ROUTES = PUBLIC_PAGES.map((page) => '/' + page.path);
 type PublicPath = `/${string}`;
 type NavigationMethod =

@@ -16,6 +16,8 @@ import { BlognostisphereSlide } from '../blognostisphere-slide/blognostisphere-s
 import { TccPigSlide } from '../tcc-pig-slide/tcc-pig-slide';
 import { BigDumbBassSlide } from '../big-dumb-bass-slide/big-dumb-bass-slide';
 import { TyrannyOfGoodEnoughSlide } from '../tyranny-of-good-enough-slide/tyranny-of-good-enough-slide';
+import { FlexHeroSlide } from '../flex-hero-slide/flex-hero-slide';
+
 @Component({
   selector: 'app-slide-visual',
   imports: [
@@ -35,6 +37,7 @@ import { TyrannyOfGoodEnoughSlide } from '../tyranny-of-good-enough-slide/tyrann
     TccPigSlide,
     BigDumbBassSlide,
     TyrannyOfGoodEnoughSlide,
+    FlexHeroSlide,
   ],
   templateUrl: './slide-visual.html',
   styleUrl: './slide-visual.scss',

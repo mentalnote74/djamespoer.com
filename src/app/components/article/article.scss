@@ -16,6 +16,23 @@ app-article {
     line-height: 1.65;
   }
 
+  .article-score-table {
+    inline-size: 100%;
+    max-inline-size: 32rem;
+    border-collapse: collapse;
+
+    caption {
+      font-weight: 700;
+      text-align: start;
+    }
+
+    :is(th, td) {
+      padding: 0.35em 0.5em;
+      border-block-end: 1px solid currentColor;
+      text-align: start;
+    }
+  }
+
   li + li {
     margin-block-start: 0.6rem;
   }

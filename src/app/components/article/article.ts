@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, computed, input } from '@angular/core';
+import { Component, ViewEncapsulation, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ARTICLES, ARTICLE_BYLINE, articleDateLabel } from '../../content/articles';
 import type { Article as ArticleContent } from './article.model';
@@ -9,6 +9,8 @@ import { cookiePlacement } from '../../features/cookie-hunt/cookie-trail';
 import { ArticleSignature } from '../article-signature/article-signature';
 import { ArticleShare } from '../article-share/article-share';
 import { ArticleComments } from '../../features/comments/article-comments';
+
+import { CoffeeDrawerService } from '../../features/coffee/coffee-drawer.service';
 
 const ARTICLE_FALLBACK_HERO = '/work/djamespoer';
 
@@ -21,6 +23,7 @@ const ARTICLE_FALLBACK_HERO = '/work/djamespoer';
   encapsulation: ViewEncapsulation.None,
 })
 export class Article {
+  readonly coffee = inject(CoffeeDrawerService);
   readonly article = input.required<ArticleContent>();
   // Every article gets a live hero: its own slide when one exists, otherwise one
   // of the djp.com slides, which SlideHero picks at random after hydration.

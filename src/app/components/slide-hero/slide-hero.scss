@@ -24,6 +24,12 @@
   grid-area: 1/1;
   min-inline-size: 0;
 }
+/* Keep the heading readable and the supplied stage unobstructed at every width. */
+.slide-hero[data-slide-id='flex-hero'] > .hero-copy {
+  grid-area: 2 / 1;
+  width: 100%;
+}
+
 .hero-copy.shaded {
   background: linear-gradient(90deg, #06131ae8, #06131abf 65%, transparent);
 }

@@ -1,3 +1,10 @@
+## SCRUM-288 Flex article and hero (December 7, 2026)
+
+Local branch `feature/scrum-288-flex` uses the approved Jira copy at `/blognostisphere/flex`. The article is first in All Articles and uses the existing sitemap, GA path, `article-flex` Rigby cookie, and coffee drawer with page-content attribution. The supplied v9 hero is shared with the homepage carousel. The article prioritizes the plate or reduced-motion poster and keeps the heading below the 3:1 stage. Animation declarations and keyframes stay together by layer group to meet the component style error limit.
+
+Production build passed with style-budget warnings, including both new Flex stylesheets. Focused carousel, article and cookie tests passed (55). INTERNAL Chrome checks at 1440 and 390 px confirmed keyboard pause and visually verified the shorts drop behind the mirror frame without changing the handoff distance. Under reduced motion only the poster was fetched. Hero-scoped axe passed on desktop, and the tracked homepage slide link opened the article in a 390 px profile. Lighthouse and production GA receipt were not measured. No deployment.
+
+
 ## [Claude] 2026-12-07: Chameleon skin loads after the page settles (SCRUM-296)
 
 - After #146 mobile Performance was 99; #147 held the whole opening animation until the page settled and mobile fell to 93 (TBT 97 -> 290 ms, Speed Index 2.3 -> 3.3 s). The late start put its work inside Lighthouse's window. This branch reverts #147.

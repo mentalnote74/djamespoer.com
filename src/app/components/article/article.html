@@ -30,6 +30,11 @@
   }
   <div class="blognostisphere-article__body magazine-body" [innerHTML]="article().body"></div>
   <footer>
+    @if (article().coffeeTip) {
+      <button type="button" aria-haspopup="dialog" (click)="coffee.open('page-content')">
+        Buy James a coffee
+      </button>
+    }
     <app-article-signature />
     @if (cookieSlot() === 'inline') {
       <app-hidden-cookie />
