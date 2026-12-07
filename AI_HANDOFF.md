@@ -1,3 +1,11 @@
+## [Claude] 2026-12-07: icons split out of main (#126)
+
+- **Why:** James reopened desktop Performance on /thingamajob: 99 isn't the bar, 100 is. The point was lost on FCP and LCP (0.98 each). `@lucide/angular` ships as one module, so every icon used anywhere on the site landed in main.js.
+- **#126 (SCRUM-284) is merged (3720acb).** A local `svg[appIcon]` component (`src/app/components/icon`) draws Lucide's paths from one small data file per icon, so each icon is bundled only with the chunk that uses it. `@lucide/angular` is uninstalled; its ISC licence is kept in `icon/icons/LICENSE`.
+- **Result:** main.js went from 552 KB to 429 KB raw (146 to 116 KB gzipped), and the /thingamajob HTML from 184 to 171 KB. Tests: 537 passed. The icons rendered at 1280, 768 and 390 on the dev server.
+- **Next:** after the Workers Builds deploy, James runs desktop Lighthouse on /thingamajob in Incognito. If it's still under 100, the remaining options are the Cloudflare beacon (James's call) and splitting the ~85 KB inline stylesheet.
+- **Parked:** SCRUM-288, the "Flex" article daring anyone to beat the score. Start it only after James confirms 100.
+
 ## [Claude] 2026-12-07: SCRUM-275 epic closed
 
 - James deployed the shared-briefs Worker (public-shares.sql applied) and confirmed it.
