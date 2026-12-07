@@ -1,9 +1,3 @@
-## [Claude] 2026-12-07: Opening slide animation waits for the page to settle (SCRUM-296)
-
-- After PR #146 went live, mobile and desktop Performance read 99. The mobile report sat at 0.9905, just under the 0.995 line: TBT 97 ms, LCP 1.6 s, SI 2.3 s. Most main-thread time went to the conservatory slide's animation loop and the chameleon shader, which started at hydration (1.17 s style and layout, 0.5 s rendering, 1.66 s in its chunk). #146 itself only added a wrapper div on phones; the loop was there in the 100 run too.
-- New `src/app/after-page-settles.ts`: runs a callback after `load` and then the first pointer, key, scroll or touch, or 5 s of quiet, then in idle time. `portfolio-slide.ts` builds `ConservatoryMotion` (loop, canvas, worker) through it. The prerendered scene still paints first; it starts moving a moment later.
-- Checked on the dev server at 390: no motion for about 5 s after load without input, then the skin cycles; a pointerdown starts it within about 35 ms. 768 and 1280 look unchanged. `npm test`: 538 passed. Build left to Workers Builds. James runs Lighthouse after deploy.
-
 ## [Claude] 2026-12-07: Project card stack slides in the left column (SCRUM-296)
 
 - James: slide the card stack up and down in the left column. At 800px and wider the gallery ("What's happening here?" and its six cards) is bottom-aligned and `position: sticky` with `inset-block-end: 2rem`. It rests under the opening heading, rides down with the window once its last card is in view, and stops level with the end of the essay. Scrolling up reverses it. CSS only, no script. The opening heading stays put at the top of the essay.
