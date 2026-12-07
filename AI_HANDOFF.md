@@ -1,3 +1,9 @@
+## [Claude] 2026-12-07: Chameleon skin loads after the page settles (SCRUM-296)
+
+- After #146 mobile Performance was 99; #147 held the whole opening animation until the page settled and mobile fell to 93 (TBT 97 -> 290 ms, Speed Index 2.3 -> 3.3 s). The late start put its work inside Lighthouse's window. This branch reverts #147.
+- James: defer only the chameleon and split the chunk in two. Chunk A (`conservatory-motion.ts`: scene loop, water, tongue, fly) still starts at first render, as in #146. Chunk B (`living-chameleon.ts` + kernel + worker; built as its own ~4.6 kB chunk, not preloaded) loads by dynamic `import()` after window `load` and an idle callback (2 s timeout). The motion takes the skin through `attachSkin()`; until then the static `.chameleon-body` image shows, since `.chameleon-material` stays at opacity 0 until painted. Reduced motion still paints one still frame when the skin arrives.
+- Checked: unit tests 538 passed; `npm run build` passed (existing SCSS budget warnings only); chunk B is not referenced by the prerendered `index.html`. Not checked in a browser. James runs Lighthouse after deploy.
+
 ## [Claude] 2026-12-07: Project card stack slides in the left column (SCRUM-296)
 
 - James: slide the card stack up and down in the left column. At 800px and wider the gallery ("What's happening here?" and its six cards) is bottom-aligned and `position: sticky` with `inset-block-end: 2rem`. It rests under the opening heading, rides down with the window once its last card is in view, and stops level with the end of the essay. Scrolling up reverses it. CSS only, no script. The opening heading stays put at the top of the essay.

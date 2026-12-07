@@ -1,4 +1,6 @@
-import { LivingChameleon } from './living-chameleon';
+// Type-only import: the chameleon's skin lives in its own lazy chunk (chunk B), so this
+// scene loop (chunk A) can run on first paint without pulling in the shader code.
+import type { LivingChameleon } from './living-chameleon';
 
 /** Browser-only scene renderer. Keeps frame updates outside Angular change detection. */
 export class ConservatoryMotion {
@@ -6,7 +8,8 @@ export class ConservatoryMotion {
   private previous = 0;
   private elapsed = 0;
   private painted = 0;
-  private readonly skin: LivingChameleon;
+  /** Attached once the page has settled; the static body image shows until then. */
+  private skin?: LivingChameleon;
   private readonly canvas: HTMLCanvasElement;
   private readonly water: HTMLImageElement;
   private readonly animal: HTMLElement;
@@ -24,7 +27,6 @@ export class ConservatoryMotion {
     this.canvas = root.querySelector<HTMLCanvasElement>('.water-ripples')!;
     this.water = root.querySelector<HTMLImageElement>('.reflections-material img')!;
     this.animal = root.querySelector<HTMLElement>('.chameleon-perch')!;
-    this.skin = new LivingChameleon(this.animal);
     this.strikeSvg = root.querySelector<SVGSVGElement>('.chameleon-strike')!;
     this.tongue = root.querySelector<SVGPathElement>('.chameleon-tongue')!;
     this.tip = root.querySelector<SVGEllipseElement>('.chameleon-tongue-tip')!;
@@ -43,10 +45,21 @@ export class ConservatoryMotion {
     this.frame = 0;
   }
 
+  /** The element the chameleon's skin paints onto. */
+  get chameleon(): HTMLElement {
+    return this.animal;
+  }
+
+  /** Hands over the deferred skin. A stopped (reduced-motion) scene paints it once, still. */
+  attachSkin(skin: LivingChameleon): void {
+    this.skin = skin;
+    if (!this.frame) skin.render(this.elapsed, true);
+  }
+
   /** Stops the loop and releases the chameleon's shader worker. */
   destroy(): void {
     this.stop();
-    this.skin.destroy();
+    this.skin?.destroy();
   }
 
   reset(): void {
@@ -60,7 +73,7 @@ export class ConservatoryMotion {
     this.animal.dataset['skin'] = 'disco';
     this.animal.style.setProperty('--breath', '1');
     this.animal.style.setProperty('--eye-turn', '0px');
-    this.skin.render(0, true);
+    this.skin?.render(0, true);
     this.tongue.style.opacity = this.tip.style.opacity = this.fly.style.opacity = '0';
   }
 
@@ -74,7 +87,7 @@ export class ConservatoryMotion {
     this.animal.dataset['skin'] = skinPhase < 3 ? 'disco' : skinPhase < 6 ? 'tartan' : 'neon';
     this.animal.style.setProperty('--breath', String(1 + Math.sin(t * 1.65) * .003));
     this.animal.style.setProperty('--eye-turn', `${remaining < 1.65 ? -.55 : Math.sin(t * .7) * .32}px`);
-    this.skin.render(t);
+    this.skin?.render(t);
     if (remaining > 1.65) {
       this.targetLocked = false;
       this.catchPoint = null;

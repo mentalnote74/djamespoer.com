@@ -69,6 +69,7 @@ export class PortfolioSlide {
         () => this.hero(),
       );
       this.motionReady.set(true);
+      const cancelSkin = this.loadSkinWhenSettled(view);
       const media = view.matchMedia('(prefers-reduced-motion: reduce)');
       const updateVisibility = () => this.visible.set(!this.document.hidden);
       const updateMotion = () => {
@@ -87,9 +88,38 @@ export class PortfolioSlide {
         this.document.removeEventListener('visibilitychange', updateVisibility);
         media.removeEventListener('change', updateMotion);
         observer.disconnect();
+        cancelSkin();
         this.motion?.destroy();
       });
     });
+  }
+
+  /**
+   * SCRUM-296: the chameleon's skin (shader, worker and pixel sampling) is chunk B. It loads
+   * only after window load and an idle moment, so it stays off the first-paint path. The rest
+   * of the scene starts at once; the static body image stands in until the skin paints.
+   */
+  private loadSkinWhenSettled(view: Window): () => void {
+    let cancelled = false;
+    let idle = 0;
+    let timer = 0;
+    const load = async () => {
+      const { LivingChameleon } = await import('./living-chameleon');
+      if (cancelled || !this.motion) return;
+      this.motion.attachSkin(new LivingChameleon(this.motion.chameleon));
+    };
+    const whenIdle = () => {
+      if (typeof view.requestIdleCallback === 'function') idle = view.requestIdleCallback(() => void load(), { timeout: 2000 });
+      else timer = view.setTimeout(() => void load(), 200);
+    };
+    if (this.document.readyState === 'complete') whenIdle();
+    else view.addEventListener('load', whenIdle, { once: true });
+    return () => {
+      cancelled = true;
+      view.removeEventListener('load', whenIdle);
+      if (idle) view.cancelIdleCallback(idle);
+      if (timer) view.clearTimeout(timer);
+    };
   }
 
   toggleMotion(): void {
