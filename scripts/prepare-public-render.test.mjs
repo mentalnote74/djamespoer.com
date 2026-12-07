@@ -129,7 +129,7 @@ test('moves the Thingamajob poster preloads to the top of <head>', async () => {
       page,
       `<html><head><meta name="viewport" content="width=device-width"><style>${'x'.repeat(
         1000,
-      )}</style>${styles}${poster('desktop')}${poster('mobile')}</head><body></body></html>`,
+      )}</style>${styles}${poster('desktop')}${poster('mobile')}</head><body><script src="main-abc.js" type="module"></script></body></html>`,
     );
     for (let run = 0; run < 2; run++) {
       await preparePublicRender(dir);
@@ -139,6 +139,12 @@ test('moves the Thingamajob poster preloads to the top of <head>', async () => {
         /<meta name="viewport"[^>]*><link[^>]*"desktop"><link[^>]*"mobile"><style>/,
       );
       assert.equal(html.match(/data-thingamajob-poster/g).length, 2);
+      const startup = html.match(/<script data-thingamajob-hydration>([\s\S]*?)<\/script>/);
+      assert.ok(startup);
+      assert.match(startup[1], /first-contentful-paint/);
+      assert.doesNotMatch(startup[1], /\r/);
+      assert.equal(html.match(/data-thingamajob-desktop-hints/g).length, 1);
+      assert.doesNotMatch(html, /<script src="main-abc\.js"/);
     }
   } finally {
     await rm(dir, { recursive: true, force: true });
