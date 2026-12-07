@@ -4,6 +4,8 @@
 - Cause: `@defer (on viewport; prefetch on idle)` renders only when scrolled into view, and Tab can't scroll an empty placeholder into view. Footer in `src/app/app.html`, four blocks in `home.html`.
 - Fix: those five blocks are now `@defer (on idle; on viewport)`. First paint and prerendered HTML are unchanged; content renders once the browser is idle.
 - Checked: `ng build` passed (existing style-budget warnings). On that build at 1280, Tab reaches all 44 stops on `/` through Terms of Service; `/thingamajob` order is unchanged. Not run: unit tests (CI runs them), Lighthouse. James re-runs Lighthouse mobile and desktop after deploy, since idle rendering adds post-load work.
+- Released: PR #139 merged (3f3892e) and live. James's Lighthouse after deploy: 100 in every category. `npm run buildometer:release-check`: observed, "No newer recorded eligible release"; nothing to reconcile. SCRUM-289 Done.
+- Next: SCRUM-291 (comments on any opted-in page, with keyboard access; design is in the story) awaits a baton.
 - Not changed: the article comments block is still viewport-only (`article.html`), so keyboard users may not reach comments. Parked as SCRUM-290.
 
 ## [Grok] 2026-12-07: Thingamajob section spacing under the hiring form (SCRUM-284)
