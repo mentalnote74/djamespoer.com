@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
-import { Injectable, afterNextRender, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, afterNextRender, computed, inject, signal } from '@angular/core';
+import { yieldToMain } from '../../yield-to-main';
 import { COOKIE_TRAIL, COOKIE_FLAVORS, CookieStop } from './cookie-trail';
 import { DanceReward } from './rigby-dances';
 import { Subject } from 'rxjs';
@@ -44,12 +45,21 @@ export class CookieHuntService {
   private readonly collectedStop = new Subject<CookieStop>();
   readonly collections = this.collectedStop.asObservable();
   constructor() {
+    const destroy = inject(DestroyRef);
+    let gone = false;
+    destroy.onDestroy(() => {
+      gone = true;
+    });
     afterNextRender(() => {
-      try {
-        this.collected.set(decodeJar(this.document.defaultView?.localStorage.getItem(KEY) ?? null));
-      } catch {
-        this.saved.set(false);
-      }
+      // Restoring the jar is not needed for the first paint or the first key.
+      void yieldToMain().then(() => {
+        if (gone) return;
+        try {
+          this.collected.set(decodeJar(this.document.defaultView?.localStorage.getItem(KEY) ?? null));
+        } catch {
+          this.saved.set(false);
+        }
+      });
     });
   }
   has(id: string): boolean {

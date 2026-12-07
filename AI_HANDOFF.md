@@ -17,6 +17,8 @@
 - Docs only. Checked locally: `ng test --watch=false` 538 passed; auth and comments tests 24 passed; Thingamajob evaluation tests 22 passed; `npm run build` exited 0. The build printed the existing component style-budget warnings and rewrote generated build info, the sitemap, and journal routes; those generated files stay out of this commit. No Lighthouse or PSI from here. James still runs scores after deploy.
 - [Grok] 2026-12-07: James confirmed Larry is Codex and Cursor cloud agents are part of Grok. The sign-off table is three Signed rows for 2026-12-07: Grok (includes Cursor cloud agents), Claude, and Larry (Codex). Future handoff entries from those cloud agents are headed `[Grok]`. Incognito measurement still sets `portfolio.analytics.internal` to `'1'` before the first navigation. The recipe states the hydration waits the code ships: `/thingamajob` waits for first-contentful-paint under 700 px, and #133 waits for the homepage hero image under 700 px.
 
+## [Grok] 2026-12-07: SCRUM-284 homepage TBT — the beacon waits for a gesture, scroll, a hidden tab, or 10s, then idle; mobile `/` no longer fetches the app in the parse turn when the preloaded hero is already complete, and the opening slide hydrates on idle.
+
 ## [Grok] 2026-12-07: Cloudflare beacon token for the deferred loader (SCRUM-284)
 
 - Set `<meta name="cf-beacon-token">` in `src/index.html` to the public site token `e494f32efa974187a9c6bd823d1ed2e0`. That meta is defined only there. Prerendered `/` and `/thingamajob` inherit it. The Thingamajob test and sandbox shells do not include it.

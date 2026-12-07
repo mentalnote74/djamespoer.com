@@ -134,10 +134,15 @@ export function releaseFullStylesheet(html) {
 
 // Mobile home waits for the hero image, which is the LCP, before fetching the app.
 // Script that finishes before that image is counted against LCP (SCRUM-284 #131).
-function startHome(entry, dependencies) {
+// The hero file is a few kilobytes and is preloaded at the top of the document, so
+// `complete` is already true by the time this script runs at the end. Starting in
+// that turn is what requested main.js at ~320ms on the mobile trace. An image that
+// is still loading may start the app from its load event. An image that has already
+// finished waits for a key, a pointer, or the 8s fallback.
+export function startHome(entry, dependencies) {
   let started = false;
   let fallback;
-  const start = () => {
+  const start = (event) => {
     if (started) return;
     started = true;
     clearTimeout(fallback);
@@ -146,6 +151,10 @@ function startHome(entry, dependencies) {
     const hero = document.querySelector('img[fetchpriority="high"]');
     hero?.removeEventListener('load', start);
     hero?.removeEventListener('error', start);
+    const target = event && event.target;
+    if (target && target.closest && target.closest('.carousel__controls')) {
+      document.documentElement.dataset.carouselPaused = 'true';
+    }
 
     for (const path of dependencies) {
       const href = '/' + path;
@@ -171,10 +180,14 @@ function startHome(entry, dependencies) {
   window.addEventListener('keydown', start, { once: true });
   fallback = setTimeout(start, 8000);
   const hero = document.querySelector('img[fetchpriority="high"]');
-  if (hero && !hero.complete) {
+  if (!hero) {
+    start();
+    return;
+  }
+  if (!hero.complete) {
     hero.addEventListener('load', start, { once: true });
     hero.addEventListener('error', start, { once: true });
-  } else start();
+  }
 }
 
 function scheduleHomeHydration(html) {
