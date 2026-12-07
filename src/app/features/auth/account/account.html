@@ -2,7 +2,9 @@
   <h1>Your account</h1>
   <p class="auth__status" role="status">{{ status() }}</p>
   @if (error(); as message) {
-    <p class="auth__error"><strong>{{ message }}</strong></p>
+    <p class="auth__error">
+      <strong>{{ message }}</strong>
+    </p>
   }
 
   @switch (view()) {
@@ -16,13 +18,21 @@
       <p>You're signed out.</p>
       <div class="auth__actions">
         <a class="button-link auth__primary" routerLink="/sign-in"
-          ><svg lucideLogIn class="action-icon" aria-hidden="true" focusable="false"></svg>Sign in</a
+          ><svg
+            [appIcon]="icons.logIn"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg
+          >Sign in</a
         >
       </div>
     }
     @default {
       @if (user(); as account) {
-        <p>Signed in as <strong>{{ account.displayName }}</strong> ({{ account.email }}).</p>
+        <p>
+          Signed in as <strong>{{ account.displayName }}</strong> ({{ account.email }}).
+        </p>
 
         @if (welcome() && canAddPasskey() && !passkeys().length) {
           <section class="auth__panel" aria-labelledby="welcome-heading">
@@ -73,13 +83,25 @@
               [value]="displayName()"
               (input)="displayName.set($any($event.target).value)"
               [attr.aria-invalid]="nameError() ? 'true' : null"
-              [attr.aria-describedby]="nameError() ? 'account-name-hint account-name-error' : 'account-name-hint'"
+              [attr.aria-describedby]="
+                nameError() ? 'account-name-hint account-name-error' : 'account-name-hint'
+              "
             />
             @if (nameError(); as message) {
-              <p id="account-name-error" class="auth__error"><strong>{{ message }}</strong></p>
+              <p id="account-name-error" class="auth__error">
+                <strong>{{ message }}</strong>
+              </p>
             }
             <div class="auth__actions">
-              <button type="submit"><svg lucideSave class="action-icon" aria-hidden="true" focusable="false"></svg>Save name</button>
+              <button type="submit">
+                <svg
+                  [appIcon]="icons.save"
+                  class="action-icon"
+                  aria-hidden="true"
+                  focusable="false"
+                ></svg
+                >Save name
+              </button>
             </div>
           </form>
         </section>
@@ -92,7 +114,9 @@
                 <li class="account__passkey">
                   @if (renaming() === passkey.id) {
                     <form class="auth__form" (submit)="saveRename($event, passkey)" novalidate>
-                      <label [for]="'rename-' + passkey.id">New name for {{ passkey.nickname }}</label>
+                      <label [for]="'rename-' + passkey.id"
+                        >New name for {{ passkey.nickname }}</label
+                      >
                       <input
                         [id]="'rename-' + passkey.id"
                         class="auth__field"
@@ -103,9 +127,23 @@
                         (input)="renameValue.set($any($event.target).value)"
                       />
                       <div class="auth__actions">
-                        <button type="submit"><svg lucideSave class="action-icon" aria-hidden="true" focusable="false"></svg>Save</button>
+                        <button type="submit">
+                          <svg
+                            [appIcon]="icons.save"
+                            class="action-icon"
+                            aria-hidden="true"
+                            focusable="false"
+                          ></svg
+                          >Save
+                        </button>
                         <button type="button" (click)="renaming.set(null)">
-                          <svg lucideX class="action-icon" aria-hidden="true" focusable="false"></svg>Cancel
+                          <svg
+                            [appIcon]="icons.x"
+                            class="action-icon"
+                            aria-hidden="true"
+                            focusable="false"
+                          ></svg
+                          >Cancel
                         </button>
                       </div>
                     </form>
@@ -121,10 +159,22 @@
                     </span>
                     <div class="auth__actions">
                       <button type="button" (click)="startRename(passkey)">
-                        <svg lucidePencil class="action-icon" aria-hidden="true" focusable="false"></svg>Rename<span class="visually-hidden"> {{ passkey.nickname }}</span>
+                        <svg
+                          [appIcon]="icons.pencil"
+                          class="action-icon"
+                          aria-hidden="true"
+                          focusable="false"
+                        ></svg
+                        >Rename<span class="visually-hidden"> {{ passkey.nickname }}</span>
                       </button>
                       <button type="button" (click)="remove(passkey)">
-                        <svg lucideTrash class="action-icon" aria-hidden="true" focusable="false"></svg>Remove<span class="visually-hidden"> {{ passkey.nickname }}</span>
+                        <svg
+                          [appIcon]="icons.trash"
+                          class="action-icon"
+                          aria-hidden="true"
+                          focusable="false"
+                        ></svg
+                        >Remove<span class="visually-hidden"> {{ passkey.nickname }}</span>
                       </button>
                     </div>
                   }
@@ -137,7 +187,9 @@
           @if (canAddPasskey()) {
             <form class="auth__form" (submit)="addPasskey($event)" novalidate>
               <label for="passkey-name">Name for a new passkey (optional)</label>
-              <p id="passkey-name-hint" class="auth__hint">For example, "iPhone" or "Work laptop".</p>
+              <p id="passkey-name-hint" class="auth__hint">
+                For example, "iPhone" or "Work laptop".
+              </p>
               <input
                 id="passkey-name"
                 class="auth__field"
@@ -150,12 +202,20 @@
               />
               <div class="auth__actions">
                 <button type="submit" class="auth__primary">
-                  <svg lucideKeyRound class="action-icon" aria-hidden="true" focusable="false"></svg>Add a passkey
+                  <svg
+                    [appIcon]="icons.keyRound"
+                    class="action-icon"
+                    aria-hidden="true"
+                    focusable="false"
+                  ></svg
+                  >Add a passkey
                 </button>
               </div>
             </form>
           } @else {
-            <p class="auth__hint">This browser can't create passkeys. You can still sign in by email.</p>
+            <p class="auth__hint">
+              This browser can't create passkeys. You can still sign in by email.
+            </p>
           }
         </section>
 
@@ -164,10 +224,22 @@
           <p>Sign out of this browser, or of every device where you're signed in.</p>
           <div class="auth__actions">
             <button type="button" (click)="signOut(false)">
-              <svg lucideLogOut class="action-icon" aria-hidden="true" focusable="false"></svg>Sign out
+              <svg
+                [appIcon]="icons.logOut"
+                class="action-icon"
+                aria-hidden="true"
+                focusable="false"
+              ></svg
+              >Sign out
             </button>
             <button type="button" (click)="signOut(true)">
-              <svg lucideMonitorSmartphone class="action-icon" aria-hidden="true" focusable="false"></svg>Sign out everywhere
+              <svg
+                [appIcon]="icons.monitorSmartphone"
+                class="action-icon"
+                aria-hidden="true"
+                focusable="false"
+              ></svg
+              >Sign out everywhere
             </button>
           </div>
         </section>
@@ -178,16 +250,27 @@
             <div class="auth__panel account__danger">
               <h3 #confirmHeading tabindex="-1">Delete your account for good?</h3>
               <p>
-                This deletes your email address, display name, passkeys and every session. It
-                can't be undone. Remove this site's passkeys from your device's password manager
-                too.
+                This deletes your email address, display name, passkeys and every session. It can't
+                be undone. Remove this site's passkeys from your device's password manager too.
               </p>
               <div class="auth__actions">
                 <button type="button" class="auth__primary" (click)="confirmDelete()">
-                  <svg lucideTrash class="action-icon" aria-hidden="true" focusable="false"></svg>Yes, delete my account
+                  <svg
+                    [appIcon]="icons.trash"
+                    class="action-icon"
+                    aria-hidden="true"
+                    focusable="false"
+                  ></svg
+                  >Yes, delete my account
                 </button>
                 <button type="button" (click)="cancelDelete()">
-                  <svg lucideUndo2 class="action-icon" aria-hidden="true" focusable="false"></svg>Keep my account
+                  <svg
+                    [appIcon]="icons.undo2"
+                    class="action-icon"
+                    aria-hidden="true"
+                    focusable="false"
+                  ></svg
+                  >Keep my account
                 </button>
               </div>
             </div>
@@ -195,7 +278,13 @@
             <p>Deleting your account removes everything stored about you.</p>
             <div class="auth__actions">
               <button #deleteButton type="button" (click)="askDelete()">
-                <svg lucideUserX class="action-icon" aria-hidden="true" focusable="false"></svg>Delete account…
+                <svg
+                  [appIcon]="icons.userX"
+                  class="action-icon"
+                  aria-hidden="true"
+                  focusable="false"
+                ></svg
+                >Delete account…
               </button>
             </div>
           }

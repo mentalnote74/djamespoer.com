@@ -8,11 +8,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import {
-  LucideMail,
-  LucideArrowRight,
-  LucideKeyRound,
-} from '@lucide/angular';
+import { Icon } from '../../../components/icon/icon';
+import { mailIcon } from '../../../components/icon/icons/mail';
+import { arrowRightIcon } from '../../../components/icon/icons/arrow-right';
+import { keyRoundIcon } from '../../../components/icon/icons/key-round';
 import { Router, RouterLink } from '@angular/router';
 import { PublicAnalytics } from '../../../services/public-analytics';
 import { AUTH_ERROR_COPY, AuthApi } from '../auth-api';
@@ -20,7 +19,9 @@ import { LINK_SENT_MESSAGE, normalEmail, type AuthSignInResponse } from '../auth
 
 /** Only a same-site path, never another origin or a protocol-relative URL. */
 export function safeNext(next: string | undefined): string {
-  return next && /^\/(?!\/)[^\\\s]*$/.test(next) && !next.startsWith('/sign-in') ? next : '/account';
+  return next && /^\/(?!\/)[^\\\s]*$/.test(next) && !next.startsWith('/sign-in')
+    ? next
+    : '/account';
 }
 
 /**
@@ -30,11 +31,12 @@ export function safeNext(next: string | undefined): string {
  */
 @Component({
   selector: 'app-sign-in',
-  imports: [RouterLink, LucideMail, LucideArrowRight, LucideKeyRound],
+  imports: [Icon, RouterLink],
   templateUrl: './sign-in.html',
   styleUrl: './sign-in.scss',
 })
 export class SignIn {
+  protected readonly icons = { mail: mailIcon, arrowRight: arrowRightIcon, keyRound: keyRoundIcon };
   private readonly api = inject(AuthApi);
   private readonly router = inject(Router);
   private readonly analytics = inject(PublicAnalytics);

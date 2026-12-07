@@ -11,7 +11,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { LucideX } from '@lucide/angular';
+import { Icon } from '../../components/icon/icon';
+import { xIcon } from '../../components/icon/icons/x';
 import { PublicAnalytics, type CoffeeScoreParameter } from '../../services/public-analytics';
 import { CoffeeDrawerService } from './coffee-drawer.service';
 import { CoffeeTip } from './tip/coffee-tip';
@@ -47,10 +48,12 @@ const ERROR_COPY: Record<Exclude<CoffeeErrorType, 'invalid_url' | 'self_failed'>
   rate_limited: "That's a lot of coffee. Try again in a minute.",
   timeout: 'That took too long to brew. Try again, or use the manual steps below.',
   psi_down: 'The automated test could not finish. Try again, or use the manual steps below.',
-  runner_unavailable: 'The automated test could not finish. Try again, or use the manual steps below.',
+  runner_unavailable:
+    'The automated test could not finish. Try again, or use the manual steps below.',
   browser_quota:
     "Today's automated-test allowance has been used. It resets at midnight UTC; reload this page after the reset, or use the manual steps below.",
-  test_mismatch: 'Matching PageSpeed test versions and settings could not be verified. The manual steps below compare both sites on one machine.',
+  test_mismatch:
+    'Matching PageSpeed test versions and settings could not be verified. The manual steps below compare both sites on one machine.',
 };
 const VERDICT_COPY = {
   visitor_buys: "Coffee's on you.",
@@ -62,11 +65,12 @@ const VERDICT_COPY = {
 
 @Component({
   selector: 'app-coffee-drawer',
-  imports: [LucideX, NgTemplateOutlet, CoffeeTip, CoffeeReturn],
+  imports: [Icon, NgTemplateOutlet, CoffeeTip, CoffeeReturn],
   templateUrl: './coffee-drawer.html',
   styleUrl: './coffee-drawer.scss',
 })
 export class CoffeeDrawer {
+  protected readonly icons = { x: xIcon };
   readonly drawer = inject(CoffeeDrawerService);
   private readonly document = inject(DOCUMENT);
   private readonly analytics = inject(PublicAnalytics);
@@ -342,7 +346,9 @@ export class CoffeeDrawer {
     this.result.set(null);
     this.canceled = false;
     const where = this.solo() ? 'djamespoer.com' : 'both sites';
-    this.announcement.set(`Brewing. PageSpeed Insights is running ${this.brewingTest()} on ${where}.`);
+    this.announcement.set(
+      `Brewing. PageSpeed Insights is running ${this.brewingTest()} on ${where}.`,
+    );
     this.elapsed.set(0);
     clearInterval(this.ticker);
     this.ticker = setInterval(() => {

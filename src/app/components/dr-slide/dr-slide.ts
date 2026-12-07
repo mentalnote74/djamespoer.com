@@ -9,16 +9,19 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucidePause, LucidePlay } from '@lucide/angular';
+import { Icon } from '../icon/icon';
+import { pauseIcon } from '../icon/icons/pause';
+import { playIcon } from '../icon/icons/play';
 import { PublicTrack } from '../../services/public-track';
 
 @Component({
   selector: 'app-dr-slide',
-  imports: [RouterLink, PublicTrack, LucidePause, LucidePlay],
+  imports: [Icon, RouterLink, PublicTrack],
   templateUrl: './dr-slide.html',
   styleUrl: './dr-slide.scss',
 })
 export class DrSlide {
+  protected readonly icons = { pause: pauseIcon, play: playIcon };
   readonly active = input(true);
   readonly motionPaused = signal(false);
   readonly pageVisible = signal(false);

@@ -1,15 +1,22 @@
-import {
-  LucideAccessibility,
-  LucideCookie,
-  LucidePalette,
-  LucideChevronDown,
-  LucideScrollText,
-  LucideShieldCheck,
-} from '@lucide/angular';
+import { Icon } from '../icon/icon';
+import { accessibilityIcon } from '../icon/icons/accessibility';
+import { cookieIcon } from '../icon/icons/cookie';
+import { paletteIcon } from '../icon/icons/palette';
+import { chevronDownIcon } from '../icon/icons/chevron-down';
+import { scrollTextIcon } from '../icon/icons/scroll-text';
+import { shieldCheckIcon } from '../icon/icons/shield-check';
 import { PublicAnalytics } from '../../services/public-analytics';
 import { inject } from '@angular/core';
 import { CookiePreferencesService } from '../../features/cookie-preferences/cookie-preferences.service';
-import { afterNextRender, Component, ElementRef, Injector, model, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  ElementRef,
+  Injector,
+  model,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import { ThemeState, type ThemeSelection } from '../../services/theme-state';
 import { SOCIAL_PROFILES } from '../../content/social-profiles';
@@ -17,21 +24,21 @@ import { PublicTrack } from '../../services/public-track';
 import { BUILD_CHANNEL, BUILD_COMMIT, BUILD_VERSION } from '../../generated/build-info';
 
 @Component({
-  imports: [
-    LucideAccessibility,
-    LucideCookie,
-    LucidePalette,
-    LucideChevronDown,
-    LucideScrollText,
-    LucideShieldCheck,
-    PublicTrack,
-  ],
+  imports: [Icon, PublicTrack],
   selector: 'app-footer',
   styleUrl: './footer.scss',
   templateUrl: './footer.html',
   host: { '(document:pointerdown)': 'closeThemeOnPointerOutside($event)' },
 })
 export class Footer {
+  protected readonly icons = {
+    accessibility: accessibilityIcon,
+    cookie: cookieIcon,
+    palette: paletteIcon,
+    chevronDown: chevronDownIcon,
+    scrollText: scrollTextIcon,
+    shieldCheck: shieldCheckIcon,
+  };
   readonly socialProfiles = SOCIAL_PROFILES;
   readonly themeState = inject(ThemeState);
   readonly themeOpen = signal(false);
@@ -76,17 +83,22 @@ export class Footer {
 
   readonly accessibilityStatementOpen = signal(false);
   private readonly injector = inject(Injector);
-  private readonly accessibilityHeading = viewChild<ElementRef<HTMLHeadingElement>>('accessibilityHeading');
-  private readonly accessibilityTrigger = viewChild<ElementRef<HTMLButtonElement>>('accessibilityTrigger');
+  private readonly accessibilityHeading =
+    viewChild<ElementRef<HTMLHeadingElement>>('accessibilityHeading');
+  private readonly accessibilityTrigger =
+    viewChild<ElementRef<HTMLButtonElement>>('accessibilityTrigger');
 
   toggleAccessibilityStatement(): void {
     this.accessibilityStatementOpen.update((open) => !open);
     if (this.accessibilityStatementOpen()) {
-      afterNextRender(() => {
-        const heading = this.accessibilityHeading()?.nativeElement;
-        heading?.focus({ preventScroll: true });
-        heading?.scrollIntoView({ block: 'start', behavior: 'instant' });
-      }, { injector: this.injector });
+      afterNextRender(
+        () => {
+          const heading = this.accessibilityHeading()?.nativeElement;
+          heading?.focus({ preventScroll: true });
+          heading?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        },
+        { injector: this.injector },
+      );
     }
   }
 

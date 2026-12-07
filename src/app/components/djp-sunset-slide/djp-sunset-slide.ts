@@ -10,14 +10,16 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucidePause, LucidePlay } from '@lucide/angular';
+import { Icon } from '../icon/icon';
+import { pauseIcon } from '../icon/icons/pause';
+import { playIcon } from '../icon/icons/play';
 import { SlideImage } from '../slide-image/slide-image';
 import { PublicTrack } from '../../services/public-track';
 
 @Component({
   host: { '[class.hero-view]': 'hero()' },
   selector: 'app-djp-sunset-slide',
-  imports: [SlideImage, RouterLink, PublicTrack, LucidePause, LucidePlay],
+  imports: [Icon, SlideImage, RouterLink, PublicTrack],
   templateUrl: './djp-sunset-slide.html',
   styleUrls: [
     './djp-sunset-slide.art.scss',
@@ -27,6 +29,7 @@ import { PublicTrack } from '../../services/public-track';
   ],
 })
 export class DjpSunsetSlide {
+  protected readonly icons = { pause: pauseIcon, play: playIcon };
   readonly active = input(true);
   readonly hero = input(false);
   readonly priority = input(false);

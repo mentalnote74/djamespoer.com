@@ -1,4 +1,6 @@
-import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
+import { Icon } from '../icon/icon';
+import { chevronLeftIcon } from '../icon/icons/chevron-left';
+import { chevronRightIcon } from '../icon/icons/chevron-right';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -19,12 +21,13 @@ let nextGridId = 0;
 
 @Component({
   selector: 'app-smart-grid',
-  imports: [LucideChevronLeft, LucideChevronRight, NgTemplateOutlet],
+  imports: [Icon, NgTemplateOutlet],
   templateUrl: './smart-grid.html',
   styleUrl: './smart-grid.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SmartGrid<T> {
+  protected readonly icons = { chevronLeft: chevronLeftIcon, chevronRight: chevronRightIcon };
   // Internal IDs keep header references isolated across grid instances.
   readonly headerPrefix = `smart-grid-${nextGridId++}`;
   columnHeaderId(index: number): string {

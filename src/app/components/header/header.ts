@@ -1,17 +1,16 @@
-import {
-  LucideUserRound,
-  LucideBriefcaseBusiness,
-  LucideBookOpen,
-  LucideNewspaper,
-  LucideLayers,
-  LucideMenu,
-  LucideChevronDown,
-  LucideDownload,
-  LucideMail,
-  LucideCoffee,
-  LucideCircleUserRound,
-  LucideLogIn,
-} from '@lucide/angular';
+import { Icon } from '../icon/icon';
+import { userRoundIcon } from '../icon/icons/user-round';
+import { briefcaseBusinessIcon } from '../icon/icons/briefcase-business';
+import { bookOpenIcon } from '../icon/icons/book-open';
+import { newspaperIcon } from '../icon/icons/newspaper';
+import { layersIcon } from '../icon/icons/layers';
+import { menuIcon } from '../icon/icons/menu';
+import { chevronDownIcon } from '../icon/icons/chevron-down';
+import { downloadIcon } from '../icon/icons/download';
+import { mailIcon } from '../icon/icons/mail';
+import { coffeeIcon } from '../icon/icons/coffee';
+import { circleUserRoundIcon } from '../icon/icons/circle-user-round';
+import { logInIcon } from '../icon/icons/log-in';
 import { AuthApi } from '../../features/auth/auth-api';
 import { CoffeeDrawerService } from '../../features/coffee/coffee-drawer.service';
 import { PublicTrack } from '../../services/public-track';
@@ -31,24 +30,7 @@ import { ARTICLES } from '../../content/public-pages';
 import { SOCIAL_PROFILES } from '../../content/social-profiles';
 
 @Component({
-  imports: [
-    LucideUserRound,
-    LucideBriefcaseBusiness,
-    LucideBookOpen,
-    LucideNewspaper,
-    LucideLayers,
-    LucideMenu,
-    LucideChevronDown,
-    LucideDownload,
-    LucideMail,
-    LucideCoffee,
-    LucideCircleUserRound,
-    LucideLogIn,
-    PublicTrack,
-    RouterLink,
-    RouterLinkActive,
-    Bedlam,
-  ],
+  imports: [Icon, PublicTrack, RouterLink, RouterLinkActive, Bedlam],
   selector: 'app-header',
   styleUrl: './header.scss',
   templateUrl: './header.html',
@@ -58,6 +40,20 @@ import { SOCIAL_PROFILES } from '../../content/social-profiles';
   },
 })
 export class Header {
+  protected readonly icons = {
+    userRound: userRoundIcon,
+    briefcaseBusiness: briefcaseBusinessIcon,
+    bookOpen: bookOpenIcon,
+    newspaper: newspaperIcon,
+    layers: layersIcon,
+    menu: menuIcon,
+    chevronDown: chevronDownIcon,
+    download: downloadIcon,
+    mail: mailIcon,
+    coffee: coffeeIcon,
+    circleUserRound: circleUserRoundIcon,
+    logIn: logInIcon,
+  };
   readonly socialProfiles = SOCIAL_PROFILES;
   readonly coffee = inject(CoffeeDrawerService);
   readonly auth = inject(AuthApi);

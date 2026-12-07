@@ -1,6 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, afterNextRender, computed, inject, input, signal } from '@angular/core';
-import { LucideLink, LucideShare2 } from '@lucide/angular';
+import { Icon } from '../icon/icon';
+import { linkIcon } from '../icon/icons/link';
+import { share2Icon } from '../icon/icons/share-2';
 import { SITE_ORIGIN } from '../../content/public-pages';
 import { SOCIAL_PROFILES } from '../../content/social-profiles';
 import { PublicAnalytics, type ShareNetwork } from '../../services/public-analytics';
@@ -19,11 +21,12 @@ interface ShareLink {
  */
 @Component({
   selector: 'app-article-share',
-  imports: [LucideLink, LucideShare2],
+  imports: [Icon],
   templateUrl: './article-share.html',
   styleUrl: './article-share.scss',
 })
 export class ArticleShare {
+  protected readonly icons = { link: linkIcon, share2: share2Icon };
   private readonly document = inject(DOCUMENT);
   private readonly analytics = inject(PublicAnalytics);
   private statusTimer: ReturnType<typeof setTimeout> | undefined;

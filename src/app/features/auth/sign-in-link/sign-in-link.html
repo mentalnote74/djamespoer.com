@@ -5,7 +5,13 @@
       <p role="status">{{ errorCopy[error() ?? 'link_invalid'] }}</p>
       <div class="auth__actions">
         <a class="button-link auth__primary" routerLink="/sign-in"
-          ><svg lucideSend class="action-icon" aria-hidden="true" focusable="false"></svg>Send a new link</a
+          ><svg
+            [appIcon]="icons.send"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg
+          >Send a new link</a
         >
       </div>
     }
@@ -17,7 +23,13 @@
       </p>
       <div class="auth__actions">
         <a class="button-link auth__primary" routerLink="/sign-in"
-          ><svg lucideSend class="action-icon" aria-hidden="true" focusable="false"></svg>Send a new link</a
+          ><svg
+            [appIcon]="icons.send"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg
+          >Send a new link</a
         >
       </div>
     }
@@ -31,11 +43,19 @@
           (click)="signIn()"
           [attr.aria-disabled]="busy() ? 'true' : null"
         >
-          <svg lucideLogIn class="action-icon" aria-hidden="true" focusable="false"></svg>Sign in
+          <svg
+            [appIcon]="icons.logIn"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg
+          >Sign in
         </button>
       </div>
       @if (error(); as code) {
-        <p class="auth__error"><strong>{{ errorCopy[code] }}</strong></p>
+        <p class="auth__error">
+          <strong>{{ errorCopy[code] }}</strong>
+        </p>
       }
       <p class="auth__status" role="status">{{ status() }}</p>
       <p class="auth__hint">

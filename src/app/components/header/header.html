@@ -26,7 +26,7 @@
       aria-controls="primary-navigation"
       (click)="toggleMenu(menuButton)"
     >
-      <svg lucideMenu class="action-icon" aria-hidden="true" focusable="false"></svg>
+      <svg [appIcon]="icons.menu" class="action-icon" aria-hidden="true" focusable="false"></svg>
     </button>
     <nav
       (focusout)="closeOnFocusLeave($event)"
@@ -44,10 +44,15 @@
             aria-controls="about-navigation"
             (click)="toggleSection('about', aboutButton)"
           >
-            <svg lucideUserRound class="action-icon" aria-hidden="true" focusable="false"></svg>
+            <svg
+              [appIcon]="icons.userRound"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>
             About
             <svg
-              lucideChevronDown
+              [appIcon]="icons.chevronDown"
               class="action-icon site-header__theme-chevron"
               aria-hidden="true"
               focusable="false"
@@ -77,7 +82,12 @@
                 trackSource="navigation"
                 class="site-header__nav-link"
                 routerLink="/resume"
-                ><svg lucideDownload class="action-icon" aria-hidden="true" focusable="false"></svg
+                ><svg
+                  [appIcon]="icons.download"
+                  class="action-icon"
+                  aria-hidden="true"
+                  focusable="false"
+                ></svg
                 >Resume</a
               >
             </li>
@@ -88,7 +98,12 @@
                 trackSource="navigation"
                 class="site-header__nav-link"
                 href="mailto:djamespoer@djamespoer.com"
-                ><svg lucideMail class="action-icon" aria-hidden="true" focusable="false"></svg
+                ><svg
+                  [appIcon]="icons.mail"
+                  class="action-icon"
+                  aria-hidden="true"
+                  focusable="false"
+                ></svg
                 >Contact</a
               >
             </li>
@@ -99,7 +114,12 @@
                 aria-haspopup="dialog"
                 (click)="openAboutCoffee()"
               >
-                <svg lucideCoffee class="action-icon" aria-hidden="true" focusable="false"></svg>
+                <svg
+                  [appIcon]="icons.coffee"
+                  class="action-icon"
+                  aria-hidden="true"
+                  focusable="false"
+                ></svg>
                 Coffee?
               </button>
             </li>
@@ -137,10 +157,15 @@
             aria-controls="case-studies-navigation"
             (click)="toggleSection('case-studies', caseStudiesButton)"
           >
-            <svg lucideBookOpen class="action-icon" aria-hidden="true" focusable="false"></svg>
+            <svg
+              [appIcon]="icons.bookOpen"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>
             Case Studies
             <svg
-              lucideChevronDown
+              [appIcon]="icons.chevronDown"
               class="action-icon site-header__theme-chevron"
               aria-hidden="true"
               focusable="false"
@@ -176,10 +201,15 @@
             aria-controls="perspectives-navigation"
             (click)="toggleSection('perspectives', perspectivesButton)"
           >
-            <svg lucideLayers class="action-icon" aria-hidden="true" focusable="false"></svg>
+            <svg
+              [appIcon]="icons.layers"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>
             Perspectives
             <svg
-              lucideChevronDown
+              [appIcon]="icons.chevronDown"
               class="action-icon site-header__theme-chevron"
               aria-hidden="true"
               focusable="false"
@@ -214,10 +244,15 @@
             aria-controls="articles-navigation"
             (click)="toggleSection('articles', articlesButton)"
           >
-            <svg lucideNewspaper class="action-icon" aria-hidden="true" focusable="false"></svg>
+            <svg
+              [appIcon]="icons.newspaper"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>
             Blognostisphere
             <svg
-              lucideChevronDown
+              [appIcon]="icons.chevronDown"
               class="action-icon site-header__theme-chevron"
               aria-hidden="true"
               focusable="false"
@@ -266,14 +301,14 @@
             (click)="toggleSection('work', workButton)"
           >
             <svg
-              lucideBriefcaseBusiness
+              [appIcon]="icons.briefcaseBusiness"
               class="action-icon"
               aria-hidden="true"
               focusable="false"
             ></svg>
             Work History
             <svg
-              lucideChevronDown
+              [appIcon]="icons.chevronDown"
               class="action-icon site-header__theme-chevron"
               aria-hidden="true"
               focusable="false"
@@ -300,7 +335,12 @@
         <li class="site-header__group">
           <!-- SCRUM-47: opens the PageSpeed coffee challenge drawer. -->
           <button type="button" aria-haspopup="dialog" (click)="coffee.open()">
-            <svg lucideCoffee class="action-icon" aria-hidden="true" focusable="false"></svg>
+            <svg
+              [appIcon]="icons.coffee"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>
             Coffee?
           </button>
         </li>
@@ -315,8 +355,12 @@
               routerLink="/account"
               routerLinkActive="site-header__account--active"
               ariaCurrentWhenActive="page"
-              ><svg lucideCircleUserRound class="action-icon" aria-hidden="true" focusable="false"></svg
-              >
+              ><svg
+                [appIcon]="icons.circleUserRound"
+                class="action-icon"
+                aria-hidden="true"
+                focusable="false"
+              ></svg>
               <span class="site-header__account-label">Account</span></a
             >
           } @else {
@@ -328,8 +372,12 @@
               routerLink="/sign-in"
               routerLinkActive="site-header__account--active"
               ariaCurrentWhenActive="page"
-              ><svg lucideLogIn class="action-icon" aria-hidden="true" focusable="false"></svg
-              >
+              ><svg
+                [appIcon]="icons.logIn"
+                class="action-icon"
+                aria-hidden="true"
+                focusable="false"
+              ></svg>
               <span class="site-header__account-label">Sign in</span></a
             >
           }

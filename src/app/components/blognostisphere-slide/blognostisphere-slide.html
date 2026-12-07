@@ -59,9 +59,19 @@
         [attr.aria-label]="motionPaused() ? 'Resume artwork motion' : 'Pause artwork motion'"
       >
         @if (motionPaused()) {
-          <svg lucidePlay class="action-icon" aria-hidden="true" focusable="false"></svg>
+          <svg
+            [appIcon]="icons.play"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg>
         } @else {
-          <svg lucidePause class="action-icon" aria-hidden="true" focusable="false"></svg>
+          <svg
+            [appIcon]="icons.pause"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg>
         }
       </button>
     </div>

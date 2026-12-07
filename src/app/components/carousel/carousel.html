@@ -31,14 +31,20 @@
           @if (!mobileProfile() || index === 0 || slide.preload()) {
             <ng-container
               [ngTemplateOutlet]="slide.template"
-              [ngTemplateOutletContext]="{ $implicit: slide === currentSlide(), transitionAt: transitionAt() }"
+              [ngTemplateOutletContext]="{
+                $implicit: slide === currentSlide(),
+                transitionAt: transitionAt(),
+              }"
             />
           } @else {
             <!-- SCRUM-236: not prerendered; rendered in the browser when shown or next up. -->
             @defer (when slideReady(slide)) {
               <ng-container
                 [ngTemplateOutlet]="slide.template"
-                [ngTemplateOutletContext]="{ $implicit: slide === currentSlide(), transitionAt: transitionAt() }"
+                [ngTemplateOutletContext]="{
+                  $implicit: slide === currentSlide(),
+                  transitionAt: transitionAt(),
+                }"
               />
             }
           }
@@ -50,7 +56,12 @@
       <div class="carousel__controls" aria-label="Carousel controls" role="group">
         @if (showPreviousNext()) {
           <button type="button" aria-label="Previous slide" (click)="showPreviousSlide()">
-            <svg lucideChevronLeft class="action-icon" aria-hidden="true" focusable="false"></svg
+            <svg
+              [appIcon]="icons.chevronLeft"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg
             ><span class="carousel__control-label">Previous</span>
           </button>
         }
@@ -65,9 +76,19 @@
             (click)="toggleRotation()"
           >
             @if (isPlaying()) {
-              <svg lucidePause class="action-icon" aria-hidden="true" focusable="false"></svg>
+              <svg
+                [appIcon]="icons.pause"
+                class="action-icon"
+                aria-hidden="true"
+                focusable="false"
+              ></svg>
             } @else {
-              <svg lucidePlay class="action-icon" aria-hidden="true" focusable="false"></svg>
+              <svg
+                [appIcon]="icons.play"
+                class="action-icon"
+                aria-hidden="true"
+                focusable="false"
+              ></svg>
             }
             <span class="carousel__control-label">{{ isPlaying() ? 'Pause' : 'Play' }}</span>
           </button>
@@ -75,7 +96,12 @@
         @if (showPreviousNext()) {
           <button type="button" aria-label="Next slide" (click)="showNextSlide()">
             <span class="carousel__control-label">Next</span
-            ><svg lucideChevronRight class="action-icon" aria-hidden="true" focusable="false"></svg>
+            ><svg
+              [appIcon]="icons.chevronRight"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>
           </button>
         }
       </div>

@@ -148,9 +148,21 @@
       />
       <div class="chameleon-perch" data-skin="disco">
         <div class="chameleon-shadow"></div>
-        <app-slide-image [mobileMax]="2172" class="chameleon-body" sizes="(max-width: 600px) 150vw, (min-width: 1344px) 1280px, 100vw" layer="conservatory/chameleon" aria-hidden="true" />
+        <app-slide-image
+          [mobileMax]="2172"
+          class="chameleon-body"
+          sizes="(max-width: 600px) 150vw, (min-width: 1344px) 1280px, 100vw"
+          layer="conservatory/chameleon"
+          aria-hidden="true"
+        />
         <canvas class="chameleon-material"></canvas>
-        <app-slide-image [mobileMax]="2172" class="chameleon-eye" sizes="(max-width: 600px) 150vw, (min-width: 1344px) 1280px, 100vw" layer="conservatory/chameleon" aria-hidden="true" />
+        <app-slide-image
+          [mobileMax]="2172"
+          class="chameleon-eye"
+          sizes="(max-width: 600px) 150vw, (min-width: 1344px) 1280px, 100vw"
+          layer="conservatory/chameleon"
+          aria-hidden="true"
+        />
         <svg class="chameleon-strike" viewBox="0 0 1000 500" focusable="false">
           <defs>
             <linearGradient [attr.id]="sceneId() + '-tongue-skin'" x1="0" y1="0" x2="0" y2="1">
@@ -160,7 +172,11 @@
               <stop offset="1" stop-color="#90434f" />
             </linearGradient>
           </defs>
-          <path class="chameleon-tongue" [attr.fill]="'url(#' + sceneId() + '-tongue-skin)'" d="M16 270Z" />
+          <path
+            class="chameleon-tongue"
+            [attr.fill]="'url(#' + sceneId() + '-tongue-skin)'"
+            d="M16 270Z"
+          />
           <ellipse class="chameleon-tongue-tip" cx="-310" cy="180" rx="19" ry="10" />
           <g class="chameleon-fly">
             <ellipse rx="7" ry="4" fill="#18161a" />
@@ -196,9 +212,19 @@
         "
       >
         @if (motionPaused()) {
-          <svg lucidePlay class="action-icon" aria-hidden="true" focusable="false"></svg>
+          <svg
+            [appIcon]="icons.play"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg>
         } @else {
-          <svg lucidePause class="action-icon" aria-hidden="true" focusable="false"></svg>
+          <svg
+            [appIcon]="icons.pause"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg>
         }
       </button>
     </div>
