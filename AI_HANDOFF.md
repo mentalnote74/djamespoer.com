@@ -1,3 +1,13 @@
+## [Claude] 2026-12-07: scripts and below-fold images load after the hero (#128)
+
+- Why: James's Lighthouse run after #126 still scored desktop 99 on /thingamajob, with FCP 0.66 s and LCP 0.80 s each scoring 0.98. Lighthouse's simulation counts High-priority scripts against FCP, and counts everything fetched before the largest paint against LCP. `main.js` (140 KB) began evaluating 2 ms before first paint, and the cookie sprite and footer glyphs downloaded during the critical window.
+- Change (merged 5e673da):
+  - `prepare-public-render` adds `fetchpriority="low"` to the `main.js` module script and every modulepreload, including the injected /thingamajob preloads.
+  - The new `NearViewport` directive (`src/app/layout/near-viewport/`) gates CSS background and mask images until they are a screen away, with a `@media (scripting: none)` fallback. It is used by `CookieSprite` and the footer social nav.
+- Verified locally: production build, render-script tests 3/3, cookie-hunt and footer specs 32/32. On the built /thingamajob page, the sprite and glyphs are not requested at load and do load on scroll. Checked visually at 390, 768 and 1280.
+- Next: James reruns desktop and mobile Lighthouse on /thingamajob after deploy. If the score is still short, the remaining option is James's call: turn off Cloudflare Web Analytics auto-injection and load the beacon manually after the page loads. That needs `cloudflareinsights.com` added to the CSP.
+- Still parked: SCRUM-288 (the beat-my-score article) waits until 100 is confirmed.
+
 ## [Claude] 2026-12-07: icons split out of main (#126)
 
 - **Why:** James reopened desktop Performance on /thingamajob: 99 isn't the bar, 100 is. The point was lost on FCP and LCP (0.98 each). `@lucide/angular` ships as one module, so every icon used anywhere on the site landed in main.js.
