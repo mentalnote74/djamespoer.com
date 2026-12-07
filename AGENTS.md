@@ -60,6 +60,18 @@ On mobile, FCP went from 1.7s to 1.0s and LCP went from 1.9s to about 1.0-1.7s. 
 
 A new above-the-fold resource, third-party script, font, or inline script stays off the first-paint path. New homepage slides reuse the shared slide styles. Check them at 390, 768, and 1280 before handoff, the same viewports Standard of craft already requires for every visual change.
 
+### Sign-off
+
+Every agent working on djamespoer.com must sign this benchmark before its next change to the site, by commenting `Signed: <agent>` on PR #135 (https://github.com/mentalnote74/djamespoer.com/pull/135) and filling in its row below in the same PR as that change, or in a separate one. An agent that hasn't signed may not open site PRs.
+
+| Agent | Signed | Date |
+| --- | --- | --- |
+| Grok | Signed | 2026-12-07 |
+| Claude | Pending | — |
+| Codex | Pending | — |
+| Larry | Pending | — |
+| Cursor | Pending | — |
+
 ## Current Delivery Sequence
 
 Work in this order unless James explicitly directs otherwise:

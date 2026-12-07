@@ -7,6 +7,7 @@
 - Keep the recipe from PRs #128, #132, #133, and #134: first paint is only the first screen; critical CSS stays inlined (#130 dropped mobile Performance from 98 to 95, #131 rolled it back); `main.js` and modulepreloads stay `fetchpriority="low"` with hydration after first paint; Cloudflare Web Analytics stays manual snippet mode (`auto_install` false). Leave the site enabled. `enabled: false` rejects beacon hits with a CORS console error and dropped Best Practices to 96.
 - Chain result: mobile FCP 1.7s to 1.0s, LCP 1.9s to about 1.0-1.7s. Prerendered `/thingamajob` HTML 173 KB to 114 KB.
 - Docs only. Checked locally: `ng test --watch=false` 538 passed; auth and comments tests 24 passed; Thingamajob evaluation tests 22 passed; `npm run build` exited 0. The build printed the existing component style-budget warnings and rewrote generated build info, the sitemap, and journal routes; those generated files stay out of this commit. No Lighthouse or PSI from here. James still runs scores after deploy.
+- [Grok] 2026-12-07: Sign-off subsection added to the locked Lighthouse 100 benchmark. Grok is Signed; Claude, Codex, Larry, and Cursor are Pending until each comments `Signed: <agent>` on PR #135 and fills its row.
 
 ## [Grok] 2026-12-07: Cloudflare beacon token for the deferred loader (SCRUM-284)
 
