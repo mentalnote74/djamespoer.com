@@ -127,18 +127,30 @@ export class Carousel implements AfterContentInit {
 
   constructor() {
     afterNextRender(() => {
+      // A pause key or click that arrived before hydration still wins over autoplay.
+      if (document.documentElement.dataset['carouselPaused'] === 'true') {
+        this.rotationRequested.set(false);
+      }
       const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
       this.prefersReducedMotion.set(motionPreference.matches);
       this.browserReady.set(true);
       motionPreference.addEventListener('change', this.handleMotionPreferenceChange);
       let cancelWarm = () => {};
+      const reveal = () => {
+        const scheduler = (window as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+        if (typeof scheduler?.yield === 'function') {
+          void scheduler.yield().then(() => this.warm.set(true));
+          return;
+        }
+        this.warm.set(true);
+      };
       const warm = () => {
         if (this.slides().length < 2) return;
         if (typeof window.requestIdleCallback === 'function') {
-          const id = window.requestIdleCallback(() => this.warm.set(true), { timeout: 4000 });
+          const id = window.requestIdleCallback(reveal, { timeout: 4000 });
           cancelWarm = () => window.cancelIdleCallback(id);
         } else {
-          const id = window.setTimeout(() => this.warm.set(true), 1000);
+          const id = window.setTimeout(reveal, 1000);
           cancelWarm = () => window.clearTimeout(id);
         }
       };

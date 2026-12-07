@@ -25,7 +25,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { preparePublicRender, releaseFullStylesheet } from './prepare-public-render.mjs';
+import { preparePublicRender, releaseFullStylesheet, startHome } from './prepare-public-render.mjs';
 test('built hints and inline CSS are idempotent and preload only the requested public route', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'public-render-'));
   try {
@@ -166,4 +166,150 @@ test('keeps critical CSS and does not inline the rest of the sheet', () => {
   assert.match(released, /<noscript><link rel="stylesheet" href="styles-abc\.css"><\/noscript>/);
   assert.equal(releaseFullStylesheet(released), released);
   assert.equal(releaseFullStylesheet('<link rel="stylesheet" href="styles-abc.css">'), null);
+});
+
+function bootHome({ matches, complete, hero = true } = {}) {
+  const links = [];
+  const scripts = [];
+  const listeners = {};
+  const heroEl = hero
+    ? {
+        complete: !!complete,
+        listeners: {},
+        addEventListener(type, callback) {
+          this.listeners[type] = callback;
+        },
+        removeEventListener(type) {
+          delete this.listeners[type];
+        },
+      }
+    : null;
+  const document = {
+    documentElement: { dataset: {} },
+    head: {
+      append(node) {
+        (node.rel ? links : scripts).push(node);
+      },
+    },
+    createElement() {
+      return {};
+    },
+    querySelector(selector) {
+      if (selector === 'img[fetchpriority="high"]') return heroEl;
+      return null;
+    },
+  };
+  let timeout;
+  const sandbox = {
+    document,
+    window: {
+      addEventListener(type, callback) {
+        listeners[type] = callback;
+      },
+      removeEventListener(type) {
+        delete listeners[type];
+      },
+    },
+    matchMedia() {
+      return { matches };
+    },
+    setTimeout(callback) {
+      timeout = callback;
+      return 1;
+    },
+    clearTimeout() {
+      timeout = undefined;
+    },
+  };
+  sandbox.window.window = sandbox.window;
+  vm.runInNewContext(
+    `(${startHome.toString()})(${JSON.stringify('main-abc.js')},${JSON.stringify(['core-abc.js'])})`,
+    sandbox,
+  );
+  return { links, scripts, listeners, heroEl, timeout, document };
+}
+
+test('mobile home does not fetch the app in the parse turn when the hero already loaded', () => {
+  const idle = bootHome({ matches: true, complete: true });
+  assert.deepEqual(idle.scripts, []);
+  assert.deepEqual(idle.links, []);
+  assert.equal(typeof idle.listeners.pointerdown, 'function');
+  assert.equal(typeof idle.listeners.keydown, 'function');
+  assert.equal(typeof idle.timeout, 'function');
+  idle.timeout();
+  assert.equal(idle.scripts.length, 1);
+  assert.equal(idle.scripts[0].src, '/main-abc.js');
+  assert.equal(idle.scripts[0].fetchPriority, 'low');
+  assert.equal(idle.links[0].href, '/core-abc.js');
+  assert.equal(idle.links[0].fetchPriority, 'low');
+});
+
+test('mobile home still waits for a hero that has not finished', () => {
+  const pending = bootHome({ matches: true, complete: false });
+  assert.deepEqual(pending.scripts, []);
+  assert.equal(typeof pending.heroEl.listeners.load, 'function');
+  pending.heroEl.listeners.load();
+  assert.equal(pending.scripts.length, 1);
+});
+
+test('a carousel control used before hydration keeps autoplay paused', () => {
+  const page = bootHome({ matches: true, complete: true });
+  const control = { closest: (selector) => (selector === '.carousel__controls' ? {} : null) };
+  page.listeners.pointerdown({ target: control });
+  assert.equal(page.document.documentElement.dataset.carouselPaused, 'true');
+  assert.equal(page.scripts.length, 1);
+});
+
+test('desktop home and a page with no hero still start immediately', () => {
+  assert.equal(bootHome({ matches: false, complete: false }).scripts.length, 1);
+  assert.equal(bootHome({ matches: true, hero: false }).scripts.length, 1);
+});
+
+test('the homepage build replaces main.js with the mobile hero gate', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'public-render-home-'));
+  try {
+    await mkdir(join(dir, 'browser'));
+    await writeFile(join(dir, 'browser', 'styles-abc.css'), 'body{color:#17212b}');
+    await writeFile(
+      join(dir, 'browser-stats.json'),
+      JSON.stringify({
+        outputs: {
+          'main-abc.js': { entryPoint: 'src/main.ts', imports: [{ path: 'core-abc.js', kind: 'import-statement' }] },
+          'route-abc.js': {
+            entryPoint: 'src/app/components/thingamajob-product/thingamajob-product.ts',
+            imports: [],
+          },
+          'core-abc.js': { imports: [] },
+        },
+      }),
+    );
+    await writeFile(
+      join(dir, 'browser', 'index.csr.html'),
+      '<html><head><title>Home</title><link rel="stylesheet" href="styles-abc.css"></head><body><app-root></app-root></body></html>',
+    );
+    await writeFile(
+      join(dir, 'browser', 'index.html'),
+      `<html><head><meta name="viewport" content="width=device-width"><style>body{}</style><link rel="stylesheet" href="styles-abc.css"></head><body>
+        <section data-slide-id="djp-conservatory"><app-slide-image class="background"><picture>
+          <source media="(max-width: 600px)" type="image/avif" srcset="/m.avif 384w" sizes="100vw">
+          <source type="image/avif" srcset="/d.avif 768w" sizes="100vw">
+          <img fetchpriority="high" src="/d.webp">
+        </picture></app-slide-image></section>
+        <link rel="modulepreload" href="core-abc.js">
+        <script src="main-abc.js" type="module"></script>
+      </body></html>`,
+    );
+    await preparePublicRender(dir);
+    const html = await readFile(join(dir, 'browser', 'index.html'), 'utf8');
+    assert.match(html, /<script data-home-hydration>/);
+    assert.doesNotMatch(html, /<script src="main-abc\.js"/);
+    assert.doesNotMatch(html, /<link rel="modulepreload"/);
+    assert.match(html, /data-home-lcp/);
+    assert.match(html, /fetchpriority="high"/);
+    const startup = html.match(/<script data-home-hydration>([\s\S]*?)<\/script>/)[1];
+    assert.match(startup, /8000/);
+    assert.doesNotMatch(startup, /else start\(\)/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
