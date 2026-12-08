@@ -1,3 +1,7 @@
+## SCRUM-298 article share attribution
+
+Blognostisphere share intents, native sharing, and copy use compact r codes. The inline GA bootstrap decodes them before startup and Angular includes the decoded UTMs on the first page view. Accepted explicit UTMs take precedence and consent and INTERNAL suppression are unchanged. Manual Flex and Bot Herder URLs and the codebook are in docs/analytics/utm-links.md. Mocked share and collector tests, focused Angular tests, and production build passed. No live GA receipt or social-platform repost was used for QA.
+
 ## SCRUM-288 Flex desktop first paint (December 7, 2026)
 
 Desktop Lighthouse reported Performance 99 while mobile reached 100. INTERNAL Chrome traces linked intermittent plate presentation delay to Angular startup. On desktop Flex the app entry waits for the prerendered plate's LCP event, with immediate startup on input and a 650 ms fallback. The early motion button carries pause state into hydration. Mobile starts immediately.

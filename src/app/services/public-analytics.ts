@@ -333,11 +333,16 @@ export class PublicAnalytics {
       if (!this.enabled()) return true;
       const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
       const referrer = source ? SITE_ORIGIN + source : this.safeReferrer();
+      const entryQuery = (window as Window & { portfolioEntryCampaignQuery?: string })
+        .portfolioEntryCampaignQuery;
+      const campaign =
+        source === null
+          ? campaignQuery(window.location.search) || campaignQuery(entryQuery ?? '')
+          : '';
       gtag?.('set', { page_location: pageLocation, page_title: title, page_referrer: referrer });
       gtag?.('event', 'page_view', {
         page_path: path,
-        page_location:
-          pageLocation + (source === null ? campaignQuery(window.location.search) : ''),
+        page_location: pageLocation + campaign,
         page_title: title,
         page_referrer: referrer,
         source_page: source ?? '/entry',

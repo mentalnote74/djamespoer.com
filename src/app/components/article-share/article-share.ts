@@ -7,6 +7,15 @@ import { SITE_ORIGIN } from '../../content/public-pages';
 import { SOCIAL_PROFILES } from '../../content/social-profiles';
 import { PublicAnalytics, type ShareNetwork } from '../../services/public-analytics';
 
+const SHARE_CODES: Record<ShareNetwork, string> = {
+  linkedin: '7k',
+  x: '9v',
+  facebook: '3j',
+  bluesky: '6p',
+  native: 'c9',
+  copy: 'n7',
+};
+
 type LinkNetwork = Exclude<ShareNetwork, 'native' | 'copy'>;
 interface ShareLink {
   network: LinkNetwork;
@@ -37,13 +46,13 @@ export class ArticleShare {
   readonly url = computed(() => `${SITE_ORIGIN}/blognostisphere/${this.slug()}`);
   /** Same networks, same order as the nav's social links (SOCIAL_PROFILES). */
   readonly links = computed<ShareLink[]>(() => {
-    const url = encodeURIComponent(this.url());
+    const url = (network: LinkNetwork) => encodeURIComponent(this.shareUrl(network));
     const title = encodeURIComponent(this.title());
     const intents: Record<LinkNetwork, string> = {
-      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
-      x: `https://x.com/intent/post?text=${title}&url=${url}`,
-      facebook: `https://www.facebook.com/sharer/sharer.php?u=${url}`,
-      bluesky: `https://bsky.app/intent/compose?text=${title}%20${url}`,
+      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${url('linkedin')}`,
+      x: `https://x.com/intent/post?text=${title}&url=${url('x')}`,
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${url('facebook')}`,
+      bluesky: `https://bsky.app/intent/compose?text=${title}%20${url('bluesky')}`,
     };
     return SOCIAL_PROFILES.map(({ id, label }) => ({ network: id, label, href: intents[id] }));
   });
@@ -64,7 +73,10 @@ export class ArticleShare {
 
   async share(): Promise<void> {
     try {
-      await this.document.defaultView?.navigator.share({ title: this.title(), url: this.url() });
+      await this.document.defaultView?.navigator.share({
+        title: this.title(),
+        url: this.shareUrl('native'),
+      });
       this.shared('native');
     } catch {
       // Closing the share sheet rejects too; nothing to report.
@@ -72,14 +84,19 @@ export class ArticleShare {
   }
 
   async copy(): Promise<void> {
+    const url = this.shareUrl('copy');
     try {
-      await this.document.defaultView?.navigator.clipboard.writeText(this.url());
+      await this.document.defaultView?.navigator.clipboard.writeText(url);
       this.announce('Link copied.');
       this.shared('copy');
     } catch {
       // Stays up, so the visitor can copy the link by hand.
-      this.announce(`Couldn't copy. The link is ${this.url()}`, false);
+      this.announce(`Couldn't copy. The link is ${url}`, false);
     }
+  }
+
+  private shareUrl(network: ShareNetwork): string {
+    return `${this.url()}?r=${SHARE_CODES[network]}`;
   }
 
   private announce(message: string, fades = true): void {

@@ -179,3 +179,33 @@ https://djamespoer.com/case-studies/dr?utm_source=website&utm_medium=resume_down
 ## Resolved
 
 `utm_source=website` and `utm_medium=resume_download` are in the convention above. They mean a résumé PDF downloaded from the site. The deployed file stays as it is. This document does not retag it.
+
+## Blognostisphere article referrals (SCRUM-298)
+
+Use `?r=XX` for article sharing. Codes are case-sensitive public labels. GA receives the
+article slug as the campaign and the decoded values below. Use **Session source / medium**,
+**Session campaign**, and **Session manual ad content** in Traffic acquisition.
+
+| Network or method | Share code | Manual code | Source / medium | Content |
+| --- | --- | --- | --- | --- |
+| LinkedIn | `7k` | `q4` | `linkedin / social` | `share_button` or `manual_post` |
+| X | `9v` | `m2` | `twitter / social` | `share_button` or `manual_post` |
+| Facebook | `3j` | `w8` | `facebook / social` | `share_button` or `manual_post` |
+| Bluesky | `6p` | `h5` | `bluesky / social` | `share_button` or `manual_post` |
+| Native share | `c9` | | `unknown / share` | `native_share` |
+| Clipboard | `n7` | | `unknown / share` | `copy_link` |
+
+A valid explicit UTM takes precedence over the compact campaign as a whole. An unknown
+code is ignored. The canonical article stays query-free, and the landing page decodes the
+code without redirecting. Consent and INTERNAL suppression follow the existing GA rules.
+Maintain the decoder codebook in the analytics bootstrap in `src/index.html` and the
+outbound subset in `article-share.ts`. Preserve old code meanings when adding new codes.
+
+### Manual promotion links
+
+| Network | Flex | Bot Herder |
+| --- | --- | --- |
+| LinkedIn | https://djamespoer.com/blognostisphere/flex?r=q4 | https://djamespoer.com/blognostisphere/honey-should-i-add-bot-herder-to-my-resume?r=q4 |
+| X | https://djamespoer.com/blognostisphere/flex?r=m2 | https://djamespoer.com/blognostisphere/honey-should-i-add-bot-herder-to-my-resume?r=m2 |
+| Facebook | https://djamespoer.com/blognostisphere/flex?r=w8 | https://djamespoer.com/blognostisphere/honey-should-i-add-bot-herder-to-my-resume?r=w8 |
+| Bluesky | https://djamespoer.com/blognostisphere/flex?r=h5 | https://djamespoer.com/blognostisphere/honey-should-i-add-bot-herder-to-my-resume?r=h5 |
