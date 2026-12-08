@@ -39,7 +39,10 @@ const ARTICLE_FALLBACK_HERO = '/work/djamespoer';
 export class Article {
   readonly coffee = inject(CoffeeDrawerService);
   readonly article = input.required<ArticleContent>();
-  // Every article gets a live hero: its own slide when one exists, otherwise one
+  readonly isSpeedreaderEditorial = computed(
+    () => this.article().slug === 'reading-is-hard-apparently',
+  );
+  // Illustrated articles use their dedicated hero or one
   // of the djp.com slides, which SlideHero picks at random after hydration.
   readonly heroDestination = computed(() => {
     const destination = '/blognostisphere/' + this.article().slug;
