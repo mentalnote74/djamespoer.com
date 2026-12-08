@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { Icon } from '../icon/icon';
 import { refreshCwIcon } from '../icon/icons/refresh-cw';
+import { undo2Icon } from '../icon/icons/undo-2';
 import { xIcon } from '../icon/icons/x';
 import { SpeedReaderControls } from './speed-reader-controls';
 import { SpeedReaderProgress } from './speed-reader-progress';
@@ -51,6 +52,7 @@ export class SpeedReaderPanel {
 
   protected readonly closeIcon = xIcon;
   protected readonly restartIcon = refreshCwIcon;
+  protected readonly returnIcon = undo2Icon;
   protected readonly titleId = `speed-reader-title-${++nextId}`;
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');

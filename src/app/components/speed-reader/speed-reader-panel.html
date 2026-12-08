@@ -63,7 +63,13 @@
       </button>
       @if (session().hasAnchors) {
         <button type="button" (click)="returnToArticle()">
-          Return to this point in the article
+          <svg
+            [appIcon]="returnIcon"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg>
+          Back to article
         </button>
       }
     </div>

@@ -48,6 +48,9 @@
 }
 
 .speed-reader-tuning__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
   justify-self: start;
   min-block-size: foundation.$control-target;
 }

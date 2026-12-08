@@ -1,5 +1,4 @@
 @use '../../../styles/abstracts' as foundation;
-@use 'speed-reader' as reader;
 
 // Buttons use the shared button chrome; only arrangement lives here.
 .speed-reader-controls {
@@ -10,7 +9,6 @@
 
   button {
     display: inline-flex;
-    flex: 1 1 0;
     align-items: center;
     justify-content: center;
     gap: 0.375rem;
@@ -18,33 +16,15 @@
   }
 }
 
-// The one primary action: wider and heavier than the moves around it.
+// Square icon buttons for the moves.
+.speed-reader-controls button:not(.speed-reader-controls__play) {
+  flex: 0 0 foundation.$control-target;
+  padding-inline: 0;
+}
+
+// The one primary action, wider than the moves around it.
 .speed-reader-controls button.speed-reader-controls__play {
-  flex: 1.4 1 0;
+  flex: 0 1 9rem;
   font-weight: 700;
   white-space: nowrap;
-}
-
-// Compact: the moves are square icon buttons and Play takes the rest of the row.
-.speed-reader-controls button:not(.speed-reader-controls__play) {
-  @include reader.compact {
-    flex: 0 0 foundation.$control-target;
-    padding-inline: 0;
-  }
-}
-
-// One short visible word per move; the rest of its name is visually hidden.
-.speed-reader-controls__word {
-  white-space: nowrap;
-  text-transform: capitalize;
-
-  // Compact screens keep one row: the moves become icon buttons whose full
-  // name stays in the accessibility tree.
-  @include reader.compact {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
 }

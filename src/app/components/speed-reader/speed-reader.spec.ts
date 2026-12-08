@@ -106,7 +106,7 @@ describe('Speedreader facade', () => {
     const fixture = await render();
     const dialog = await openReader(fixture);
     const back = [...dialog.querySelectorAll('button')].find((button) =>
-      button.textContent?.includes('Return to this point'),
+      button.textContent?.includes('Back to article'),
     );
 
     back?.click();

@@ -1,31 +1,24 @@
 @let reader = session();
 <!--
-  Media-player order: back on the left, forward on the right, Play in the middle.
-  The icon gives the direction and one visible word the unit. The full name,
-  "Back a sentence", is what a screen reader speaks, and it contains the
-  visible word, so speech commands match. Compact screens show only icons.
+  Media-player order and media-player icons: back on the left, forward on the
+  right, Play in the middle. Each move is an icon button; its full name is
+  read by screen readers and shown as a tooltip on hover.
 -->
 <div class="speed-reader-controls" role="group" aria-label="Playback">
   @if (hasSections()) {
-    <button type="button" (click)="reader.previousSection()">
+    <button type="button" title="Previous section" (click)="reader.previousSection()">
       <svg
         [appIcon]="icons.previousSection"
         class="action-icon"
         aria-hidden="true"
         focusable="false"
       ></svg>
-      <span class="speed-reader-controls__label"
-        ><span class="visually-hidden">Previous </span
-        ><span class="speed-reader-controls__word">section</span></span
-      >
+      <span class="visually-hidden">Previous section</span>
     </button>
   }
-  <button type="button" (click)="reader.rewindSentence()">
+  <button type="button" title="Back a sentence" (click)="reader.rewindSentence()">
     <svg [appIcon]="icons.back" class="action-icon" aria-hidden="true" focusable="false"></svg>
-    <span class="speed-reader-controls__label"
-      ><span class="visually-hidden">Back a </span
-      ><span class="speed-reader-controls__word">sentence</span></span
-    >
+    <span class="visually-hidden">Back a sentence</span>
   </button>
   <!-- Has focus when the reader opens. -->
   <button type="button" class="speed-reader-controls__play" autofocus (click)="reader.toggle()">
@@ -37,25 +30,19 @@
     ></svg>
     {{ playLabel() }}
   </button>
-  <button type="button" (click)="reader.forwardSentence()">
-    <span class="speed-reader-controls__label"
-      ><span class="visually-hidden">Forward a </span
-      ><span class="speed-reader-controls__word">sentence</span></span
-    >
+  <button type="button" title="Forward a sentence" (click)="reader.forwardSentence()">
     <svg [appIcon]="icons.forward" class="action-icon" aria-hidden="true" focusable="false"></svg>
+    <span class="visually-hidden">Forward a sentence</span>
   </button>
   @if (hasSections()) {
-    <button type="button" (click)="reader.nextSection()">
-      <span class="speed-reader-controls__label"
-        ><span class="visually-hidden">Next </span
-        ><span class="speed-reader-controls__word">section</span></span
-      >
+    <button type="button" title="Next section" (click)="reader.nextSection()">
       <svg
         [appIcon]="icons.nextSection"
         class="action-icon"
         aria-hidden="true"
         focusable="false"
       ></svg>
+      <span class="visually-hidden">Next section</span>
     </button>
   }
 </div>

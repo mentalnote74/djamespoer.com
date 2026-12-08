@@ -1,5 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { Icon } from '../icon/icon';
+import { refreshCwIcon } from '../icon/icons/refresh-cw';
 
 let nextId = 0;
 
@@ -31,6 +33,7 @@ type Values = Record<Setting['key'], number>;
  */
 @Component({
   selector: 'app-speed-reader-tuning',
+  imports: [Icon],
   templateUrl: './speed-reader-tuning.html',
   styleUrl: './speed-reader-tuning.scss',
 })
@@ -38,6 +41,7 @@ export class SpeedReaderTuning {
   private readonly document = inject(DOCUMENT);
 
   protected readonly settings = SETTINGS;
+  protected readonly resetIcon = refreshCwIcon;
   protected readonly idPrefix = `speed-reader-tuning-${++nextId}`;
   readonly values = signal<Values>(this.storedValues());
 
