@@ -1,0 +1,55 @@
+@use '../../../styles/abstracts' as foundation;
+@use 'speed-reader' as reader;
+
+// Buttons use the shared button chrome; only arrangement lives here.
+:host {
+  display: grid;
+  gap: 1rem;
+}
+
+.speed-reader-controls__play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  justify-self: center;
+  min-inline-size: 10rem;
+  font-weight: 700;
+}
+
+// One row of equal buttons; two rows of two on compact screens.
+.speed-reader-controls__navigation {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 0.5rem;
+
+  @include reader.compact {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: row;
+  }
+}
+
+.speed-reader-controls__speed {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+
+  input {
+    min-block-size: foundation.$control-target;
+    margin: 0;
+    accent-color: var(--selected-background);
+  }
+}
+
+// Reserves the widest value so the slider never changes length.
+.speed-reader-controls__wpm {
+  min-inline-size: 4.5em;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.speed-reader-controls__return {
+  justify-self: start;
+}

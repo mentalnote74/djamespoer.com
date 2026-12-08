@@ -1,5 +1,6 @@
 import { SPEEDREADER_CASE_STUDY } from '../../content/public-pages';
 import { SpeedreaderConstruction } from '../speedreader-construction/speedreader-construction';
+import { DOCUMENT } from '@angular/common';
 import { Component, ViewEncapsulation, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ARTICLES, ARTICLE_BYLINE, articleDateLabel } from '../../content/articles';
@@ -13,6 +14,8 @@ import { ArticleShare } from '../article-share/article-share';
 import { ArticleComments } from '../../features/comments/article-comments';
 
 import { CoffeeDrawerService } from '../../features/coffee/coffee-drawer.service';
+import { SpeedReader } from '../speed-reader/speed-reader';
+import type { SpeedReaderSource } from '../speed-reader/speed-reader-source';
 
 const ARTICLE_FALLBACK_HERO = '/work/djamespoer';
 
@@ -26,6 +29,7 @@ const ARTICLE_FALLBACK_HERO = '/work/djamespoer';
     ArticleShare,
     ArticleComments,
     SpeedreaderConstruction,
+    SpeedReader,
   ],
   templateUrl: './article.html',
   styleUrl: './article.scss',
@@ -57,13 +61,23 @@ export class Article {
   // inline sits after the signature. early sits under the byline, before the essay.
   readonly cookieSlot = computed(() => cookiePlacement('/blognostisphere/' + this.article().slug));
   readonly publishedLabel = computed(() => articleDateLabel(this.article().publishedDate));
-  // Derived from the authored body (about 230 words per minute), never hand-entered.
-  readonly readMinutes = computed(() => {
-    const words =
+  readonly words = computed(
+    () =>
       this.article()
         .body.replace(/<[^>]+>/g, ' ')
-        .match(/\S+/g)?.length ?? 0;
-    return Math.max(1, Math.ceil(words / 230));
+        .match(/\S+/g)?.length ?? 0,
+  );
+  // Derived from the authored body (about 230 words per minute), never hand-entered.
+  readonly readMinutes = computed(() => Math.max(1, Math.ceil(this.words() / 230)));
+  // SCRUM-299: the article's readable text, prepared only when a visitor opens
+  // Speedreader. A new function per article, so the reader resets between articles.
+  private readonly document = inject(DOCUMENT);
+  readonly readableSource = computed((): SpeedReaderSource => {
+    const body = this.article().body;
+    return () =>
+      import('./article-readable').then(({ articleReadableContent }) =>
+        articleReadableContent(body, this.document),
+      );
   });
   readonly related = computed(() => ARTICLES.filter((item) => item.slug !== this.article().slug));
 }

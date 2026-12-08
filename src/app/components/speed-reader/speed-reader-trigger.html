@@ -1,0 +1,22 @@
+<button
+  type="button"
+  aria-haspopup="dialog"
+  [attr.aria-describedby]="minutes() ? estimateId : null"
+  [attr.aria-disabled]="loading() || null"
+  (click)="activate.emit()"
+>
+  @if (loading()) {
+    <span class="speed-reader-trigger__spinner" aria-hidden="true"></span>
+  } @else {
+    <svg [appIcon]="icon" class="action-icon" aria-hidden="true" focusable="false"></svg>
+  }
+  Speedreader
+</button>
+@if (minutes()) {
+  <span class="speed-reader-trigger__estimate" [id]="estimateId">
+    About {{ minutes() }} {{ minutes() === 1 ? 'minute' : 'minutes' }} at {{ wpm() }} words per
+    minute
+  </span>
+}
+<!-- Always present, so the message is announced when it appears. -->
+<span class="visually-hidden" role="status">{{ loading() ? 'Loading Speedreader' : '' }}</span>

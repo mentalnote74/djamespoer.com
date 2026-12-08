@@ -1,0 +1,44 @@
+@use 'speed-reader' as reader;
+
+:host {
+  display: block;
+}
+
+// Three columns around a centered focal letter: the eye never has to move.
+// Guide ticks above and below the center line mark where to look.
+.speed-reader-word {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  block-size: reader.$stage-height;
+  padding-inline: 0.5rem;
+  border-block: 2px solid var(--border-separator);
+  background:
+    linear-gradient(var(--selected-background), var(--selected-background)) center top / 2px 0.75rem
+      no-repeat,
+    linear-gradient(var(--selected-background), var(--selected-background)) center bottom / 2px
+      0.75rem no-repeat;
+  font-size: reader.$word-size;
+  line-height: 1;
+  white-space: pre;
+  overflow: hidden;
+}
+
+.speed-reader-word__before {
+  text-align: end;
+}
+
+// Bold in the page's own text color, so contrast holds in every theme.
+.speed-reader-word__focal {
+  font-weight: 800;
+}
+
+.speed-reader-word__after {
+  text-align: start;
+}
+
+@media (forced-colors: active) {
+  .speed-reader-word {
+    background: none;
+  }
+}

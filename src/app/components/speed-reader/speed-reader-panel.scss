@@ -1,0 +1,90 @@
+@use '../../../styles/abstracts' as foundation;
+@use 'speed-reader' as reader;
+
+:host {
+  display: contents;
+}
+
+// Anchored near the top on wide screens, so a change in content height grows
+// the panel downward instead of moving its controls. Full screen when compact.
+.speed-reader {
+  box-sizing: border-box;
+  inline-size: min(46rem, calc(100vw - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  margin-block: max(1rem, 6vh) auto;
+  padding: 0;
+  border: 1px solid var(--panel-border);
+  border-radius: 0.5rem;
+  // The content below is the one scroller; the UA's `overflow: auto` on <dialog> adds a second.
+  overflow: hidden;
+  color: var(--page-foreground);
+  background-color: var(--section-surface);
+
+  &::backdrop {
+    background: color-mix(in srgb, var(--page-foreground) 18%, transparent);
+  }
+
+  @include reader.compact {
+    inline-size: 100vw;
+    max-inline-size: 100vw;
+    block-size: 100dvh;
+    max-block-size: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+.speed-reader__content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-sizing: border-box;
+  max-block-size: inherit;
+  block-size: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem 1.25rem 1.5rem;
+}
+
+.speed-reader__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.speed-reader__title {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.speed-reader__label {
+  display: block;
+  margin-block-start: 0.25rem;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.speed-reader__close {
+  flex: none;
+  min-inline-size: foundation.$control-target;
+  min-block-size: foundation.$control-target;
+}
+
+// One line, always reserved, so a status change never moves the controls.
+.speed-reader__status {
+  min-block-size: 1.5em;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+// Last in the panel, so its length never moves a control under the pointer.
+// Three lines are always reserved; empty while playing.
+.speed-reader__context {
+  min-block-size: 4.5em;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-inline-start: 4px solid var(--border-separator);
+  background: var(--surface-inset);
+}

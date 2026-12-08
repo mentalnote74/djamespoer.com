@@ -1,5 +1,6 @@
 import { COOKIE_TRAIL } from '../features/cookie-hunt/cookie-trail';
 import { PORTFOLIO_SLIDES } from '../content/portfolio-slides';
+import { MAX_WPM, MIN_WPM, WPM_STEP } from '../components/speed-reader/engine/speed';
 import type { EventParameters } from './public-analytics';
 
 const locations = [
@@ -26,6 +27,12 @@ const sources = [
 const employers = ['djamespoer', 'exl', 'ips', 'tcc', 'dr'];
 const resumeAssets = ['public-current', 'public-comprehensive', 'tailored'];
 const briefSurfaces = ['widget', 'brief', 'sample'];
+// Every speed the Speedreader slider can produce, and nothing else.
+const readingSpeeds = Array.from(
+  { length: (MAX_WPM - MIN_WPM) / WPM_STEP + 1 },
+  (_, step) => String(MIN_WPM + step * WPM_STEP),
+);
+const readingProgress = ['0-25', '25-50', '50-75', '75-100'];
 const methods = ['text', 'url', 'file'];
 const testSets = ['mobile', 'desktop', 'all'];
 const testSources = ['connection', 'prompt'];
@@ -104,6 +111,9 @@ const rules: Record<keyof EventParameters, Record<string, readonly string[]>> = 
   sign_in: { method: ['passkey', 'email'] },
   sign_up: { method: ['passkey', 'email'] },
   article_share: { network: ['native', 'linkedin', 'bluesky', 'x', 'facebook', 'copy'] },
+  speed_reader: {
+    action: ['open', 'start', 'pause', 'rewind', 'speed', 'complete', 'exit', 'return'],
+  },
 };
 const coffeeScores = ['visitor', 'james'].flatMap((side) =>
   ['mobile', 'desktop'].flatMap((test) =>
@@ -163,6 +173,19 @@ export function publicEventParameters(
   if (event === 'resume_download' && input['surface'] !== undefined) {
     if (!briefSurfaces.includes(String(input['surface']))) return null;
     output['surface'] = String(input['surface']);
+  }
+  // SCRUM-299: optional speed on the 25-WPM grid and a coarse progress band, nothing finer.
+  if (event === 'speed_reader') {
+    const speed = input['reading_speed'];
+    if (speed !== undefined) {
+      if (!readingSpeeds.includes(String(speed))) return null;
+      output['reading_speed'] = String(speed);
+    }
+    const progress = input['reading_progress'];
+    if (progress !== undefined) {
+      if (!readingProgress.includes(String(progress))) return null;
+      output['reading_progress'] = String(progress);
+    }
   }
   if (event === 'evaluation_failed' && input['failure_stage'] !== undefined) {
     if (!['input', 'evaluation'].includes(String(input['failure_stage']))) return null;
