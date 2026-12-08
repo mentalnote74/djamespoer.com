@@ -294,6 +294,22 @@ describe('public route journeys', () => {
     expect(publicPath('/product-journal/2026-10-22')).not.toBe('/other');
     expect(publicPath('/product-journal/2099-01-01')).toBe('/other');
   });
+  it('adds decoded attribution to the initial article page view only', () => {
+    location.href = 'https://djamespoer.com/blognostisphere/flex?r=9v&private=hidden';
+    const view = TestBed.inject(DOCUMENT).defaultView as Window & {
+      portfolioEntryCampaignQuery?: string;
+    };
+    view.portfolioEntryCampaignQuery =
+      '?utm_source=twitter&utm_medium=social&utm_campaign=flex&utm_content=share_button';
+    route(1, '/blognostisphere/flex?r=9v&private=hidden');
+    route(2, '/about');
+    const views = gtag.mock.calls.filter(([command, name]) => command === 'event' && name === 'page_view');
+    expect(views.map((call) => call[2].page_location)).toEqual([
+      'https://djamespoer.com/blognostisphere/flex' + view.portfolioEntryCampaignQuery,
+      'https://djamespoer.com/about',
+    ]);
+  });
+
   it('records genuine outbound SWV actions separately and rejects synthetic/spoofed destinations', () => {
     const main = document.createElement('main');
     main.innerHTML = '<a href="https://shadywhitevan.rocks/?private=hidden#secret">Live SWV</a>';

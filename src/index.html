@@ -123,16 +123,49 @@
         try {
           referrer = document.referrer ? new URL(document.referrer).origin + '/' : '';
         } catch {}
+        const query = new URLSearchParams(window.location.search);
         const campaign = {};
-        for (const [query, parameter] of [
+        for (const [key, parameter] of [
           ['utm_source', 'campaign_source'],
           ['utm_medium', 'campaign_medium'],
           ['utm_campaign', 'campaign_name'],
           ['utm_content', 'campaign_content'],
           ['utm_term', 'campaign_term'],
         ]) {
-          const value = new URLSearchParams(window.location.search).get(query);
+          const value = query.get(key);
           if (value && /^[a-zA-Z0-9_.-]{1,80}$/.test(value)) campaign[parameter] = value;
+        }
+        // SCRUM-298: stable article referral codebook. Explicit UTMs own the entire campaign.
+        const slug = /^\/blognostisphere\/([a-z0-9-]{1,80})\/?$/.exec(window.location.pathname)?.[1];
+        const code = query.get('r');
+        if (slug && code && Object.keys(campaign).length === 0) {
+          const referrals = {
+            '7k': ['linkedin', 'social', 'share_button'],
+            q4: ['linkedin', 'social', 'manual_post'],
+            '9v': ['twitter', 'social', 'share_button'],
+            m2: ['twitter', 'social', 'manual_post'],
+            '3j': ['facebook', 'social', 'share_button'],
+            w8: ['facebook', 'social', 'manual_post'],
+            '6p': ['bluesky', 'social', 'share_button'],
+            h5: ['bluesky', 'social', 'manual_post'],
+            c9: ['unknown', 'share', 'native_share'],
+            n7: ['unknown', 'share', 'copy_link'],
+          };
+          if (Object.hasOwn(referrals, code)) {
+            const [source, medium, content] = referrals[code];
+            Object.assign(campaign, {
+              campaign_source: source,
+              campaign_medium: medium,
+              campaign_name: slug,
+              campaign_content: content,
+            });
+            window.portfolioEntryCampaignQuery = '?' + new URLSearchParams({
+              utm_source: source,
+              utm_medium: medium,
+              utm_campaign: slug,
+              utm_content: content,
+            }).toString();
+          }
         }
         // Global defaults can be updated by Angular; config-scoped defaults would
         // override later set calls and incorrectly pin action events to Home.
