@@ -40,6 +40,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+// The duration never breaks across lines.
+.construction__time {
+  white-space: nowrap;
+}
+
 .construction__measurements {
   display: grid;
   gap: 0.5rem;

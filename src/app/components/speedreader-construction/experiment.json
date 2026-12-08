@@ -5,13 +5,16 @@
     "releasedTitle": "Speedreader Is Live",
     "subtitle": "From Idea to Production: A Live Experiment",
     "message": "We're currently building the very thing you're reading about. The clock is ticking, the agents are coding, and you're invited to watch it happen.",
-    "prototypeMessage": "A working prototype reached production. Try it on any Blognostisphere article. The clock keeps running until the finished Speedreader ships.",
+    "prototypeMessage": "A working prototype is in production now: open any Blognostisphere article and press Speedreader. We're refining it in the open, and the clock keeps running until the finished version ships.",
     "releasedMessage": "The experiment reached production. The clock below records the full elapsed time.",
     "elapsedLabel": "Elapsed time since inception:",
     "timeline": "Idea → Prototype → Production",
     "question": "How long will it take? What could possibly go wrong?",
     "invitation": "Place your predictions in the comments below.",
-    "prototypeLabel": "Idea → Working prototype:"
+    "prototypeLabel": "Idea → Working prototype:",
+    "prototypeTimeline": "Idea ✓ → Prototype ✓ → Production (in progress)",
+    "prototypeQuestion": "How long until it's finished? What could possibly go wrong?",
+    "prototypeInvitation": "Try the prototype, then leave your feedback and predictions in the comments below."
   },
   "milestones": {
     "idea": {

@@ -1,6 +1,6 @@
 ## [Claude] 2026-12-08: Speedreader prototype milestone recorded (SCRUM-299, SCRUM-302)
 
-The construction banner now records the working prototype. Its evidence is the Cloudflare Workers Builds production deploy of PR #158 (main 0e43092), completed 2026-12-08T21:38:55Z, and I confirmed the trigger live at 21:58Z. That puts Idea → Working prototype at 00d : 20h : 38m : 16s. The banner reads "Speedreader Prototype Is Live", shows the prototype time, and keeps the main clock running until a verified `production` milestone is added to `experiment.json`. That last step is James's call.
+The construction banner now records the working prototype. Its evidence is the Cloudflare Workers Builds production deploy of PR #158 (main 0e43092), completed 2026-12-08T21:38:55Z, and I confirmed the trigger live at 21:58Z. That puts Idea → Working prototype at 00d : 20h : 38m : 16s. In this stage every banner line matches: the title "Speedreader Prototype Is Live", a message telling readers to try the prototype, the prototype time, "Idea ✓ → Prototype ✓ → Production (in progress)", and an invitation to leave feedback. The banner and keeps the main clock running until a verified `production` milestone is added to `experiment.json`. That last step is James's call.
 
 ## [Claude] 2026-12-08: Speedreader layout and focal letter (SCRUM-299)
 

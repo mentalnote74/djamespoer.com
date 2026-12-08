@@ -59,6 +59,15 @@ export class SpeedreaderConstruction {
     : this.prototypeLive
       ? experiment.banner.prototypeMessage
       : experiment.banner.message;
+  readonly timeline = this.prototypeLive
+    ? experiment.banner.prototypeTimeline
+    : experiment.banner.timeline;
+  readonly question = this.prototypeLive
+    ? experiment.banner.prototypeQuestion
+    : experiment.banner.question;
+  readonly invitation = this.prototypeLive
+    ? experiment.banner.prototypeInvitation
+    : experiment.banner.invitation;
   readonly elapsed = computed(() =>
     elapsedLabel(
       this.inception,

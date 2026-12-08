@@ -12,15 +12,16 @@
   </p>
   @if (prototypeElapsed; as prototypeTime) {
     <p class="construction__milestone">
-      <strong>{{ banner.prototypeLabel }}</strong> {{ prototypeTime }}
+      <strong>{{ banner.prototypeLabel }}</strong>
+      <span class="construction__time">{{ prototypeTime }}</span>
     </p>
   }
   <p>
-    <strong>{{ banner.timeline }}</strong>
+    <strong>{{ timeline }}</strong>
   </p>
   @if (!released) {
-    <p>{{ banner.question }}</p>
-    <p>{{ banner.invitation }}</p>
+    <p>{{ question }}</p>
+    <p>{{ invitation }}</p>
   }
   @if (showEvidence()) {
     <h3>Milestone measurements</h3>
