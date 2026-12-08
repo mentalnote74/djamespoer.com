@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "baselineId": "portfolio-known-scope-t0-v1",
   "t0": "2026-10-19T00:10:06.000Z",
-  "observedAt": "2026-12-07T15:01:18.401Z",
+  "observedAt": "2026-12-08T15:01:14.740Z",
   "observations": [
     {
       "date": "2026-10-19T00:10:06.000Z",
@@ -136,6 +136,15 @@
       "shipped": 763,
       "remaining": 194,
       "added": 52,
+      "removed": 0,
+      "reestimated": 0
+    },
+    {
+      "date": "2026-12-08T15:01:14.740Z",
+      "total": 998,
+      "shipped": 772,
+      "remaining": 226,
+      "added": 41,
       "removed": 0,
       "reestimated": 0
     }

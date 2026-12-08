@@ -1,57 +1,58 @@
 // Generated snapshot. Do not edit dates independently.
 import type { ScrumBrief } from './brief.model';
 export const DAILY_SCRUM_BRIEF: ScrumBrief = {
-  "date": "2026-12-07",
+  "date": "2026-12-08",
   "sections": [
     {
       "heading": "Buildometer reconciliation (system receipt)",
       "paragraphs": [
-        "djamespoer.com known scope (Jira SCRUM): 763 shipped / 957 total; 194 remaining (79.7%).",
-        "Progress observed at 2026-12-07T15:01:18.401Z. Last checked 2026-12-07T15:01:18.435Z. Status: observed. Recalculated from Jira and recorded a new observation."
+        "djamespoer.com known scope (Jira SCRUM): 772 shipped / 998 total; 226 remaining (77.4%).",
+        "Progress observed at 2026-12-08T15:01:14.740Z. Last checked 2026-12-08T15:01:14.780Z. Status: observed. Recalculated from Jira and recorded a new observation."
       ]
     },
     {
-      "heading": "Material product movement",
+      "heading": "Recently shipped",
       "paragraphs": [
-        "Thingamajob now presents an evidence-backed hiring brief rather than a public gap list. The recorded production run returned strengths and supporting work destinations, moved focus to the verdict and omitted unmet rows and required totals. It verified five distinct evidence destinations and matched the public projection to the retained result. Coverage is incomplete: one strength lacked its explanatory sentence, not every sentence was independently checked, and URL intake, uploads and a real tailored résumé download were not rerun.",
-        "The instant sample implementation is merged. Shareable briefs are also merged, but the latest handoff still requires the database migration, Worker deployment and live share-flow acceptance. The private unmet-requirement review was deployed, with signed-in verification pending. These distinctions matter: a Done story or merged frontend does not establish that every backend-dependent capability is usable.",
-        "Public uploads now have a separate storage bucket with a verified 90-day lifecycle rule. Security corrections also added earlier request limiting, constrained sign-in links to the intended origin and strengthened comment-author identity and rename moderation. Recorded tests and deployment checks support these bounded changes; they do not close the remaining authentication, abuse-control and supply-chain follow-ups."
+        "Flex is now published in the Blognostisphere, with the approved copy, hero, navigation placement and sitemap entry verified. The release handoff reports successful CI and build checks, but did not rerun Lighthouse or a live analytics receipt. The article’s performance claims therefore retain their specific benchmark provenance rather than becoming new measurements.",
+        "Moderated comments now extend to all seven published case studies, with independent threads and moderation links that return to the correct page. Focused Worker and Angular tests, prerender checks and mocked browser checks covered loading, sign-in targets and scoped accessibility. Loading remains deferred toward the viewport; this does not close the separate open keyboard-reachability concern for article comments.",
+        "Article sharing now generates compact campaign links and decodes known referrals before analytics startup while preserving explicit UTMs, consent and INTERNAL suppression. Mocked attribution and bootstrap tests passed; no live social post or GA ingestion was used as a verification substitute. Production matches main at release 2026.12.07-23 with successful test, tag and Cloudflare build checks."
       ]
     },
     {
-      "heading": "Performance milestone and limits",
+      "heading": "Validated / learned",
       "paragraphs": [
-        "A recorded incognito DevTools benchmark on Thingamajob reached 100 in all four Lighthouse categories on both mobile and desktop, with Agentic Browsing 4/4. The receipt dates the runs and identifies the desktop engine. First-screen rendering, deferred hydration and delayed third-party work contributed to the result. The latest release further delays homepage startup and beacon work; current main and production agree at version 2026.12.07-5 with successful test, tag and Cloudflare checks.",
-        "This is a specific benchmark receipt, not proof that every route or production PageSpeed run scores 100. The site-wide mobile-performance story remains open. The locked measurement recipe and owner’s quality requirement must be preserved, and newer homepage changes need their own acceptance evidence rather than inheriting the Thingamajob score."
+        "Homepage keyboard access was repaired after deferred content made the footer unreachable. The recorded local check reached all 44 Tab stops, and the owner confirmed the deployed version with all-category Lighthouse 100. Subsequent homepage layout and animation changes have their own measurement boundaries: an attempt to delay the entire opening animation worsened mobile results and was replaced by splitting the chameleon work from the scene loop.",
+        "The homepage now integrates project cards and a more compact executive-brief presentation, with scroll-following behavior. Later performance work defers automatic Rigby startup. Passing builds establish deployment, not that every later revision inherits the earlier perfect score; the mobile-performance story remains open.",
+        "An owner-only hiring-intelligence follow-up and a deterministic public hiring-journey smoke test were captured for later prioritization. They are specifications, not delivered features. No private findings or speculative application-rejection explanation is included in this public snapshot."
       ]
     },
     {
-      "heading": "Reconciliation status — partial and pending",
+      "heading": "Reconciliation status — partial coverage",
       "paragraphs": [
-        "Yesterday’s existing publisher succeeded and recorded 708 shipped of 905 known points, 78.2%, with 197 remaining, observed December 6 at 10:01:14 AM Eastern. Compared with the preceding snapshot, scope increased by nine points and completion credit by one; that accounting change is not a new-delivery total.",
-        "At 9:01:27 AM Eastern, today’s read-only arithmetic check reproduced the saved totals. All 197 members were checked against current Jira in two complete batches; seven payment, retention, evaluator and recent delivery members now have completion or estimate differences awaiting reconciliation. Newer hiring-brief scope also awaits full intake. Today’s check did not run the unavailable retained projector, append an observation or invent revised totals.",
-        "Done-based credit, administrative closure dispositions, parent/child overlap and incomplete wider-program and agent-capacity coverage remain explicit limits. The published percentage is SCRUM-based known scope, not verified aggregate portfolio completion. Shady White Van’s live version remains 2026.11.21-1."
+        "Yesterday’s successful publisher recorded 763 shipped of 957 known points, 79.7%, with 194 remaining, observed December 7 at 10:01:18 AM Eastern. The change from 708/905 adds 52 scope points and 55 credited points; it includes retrospective accounting rather than representing a day’s new delivery total.",
+        "At 9:03:23 AM Eastern, today’s read-only arithmetic check reproduced the saved totals. Current Jira checks covered all 214 saved members in three complete batches and found a pending completion or estimate difference on the payment parent. Newer stories and releases also await full intake. Today’s check did not run the unavailable retained projector, append an observation or invent revised totals.",
+        "Done-based accounting, administrative dispositions, parent/child boundaries and incomplete wider-program and agent-capacity coverage remain explicit limitations. These are not verified aggregate portfolio-completion figures. Shady White Van’s live version remains 2026.11.21-1."
       ]
     },
     {
       "heading": "Accountability and next",
       "paragraphs": [
-        "Larry/Codex recorded the production hiring-brief and evidence-link checks; Claude recorded copy, storage and private-review work and the remaining share deployment gate. Grok’s performance handoff records the benchmark and its recipe. ChatGPT checked today’s source, production and saved accounting before authoring.",
-        "Complete the share migration and deployment, verify its live read-only flow and owner-only review, and close missing explanation and résumé acceptance gaps. Reconcile new scope using delivery evidence, preserve the benchmark protocol for subsequent changes, and keep measured performance, backend rollout and accepted product outcomes separate."
+        "The source and handoff record establishes the article, campaign-link and case-study comment releases. Claude recorded the keyboard and homepage correction work; ChatGPT checked current source, production and saved accounting before authoring. Current focus is preserving keyboard access and the locked performance protocol as richer participation and homepage behavior ship.",
+        "Resolve comment keyboard reachability, verify the latest homepage changes against the accepted measurement recipe, and obtain live acceptance of the case-study discussion flow. Keep the planned hiring-intelligence and smoke-test work parked until prioritized, and reconcile newer scope without equating status cleanup with verified shipment."
       ]
     }
   ],
   "provenance": {
-    "sourceCommit": "22a9e77cf2c145eed9fced1f801398eb302fae0b",
-    "generatorCommit": "22a9e77cf2c145eed9fced1f801398eb302fae0b",
-    "evidenceSha256": "0b679310b2ab68b5ba716860c770c9042e75e3cddeb8b5da33ad6f40dc7f6e66",
+    "sourceCommit": "658c50a391bca5e4dc9494b51444b9bbb227f128",
+    "generatorCommit": "658c50a391bca5e4dc9494b51444b9bbb227f128",
+    "evidenceSha256": "de7fc714a9e045c13caf8289cb7db475630dcbfbad100e431e095e8cf872e62d",
     "method": "ChatGPT-authored Jira publication payload copied unchanged; optional canonical reconciliation system receipt precedes authored sections.",
     "reportingWindow": {
-      "after": "2026-12-06T09:05:50.042-0500",
-      "cutoff": "2026-12-07T09:02:10.084-0500"
+      "after": "2026-12-07T09:02:10.084-0500",
+      "cutoff": "2026-12-08T09:04:03.606-0500"
     },
     "sources": [
-      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=10815",
+      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=10827",
       "https://djamespoer.com/data/buildometer-reconciliation.json"
     ]
   }
