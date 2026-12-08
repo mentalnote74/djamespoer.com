@@ -11,7 +11,7 @@
     />
     <app-hidden-cookie placement="page-end" />
   </div>
-  @defer (on idle) {
+  @defer (when rigbyRequested()) {
     <app-rigby-guide />
   }
 </main>

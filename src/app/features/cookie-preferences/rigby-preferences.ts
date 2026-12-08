@@ -17,6 +17,7 @@ export class RigbyPreferences {
   readonly saved = signal(true);
   readonly greetingRequest = signal(0);
   readonly greetingOpen = signal(false);
+  readonly controlsRequested = signal(false);
   constructor() {
     afterNextRender(() => {
       try {
