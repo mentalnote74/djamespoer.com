@@ -17,6 +17,8 @@ import { SpeedReaderTrigger } from './speed-reader-trigger';
 
 /** The visitor's chosen speed, kept on this device only. */
 const SPEED_KEY = 'speedReader.wpm.v1';
+/** Opening faster than this shows no spinner, so a quick open never flickers. */
+const LOADING_DELAY_MS = 200;
 
 /**
  * Speedreader's one public component:
@@ -24,7 +26,7 @@ const SPEED_KEY = 'speedReader.wpm.v1';
  *
  * A page supplies its existing content and nothing else. The facade owns the
  * session's lifecycle and the speed preference. Only this and the trigger load
- * with the page; the engine and the reader UI load when a visitor opens it.
+ * with the page; the engine and the reader UI follow once the page has settled.
  */
 @Component({
   selector: 'app-speed-reader',
@@ -43,6 +45,11 @@ export class SpeedReader {
 
   protected readonly wpm = signal(DEFAULT_WPM);
   protected readonly opened = signal(false);
+  /** True once the page has loaded and the browser is idle: time to fetch the reader. */
+  protected readonly warm = signal(false);
+  /** Shown on the trigger only when opening takes long enough to notice. */
+  protected readonly loading = signal(false);
+  private loadingTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly session = signal<SpeedReaderSession | null>(null);
 
   protected readonly minutes = computed(() => {
@@ -52,13 +59,23 @@ export class SpeedReader {
   });
 
   constructor() {
-    afterNextRender(() => this.wpm.set(this.storedWpm()));
-    inject(DestroyRef).onDestroy(() => this.session()?.destroy());
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      this.wpm.set(this.storedWpm());
+      const cancel = whenPageSettles(this.document, () => this.prefetch());
+      destroyRef.onDestroy(cancel);
+    });
+    destroyRef.onDestroy(() => {
+      clearTimeout(this.loadingTimer);
+      this.session()?.destroy();
+    });
   }
 
   protected async open(): Promise<void> {
-    // Starts loading the reader UI; the engine loads alongside it.
+    if (this.opened()) return; // already opening: a second click changes nothing
+    // Starts loading the reader UI, if the background fetch hasn't already.
     this.opened.set(true);
+    this.loadingTimer = setTimeout(() => this.loading.set(true), LOADING_DELAY_MS);
     let session = this.session();
     try {
       if (!session) {
@@ -75,12 +92,33 @@ export class SpeedReader {
     } catch {
       // Offline or a failed chunk: the article is still there to read.
       this.opened.set(false);
+      this.shown();
     }
+  }
+
+  /** The reader is on screen, or failed to load: either way, stop showing progress. */
+  protected shown(): void {
+    clearTimeout(this.loadingTimer);
+    this.loading.set(false);
   }
 
   protected closed(reason: 'close' | 'return'): void {
     this.opened.set(false);
     this.session()?.closed(reason);
+  }
+
+  /**
+   * First paint ships only the trigger's HTML. The reader UI and engine are
+   * fetched in the background once nothing else needs the network or the
+   * main thread, so a click opens the reader without waiting.
+   */
+  private prefetch(): void {
+    this.warm.set(true);
+    // A failed prefetch is retried by open(), so errors are ignored here.
+    import('./speed-reader-session').catch(() => undefined);
+    if (this.source() instanceof Element) {
+      import('./engine/element-source').catch(() => undefined);
+    }
   }
 
   private storedWpm(): number {
@@ -100,6 +138,33 @@ export class SpeedReader {
       /* The choice still applies for this visit. */
     }
   }
+}
+
+/**
+ * Runs a task after the window's load event and then an idle period, so it
+ * never competes with the page's own loading. Returns a cancel function.
+ */
+function whenPageSettles(document: Document, task: () => void): () => void {
+  const window = document.defaultView;
+  if (!window) return () => undefined;
+
+  let idleHandle: number | undefined;
+  const runWhenIdle = () => {
+    idleHandle =
+      typeof window.requestIdleCallback === 'function'
+        ? window.requestIdleCallback(task, { timeout: 5_000 })
+        : window.setTimeout(task, 1_000);
+  };
+
+  if (document.readyState === 'complete') runWhenIdle();
+  else window.addEventListener('load', runWhenIdle, { once: true });
+
+  return () => {
+    window.removeEventListener('load', runWhenIdle);
+    if (idleHandle === undefined) return;
+    if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleHandle);
+    else window.clearTimeout(idleHandle);
+  };
 }
 
 function countWords(text: string): number {

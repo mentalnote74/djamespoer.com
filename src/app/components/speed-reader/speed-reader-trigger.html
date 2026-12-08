@@ -2,9 +2,14 @@
   type="button"
   aria-haspopup="dialog"
   [attr.aria-describedby]="minutes() ? estimateId : null"
+  [attr.aria-disabled]="loading() || null"
   (click)="activate.emit()"
 >
-  <svg [appIcon]="icon" class="action-icon" aria-hidden="true" focusable="false"></svg>
+  @if (loading()) {
+    <span class="speed-reader-trigger__spinner" aria-hidden="true"></span>
+  } @else {
+    <svg [appIcon]="icon" class="action-icon" aria-hidden="true" focusable="false"></svg>
+  }
   Speedreader
 </button>
 @if (minutes()) {
@@ -13,3 +18,5 @@
     minute
   </span>
 }
+<!-- Always present, so the message is announced when it appears. -->
+<span class="visually-hidden" role="status">{{ loading() ? 'Loading Speedreader' : '' }}</span>

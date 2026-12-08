@@ -22,6 +22,7 @@ export class SpeedReaderPanel {
   readonly session = input.required<SpeedReaderSession>();
   readonly open = input.required<boolean>();
   readonly label = input('');
+  readonly shown = output<void>();
   readonly closed = output<'close' | 'return'>();
 
   protected readonly closeIcon = xIcon;
@@ -33,7 +34,10 @@ export class SpeedReaderPanel {
   constructor() {
     effect(() => {
       const dialog = this.dialog().nativeElement;
-      if (this.open() && !dialog.open) dialog.showModal();
+      if (this.open() && !dialog.open) {
+        dialog.showModal();
+        this.shown.emit();
+      }
     });
   }
 

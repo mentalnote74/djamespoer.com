@@ -15,6 +15,8 @@ export class SpeedReaderTrigger {
   /** Estimated minutes at the current speed; 0 when unknown. */
   readonly minutes = input.required<number>();
   readonly wpm = input.required<number>();
+  /** The visitor clicked and the reader is still loading. */
+  readonly loading = input(false);
   readonly activate = output<void>();
 
   protected readonly icon = bookOpenIcon;

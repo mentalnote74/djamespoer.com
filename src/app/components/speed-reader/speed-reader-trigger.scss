@@ -9,3 +9,28 @@
 .speed-reader-trigger__estimate {
   font-size: 0.9375rem;
 }
+
+// Takes the icon's place and size, so the button never changes width.
+.speed-reader-trigger__spinner {
+  box-sizing: border-box;
+  display: inline-block;
+  flex: 0 0 auto;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  border: 2px solid currentColor;
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.15em;
+  animation: speed-reader-spin 0.8s linear infinite;
+
+  // Without motion, the open ring still shows the button is busy.
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes speed-reader-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
