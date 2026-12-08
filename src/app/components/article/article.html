@@ -28,7 +28,7 @@
   @if (cookieSlot() === 'early') {
     <app-hidden-cookie placement="early" />
   }
-  <div class="blognostisphere-article__body magazine-body" [innerHTML]="article().body"></div>
+  <div class="blognostisphere-article__body magazine-body" [innerHTML]="article().publishedBody ?? article().body"></div>
   <footer>
     @if (article().coffeeTip) {
       <button type="button" aria-haspopup="dialog" (click)="coffee.open('page-content')">

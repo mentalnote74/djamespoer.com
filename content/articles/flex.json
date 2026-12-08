@@ -1,0 +1,1216 @@
+{
+  "schemaVersion": 1,
+  "articleId": "flex",
+  "locale": "en",
+  "dir": "ltr",
+  "author": "Blognosticator",
+  "slug": "flex",
+  "title": "Flexbox. Flex Bots. Flex.",
+  "dek": "Four perfect scores, two platforms, a small army of artificial intelligence, and one thoroughly unreasonable standard.",
+  "publishedDate": "2026-12-07",
+  "modifiedDate": "2026-12-07",
+  "coffeeTip": true,
+  "sources": [
+    {
+      "label": "December 7 Lighthouse benchmark for Thingamajob",
+      "url": "https://github.com/mentalnote74/djamespoer.com/pull/135"
+    },
+    {
+      "label": "Icon bundle optimization",
+      "url": "https://github.com/mentalnote74/djamespoer.com/pull/126"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "article-block-001",
+      "tag": "p",
+      "children": [
+        "I don't want to brag, but if you can beat me then bring it!"
+      ]
+    },
+    {
+      "id": "article-block-002",
+      "tag": "p",
+      "children": [
+        "Actually, upon further reflection, I absolutely want to brag."
+      ]
+    },
+    {
+      "id": "article-block-003",
+      "tag": "p",
+      "children": [
+        "There are moments in engineering when humility is appropriate. There are moments when quiet reflection upon one's accomplishments demonstrates maturity, professionalism, and emotional intelligence."
+      ]
+    },
+    {
+      "id": "article-block-004",
+      "tag": "p",
+      "children": [
+        "This is not one of those moments."
+      ]
+    },
+    {
+      "id": "article-block-005",
+      "tag": "p",
+      "children": [
+        "Ladies and gentlemen, feast your eyeballs upon the following:"
+      ]
+    },
+    {
+      "id": "article-block-006",
+      "tag": "table",
+      "attributes": {
+        "class": "article-score-table"
+      },
+      "children": [
+        {
+          "tag": "caption",
+          "children": [
+            "Thingamajob Lighthouse results"
+          ]
+        },
+        {
+          "tag": "thead",
+          "children": [
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "th",
+                  "attributes": {
+                    "scope": "col"
+                  },
+                  "children": [
+                    "Lighthouse category"
+                  ]
+                },
+                {
+                  "tag": "th",
+                  "attributes": {
+                    "scope": "col"
+                  },
+                  "children": [
+                    "Desktop"
+                  ]
+                },
+                {
+                  "tag": "th",
+                  "attributes": {
+                    "scope": "col"
+                  },
+                  "children": [
+                    "Mobile"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "tbody",
+          "children": [
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "th",
+                  "attributes": {
+                    "scope": "row"
+                  },
+                  "children": [
+                    "Performance"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "100"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "100"
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "th",
+                  "attributes": {
+                    "scope": "row"
+                  },
+                  "children": [
+                    "Accessibility"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "100"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "100"
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "th",
+                  "attributes": {
+                    "scope": "row"
+                  },
+                  "children": [
+                    "Best Practices"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "100"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "100"
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "th",
+                  "attributes": {
+                    "scope": "row"
+                  },
+                  "children": [
+                    "SEO"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "100"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "100"
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "tr",
+              "children": [
+                {
+                  "tag": "th",
+                  "attributes": {
+                    "scope": "row"
+                  },
+                  "children": [
+                    "Agentic Browsing"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "4/4"
+                  ]
+                },
+                {
+                  "tag": "td",
+                  "children": [
+                    "4/4"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-007",
+      "tag": "p",
+      "children": [
+        "That's not a typo. That's not a Photoshop exercise. That's not a glorified HTML document containing a photograph of a houseplant and the words “Coming Soon.”"
+      ]
+    },
+    {
+      "id": "article-block-008",
+      "tag": "p",
+      "children": [
+        "That's Thingamajob, running in production on djamespoer.com, measured using Chrome DevTools Lighthouse on December 7, 2026."
+      ]
+    },
+    {
+      "id": "article-block-009",
+      "tag": "p",
+      "children": [
+        "Mobile AND desktop."
+      ]
+    },
+    {
+      "id": "article-block-010",
+      "tag": "p",
+      "children": [
+        "Please allow me a brief moment to be insufferable."
+      ]
+    },
+    {
+      "id": "article-block-011",
+      "tag": "p",
+      "children": [
+        "..."
+      ]
+    },
+    {
+      "id": "article-block-012",
+      "tag": "p",
+      "children": [
+        "Thank you."
+      ]
+    },
+    {
+      "id": "article-block-013",
+      "tag": "h2",
+      "children": [
+        "Flexbox: Because apparently things should line up."
+      ]
+    },
+    {
+      "id": "article-block-014",
+      "tag": "p",
+      "children": [
+        "There was a time when building a website involved tables, transparent GIFs, and the occasional sacrifice to whichever deity governed Internet Explorer."
+      ]
+    },
+    {
+      "id": "article-block-015",
+      "tag": "p",
+      "children": [
+        "We've come a long way."
+      ]
+    },
+    {
+      "id": "article-block-016",
+      "tag": "p",
+      "children": [
+        "Today, we have Flexbox, CSS Grid, container queries, sophisticated design systems, modern application frameworks, and enough browser capabilities to make a front-end engineer from 2003 spontaneously combust."
+      ]
+    },
+    {
+      "id": "article-block-017",
+      "tag": "p",
+      "children": [
+        "We also have websites that take eleven seconds to display a paragraph."
+      ]
+    },
+    {
+      "id": "article-block-018",
+      "tag": "p",
+      "children": [
+        "How?"
+      ]
+    },
+    {
+      "id": "article-block-019",
+      "tag": "p",
+      "children": [
+        "How did we acquire all this extraordinary technology and somehow end up with websites that require the computational resources of a small Scandinavian nation to tell us whether a restaurant is open?"
+      ]
+    },
+    {
+      "id": "article-block-020",
+      "tag": "p",
+      "children": [
+        "We've confused capability with obligation. Just because a browser CAN download, parse, compile, execute, hydrate, animate, track, personalize, and otherwise interrogate the living daylights out of a visitor doesn't mean it should do all of that before showing them something useful."
+      ]
+    },
+    {
+      "id": "article-block-021",
+      "tag": "p",
+      "children": [
+        "The browser is not your personal supercomputer."
+      ]
+    },
+    {
+      "id": "article-block-022",
+      "tag": "p",
+      "children": [
+        "It's somebody else's phone."
+      ]
+    },
+    {
+      "id": "article-block-023",
+      "tag": "h2",
+      "children": [
+        "Flex Bots: Artificial intelligence meets unreasonable expectations."
+      ]
+    },
+    {
+      "id": "article-block-024",
+      "tag": "p",
+      "children": [
+        "The development of djamespoer.com involves multiple AI agents working alongside a decidedly organic product owner, architect, and professional pain in the posterior."
+      ]
+    },
+    {
+      "id": "article-block-025",
+      "tag": "p",
+      "children": [
+        "That would be James."
+      ]
+    },
+    {
+      "id": "article-block-026",
+      "tag": "p",
+      "children": [
+        "The agents are capable of extraordinary things. They can analyze architecture, generate code, identify defects, implement features, and occasionally explain at tremendous length why the thing they just broke is technically working as intended."
+      ]
+    },
+    {
+      "id": "article-block-027",
+      "tag": "p",
+      "children": [
+        "Managing artificial intelligence is an adventure."
+      ]
+    },
+    {
+      "id": "article-block-028",
+      "tag": "p",
+      "children": [
+        "Imagine assembling a team of extraordinarily intelligent engineers who have read most of the internet but periodically need to be reminded which building they work in."
+      ]
+    },
+    {
+      "id": "article-block-029",
+      "tag": "p",
+      "children": [
+        "Now give them GitHub, Jira, a production application, and a boss who considers 99 out of 100 a bug report."
+      ]
+    },
+    {
+      "id": "article-block-030",
+      "tag": "p",
+      "children": [
+        "Welcome to the laboratory."
+      ]
+    },
+    {
+      "id": "article-block-031",
+      "tag": "p",
+      "children": [
+        "Artificial intelligence accelerates engineering. It doesn't eliminate the need for engineering judgment. Someone still has to establish the architecture, define the standards, challenge the assumptions, evaluate the results, and occasionally retrieve a solution from the jaws of its own cleverness."
+      ]
+    },
+    {
+      "id": "article-block-032",
+      "tag": "p",
+      "children": [
+        "AI is an incredibly powerful tool."
+      ]
+    },
+    {
+      "id": "article-block-033",
+      "tag": "p",
+      "children": [
+        "So is a chainsaw."
+      ]
+    },
+    {
+      "id": "article-block-034",
+      "tag": "p",
+      "children": [
+        "Neither should be permitted to improvise extensively on your kitchen cabinetry."
+      ]
+    },
+    {
+      "id": "article-block-035",
+      "tag": "h2",
+      "children": [
+        "The last point is a spiteful little bastard."
+      ]
+    },
+    {
+      "id": "article-block-036",
+      "tag": "p",
+      "children": [
+        "Getting a respectable Lighthouse score is one thing."
+      ]
+    },
+    {
+      "id": "article-block-037",
+      "tag": "p",
+      "children": [
+        "Getting a perfect score is another."
+      ]
+    },
+    {
+      "id": "article-block-038",
+      "tag": "p",
+      "children": [
+        "Getting a perfect mobile score on a genuinely functional application, without abandoning its functionality, is where the entertainment begins."
+      ]
+    },
+    {
+      "id": "article-block-039",
+      "tag": "p",
+      "children": [
+        "The closer you get to perfection, the smaller and more elusive the problems become."
+      ]
+    },
+    {
+      "id": "article-block-040",
+      "tag": "p",
+      "children": [
+        "An icon library. A stylesheet. An analytics beacon. A resource arriving at the wrong moment. JavaScript getting a little too enthusiastic about introducing itself."
+      ]
+    },
+    {
+      "id": "article-block-041",
+      "tag": "p",
+      "children": [
+        "During the optimization of Thingamajob, we discovered that 37 icons had congregated inside the main JavaScript bundle like relatives who had arrived for Thanksgiving and refused to leave."
+      ]
+    },
+    {
+      "id": "article-block-042",
+      "tag": "p",
+      "children": [
+        "We split them into individual resources associated with the components that actually needed them."
+      ]
+    },
+    {
+      "id": "article-block-043",
+      "tag": "p",
+      "children": [
+        "The main JavaScript bundle dropped from 552 KB to 429 KB. Its transferred size dropped from 146 KB to 116 KB."
+      ]
+    },
+    {
+      "id": "article-block-044",
+      "tag": "p",
+      "children": [
+        "Nobody lost an icon."
+      ]
+    },
+    {
+      "id": "article-block-045",
+      "tag": "p",
+      "children": [
+        "Nobody had to sacrifice a feature."
+      ]
+    },
+    {
+      "id": "article-block-046",
+      "tag": "p",
+      "children": [
+        "We simply stopped inviting the entire extended family to every page load."
+      ]
+    },
+    {
+      "id": "article-block-047",
+      "tag": "p",
+      "children": [
+        "Then we turned our attention to rendering priorities. The first screen received priority. Subsequent carousel slides and below-the-fold content were deferred. Application hydration was moved out of the initial rendering path. Analytics stopped elbowing its way to the front of the line."
+      ]
+    },
+    {
+      "id": "article-block-048",
+      "tag": "p",
+      "children": [
+        "We even experimented with removing inlined critical CSS."
+      ]
+    },
+    {
+      "id": "article-block-049",
+      "tag": "p",
+      "children": [
+        "That made mobile performance WORSE."
+      ]
+    },
+    {
+      "id": "article-block-050",
+      "tag": "p",
+      "children": [
+        "So we put it back."
+      ]
+    },
+    {
+      "id": "article-block-051",
+      "tag": "p",
+      "children": [
+        "That's engineering. Hypothesize, measure, evaluate, correct. The computer doesn't award points for how sophisticated your explanation sounds."
+      ]
+    },
+    {
+      "id": "article-block-052",
+      "tag": "p",
+      "children": [
+        "It remains magnificently indifferent to your feelings."
+      ]
+    },
+    {
+      "id": "article-block-053",
+      "tag": "h2",
+      "children": [
+        "First impressions shouldn't require a progress bar."
+      ]
+    },
+    {
+      "id": "article-block-054",
+      "tag": "p",
+      "children": [
+        "Here are some additional numbers from the December 7 measurements:"
+      ]
+    },
+    {
+      "id": "article-block-055",
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Mobile:"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-056",
+      "tag": "ul",
+      "children": [
+        {
+          "tag": "li",
+          "children": [
+            "First Contentful Paint: 1.0 seconds"
+          ]
+        },
+        {
+          "tag": "li",
+          "children": [
+            "Largest Contentful Paint: 1.7 seconds"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-057",
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Desktop:"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-058",
+      "tag": "ul",
+      "children": [
+        {
+          "tag": "li",
+          "children": [
+            "First Contentful Paint: 0.4 seconds"
+          ]
+        },
+        {
+          "tag": "li",
+          "children": [
+            "Largest Contentful Paint: 0.8 seconds"
+          ]
+        },
+        {
+          "tag": "li",
+          "children": [
+            "Speed Index: 0.7 seconds"
+          ]
+        },
+        {
+          "tag": "li",
+          "children": [
+            "Total Blocking Time: 0 milliseconds"
+          ]
+        },
+        {
+          "tag": "li",
+          "children": [
+            "Cumulative Layout Shift: 0.006"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-059",
+      "tag": "p",
+      "children": [
+        "Zero milliseconds of Total Blocking Time."
+      ]
+    },
+    {
+      "id": "article-block-060",
+      "tag": "p",
+      "children": [
+        "I have spent longer deciding whether to capitalize the word “zero” than the recorded desktop blocking time."
+      ]
+    },
+    {
+      "id": "article-block-061",
+      "tag": "p",
+      "children": [
+        "The optimization work also reduced Thingamajob's prerendered HTML from 173 KB to 114 KB."
+      ]
+    },
+    {
+      "id": "article-block-062",
+      "tag": "p",
+      "children": [
+        "But this isn't an exercise in building the digital equivalent of an empty cardboard box."
+      ]
+    },
+    {
+      "id": "article-block-063",
+      "tag": "p",
+      "children": [
+        "We're delivering an Angular application with an interactive AI-powered hiring tool, evidence-backed professional evaluations, tailored résumé generation, adaptive design systems, an immersive Living Themes system that transforms the visual atmosphere of the entire website, and a broader ecosystem that includes passwordless authentication, moderated discussions, payment processing, immersive visual experiences, and original editorial content."
+      ]
+    },
+    {
+      "id": "article-block-064",
+      "tag": "p",
+      "children": [
+        "We've even integrated real payment processing so you can buy me a coffee. Because apparently building an enterprise-grade digital ecosystem is easier than convincing the coffee industry to adopt an open-source licensing model."
+      ]
+    },
+    {
+      "id": "article-block-065",
+      "tag": "p",
+      "children": [
+        "Besides, caffeine remains the only dependency in this entire architecture that I refuse to optimize out."
+      ]
+    },
+    {
+      "id": "article-block-066",
+      "tag": "p",
+      "children": [
+        "The challenge isn't making nothing load quickly."
+      ]
+    },
+    {
+      "id": "article-block-067",
+      "tag": "p",
+      "children": [
+        "Nothing is exceptionally good at loading quickly."
+      ]
+    },
+    {
+      "id": "article-block-068",
+      "tag": "p",
+      "children": [
+        "The challenge is making SOMETHING load quickly."
+      ]
+    },
+    {
+      "id": "article-block-069",
+      "tag": "h2",
+      "children": [
+        "Accessibility is not the vegetables on your engineering dinner plate."
+      ]
+    },
+    {
+      "id": "article-block-070",
+      "tag": "p",
+      "children": [
+        "There's a disturbing tendency to treat accessibility as something that must be consumed before dessert."
+      ]
+    },
+    {
+      "id": "article-block-071",
+      "tag": "p",
+      "children": [
+        "Get the exciting stuff built. Make it pretty. Add the cool features. Then, sometime before launch, summon an accessibility specialist to sprinkle some ARIA attributes over the proceedings."
+      ]
+    },
+    {
+      "id": "article-block-072",
+      "tag": "p",
+      "children": [
+        "That's backwards."
+      ]
+    },
+    {
+      "id": "article-block-073",
+      "tag": "p",
+      "children": [
+        "Semantic HTML, keyboard navigation, meaningful focus management, appropriate contrast, responsive layouts, and thoughtful interaction design are foundational engineering concerns."
+      ]
+    },
+    {
+      "id": "article-block-074",
+      "tag": "p",
+      "children": [
+        "They're not accommodations stapled onto a finished product."
+      ]
+    },
+    {
+      "id": "article-block-075",
+      "tag": "p",
+      "children": [
+        "And before somebody charges into the comments wearing their Certified Internet Pedant sash, no, a Lighthouse accessibility score of 100 does not establish complete WCAG conformance."
+      ]
+    },
+    {
+      "id": "article-block-076",
+      "tag": "p",
+      "children": [
+        "We know."
+      ]
+    },
+    {
+      "id": "article-block-077",
+      "tag": "p",
+      "children": [
+        "Automated testing cannot replace human judgment, manual evaluation, or testing with assistive technologies."
+      ]
+    },
+    {
+      "id": "article-block-078",
+      "tag": "p",
+      "children": [
+        "But that doesn't make automated testing meaningless. It makes it one component of a larger commitment to quality."
+      ]
+    },
+    {
+      "id": "article-block-079",
+      "tag": "p",
+      "children": [
+        "A perfect score is not permission to stop caring."
+      ]
+    },
+    {
+      "id": "article-block-080",
+      "tag": "p",
+      "children": [
+        "It's permission to stop tolerating the defects you already know how to find."
+      ]
+    },
+    {
+      "id": "article-block-081",
+      "tag": "h2",
+      "children": [
+        "What happens when you get to 100?"
+      ]
+    },
+    {
+      "id": "article-block-082",
+      "tag": "p",
+      "children": [
+        "You make it the floor."
+      ]
+    },
+    {
+      "id": "article-block-083",
+      "tag": "p",
+      "children": [
+        "Not the ceiling. Not the aspirational goal printed on a motivational poster featuring a mountain climber. Not the number you put in a presentation while quietly hoping nobody opens DevTools."
+      ]
+    },
+    {
+      "id": "article-block-084",
+      "tag": "p",
+      "children": [
+        "The floor."
+      ]
+    },
+    {
+      "id": "article-block-085",
+      "tag": "p",
+      "children": [
+        "The engineering agents working on djamespoer.com now have a documented Lighthouse benchmark and a corresponding set of architectural guardrails."
+      ]
+    },
+    {
+      "id": "article-block-086",
+      "tag": "p",
+      "children": [
+        "Below 100?"
+      ]
+    },
+    {
+      "id": "article-block-087",
+      "tag": "p",
+      "children": [
+        "Investigate it."
+      ]
+    },
+    {
+      "id": "article-block-088",
+      "tag": "p",
+      "children": [
+        "Something regressed?"
+      ]
+    },
+    {
+      "id": "article-block-089",
+      "tag": "p",
+      "children": [
+        "Fix it."
+      ]
+    },
+    {
+      "id": "article-block-090",
+      "tag": "p",
+      "children": [
+        "A new feature threatens the performance of the application?"
+      ]
+    },
+    {
+      "id": "article-block-091",
+      "tag": "p",
+      "children": [
+        "Engineer a better implementation."
+      ]
+    },
+    {
+      "id": "article-block-092",
+      "tag": "p",
+      "children": [
+        "Nobody is suggesting that Lighthouse is the ultimate arbiter of software quality. Scores can vary with testing conditions, and a laboratory measurement is not the same thing as every visitor's real-world experience."
+      ]
+    },
+    {
+      "id": "article-block-093",
+      "tag": "p",
+      "children": [
+        "But having an imperfect measuring instrument is not a compelling argument for having no standards whatsoever."
+      ]
+    },
+    {
+      "id": "article-block-094",
+      "tag": "p",
+      "children": [
+        "A ruler cannot tell you whether a house is beautiful."
+      ]
+    },
+    {
+      "id": "article-block-095",
+      "tag": "p",
+      "children": [
+        "It can, however, tell you whether you've cut the damned board too short."
+      ]
+    },
+    {
+      "id": "article-block-096",
+      "tag": "h2",
+      "children": [
+        "Flex."
+      ]
+    },
+    {
+      "id": "article-block-097",
+      "tag": "p",
+      "children": [
+        "Here's where things get interesting."
+      ]
+    },
+    {
+      "id": "article-block-098",
+      "tag": "p",
+      "children": [
+        "I hereby issue an internationally recognized, professionally sanctioned, scientifically questionable, playground-certified DOUBLE DOG DARE."
+      ]
+    },
+    {
+      "id": "article-block-099",
+      "tag": "p",
+      "children": [
+        "To every front-end engineer, UX engineer, architect, designer, development agency, technology consultancy, enterprise engineering department, startup, hyperscaler, and basement-dwelling wizard reading this:"
+      ]
+    },
+    {
+      "id": "article-block-100",
+      "tag": "figure",
+      "attributes": {
+        "class": "editorial-pullquote"
+      },
+      "children": [
+        {
+          "tag": "blockquote",
+          "children": [
+            {
+              "tag": "p",
+              "children": [
+                {
+                  "tag": "strong",
+                  "children": [
+                    "Show me your scores."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-101",
+      "tag": "p",
+      "children": [
+        "Not your marketing brochure."
+      ]
+    },
+    {
+      "id": "article-block-102",
+      "tag": "p",
+      "children": [
+        "Not your design mockup."
+      ]
+    },
+    {
+      "id": "article-block-103",
+      "tag": "p",
+      "children": [
+        "Not your staging environment with half the functionality disabled."
+      ]
+    },
+    {
+      "id": "article-block-104",
+      "tag": "p",
+      "children": [
+        "Not a screenshot from the desktop-only test you ran six months ago during a particularly auspicious alignment of the planets."
+      ]
+    },
+    {
+      "id": "article-block-105",
+      "tag": "p",
+      "children": [
+        "Show me a real, publicly accessible production application."
+      ]
+    },
+    {
+      "id": "article-block-106",
+      "tag": "p",
+      "children": [
+        "Run Lighthouse on mobile and desktop. Use a clean browser profile with extensions disabled. Show all four scored categories, and include the Agentic Browsing results if your Lighthouse version supports them."
+      ]
+    },
+    {
+      "id": "article-block-107",
+      "tag": "p",
+      "children": [
+        "Include the URL, the date, the Lighthouse version, and your reports."
+      ]
+    },
+    {
+      "id": "article-block-108",
+      "tag": "p",
+      "children": [
+        "Tell us what your application actually does."
+      ]
+    },
+    {
+      "id": "article-block-109",
+      "tag": "p",
+      "children": [
+        "And if you've achieved perfection, BRAG ABOUT IT."
+      ]
+    },
+    {
+      "id": "article-block-110",
+      "tag": "p",
+      "children": [
+        "Tell us how you did it. Tell us what you learned. Tell us which supposedly insignificant little dependency nearly drove you to abandon civilization and raise goats."
+      ]
+    },
+    {
+      "id": "article-block-111",
+      "tag": "p",
+      "children": [
+        "Let's celebrate exceptional engineering instead of endlessly celebrating the announcement of exceptional engineering."
+      ]
+    },
+    {
+      "id": "article-block-112",
+      "tag": "p",
+      "children": [
+        "There is absolutely no shortage of people telling us what artificial intelligence, modern frameworks, and contemporary design systems are capable of."
+      ]
+    },
+    {
+      "id": "article-block-113",
+      "tag": "p",
+      "children": [
+        "I'd rather see what you've built."
+      ]
+    },
+    {
+      "id": "article-block-114",
+      "tag": "p",
+      "children": [
+        "Can you beat 100?"
+      ]
+    },
+    {
+      "id": "article-block-115",
+      "tag": "p",
+      "children": [
+        "Mathematically, that's going to be a bit of a pickle."
+      ]
+    },
+    {
+      "id": "article-block-116",
+      "tag": "p",
+      "children": [
+        "But you can build something more complex. Something more beautiful. Something more useful. Something faster within the benchmark. Something that raises the standard for the rest of us."
+      ]
+    },
+    {
+      "id": "article-block-117",
+      "tag": "p",
+      "children": [
+        "And if you do, I'll applaud you."
+      ]
+    },
+    {
+      "id": "article-block-118",
+      "tag": "p",
+      "children": [
+        "Then I'll open my editor."
+      ]
+    },
+    {
+      "id": "article-block-119",
+      "tag": "p",
+      "children": [
+        "Because apparently I have a problem."
+      ]
+    },
+    {
+      "id": "article-block-120",
+      "tag": "p",
+      "children": [
+        "And while we're issuing challenges, here's one more."
+      ]
+    },
+    {
+      "id": "article-block-121",
+      "tag": "p",
+      "children": [
+        "If you can match those scores on a comparable production application, you've earned my respect."
+      ]
+    },
+    {
+      "id": "article-block-122",
+      "tag": "p",
+      "children": [
+        "If you can't, perhaps you've earned me a coffee."
+      ]
+    },
+    {
+      "id": "article-block-123",
+      "tag": "p",
+      "children": [
+        "Conveniently, there's a button for that."
+      ]
+    },
+    {
+      "id": "article-block-124",
+      "tag": "p",
+      "children": [
+        "Consider it a voluntary contribution to the ongoing research into how much caffeine one human requires to supervise an entire department of artificial intelligence."
+      ]
+    },
+    {
+      "id": "article-block-125",
+      "tag": "p",
+      "children": [
+        "Early findings suggest the number is not zero."
+      ]
+    },
+    {
+      "id": "article-block-126",
+      "tag": "p",
+      "children": [
+        "Unlike our desktop Total Blocking Time."
+      ]
+    },
+    {
+      "id": "article-block-127",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-128",
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Flexbox. Flex Bots. Flex."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-129",
+      "tag": "p",
+      "children": [
+        "The layout is flexible."
+      ]
+    },
+    {
+      "id": "article-block-130",
+      "tag": "p",
+      "children": [
+        "The bots are flexible."
+      ]
+    },
+    {
+      "id": "article-block-131",
+      "tag": "p",
+      "children": [
+        "The standard isn't."
+      ]
+    },
+    {
+      "id": "article-block-132",
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "And that's my flex."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-133",
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Bring it."
+          ]
+        }
+      ]
+    }
+  ]
+}

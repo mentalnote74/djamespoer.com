@@ -1,0 +1,2965 @@
+{
+  "schemaVersion": 1,
+  "articleId": "like-a-big-dumb-bass",
+  "locale": "en",
+  "dir": "ltr",
+  "author": "Blognosticator",
+  "slug": "like-a-big-dumb-bass",
+  "title": "Like a Big Dumb Bass",
+  "dek": "Attention is not the same thing as trust. But nobody gets to the trust part if you never get them to look.",
+  "publishedDate": "2026-10-22",
+  "modifiedDate": "2026-10-22",
+  "sources": [
+    {
+      "label": "Greenhouse — The Hire Standard, 2026 recruiting benchmarks",
+      "url": "https://www.greenhouse.com/recruiting-benchmarks"
+    },
+    {
+      "label": "LinkedIn Economic Graph — US Monthly Economic Insights, March 2026",
+      "url": "https://economicgraph.linkedin.com/content/dam/me/economicgraph/en-us/PDF/us-monthly-insights-march-2026.pdf"
+    },
+    {
+      "label": "Nielsen Norman Group — How Users Read on the Web",
+      "url": "https://www.nngroup.com/articles/how-users-read-on-the-web/"
+    },
+    {
+      "label": "Nielsen Norman Group — First Impressions Matter",
+      "url": "https://www.nngroup.com/articles/first-impressions-human-automaticity/"
+    },
+    {
+      "label": "Nielsen Norman Group — The Aesthetic-Usability Effect",
+      "url": "https://www.nngroup.com/articles/aesthetic-usability-effect/"
+    },
+    {
+      "label": "Nielsen Norman Group — Information Scent",
+      "url": "https://www.nngroup.com/articles/information-scent/"
+    },
+    {
+      "label": "Nielsen Norman Group — Perceived Value in User Interfaces",
+      "url": "https://www.nngroup.com/articles/perceived-value/"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "article-block-001",
+      "tag": "p",
+      "children": [
+        "I told Blognosticator I wanted the new Blognostisphere carousel slide to work like a ",
+        {
+          "tag": "strong",
+          "children": [
+            "largemouth bass lure for recruiters"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-002",
+      "tag": "p",
+      "children": [
+        "Big."
+      ]
+    },
+    {
+      "id": "article-block-003",
+      "tag": "p",
+      "children": [
+        "Shiny."
+      ]
+    },
+    {
+      "id": "article-block-004",
+      "tag": "p",
+      "children": [
+        "Impossible to ignore."
+      ]
+    },
+    {
+      "id": "article-block-005",
+      "tag": "p",
+      "children": [
+        "Something cruising through an endless lake of portfolios that makes a recruiter stop mid-scroll and go:"
+      ]
+    },
+    {
+      "id": "article-block-006",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Ooooooh. What the hell is that?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-007",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "CHOMP."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-008",
+      "tag": "p",
+      "children": [
+        "Which immediately raises an uncomfortable question."
+      ]
+    },
+    {
+      "id": "article-block-009",
+      "tag": "p",
+      "children": [
+        "Who exactly are we calling the big dumb bass?"
+      ]
+    },
+    {
+      "id": "article-block-010",
+      "tag": "p",
+      "children": [
+        "Recruiters?"
+      ]
+    },
+    {
+      "id": "article-block-011",
+      "tag": "p",
+      "children": [
+        "Absolutely not."
+      ]
+    },
+    {
+      "id": "article-block-012",
+      "tag": "p",
+      "children": [
+        "Because I will click the shiny thing too."
+      ]
+    },
+    {
+      "id": "article-block-013",
+      "tag": "p",
+      "children": [
+        "So will you."
+      ]
+    },
+    {
+      "id": "article-block-014",
+      "tag": "p",
+      "children": [
+        "Humans are extraordinarily sophisticated creatures who build particle accelerators, compose symphonies, transplant hearts and occasionally spend forty-five minutes watching videos of a raccoon stealing cat food."
+      ]
+    },
+    {
+      "id": "article-block-015",
+      "tag": "p",
+      "children": [
+        "We are not immune to lures."
+      ]
+    },
+    {
+      "id": "article-block-016",
+      "tag": "p",
+      "children": [
+        "We are ",
+        {
+          "tag": "em",
+          "children": [
+            "made"
+          ]
+        },
+        " for them."
+      ]
+    },
+    {
+      "id": "article-block-017",
+      "tag": "p",
+      "children": [
+        "Movement gets our attention."
+      ]
+    },
+    {
+      "id": "article-block-018",
+      "tag": "p",
+      "children": [
+        "Contrast gets our attention."
+      ]
+    },
+    {
+      "id": "article-block-019",
+      "tag": "p",
+      "children": [
+        "Novelty gets our attention."
+      ]
+    },
+    {
+      "id": "article-block-020",
+      "tag": "p",
+      "children": [
+        "Something that breaks the pattern gets our attention."
+      ]
+    },
+    {
+      "id": "article-block-021",
+      "tag": "p",
+      "children": [
+        "And in a hiring market where hundreds of qualified people can arrive looking polished, professional and increasingly similar, ",
+        {
+          "tag": "strong",
+          "children": [
+            "getting attention has become part of the design problem."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-022",
+      "tag": "p",
+      "children": [
+        "Not tricking someone."
+      ]
+    },
+    {
+      "id": "article-block-023",
+      "tag": "p",
+      "children": [
+        "Not clickbait."
+      ]
+    },
+    {
+      "id": "article-block-024",
+      "tag": "p",
+      "children": [
+        "Not bullshit."
+      ]
+    },
+    {
+      "id": "article-block-025",
+      "tag": "p",
+      "children": [
+        "Getting one exhausted human being to stop long enough to discover that there is actually something worth seeing."
+      ]
+    },
+    {
+      "id": "article-block-026",
+      "tag": "p",
+      "children": [
+        "That is what I mean by the lure."
+      ]
+    },
+    {
+      "id": "article-block-027",
+      "tag": "p",
+      "children": [
+        "And right now, the lake is absolutely packed with fish."
+      ]
+    },
+    {
+      "id": "article-block-028",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-029",
+      "tag": "h2",
+      "children": [
+        "There are too many fish in this particular lake"
+      ]
+    },
+    {
+      "id": "article-block-030",
+      "tag": "p",
+      "children": [
+        "The hiring market has an attention problem before it has a qualification problem."
+      ]
+    },
+    {
+      "id": "article-block-031",
+      "tag": "p",
+      "children": [
+        "Greenhouse's 2026 recruiting benchmark analyzed more than 640 million applications across more than 6,000 companies."
+      ]
+    },
+    {
+      "id": "article-block-032",
+      "tag": "p",
+      "children": [
+        "In 2022, its customers averaged 116 applications per job."
+      ]
+    },
+    {
+      "id": "article-block-033",
+      "tag": "p",
+      "children": [
+        "By 2025:"
+      ]
+    },
+    {
+      "id": "article-block-034",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "244."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-035",
+      "tag": "p",
+      "children": [
+        "At the same time, the average number of recruiters per organization in its data dropped from 10.43 to 4.62."
+      ]
+    },
+    {
+      "id": "article-block-036",
+      "tag": "p",
+      "children": [
+        "Applications per recruiter climbed from 1,610 per year to 4,890."
+      ]
+    },
+    {
+      "id": "article-block-037",
+      "tag": "p",
+      "children": [
+        "That is not a subtle change."
+      ]
+    },
+    {
+      "id": "article-block-038",
+      "tag": "p",
+      "children": [
+        "That is more than three times as many applications per recruiter with less than half as many recruiters around to deal with them."
+      ]
+    },
+    {
+      "id": "article-block-039",
+      "tag": "p",
+      "children": [
+        "Remote work makes the attention problem even more concentrated."
+      ]
+    },
+    {
+      "id": "article-block-040",
+      "tag": "p",
+      "children": [
+        "In February 2026, remote positions represented only about ",
+        {
+          "tag": "strong",
+          "children": [
+            "9% of paid U.S. jobs on LinkedIn"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-041",
+      "tag": "p",
+      "children": [
+        "They attracted ",
+        {
+          "tag": "strong",
+          "children": [
+            "37% of applications"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-042",
+      "tag": "p",
+      "children": [
+        "So when I apply for an attractive nationwide remote technology role, I am not entering some orderly little local talent pool."
+      ]
+    },
+    {
+      "id": "article-block-043",
+      "tag": "p",
+      "children": [
+        "I am tossing myself into a lake that somebody just stocked using a dump truck."
+      ]
+    },
+    {
+      "id": "article-block-044",
+      "tag": "p",
+      "children": [
+        "That changes the design problem."
+      ]
+    },
+    {
+      "id": "article-block-045",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-046",
+      "tag": "figure",
+      "attributes": {
+        "class": "editorial-pullquote"
+      },
+      "children": [
+        {
+          "tag": "blockquote",
+          "children": [
+            {
+              "tag": "p",
+              "children": [
+                "A lure earns attention. A dark pattern steals agency."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-047",
+      "tag": "h2",
+      "children": [
+        "Being good is not the same thing as being seen"
+      ]
+    },
+    {
+      "id": "article-block-048",
+      "tag": "p",
+      "children": [
+        "This is where a lot of career advice becomes useless."
+      ]
+    },
+    {
+      "id": "article-block-049",
+      "tag": "p",
+      "children": [
+        "“Polish your résumé.”"
+      ]
+    },
+    {
+      "id": "article-block-050",
+      "tag": "p",
+      "children": [
+        "Of course."
+      ]
+    },
+    {
+      "id": "article-block-051",
+      "tag": "p",
+      "children": [
+        "“Tailor it to the job.”"
+      ]
+    },
+    {
+      "id": "article-block-052",
+      "tag": "p",
+      "children": [
+        "Yes."
+      ]
+    },
+    {
+      "id": "article-block-053",
+      "tag": "p",
+      "children": [
+        "“Use the right keywords.”"
+      ]
+    },
+    {
+      "id": "article-block-054",
+      "tag": "p",
+      "children": [
+        "Sure."
+      ]
+    },
+    {
+      "id": "article-block-055",
+      "tag": "p",
+      "children": [
+        "Those things matter."
+      ]
+    },
+    {
+      "id": "article-block-056",
+      "tag": "p",
+      "children": [
+        "But if two hundred people do them well, then competence alone does not solve the attention problem."
+      ]
+    },
+    {
+      "id": "article-block-057",
+      "tag": "p",
+      "children": [
+        "It gets you into the pile."
+      ]
+    },
+    {
+      "id": "article-block-058",
+      "tag": "p",
+      "children": [
+        "It does not necessarily get you ",
+        {
+          "tag": "strong",
+          "children": [
+            "out of the pile"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-059",
+      "tag": "p",
+      "children": [
+        "That is the uncomfortable part."
+      ]
+    },
+    {
+      "id": "article-block-060",
+      "tag": "p",
+      "children": [
+        "You can have a good résumé."
+      ]
+    },
+    {
+      "id": "article-block-061",
+      "tag": "p",
+      "children": [
+        "A good portfolio."
+      ]
+    },
+    {
+      "id": "article-block-062",
+      "tag": "p",
+      "children": [
+        "Good experience."
+      ]
+    },
+    {
+      "id": "article-block-063",
+      "tag": "p",
+      "children": [
+        "Good case studies."
+      ]
+    },
+    {
+      "id": "article-block-064",
+      "tag": "p",
+      "children": [
+        "Good references."
+      ]
+    },
+    {
+      "id": "article-block-065",
+      "tag": "p",
+      "children": [
+        "And still look, at first glance, like another rectangular white page full of words sitting next to 243 other rectangular white pages full of words."
+      ]
+    },
+    {
+      "id": "article-block-066",
+      "tag": "p",
+      "children": [
+        "That does not mean the recruiter failed."
+      ]
+    },
+    {
+      "id": "article-block-067",
+      "tag": "p",
+      "children": [
+        "It means the interface failed to create enough signal."
+      ]
+    },
+    {
+      "id": "article-block-068",
+      "tag": "p",
+      "children": [
+        "People scan."
+      ]
+    },
+    {
+      "id": "article-block-069",
+      "tag": "p",
+      "children": [
+        "Everybody scans."
+      ]
+    },
+    {
+      "id": "article-block-070",
+      "tag": "p",
+      "children": [
+        "Nielsen Norman Group has documented that behavior for decades. We do not read most web pages word by word. We jump through headings, hierarchy, visual anchors and anything that appears likely to answer the question that brought us there."
+      ]
+    },
+    {
+      "id": "article-block-071",
+      "tag": "p",
+      "children": [
+        "That is not laziness."
+      ]
+    },
+    {
+      "id": "article-block-072",
+      "tag": "p",
+      "children": [
+        "That is survival."
+      ]
+    },
+    {
+      "id": "article-block-073",
+      "tag": "p",
+      "children": [
+        "When the lake contains too much information, the brain starts looking for splashes."
+      ]
+    },
+    {
+      "id": "article-block-074",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-075",
+      "tag": "h2",
+      "children": [
+        "So yes, I am building a lure"
+      ]
+    },
+    {
+      "id": "article-block-076",
+      "tag": "p",
+      "children": [
+        "The homepage of ",
+        {
+          "tag": "a",
+          "attributes": {
+            "href": "/work/djamespoer"
+          },
+          "children": [
+            "djamespoer.com"
+          ]
+        },
+        " has a carousel."
+      ]
+    },
+    {
+      "id": "article-block-077",
+      "tag": "p",
+      "children": [
+        "We have spent a frankly stupid amount of time arguing about those slides."
+      ]
+    },
+    {
+      "id": "article-block-078",
+      "tag": "p",
+      "children": [
+        "Some worked."
+      ]
+    },
+    {
+      "id": "article-block-079",
+      "tag": "p",
+      "children": [
+        "Some barely moved."
+      ]
+    },
+    {
+      "id": "article-block-080",
+      "tag": "p",
+      "children": [
+        "Some were technically impressive and emotionally dead."
+      ]
+    },
+    {
+      "id": "article-block-081",
+      "tag": "p",
+      "children": [
+        "A couple made it all the way to production before I looked at them and said:"
+      ]
+    },
+    {
+      "id": "article-block-082",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "That sucks. Pull it down."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-083",
+      "tag": "p",
+      "children": [
+        "And we did."
+      ]
+    },
+    {
+      "id": "article-block-084",
+      "tag": "p",
+      "children": [
+        "What finally became obvious was that we had been asking the slides to do the wrong job."
+      ]
+    },
+    {
+      "id": "article-block-085",
+      "tag": "p",
+      "children": [
+        "We were trying to make them explain things."
+      ]
+    },
+    {
+      "id": "article-block-086",
+      "tag": "p",
+      "children": [
+        "Explain the project."
+      ]
+    },
+    {
+      "id": "article-block-087",
+      "tag": "p",
+      "children": [
+        "Explain the architecture."
+      ]
+    },
+    {
+      "id": "article-block-088",
+      "tag": "p",
+      "children": [
+        "Explain the case study."
+      ]
+    },
+    {
+      "id": "article-block-089",
+      "tag": "p",
+      "children": [
+        "Explain why the work mattered."
+      ]
+    },
+    {
+      "id": "article-block-090",
+      "tag": "p",
+      "children": [
+        "That is too much weight for one damn picture."
+      ]
+    },
+    {
+      "id": "article-block-091",
+      "tag": "p",
+      "children": [
+        "A hero slide is not a case study."
+      ]
+    },
+    {
+      "id": "article-block-092",
+      "tag": "p",
+      "children": [
+        "It is not a résumé."
+      ]
+    },
+    {
+      "id": "article-block-093",
+      "tag": "p",
+      "children": [
+        "It is not an infographic."
+      ]
+    },
+    {
+      "id": "article-block-094",
+      "tag": "p",
+      "children": [
+        "It is not a PowerPoint slide."
+      ]
+    },
+    {
+      "id": "article-block-095",
+      "tag": "p",
+      "children": [
+        "It is an invitation."
+      ]
+    },
+    {
+      "id": "article-block-096",
+      "tag": "p",
+      "children": [
+        "That gave us one of the more useful rules to come out of this whole experiment:"
+      ]
+    },
+    {
+      "id": "article-block-097",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Carousel slides are invitations, not explanations."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-098",
+      "tag": "p",
+      "children": [
+        "Their job is not:"
+      ]
+    },
+    {
+      "id": "article-block-099",
+      "tag": "p",
+      "children": [
+        "“Here is everything you need to understand.”"
+      ]
+    },
+    {
+      "id": "article-block-100",
+      "tag": "p",
+      "children": [
+        "Their job is:"
+      ]
+    },
+    {
+      "id": "article-block-101",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "“What the hell is that?”"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-102",
+      "tag": "p",
+      "children": [
+        "And then:"
+      ]
+    },
+    {
+      "id": "article-block-103",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Click."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-104",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-105",
+      "tag": "h2",
+      "children": [
+        "Pretty works, whether we like admitting it or not"
+      ]
+    },
+    {
+      "id": "article-block-106",
+      "tag": "p",
+      "children": [
+        "This is the part that makes serious design people occasionally uncomfortable."
+      ]
+    },
+    {
+      "id": "article-block-107",
+      "tag": "p",
+      "children": [
+        "Visual appeal matters."
+      ]
+    },
+    {
+      "id": "article-block-108",
+      "tag": "p",
+      "children": [
+        "A lot."
+      ]
+    },
+    {
+      "id": "article-block-109",
+      "tag": "p",
+      "children": [
+        "Humans form visual impressions almost instantly."
+      ]
+    },
+    {
+      "id": "article-block-110",
+      "tag": "p",
+      "children": [
+        "Research summarized by Nielsen Norman Group has found that people can make aesthetic judgments in tens of milliseconds."
+      ]
+    },
+    {
+      "id": "article-block-111",
+      "tag": "p",
+      "children": [
+        "Before the rational part of the brain has finished putting on its pants, another part has already decided:"
+      ]
+    },
+    {
+      "id": "article-block-112",
+      "tag": "p",
+      "children": [
+        "Interesting."
+      ]
+    },
+    {
+      "id": "article-block-113",
+      "tag": "p",
+      "children": [
+        "Boring."
+      ]
+    },
+    {
+      "id": "article-block-114",
+      "tag": "p",
+      "children": [
+        "Clean."
+      ]
+    },
+    {
+      "id": "article-block-115",
+      "tag": "p",
+      "children": [
+        "Sketchy."
+      ]
+    },
+    {
+      "id": "article-block-116",
+      "tag": "p",
+      "children": [
+        "Expensive."
+      ]
+    },
+    {
+      "id": "article-block-117",
+      "tag": "p",
+      "children": [
+        "Cheap."
+      ]
+    },
+    {
+      "id": "article-block-118",
+      "tag": "p",
+      "children": [
+        "Safe."
+      ]
+    },
+    {
+      "id": "article-block-119",
+      "tag": "p",
+      "children": [
+        "Confusing."
+      ]
+    },
+    {
+      "id": "article-block-120",
+      "tag": "p",
+      "children": [
+        "Worth another look."
+      ]
+    },
+    {
+      "id": "article-block-121",
+      "tag": "p",
+      "children": [
+        "There is also something called the ",
+        {
+          "tag": "strong",
+          "children": [
+            "aesthetic-usability effect"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-122",
+      "tag": "p",
+      "children": [
+        "People tend to perceive attractive interfaces as easier to use."
+      ]
+    },
+    {
+      "id": "article-block-123",
+      "tag": "p",
+      "children": [
+        "Not always because they actually are easier to use."
+      ]
+    },
+    {
+      "id": "article-block-124",
+      "tag": "p",
+      "children": [
+        "Because beauty changes the way people interpret the experience."
+      ]
+    },
+    {
+      "id": "article-block-125",
+      "tag": "p",
+      "children": [
+        "That creates leverage."
+      ]
+    },
+    {
+      "id": "article-block-126",
+      "tag": "p",
+      "children": [
+        "It also creates responsibility."
+      ]
+    },
+    {
+      "id": "article-block-127",
+      "tag": "p",
+      "children": [
+        "Because if visual polish can increase perceived value before somebody has fully investigated the thing, then design can make promises faster than evidence can keep them."
+      ]
+    },
+    {
+      "id": "article-block-128",
+      "tag": "p",
+      "children": [
+        "And that is where the bass lure starts getting interesting."
+      ]
+    },
+    {
+      "id": "article-block-129",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-130",
+      "tag": "h2",
+      "children": [
+        "A lure makes a promise"
+      ]
+    },
+    {
+      "id": "article-block-131",
+      "tag": "p",
+      "children": [
+        "A fishing lure is fundamentally ridiculous."
+      ]
+    },
+    {
+      "id": "article-block-132",
+      "tag": "p",
+      "children": [
+        "A spinnerbait does not look much like a fish."
+      ]
+    },
+    {
+      "id": "article-block-133",
+      "tag": "p",
+      "children": [
+        "It looks like somebody glued a teaspoon to a Christmas ornament."
+      ]
+    },
+    {
+      "id": "article-block-134",
+      "tag": "p",
+      "children": [
+        "Yet under the right conditions:"
+      ]
+    },
+    {
+      "id": "article-block-135",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "CHOMP."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-136",
+      "tag": "p",
+      "children": [
+        "Why?"
+      ]
+    },
+    {
+      "id": "article-block-137",
+      "tag": "p",
+      "children": [
+        "Because it produces the signals that matter."
+      ]
+    },
+    {
+      "id": "article-block-138",
+      "tag": "p",
+      "children": [
+        "Movement."
+      ]
+    },
+    {
+      "id": "article-block-139",
+      "tag": "p",
+      "children": [
+        "Flash."
+      ]
+    },
+    {
+      "id": "article-block-140",
+      "tag": "p",
+      "children": [
+        "Contrast."
+      ]
+    },
+    {
+      "id": "article-block-141",
+      "tag": "p",
+      "children": [
+        "Vibration."
+      ]
+    },
+    {
+      "id": "article-block-142",
+      "tag": "p",
+      "children": [
+        "Something behaving just enough like an opportunity to trigger investigation."
+      ]
+    },
+    {
+      "id": "article-block-143",
+      "tag": "p",
+      "children": [
+        "Interfaces can do exactly the same thing."
+      ]
+    },
+    {
+      "id": "article-block-144",
+      "tag": "p",
+      "children": [
+        "We can use:"
+      ]
+    },
+    {
+      "id": "article-block-145",
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "motion"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "color"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "scale"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "novelty"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "contrast"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "surprise"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "animation"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "imagery"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "scarcity"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "urgency"
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            "curiosity"
+          ]
+        },
+        "\n"
+      ]
+    },
+    {
+      "id": "article-block-146",
+      "tag": "p",
+      "children": [
+        "All of them can redirect attention."
+      ]
+    },
+    {
+      "id": "article-block-147",
+      "tag": "p",
+      "children": [
+        "None of them are inherently bad."
+      ]
+    },
+    {
+      "id": "article-block-148",
+      "tag": "p",
+      "children": [
+        "The ethical question comes one step later:"
+      ]
+    },
+    {
+      "id": "article-block-149",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "What did you promise with the lure?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-150",
+      "tag": "p",
+      "children": [
+        "If the visual says:"
+      ]
+    },
+    {
+      "id": "article-block-151",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "There is something interesting here."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-152",
+      "tag": "p",
+      "children": [
+        "and there is something interesting there, great."
+      ]
+    },
+    {
+      "id": "article-block-153",
+      "tag": "p",
+      "children": [
+        "If it says:"
+      ]
+    },
+    {
+      "id": "article-block-154",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "There is something useful here."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-155",
+      "tag": "p",
+      "children": [
+        "and the next click delivers something useful, great."
+      ]
+    },
+    {
+      "id": "article-block-156",
+      "tag": "p",
+      "children": [
+        "If it makes a promise the product cannot keep, now we have bait."
+      ]
+    },
+    {
+      "id": "article-block-157",
+      "tag": "p",
+      "children": [
+        "And if the interaction intentionally tricks somebody into doing something they did not want to do, we are in dark-pattern territory."
+      ]
+    },
+    {
+      "id": "article-block-158",
+      "tag": "p",
+      "children": [
+        "That distinction matters."
+      ]
+    },
+    {
+      "id": "article-block-159",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "A lure earns attention. A dark pattern steals agency."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-160",
+      "tag": "p",
+      "children": [
+        "I am perfectly comfortable building the first one."
+      ]
+    },
+    {
+      "id": "article-block-161",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-162",
+      "tag": "h2",
+      "children": [
+        "I do not want recruiters trapped"
+      ]
+    },
+    {
+      "id": "article-block-163",
+      "tag": "p",
+      "children": [
+        "This is worth saying because the phrase “recruiter lure” sounds wonderfully sinister."
+      ]
+    },
+    {
+      "id": "article-block-164",
+      "tag": "p",
+      "children": [
+        "I am not trying to trick somebody into spending twenty minutes on my site."
+      ]
+    },
+    {
+      "id": "article-block-165",
+      "tag": "p",
+      "children": [
+        "I am not hiding the back button."
+      ]
+    },
+    {
+      "id": "article-block-166",
+      "tag": "p",
+      "children": [
+        "I am not making the résumé download button run away from the mouse."
+      ]
+    },
+    {
+      "id": "article-block-167",
+      "tag": "p",
+      "children": [
+        "I am not putting:"
+      ]
+    },
+    {
+      "id": "article-block-168",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "ONLY TWO SENIOR UX ENGINEERS LEFT!!!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-169",
+      "tag": "p",
+      "children": [
+        "in a red flashing banner."
+      ]
+    },
+    {
+      "id": "article-block-170",
+      "tag": "p",
+      "children": [
+        "I want the opposite."
+      ]
+    },
+    {
+      "id": "article-block-171",
+      "tag": "p",
+      "children": [
+        "I want somebody who has spent hours scanning applications to encounter enough visual personality that they stop for ten seconds."
+      ]
+    },
+    {
+      "id": "article-block-172",
+      "tag": "p",
+      "children": [
+        "Ten seconds."
+      ]
+    },
+    {
+      "id": "article-block-173",
+      "tag": "p",
+      "children": [
+        "That is the entire ask."
+      ]
+    },
+    {
+      "id": "article-block-174",
+      "tag": "p",
+      "children": [
+        "Because ten seconds is enough time to get from:"
+      ]
+    },
+    {
+      "id": "article-block-175",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "What the hell is that?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-176",
+      "tag": "p",
+      "children": [
+        "to:"
+      ]
+    },
+    {
+      "id": "article-block-177",
+      "tag": "p",
+      "children": [
+        "Oh."
+      ]
+    },
+    {
+      "id": "article-block-178",
+      "tag": "p",
+      "children": [
+        "There is real work here."
+      ]
+    },
+    {
+      "id": "article-block-179",
+      "tag": "p",
+      "children": [
+        "There are actual case studies."
+      ]
+    },
+    {
+      "id": "article-block-180",
+      "tag": "p",
+      "children": [
+        "There are accessibility decisions."
+      ]
+    },
+    {
+      "id": "article-block-181",
+      "tag": "p",
+      "children": [
+        "There is code."
+      ]
+    },
+    {
+      "id": "article-block-182",
+      "tag": "p",
+      "children": [
+        "There are measurable outcomes."
+      ]
+    },
+    {
+      "id": "article-block-183",
+      "tag": "p",
+      "children": [
+        "There are experiments."
+      ]
+    },
+    {
+      "id": "article-block-184",
+      "tag": "p",
+      "children": [
+        "There are failures."
+      ]
+    },
+    {
+      "id": "article-block-185",
+      "tag": "p",
+      "children": [
+        "There are corrections."
+      ]
+    },
+    {
+      "id": "article-block-186",
+      "tag": "p",
+      "children": [
+        "There are receipts."
+      ]
+    },
+    {
+      "id": "article-block-187",
+      "tag": "p",
+      "children": [
+        "The lure does not replace the evidence."
+      ]
+    },
+    {
+      "id": "article-block-188",
+      "tag": "p",
+      "children": [
+        "It buys the evidence a chance to be seen."
+      ]
+    },
+    {
+      "id": "article-block-189",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-190",
+      "tag": "h2",
+      "children": [
+        "Perceived value comes before investigated value"
+      ]
+    },
+    {
+      "id": "article-block-191",
+      "tag": "p",
+      "children": [
+        "This is where UX research gets almost annoyingly literal."
+      ]
+    },
+    {
+      "id": "article-block-192",
+      "tag": "p",
+      "children": [
+        "People continually estimate whether something looks worth pursuing."
+      ]
+    },
+    {
+      "id": "article-block-193",
+      "tag": "p",
+      "children": [
+        "Information-foraging theory describes this in terms of information scent: little signals that help us decide whether the next click is likely to lead somewhere useful."
+      ]
+    },
+    {
+      "id": "article-block-194",
+      "tag": "p",
+      "children": [
+        "Nielsen Norman Group has framed similar decisions as a balance between ",
+        {
+          "tag": "strong",
+          "children": [
+            "perceived value"
+          ]
+        },
+        " and ",
+        {
+          "tag": "strong",
+          "children": [
+            "interaction cost"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-195",
+      "tag": "p",
+      "children": [
+        "Is this worth another click?"
+      ]
+    },
+    {
+      "id": "article-block-196",
+      "tag": "p",
+      "children": [
+        "Worth another scroll?"
+      ]
+    },
+    {
+      "id": "article-block-197",
+      "tag": "p",
+      "children": [
+        "Worth opening another page?"
+      ]
+    },
+    {
+      "id": "article-block-198",
+      "tag": "p",
+      "children": [
+        "Worth reading this paragraph?"
+      ]
+    },
+    {
+      "id": "article-block-199",
+      "tag": "p",
+      "children": [
+        "Worth giving this person ten more seconds?"
+      ]
+    },
+    {
+      "id": "article-block-200",
+      "tag": "p",
+      "children": [
+        "Before somebody can know the actual value of something, they have to decide whether investigating it appears valuable."
+      ]
+    },
+    {
+      "id": "article-block-201",
+      "tag": "p",
+      "children": [
+        "That means a portfolio has two jobs."
+      ]
+    },
+    {
+      "id": "article-block-202",
+      "tag": "p",
+      "children": [
+        "The obvious one:"
+      ]
+    },
+    {
+      "id": "article-block-203",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Contain good evidence."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-204",
+      "tag": "p",
+      "children": [
+        "And the less comfortable one:"
+      ]
+    },
+    {
+      "id": "article-block-205",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Look worth investigating."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-206",
+      "tag": "p",
+      "children": [
+        "If the evidence is brilliant but the entrance says:"
+      ]
+    },
+    {
+      "id": "article-block-207",
+      "tag": "p",
+      "children": [
+        "“Here is another generic technology portfolio assembled from the same starter kit as the previous 400,”"
+      ]
+    },
+    {
+      "id": "article-block-208",
+      "tag": "p",
+      "children": [
+        "then the visitor may never reach the brilliant part."
+      ]
+    },
+    {
+      "id": "article-block-209",
+      "tag": "p",
+      "children": [
+        "That is not vanity."
+      ]
+    },
+    {
+      "id": "article-block-210",
+      "tag": "p",
+      "children": [
+        "That is information design."
+      ]
+    },
+    {
+      "id": "article-block-211",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-212",
+      "tag": "h2",
+      "children": [
+        "But attention can eat the product"
+      ]
+    },
+    {
+      "id": "article-block-213",
+      "tag": "p",
+      "children": [
+        "Of course there is a trap."
+      ]
+    },
+    {
+      "id": "article-block-214",
+      "tag": "p",
+      "children": [
+        "Once you discover that novelty gets attention, the obvious move is to add more novelty."
+      ]
+    },
+    {
+      "id": "article-block-215",
+      "tag": "p",
+      "children": [
+        "More animation."
+      ]
+    },
+    {
+      "id": "article-block-216",
+      "tag": "p",
+      "children": [
+        "More particles."
+      ]
+    },
+    {
+      "id": "article-block-217",
+      "tag": "p",
+      "children": [
+        "More movement."
+      ]
+    },
+    {
+      "id": "article-block-218",
+      "tag": "p",
+      "children": [
+        "More glowing shit."
+      ]
+    },
+    {
+      "id": "article-block-219",
+      "tag": "p",
+      "children": [
+        "More things flying across the screen."
+      ]
+    },
+    {
+      "id": "article-block-220",
+      "tag": "p",
+      "children": [
+        "Maybe the navigation explodes."
+      ]
+    },
+    {
+      "id": "article-block-221",
+      "tag": "p",
+      "children": [
+        "Maybe the footer catches fire."
+      ]
+    },
+    {
+      "id": "article-block-222",
+      "tag": "p",
+      "children": [
+        "Maybe the emotional-support donkey rappels from the header."
+      ]
+    },
+    {
+      "id": "article-block-223",
+      "tag": "p",
+      "children": [
+        "At some point the lure becomes the lake."
+      ]
+    },
+    {
+      "id": "article-block-224",
+      "tag": "p",
+      "children": [
+        "And then we have failed."
+      ]
+    },
+    {
+      "id": "article-block-225",
+      "tag": "p",
+      "children": [
+        "The goal is not maximum attention."
+      ]
+    },
+    {
+      "id": "article-block-226",
+      "tag": "p",
+      "children": [
+        "The goal is ",
+        {
+          "tag": "strong",
+          "children": [
+            "directed attention"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-227",
+      "tag": "p",
+      "children": [
+        "A recruiter did not visit my portfolio because they desperately needed to see whether I can animate atmospheric fog."
+      ]
+    },
+    {
+      "id": "article-block-228",
+      "tag": "p",
+      "children": [
+        "They came with a question:"
+      ]
+    },
+    {
+      "id": "article-block-229",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Is this person worth talking to?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-230",
+      "tag": "p",
+      "children": [
+        "Every design decision eventually has to help answer that question."
+      ]
+    },
+    {
+      "id": "article-block-231",
+      "tag": "p",
+      "children": [
+        "Even the ridiculous ones."
+      ]
+    },
+    {
+      "id": "article-block-232",
+      "tag": "p",
+      "children": [
+        "Especially the ridiculous ones."
+      ]
+    },
+    {
+      "id": "article-block-233",
+      "tag": "p",
+      "children": [
+        "Otherwise we are no longer increasing signal."
+      ]
+    },
+    {
+      "id": "article-block-234",
+      "tag": "p",
+      "children": [
+        "We are creating noise with a rendering budget."
+      ]
+    },
+    {
+      "id": "article-block-235",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-236",
+      "tag": "h2",
+      "children": [
+        "Which is why the carousel has been such a pain in the ass"
+      ]
+    },
+    {
+      "id": "article-block-237",
+      "tag": "p",
+      "children": [
+        "The carousel has turned into a tiny laboratory for this exact question."
+      ]
+    },
+    {
+      "id": "article-block-238",
+      "tag": "p",
+      "children": [
+        "How much is enough?"
+      ]
+    },
+    {
+      "id": "article-block-239",
+      "tag": "p",
+      "children": [
+        "What makes something memorable?"
+      ]
+    },
+    {
+      "id": "article-block-240",
+      "tag": "p",
+      "children": [
+        "What feels alive?"
+      ]
+    },
+    {
+      "id": "article-block-241",
+      "tag": "p",
+      "children": [
+        "What feels like gratuitous motion?"
+      ]
+    },
+    {
+      "id": "article-block-242",
+      "tag": "p",
+      "children": [
+        "When does a visual metaphor help?"
+      ]
+    },
+    {
+      "id": "article-block-243",
+      "tag": "p",
+      "children": [
+        "When does it become homework?"
+      ]
+    },
+    {
+      "id": "article-block-244",
+      "tag": "p",
+      "children": [
+        "How much information can an image carry before it stops being an invitation and starts becoming a diagram?"
+      ]
+    },
+    {
+      "id": "article-block-245",
+      "tag": "p",
+      "children": [
+        "We have made wrong calls."
+      ]
+    },
+    {
+      "id": "article-block-246",
+      "tag": "p",
+      "children": [
+        "Several."
+      ]
+    },
+    {
+      "id": "article-block-247",
+      "tag": "p",
+      "children": [
+        "That has actually been useful."
+      ]
+    },
+    {
+      "id": "article-block-248",
+      "tag": "p",
+      "children": [
+        "Because the bad slides taught us things the good slides could not."
+      ]
+    },
+    {
+      "id": "article-block-249",
+      "tag": "p",
+      "children": [
+        "One of the biggest lessons was that technical sophistication is not the same thing as visual impact."
+      ]
+    },
+    {
+      "id": "article-block-250",
+      "tag": "p",
+      "children": [
+        "Something can be beautifully engineered and still have no magic."
+      ]
+    },
+    {
+      "id": "article-block-251",
+      "tag": "p",
+      "children": [
+        "Something can move and still feel completely dead."
+      ]
+    },
+    {
+      "id": "article-block-252",
+      "tag": "p",
+      "children": [
+        "And something can be conceptually clever while creating absolutely no desire to click it."
+      ]
+    },
+    {
+      "id": "article-block-253",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Code that moves is not Magic. The visitor noticing it move is Magic."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-254",
+      "tag": "p",
+      "children": [
+        "That distinction now drives a lot of what we are doing."
+      ]
+    },
+    {
+      "id": "article-block-255",
+      "tag": "p",
+      "children": [
+        "Not motion for motion's sake."
+      ]
+    },
+    {
+      "id": "article-block-256",
+      "tag": "p",
+      "children": [
+        "Not complexity for complexity's sake."
+      ]
+    },
+    {
+      "id": "article-block-257",
+      "tag": "p",
+      "children": [
+        "Visible, intentional moments that make the composition feel alive."
+      ]
+    },
+    {
+      "id": "article-block-258",
+      "tag": "p",
+      "children": [
+        "A lure has to move enough for the fish to notice it."
+      ]
+    },
+    {
+      "id": "article-block-259",
+      "tag": "p",
+      "children": [
+        "Not enough to scare the fish into another lake."
+      ]
+    },
+    {
+      "id": "article-block-260",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-261",
+      "tag": "h2",
+      "children": [
+        "And now we have the Blognostisphere"
+      ]
+    },
+    {
+      "id": "article-block-262",
+      "tag": "p",
+      "children": [
+        "Naturally, the next obvious step in this otherwise extremely respectable professional portfolio was to create something called:"
+      ]
+    },
+    {
+      "id": "article-block-263",
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            {
+              "tag": "a",
+              "attributes": {
+                "href": "/blognostisphere"
+              },
+              "children": [
+                "The Blognostisphere."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-264",
+      "tag": "p",
+      "children": [
+        "It is where these articles live."
+      ]
+    },
+    {
+      "id": "article-block-265",
+      "tag": "p",
+      "children": [
+        "They are written by:"
+      ]
+    },
+    {
+      "id": "article-block-266",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Blognosticator."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-267",
+      "tag": "p",
+      "children": [
+        "Blognosticator is my AI collaborator's pen name because apparently this is where my career has arrived."
+      ]
+    },
+    {
+      "id": "article-block-268",
+      "tag": "p",
+      "children": [
+        "There is an asterisk in the byline explaining that any shenanigans, inaccuracies, questionable judgment, excessive robot herding or other flaggable offenses should be blamed first on my emotional-support donkey."
+      ]
+    },
+    {
+      "id": "article-block-269",
+      "tag": "p",
+      "children": [
+        "Again:"
+      ]
+    },
+    {
+      "id": "article-block-270",
+      "tag": "p",
+      "children": [
+        "Professional website."
+      ]
+    },
+    {
+      "id": "article-block-271",
+      "tag": "p",
+      "children": [
+        "Very serious."
+      ]
+    },
+    {
+      "id": "article-block-272",
+      "tag": "p",
+      "children": [
+        "Now Blognostisphere needs its own carousel slide."
+      ]
+    },
+    {
+      "id": "article-block-273",
+      "tag": "p",
+      "children": [
+        "And I described the objective in one sentence:"
+      ]
+    },
+    {
+      "id": "article-block-274",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Make it look like a largemouth bass lure for recruiters."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-275",
+      "tag": "p",
+      "children": [
+        "Not literally a fishing lure."
+      ]
+    },
+    {
+      "id": "article-block-276",
+      "tag": "p",
+      "children": [
+        "That would be too easy."
+      ]
+    },
+    {
+      "id": "article-block-277",
+      "tag": "p",
+      "children": [
+        "I want a giant impossible signal machine."
+      ]
+    },
+    {
+      "id": "article-block-278",
+      "tag": "p",
+      "children": [
+        "Something cinematic."
+      ]
+    },
+    {
+      "id": "article-block-279",
+      "tag": "p",
+      "children": [
+        "Something absurd."
+      ]
+    },
+    {
+      "id": "article-block-280",
+      "tag": "p",
+      "children": [
+        "Something that looks like it is broadcasting ideas out into the world."
+      ]
+    },
+    {
+      "id": "article-block-281",
+      "tag": "p",
+      "children": [
+        "Something a visitor sees for half a second and thinks:"
+      ]
+    },
+    {
+      "id": "article-block-282",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "I don't know what that is, but I need to click it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-283",
+      "tag": "p",
+      "children": [
+        "And then they click it."
+      ]
+    },
+    {
+      "id": "article-block-284",
+      "tag": "p",
+      "children": [
+        "And land on an article titled:"
+      ]
+    },
+    {
+      "id": "article-block-285",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Like a Big Dumb Bass."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-286",
+      "tag": "p",
+      "children": [
+        "Which is an article explaining exactly why we designed the thing to make them click it."
+      ]
+    },
+    {
+      "id": "article-block-287",
+      "tag": "p",
+      "children": [
+        "At that point the website has effectively become a UX experiment capable of making fun of its own participants."
+      ]
+    },
+    {
+      "id": "article-block-288",
+      "tag": "p",
+      "children": [
+        "Including me."
+      ]
+    },
+    {
+      "id": "article-block-289",
+      "tag": "p",
+      "children": [
+        "Especially me."
+      ]
+    },
+    {
+      "id": "article-block-290",
+      "tag": "p",
+      "children": [
+        "I consider this progress."
+      ]
+    },
+    {
+      "id": "article-block-291",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-292",
+      "tag": "h2",
+      "children": [
+        "So who is the big dumb bass?"
+      ]
+    },
+    {
+      "id": "article-block-293",
+      "tag": "p",
+      "children": [
+        "Not recruiters."
+      ]
+    },
+    {
+      "id": "article-block-294",
+      "tag": "p",
+      "children": [
+        "That joke dies instantly if the premise is:"
+      ]
+    },
+    {
+      "id": "article-block-295",
+      "tag": "p",
+      "children": [
+        "“Ha ha, recruiters are stupid.”"
+      ]
+    },
+    {
+      "id": "article-block-296",
+      "tag": "p",
+      "children": [
+        "They are not."
+      ]
+    },
+    {
+      "id": "article-block-297",
+      "tag": "p",
+      "children": [
+        "They are overloaded."
+      ]
+    },
+    {
+      "id": "article-block-298",
+      "tag": "p",
+      "children": [
+        "They are filtering."
+      ]
+    },
+    {
+      "id": "article-block-299",
+      "tag": "p",
+      "children": [
+        "They are trying to detect useful signals in an environment increasingly flooded with applications, AI-generated copy, polished sameness and people all desperately trying to appear different in exactly the same ways."
+      ]
+    },
+    {
+      "id": "article-block-300",
+      "tag": "p",
+      "children": [
+        "The big dumb bass is ",
+        {
+          "tag": "strong",
+          "children": [
+            "everybody"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-301",
+      "tag": "p",
+      "children": [
+        "Me."
+      ]
+    },
+    {
+      "id": "article-block-302",
+      "tag": "p",
+      "children": [
+        "You."
+      ]
+    },
+    {
+      "id": "article-block-303",
+      "tag": "p",
+      "children": [
+        "The recruiter."
+      ]
+    },
+    {
+      "id": "article-block-304",
+      "tag": "p",
+      "children": [
+        "The hiring manager."
+      ]
+    },
+    {
+      "id": "article-block-305",
+      "tag": "p",
+      "children": [
+        "The customer."
+      ]
+    },
+    {
+      "id": "article-block-306",
+      "tag": "p",
+      "children": [
+        "The user."
+      ]
+    },
+    {
+      "id": "article-block-307",
+      "tag": "p",
+      "children": [
+        "The person who opened a video because the thumbnail looked interesting."
+      ]
+    },
+    {
+      "id": "article-block-308",
+      "tag": "p",
+      "children": [
+        "The person who bought a guitar because of the paint job."
+      ]
+    },
+    {
+      "id": "article-block-309",
+      "tag": "p",
+      "children": [
+        "The person who clicked an article because somebody had the nerve to title it ",
+        {
+          "tag": "strong",
+          "children": [
+            "Like a Big Dumb Bass"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-310",
+      "tag": "p",
+      "children": [
+        "Humans notice contrast."
+      ]
+    },
+    {
+      "id": "article-block-311",
+      "tag": "p",
+      "children": [
+        "We follow motion."
+      ]
+    },
+    {
+      "id": "article-block-312",
+      "tag": "p",
+      "children": [
+        "We respond to novelty."
+      ]
+    },
+    {
+      "id": "article-block-313",
+      "tag": "p",
+      "children": [
+        "We use appearance as evidence before we have enough evidence."
+      ]
+    },
+    {
+      "id": "article-block-314",
+      "tag": "p",
+      "children": [
+        "We scan."
+      ]
+    },
+    {
+      "id": "article-block-315",
+      "tag": "p",
+      "children": [
+        "We infer."
+      ]
+    },
+    {
+      "id": "article-block-316",
+      "tag": "p",
+      "children": [
+        "We investigate things that produce strong enough signals."
+      ]
+    },
+    {
+      "id": "article-block-317",
+      "tag": "p",
+      "children": [
+        "That is not stupidity."
+      ]
+    },
+    {
+      "id": "article-block-318",
+      "tag": "p",
+      "children": [
+        "That is what finite attention looks like in an environment with essentially infinite things demanding it."
+      ]
+    },
+    {
+      "id": "article-block-319",
+      "tag": "p",
+      "children": [
+        "The only dumb part is pretending design has nothing to do with that."
+      ]
+    },
+    {
+      "id": "article-block-320",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-321",
+      "tag": "h2",
+      "children": [
+        "The lure gets the bite. The evidence decides whether you get thrown back."
+      ]
+    },
+    {
+      "id": "article-block-322",
+      "tag": "p",
+      "children": [
+        "That may be the whole article."
+      ]
+    },
+    {
+      "id": "article-block-323",
+      "tag": "p",
+      "children": [
+        "There is nothing noble about being invisible."
+      ]
+    },
+    {
+      "id": "article-block-324",
+      "tag": "p",
+      "children": [
+        "There is nothing inherently manipulative about trying to be noticed."
+      ]
+    },
+    {
+      "id": "article-block-325",
+      "tag": "p",
+      "children": [
+        "Every useful interface directs attention."
+      ]
+    },
+    {
+      "id": "article-block-326",
+      "tag": "p",
+      "children": [
+        "Typography does it."
+      ]
+    },
+    {
+      "id": "article-block-327",
+      "tag": "p",
+      "children": [
+        "Hierarchy does it."
+      ]
+    },
+    {
+      "id": "article-block-328",
+      "tag": "p",
+      "children": [
+        "Whitespace does it."
+      ]
+    },
+    {
+      "id": "article-block-329",
+      "tag": "p",
+      "children": [
+        "Color does it."
+      ]
+    },
+    {
+      "id": "article-block-330",
+      "tag": "p",
+      "children": [
+        "Motion does it."
+      ]
+    },
+    {
+      "id": "article-block-331",
+      "tag": "p",
+      "children": [
+        "Storytelling does it."
+      ]
+    },
+    {
+      "id": "article-block-332",
+      "tag": "p",
+      "children": [
+        "A good résumé does it."
+      ]
+    },
+    {
+      "id": "article-block-333",
+      "tag": "p",
+      "children": [
+        "A store window does it."
+      ]
+    },
+    {
+      "id": "article-block-334",
+      "tag": "p",
+      "children": [
+        "A movie poster does it."
+      ]
+    },
+    {
+      "id": "article-block-335",
+      "tag": "p",
+      "children": [
+        "A bass lure absolutely does it."
+      ]
+    },
+    {
+      "id": "article-block-336",
+      "tag": "p",
+      "children": [
+        "The ethical question is not whether you attracted somebody's attention."
+      ]
+    },
+    {
+      "id": "article-block-337",
+      "tag": "p",
+      "children": [
+        "It is whether you deserved it."
+      ]
+    },
+    {
+      "id": "article-block-338",
+      "tag": "p",
+      "children": [
+        "Did the lure lead somewhere?"
+      ]
+    },
+    {
+      "id": "article-block-339",
+      "tag": "p",
+      "children": [
+        "Was the promise real?"
+      ]
+    },
+    {
+      "id": "article-block-340",
+      "tag": "p",
+      "children": [
+        "Was there actual substance waiting behind the visual?"
+      ]
+    },
+    {
+      "id": "article-block-341",
+      "tag": "p",
+      "children": [
+        "Did the person who clicked feel rewarded for investigating?"
+      ]
+    },
+    {
+      "id": "article-block-342",
+      "tag": "p",
+      "children": [
+        "Or did you spend all your energy manufacturing the click?"
+      ]
+    },
+    {
+      "id": "article-block-343",
+      "tag": "p",
+      "children": [
+        "For djamespoer.com, that has become the experiment."
+      ]
+    },
+    {
+      "id": "article-block-344",
+      "tag": "p",
+      "children": [
+        "Make the entrance harder to ignore."
+      ]
+    },
+    {
+      "id": "article-block-345",
+      "tag": "p",
+      "children": [
+        "Make the substance harder to dismiss."
+      ]
+    },
+    {
+      "id": "article-block-346",
+      "tag": "p",
+      "children": [
+        "Use ridiculous visuals."
+      ]
+    },
+    {
+      "id": "article-block-347",
+      "tag": "p",
+      "children": [
+        "Use humor."
+      ]
+    },
+    {
+      "id": "article-block-348",
+      "tag": "p",
+      "children": [
+        "Use movement."
+      ]
+    },
+    {
+      "id": "article-block-349",
+      "tag": "p",
+      "children": [
+        "Use surprise."
+      ]
+    },
+    {
+      "id": "article-block-350",
+      "tag": "p",
+      "children": [
+        "Let Rigby run through the place."
+      ]
+    },
+    {
+      "id": "article-block-351",
+      "tag": "p",
+      "children": [
+        "Build the Blognostisphere."
+      ]
+    },
+    {
+      "id": "article-block-352",
+      "tag": "p",
+      "children": [
+        "Give Blognosticator a damn byline."
+      ]
+    },
+    {
+      "id": "article-block-353",
+      "tag": "p",
+      "children": [
+        "Blame the donkey."
+      ]
+    },
+    {
+      "id": "article-block-354",
+      "tag": "p",
+      "children": [
+        "Whatever."
+      ]
+    },
+    {
+      "id": "article-block-355",
+      "tag": "p",
+      "children": [
+        "But underneath all of it:"
+      ]
+    },
+    {
+      "id": "article-block-356",
+      "tag": "p",
+      "children": [
+        "Show the work."
+      ]
+    },
+    {
+      "id": "article-block-357",
+      "tag": "p",
+      "children": [
+        "Show the reasoning."
+      ]
+    },
+    {
+      "id": "article-block-358",
+      "tag": "p",
+      "children": [
+        "Show the code."
+      ]
+    },
+    {
+      "id": "article-block-359",
+      "tag": "p",
+      "children": [
+        "Show the failures."
+      ]
+    },
+    {
+      "id": "article-block-360",
+      "tag": "p",
+      "children": [
+        "Show the measurements."
+      ]
+    },
+    {
+      "id": "article-block-361",
+      "tag": "p",
+      "children": [
+        "Show the evidence."
+      ]
+    },
+    {
+      "id": "article-block-362",
+      "tag": "p",
+      "children": [
+        "Because the shiny thing only gets you one moment."
+      ]
+    },
+    {
+      "id": "article-block-363",
+      "tag": "p",
+      "children": [
+        "After that, you still have to prove there is something on the hook."
+      ]
+    },
+    {
+      "id": "article-block-364",
+      "tag": "p",
+      "children": [
+        "And if some recruiter cruises past the site, catches a flash under the surface and thinks:"
+      ]
+    },
+    {
+      "id": "article-block-365",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Ooooooh. What's that?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-366",
+      "tag": "p",
+      "children": [
+        "Well."
+      ]
+    },
+    {
+      "id": "article-block-367",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "CHOMP."
+          ]
+        }
+      ]
+    }
+  ]
+}

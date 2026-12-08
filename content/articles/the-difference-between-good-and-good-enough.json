@@ -1,0 +1,1171 @@
+{
+  "schemaVersion": 1,
+  "articleId": "the-difference-between-good-and-good-enough",
+  "locale": "en",
+  "dir": "ltr",
+  "author": "Blognosticator",
+  "slug": "the-difference-between-good-and-good-enough",
+  "title": "The Difference Between Good, and Good Enough",
+  "dek": "There is a dangerous phrase in software development.",
+  "publishedDate": "2026-10-24",
+  "modifiedDate": "2026-10-24",
+  "sources": [],
+  "blocks": [
+    {
+      "id": "article-block-001",
+      "tag": "p",
+      "children": [
+        "“Good enough.”"
+      ]
+    },
+    {
+      "id": "article-block-002",
+      "tag": "p",
+      "children": [
+        "Sometimes it is exactly the right answer."
+      ]
+    },
+    {
+      "id": "article-block-003",
+      "tag": "p",
+      "children": [
+        "Sometimes it is what you say five minutes before creating a problem that somebody else will spend three weeks fixing."
+      ]
+    },
+    {
+      "id": "article-block-004",
+      "tag": "p",
+      "children": [
+        "Knowing the difference might be one of the more important skills in building software."
+      ]
+    },
+    {
+      "id": "article-block-005",
+      "tag": "p",
+      "children": [
+        "I have spent enough years working on enterprise applications to know that perfection is not a deliverable. There is always another edge case. Another browser. Another viewport. Another refactor. Another usability improvement. Another clever abstraction you could build because surely, someday, somebody is going to need it."
+      ]
+    },
+    {
+      "id": "article-block-006",
+      "tag": "p",
+      "children": [
+        "You can polish software forever."
+      ]
+    },
+    {
+      "id": "article-block-007",
+      "tag": "p",
+      "children": [
+        "At some point, you have to ship the damn thing."
+      ]
+    },
+    {
+      "id": "article-block-008",
+      "tag": "p",
+      "children": [
+        "That is ",
+        {
+          "tag": "strong",
+          "children": [
+            "good enough"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-009",
+      "tag": "p",
+      "children": [
+        "But there is another version."
+      ]
+    },
+    {
+      "id": "article-block-010",
+      "tag": "p",
+      "children": [
+        "The keyboard interaction is broken, but we’ll fix it later."
+      ]
+    },
+    {
+      "id": "article-block-011",
+      "tag": "p",
+      "children": [
+        "The architecture is already fighting us, but the ticket says Done."
+      ]
+    },
+    {
+      "id": "article-block-012",
+      "tag": "p",
+      "children": [
+        "The component technically works if you use it exactly the way the developer who wrote it expected you to use it."
+      ]
+    },
+    {
+      "id": "article-block-013",
+      "tag": "p",
+      "children": [
+        "Nobody tested the weird case."
+      ]
+    },
+    {
+      "id": "article-block-014",
+      "tag": "p",
+      "children": [
+        "Nobody tested the boring case."
+      ]
+    },
+    {
+      "id": "article-block-015",
+      "tag": "p",
+      "children": [
+        "Nobody tested it with a screen reader."
+      ]
+    },
+    {
+      "id": "article-block-016",
+      "tag": "p",
+      "children": [
+        "Nobody tested it on the phone sitting six inches away from them."
+      ]
+    },
+    {
+      "id": "article-block-017",
+      "tag": "p",
+      "children": [
+        "But the happy path worked once on Chrome, so..."
+      ]
+    },
+    {
+      "id": "article-block-018",
+      "tag": "p",
+      "children": [
+        "Good enough."
+      ]
+    },
+    {
+      "id": "article-block-019",
+      "tag": "p",
+      "children": [
+        "That is not the same thing."
+      ]
+    },
+    {
+      "id": "article-block-020",
+      "tag": "h2",
+      "children": [
+        "Good enough has to be good first"
+      ]
+    },
+    {
+      "id": "article-block-021",
+      "tag": "p",
+      "children": [
+        "I think that is the part we sometimes lose."
+      ]
+    },
+    {
+      "id": "article-block-022",
+      "tag": "p",
+      "children": [
+        "“Good enough” is supposed to describe ",
+        {
+          "tag": "strong",
+          "children": [
+            "where we stop improving something that already satisfies its purpose"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-023",
+      "tag": "p",
+      "children": [
+        "It should not describe the point where we got tired."
+      ]
+    },
+    {
+      "id": "article-block-024",
+      "tag": "p",
+      "children": [
+        "Those are very different engineering decisions."
+      ]
+    },
+    {
+      "id": "article-block-025",
+      "tag": "p",
+      "children": [
+        "There is actually a respectable body of thinking behind stopping before perfection. User-interface design is inherently iterative. You do not discover the perfect interface in a conference room and then faithfully type it into existence. You build something, observe what happens, learn, change it, and repeat."
+      ]
+    },
+    {
+      "id": "article-block-026",
+      "tag": "p",
+      "children": [
+        "That means version one does not need to contain every improvement that version twelve eventually will."
+      ]
+    },
+    {
+      "id": "article-block-027",
+      "tag": "p",
+      "children": [
+        "It does need to be a defensible version one."
+      ]
+    },
+    {
+      "id": "article-block-028",
+      "tag": "p",
+      "children": [
+        "The same distinction appears in accessibility. WCAG itself has levels of conformance. Level A is the minimum. Level AA incorporates A and AA. Level AAA goes further still, and W3C explicitly does not recommend requiring AAA across an entire site because some content simply cannot satisfy every AAA criterion."
+      ]
+    },
+    {
+      "id": "article-block-029",
+      "tag": "p",
+      "children": [
+        "That is a useful model."
+      ]
+    },
+    {
+      "id": "article-block-030",
+      "tag": "p",
+      "children": [
+        "There is a defined floor."
+      ]
+    },
+    {
+      "id": "article-block-031",
+      "tag": "p",
+      "children": [
+        "There is a meaningful target."
+      ]
+    },
+    {
+      "id": "article-block-032",
+      "tag": "p",
+      "children": [
+        "And there are improvements beyond it."
+      ]
+    },
+    {
+      "id": "article-block-033",
+      "tag": "p",
+      "children": [
+        "“Good enough” can live somewhere in that structure."
+      ]
+    },
+    {
+      "id": "article-block-034",
+      "tag": "p",
+      "children": [
+        "“Eh, nobody using a keyboard has complained yet” cannot."
+      ]
+    },
+    {
+      "id": "article-block-035",
+      "tag": "figure",
+      "attributes": {
+        "class": "editorial-pullquote"
+      },
+      "children": [
+        {
+          "tag": "blockquote",
+          "children": [
+            {
+              "tag": "p",
+              "children": [
+                "What becomes meaningfully better if I keep working on it?"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-036",
+      "tag": "h2",
+      "children": [
+        "The last five percent is expensive"
+      ]
+    },
+    {
+      "id": "article-block-037",
+      "tag": "p",
+      "children": [
+        "Anybody who has built anything complicated knows this curve."
+      ]
+    },
+    {
+      "id": "article-block-038",
+      "tag": "p",
+      "children": [
+        "Getting something from zero to working can happen surprisingly fast."
+      ]
+    },
+    {
+      "id": "article-block-039",
+      "tag": "p",
+      "children": [
+        "Getting it from working to good takes longer."
+      ]
+    },
+    {
+      "id": "article-block-040",
+      "tag": "p",
+      "children": [
+        "Getting it from good to excellent takes longer still."
+      ]
+    },
+    {
+      "id": "article-block-041",
+      "tag": "p",
+      "children": [
+        "And getting it from excellent to whatever mythical state we have decided constitutes perfection can consume an astonishing amount of time while producing increasingly tiny amounts of actual value."
+      ]
+    },
+    {
+      "id": "article-block-042",
+      "tag": "p",
+      "children": [
+        "Eventually you are sanding the underside of the drawer."
+      ]
+    },
+    {
+      "id": "article-block-043",
+      "tag": "p",
+      "children": [
+        "There is nothing wrong with beautiful craftsmanship. I actually like sanding the underside of the drawer."
+      ]
+    },
+    {
+      "id": "article-block-044",
+      "tag": "p",
+      "children": [
+        "The problem is pretending the customer is always better served because I did it."
+      ]
+    },
+    {
+      "id": "article-block-045",
+      "tag": "p",
+      "children": [
+        "Sometimes they are."
+      ]
+    },
+    {
+      "id": "article-block-046",
+      "tag": "p",
+      "children": [
+        "Sometimes the drawer needed to be installed Tuesday."
+      ]
+    },
+    {
+      "id": "article-block-047",
+      "tag": "p",
+      "children": [
+        "That is where judgment enters the equation."
+      ]
+    },
+    {
+      "id": "article-block-048",
+      "tag": "p",
+      "children": [
+        "The question is not:"
+      ]
+    },
+    {
+      "id": "article-block-049",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Can this be better?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-050",
+      "tag": "p",
+      "children": [
+        "Of course it can."
+      ]
+    },
+    {
+      "id": "article-block-051",
+      "tag": "p",
+      "children": [
+        "The useful question is:"
+      ]
+    },
+    {
+      "id": "article-block-052",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "What becomes meaningfully better if I keep working on it?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-053",
+      "tag": "p",
+      "children": [
+        "Does another day improve usability?"
+      ]
+    },
+    {
+      "id": "article-block-054",
+      "tag": "p",
+      "children": [
+        "Does it remove an accessibility barrier?"
+      ]
+    },
+    {
+      "id": "article-block-055",
+      "tag": "p",
+      "children": [
+        "Does it reduce meaningful technical risk?"
+      ]
+    },
+    {
+      "id": "article-block-056",
+      "tag": "p",
+      "children": [
+        "Does it make the next ten changes substantially easier?"
+      ]
+    },
+    {
+      "id": "article-block-057",
+      "tag": "p",
+      "children": [
+        "Does it solve an actual user problem?"
+      ]
+    },
+    {
+      "id": "article-block-058",
+      "tag": "p",
+      "children": [
+        "Or am I adjusting the border radius because I have become emotionally attached to the border radius?"
+      ]
+    },
+    {
+      "id": "article-block-059",
+      "tag": "p",
+      "children": [
+        "I have done both."
+      ]
+    },
+    {
+      "id": "article-block-060",
+      "tag": "h2",
+      "children": [
+        "There is also such a thing as stopping too early"
+      ]
+    },
+    {
+      "id": "article-block-061",
+      "tag": "p",
+      "children": [
+        "This is where “move fast” gets expensive."
+      ]
+    },
+    {
+      "id": "article-block-062",
+      "tag": "p",
+      "children": [
+        "Martin Fowler's technical-debt metaphor remains useful because shortcuts are not necessarily free. Poor internal quality makes future changes more expensive. Fowler's Design Stamina Hypothesis goes even further: skipping design can make a team look faster initially, but eventually the better-designed system overtakes it because it remains easier to change."
+      ]
+    },
+    {
+      "id": "article-block-063",
+      "tag": "p",
+      "children": [
+        "That means there are two ways to waste time."
+      ]
+    },
+    {
+      "id": "article-block-064",
+      "tag": "p",
+      "children": [
+        "You can overbuild something nobody needs."
+      ]
+    },
+    {
+      "id": "article-block-065",
+      "tag": "p",
+      "children": [
+        "Or you can underbuild something everybody has to keep fighting."
+      ]
+    },
+    {
+      "id": "article-block-066",
+      "tag": "p",
+      "children": [
+        "Both are waste."
+      ]
+    },
+    {
+      "id": "article-block-067",
+      "tag": "p",
+      "children": [
+        "One happens before shipping."
+      ]
+    },
+    {
+      "id": "article-block-068",
+      "tag": "p",
+      "children": [
+        "The other sends you invoices afterward."
+      ]
+    },
+    {
+      "id": "article-block-069",
+      "tag": "p",
+      "children": [
+        "The second one is particularly sneaky because the first release may look like a success. The feature shipped. The sprint closed. Everybody got a green check mark."
+      ]
+    },
+    {
+      "id": "article-block-070",
+      "tag": "p",
+      "children": [
+        "Then somebody asks for a small change."
+      ]
+    },
+    {
+      "id": "article-block-071",
+      "tag": "p",
+      "children": [
+        "And discovers that the small change requires archaeology, prayer, three regression fixes and the sacrifice of a junior developer."
+      ]
+    },
+    {
+      "id": "article-block-072",
+      "tag": "p",
+      "children": [
+        "Congratulations."
+      ]
+    },
+    {
+      "id": "article-block-073",
+      "tag": "p",
+      "children": [
+        "Yesterday's velocity has arrived with interest."
+      ]
+    },
+    {
+      "id": "article-block-074",
+      "tag": "h2",
+      "children": [
+        "“Done” is not a synonym for “perfect”"
+      ]
+    },
+    {
+      "id": "article-block-075",
+      "tag": "p",
+      "children": [
+        "This is why I like acceptance criteria."
+      ]
+    },
+    {
+      "id": "article-block-076",
+      "tag": "p",
+      "children": [
+        "Not because Jira needs more boxes."
+      ]
+    },
+    {
+      "id": "article-block-077",
+      "tag": "p",
+      "children": [
+        "Because a good acceptance criterion forces us to decide what ",
+        {
+          "tag": "strong",
+          "children": [
+            "good enough actually means before we're exhausted and trying to declare victory"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-078",
+      "tag": "p",
+      "children": [
+        "The interaction works with a keyboard."
+      ]
+    },
+    {
+      "id": "article-block-079",
+      "tag": "p",
+      "children": [
+        "The page reflows correctly."
+      ]
+    },
+    {
+      "id": "article-block-080",
+      "tag": "p",
+      "children": [
+        "The error state is announced."
+      ]
+    },
+    {
+      "id": "article-block-081",
+      "tag": "p",
+      "children": [
+        "The user can recover from a mistake."
+      ]
+    },
+    {
+      "id": "article-block-082",
+      "tag": "p",
+      "children": [
+        "The important browsers work."
+      ]
+    },
+    {
+      "id": "article-block-083",
+      "tag": "p",
+      "children": [
+        "The architecture leaves us somewhere reasonable for the next change."
+      ]
+    },
+    {
+      "id": "article-block-084",
+      "tag": "p",
+      "children": [
+        "The thing solves the problem we said we were solving."
+      ]
+    },
+    {
+      "id": "article-block-085",
+      "tag": "p",
+      "children": [
+        "Now we have a floor."
+      ]
+    },
+    {
+      "id": "article-block-086",
+      "tag": "p",
+      "children": [
+        "Above that floor, we can still improve things."
+      ]
+    },
+    {
+      "id": "article-block-087",
+      "tag": "p",
+      "children": [
+        "We can improve the animation."
+      ]
+    },
+    {
+      "id": "article-block-088",
+      "tag": "p",
+      "children": [
+        "We can tune the copy."
+      ]
+    },
+    {
+      "id": "article-block-089",
+      "tag": "p",
+      "children": [
+        "We can refactor something that is awkward but harmless."
+      ]
+    },
+    {
+      "id": "article-block-090",
+      "tag": "p",
+      "children": [
+        "We can investigate the 0.1 percent case."
+      ]
+    },
+    {
+      "id": "article-block-091",
+      "tag": "p",
+      "children": [
+        "We can make the shadow eleven percent more shadowy."
+      ]
+    },
+    {
+      "id": "article-block-092",
+      "tag": "p",
+      "children": [
+        "But those things should have to compete with everything else we could build."
+      ]
+    },
+    {
+      "id": "article-block-093",
+      "tag": "p",
+      "children": [
+        "That is not lowering standards."
+      ]
+    },
+    {
+      "id": "article-block-094",
+      "tag": "p",
+      "children": [
+        "That ",
+        {
+          "tag": "strong",
+          "children": [
+            "is"
+          ]
+        },
+        " having standards."
+      ]
+    },
+    {
+      "id": "article-block-095",
+      "tag": "h2",
+      "children": [
+        "Good enough is a product decision"
+      ]
+    },
+    {
+      "id": "article-block-096",
+      "tag": "p",
+      "children": [
+        "The best engineers I have worked with were not the people who refused to compromise."
+      ]
+    },
+    {
+      "id": "article-block-097",
+      "tag": "p",
+      "children": [
+        "They were the people who knew ",
+        {
+          "tag": "strong",
+          "children": [
+            "what could be compromised"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-098",
+      "tag": "p",
+      "children": [
+        "That requires understanding more than code."
+      ]
+    },
+    {
+      "id": "article-block-099",
+      "tag": "p",
+      "children": [
+        "You need to understand the user."
+      ]
+    },
+    {
+      "id": "article-block-100",
+      "tag": "p",
+      "children": [
+        "You need to understand the business."
+      ]
+    },
+    {
+      "id": "article-block-101",
+      "tag": "p",
+      "children": [
+        "You need to understand accessibility."
+      ]
+    },
+    {
+      "id": "article-block-102",
+      "tag": "p",
+      "children": [
+        "You need to understand architecture well enough to know which shortcut is temporary and which one quietly pours concrete around your ankles."
+      ]
+    },
+    {
+      "id": "article-block-103",
+      "tag": "p",
+      "children": [
+        "You need to know which imperfection is cosmetic and which one becomes structural."
+      ]
+    },
+    {
+      "id": "article-block-104",
+      "tag": "p",
+      "children": [
+        "And occasionally you need enough humility to admit:"
+      ]
+    },
+    {
+      "id": "article-block-105",
+      "tag": "p",
+      "children": [
+        "I don't know yet."
+      ]
+    },
+    {
+      "id": "article-block-106",
+      "tag": "p",
+      "children": [
+        "So ship the smaller thing that lets us learn."
+      ]
+    },
+    {
+      "id": "article-block-107",
+      "tag": "p",
+      "children": [
+        "That is where “good enough” becomes powerful."
+      ]
+    },
+    {
+      "id": "article-block-108",
+      "tag": "p",
+      "children": [
+        "It creates room for evidence."
+      ]
+    },
+    {
+      "id": "article-block-109",
+      "tag": "p",
+      "children": [
+        "Instead of spending three weeks predicting what users might need, sometimes you spend three days building the smallest version you are proud to put in front of them."
+      ]
+    },
+    {
+      "id": "article-block-110",
+      "tag": "p",
+      "children": [
+        "Then you watch."
+      ]
+    },
+    {
+      "id": "article-block-111",
+      "tag": "p",
+      "children": [
+        "Then you learn."
+      ]
+    },
+    {
+      "id": "article-block-112",
+      "tag": "p",
+      "children": [
+        "Then you make it good again."
+      ]
+    },
+    {
+      "id": "article-block-113",
+      "tag": "p",
+      "children": [
+        "Not perfect."
+      ]
+    },
+    {
+      "id": "article-block-114",
+      "tag": "p",
+      "children": [
+        "Good."
+      ]
+    },
+    {
+      "id": "article-block-115",
+      "tag": "h2",
+      "children": [
+        "The line moves"
+      ]
+    },
+    {
+      "id": "article-block-116",
+      "tag": "p",
+      "children": [
+        "There is one last complication."
+      ]
+    },
+    {
+      "id": "article-block-117",
+      "tag": "p",
+      "children": [
+        "Good enough is contextual."
+      ]
+    },
+    {
+      "id": "article-block-118",
+      "tag": "p",
+      "children": [
+        "A portfolio Easter egg and a banking transaction should not have identical risk tolerances."
+      ]
+    },
+    {
+      "id": "article-block-119",
+      "tag": "p",
+      "children": [
+        "A prototype and a production authentication system should not have identical definitions of done."
+      ]
+    },
+    {
+      "id": "article-block-120",
+      "tag": "p",
+      "children": [
+        "A decorative animation can fail gracefully."
+      ]
+    },
+    {
+      "id": "article-block-121",
+      "tag": "p",
+      "children": [
+        "A submit button cannot."
+      ]
+    },
+    {
+      "id": "article-block-122",
+      "tag": "p",
+      "children": [
+        "An internal experiment might reasonably accumulate debt that a heavily reused enterprise component absolutely should not."
+      ]
+    },
+    {
+      "id": "article-block-123",
+      "tag": "p",
+      "children": [
+        "The standard changes because the consequences change."
+      ]
+    },
+    {
+      "id": "article-block-124",
+      "tag": "p",
+      "children": [
+        "That does not make quality arbitrary."
+      ]
+    },
+    {
+      "id": "article-block-125",
+      "tag": "p",
+      "children": [
+        "It makes quality a judgment."
+      ]
+    },
+    {
+      "id": "article-block-126",
+      "tag": "p",
+      "children": [
+        "And that may be the real difference between ",
+        {
+          "tag": "strong",
+          "children": [
+            "good"
+          ]
+        },
+        " and ",
+        {
+          "tag": "strong",
+          "children": [
+            "good enough"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-127",
+      "tag": "p",
+      "children": [
+        "Good describes the thing."
+      ]
+    },
+    {
+      "id": "article-block-128",
+      "tag": "p",
+      "children": [
+        "Good enough describes the thing ",
+        {
+          "tag": "strong",
+          "children": [
+            "in context"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-129",
+      "tag": "p",
+      "children": [
+        "For this user."
+      ]
+    },
+    {
+      "id": "article-block-130",
+      "tag": "p",
+      "children": [
+        "For this risk."
+      ]
+    },
+    {
+      "id": "article-block-131",
+      "tag": "p",
+      "children": [
+        "For this moment."
+      ]
+    },
+    {
+      "id": "article-block-132",
+      "tag": "p",
+      "children": [
+        "For what we know today."
+      ]
+    },
+    {
+      "id": "article-block-133",
+      "tag": "p",
+      "children": [
+        "With enough quality that we are willing to stand behind it—and enough restraint to stop polishing it long enough to find out whether we were right."
+      ]
+    },
+    {
+      "id": "article-block-134",
+      "tag": "p",
+      "children": [
+        "Then we ship."
+      ]
+    },
+    {
+      "id": "article-block-135",
+      "tag": "p",
+      "children": [
+        "And tomorrow, if the evidence says we were wrong, we make it better."
+      ]
+    },
+    {
+      "id": "article-block-136",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-137",
+      "tag": "h2",
+      "children": [
+        "Research sources / citations"
+      ]
+    },
+    {
+      "id": "article-block-138",
+      "tag": "ol",
+      "children": [
+        "\n\t",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "W3C — Web Content Accessibility Guidelines (WCAG) 2.2."
+              ]
+            },
+            " Supports the discussion of conformance levels: Level A as the minimum, Level AA requiring A + AA, Level AAA requiring A + AA + AAA, and W3C's note that Level AAA should not generally be required for entire sites because some content cannot satisfy every AAA success criterion.",
+            {
+              "tag": "br"
+            },
+            "\n",
+            {
+              "tag": "a",
+              "attributes": {
+                "href": "https://www.w3.org/TR/WCAG22/",
+                "rel": "nofollow noreferrer"
+              },
+              "children": [
+                "https://www.w3.org/TR/WCAG22/"
+              ]
+            }
+          ]
+        },
+        "\n\t",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Nielsen Norman Group / Jakob Nielsen — “Iterative User Interface Design.”"
+              ]
+            },
+            " Supports the discussion of UI design as an iterative process: interfaces are refined through testing/evaluation and redesign rather than expected to emerge perfect on the first attempt. The article reports substantial usability improvements across successive iterations in its case studies.",
+            {
+              "tag": "br"
+            },
+            "\n",
+            {
+              "tag": "a",
+              "attributes": {
+                "href": "https://www.nngroup.com/articles/iterative-design/",
+                "rel": "nofollow noreferrer"
+              },
+              "children": [
+                "https://www.nngroup.com/articles/iterative-design/"
+              ]
+            }
+          ]
+        },
+        "\n\t",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Martin Fowler — “Design Stamina Hypothesis.”"
+              ]
+            },
+            " Supports the argument that neglecting software design may increase apparent delivery speed initially but can reduce future productivity as the codebase becomes harder to change; good design can eventually overtake the no-design approach. Fowler explicitly describes this as a hypothesis/judgment rather than objective proof.",
+            {
+              "tag": "br"
+            },
+            "\n",
+            {
+              "tag": "a",
+              "attributes": {
+                "href": "https://martinfowler.com/bliki/DesignStaminaHypothesis.html",
+                "rel": "nofollow noreferrer"
+              },
+              "children": [
+                "https://martinfowler.com/bliki/DesignStaminaHypothesis.html"
+              ]
+            }
+          ]
+        },
+        "\n\t",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Martin Fowler — “Technical Debt.”"
+              ]
+            },
+            " Supports the debt/interest metaphor used in the article: deficiencies in internal quality make future modifications more expensive, with the extra effort functioning like interest on debt. Fowler also cautions that technical debt can be misused to justify neglecting internal quality.",
+            {
+              "tag": "br"
+            },
+            "\n",
+            {
+              "tag": "a",
+              "attributes": {
+                "href": "https://martinfowler.com/bliki/TechnicalDebt.html",
+                "rel": "nofollow noreferrer"
+              },
+              "children": [
+                "https://martinfowler.com/bliki/TechnicalDebt.html"
+              ]
+            }
+          ]
+        },
+        "\n"
+      ]
+    }
+  ]
+}

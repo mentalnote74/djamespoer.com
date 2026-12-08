@@ -1,5 +1,8 @@
+import ARTICLE_SUMMARIES from './generated-articles/summaries.json' with { type: 'json' };
+
 export interface ArticleSummary {
   slug: string;
+  author: string;
   title: string;
   dek: string;
   description?: string;
@@ -14,68 +17,7 @@ export function newestArticlesFirst(articles: readonly ArticleSummary[]): Articl
   return [...articles].sort((a, b) => b.publishedDate.localeCompare(a.publishedDate));
 }
 
-export const ARTICLES: readonly ArticleSummary[] = newestArticlesFirst([
-  {
-    slug: 'flex',
-    title: 'Flexbox. Flex Bots. Flex.',
-    dek: 'Four perfect scores, two platforms, a small army of artificial intelligence, and one thoroughly unreasonable standard.',
-    publishedDate: '2026-12-07',
-    modifiedDate: '2026-12-07',
-  },
-  {
-    slug: 'the-tyranny-of-good-enough',
-    title: 'The Tyranny of Good Enough',
-    subtitle: 'How artificial intelligence is industrializing mediocrity',
-    dek: 'When everyone has the power to create something impressive, what happens to our definition of impressive?',
-    publishedDate: '2026-12-01',
-    modifiedDate: '2026-12-01',
-  },
-  {
-    slug: 'please-pass-the-bottleneck',
-    title: 'Please Pass the Bottleneck',
-    subtitle: '99 bottlenecks of code on the wall…',
-    dek: 'We taught machines to write software. Now we need to teach them when to stop.',
-    publishedDate: '2026-11-12',
-    modifiedDate: '2026-11-12',
-  },
-  {
-    slug: 'how-do-i-make-it-to-the-top-of-the-stack',
-    title: 'How Do I Make It to the Top of the Stack?',
-    dek: 'In a remote job market flooded with applications and increasingly mediated by AI, a better résumé may not be enough. The problem is signal.',
-    publishedDate: '2026-10-22',
-    modifiedDate: '2026-10-22',
-  },
-  {
-    slug: 'honey-should-i-add-bot-herder-to-my-resume',
-    title: 'Honey?! Should I Add Bot Herder to My Résumé?',
-    dek: 'At some point, “I use AI” stops describing a tool and starts describing an operating model.',
-    publishedDate: '2026-10-22',
-    modifiedDate: '2026-10-22',
-  },
-  {
-    slug: 'like-a-big-dumb-bass',
-    title: 'Like a Big Dumb Bass',
-    dek: 'Attention is not the same thing as trust. But nobody gets to the trust part if you never get them to look.',
-    publishedDate: '2026-10-22',
-    modifiedDate: '2026-10-22',
-  },
-  {
-    slug: 'the-difference-between-good-and-good-enough',
-    title: 'The Difference Between Good, and Good Enough',
-    dek: 'There is a dangerous phrase in software development.',
-    publishedDate: '2026-10-24',
-    modifiedDate: '2026-10-24',
-  },
-  {
-    slug: 'software-development-is-never-done',
-    title: 'Software Development Is Never Done',
-    dek: 'Just Done Enough for Now',
-    description:
-      'Software development is never done. Reflections on AI agents, engineering judgment, and knowing when useful software is ready to ship.',
-    publishedDate: '2026-11-03',
-    modifiedDate: '2026-11-03',
-  },
-]);
+export const ARTICLES: readonly ArticleSummary[] = newestArticlesFirst(ARTICLE_SUMMARIES);
 
 /** Published public content only. Shared by routing, prerendering and the sitemap. */
 export const SITE_ORIGIN = 'https://djamespoer.com';
@@ -332,7 +274,7 @@ export function structuredDataForPage(page: PublicPage): Record<string, unknown>
         url: `${SITE_ORIGIN}/about`,
         jobTitle: PROFESSIONAL_ROLE,
         sameAs: PUBLIC_PROFILES,
-        ...(page.article ? { alternateName: 'Blognosticator' } : {}),
+        ...(page.article ? { alternateName: page.article.author } : {}),
       },
       {
         ...website,

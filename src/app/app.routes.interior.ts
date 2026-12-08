@@ -1,3 +1,6 @@
+import { inject } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
+import { ARTICLE_LOADERS } from './content/generated-articles/loaders';
 import { Route, Routes } from '@angular/router';
 import { PUBLIC_PAGES } from './content/public-pages';
 import { ARTICLES } from './content/articles';
@@ -136,30 +139,15 @@ export const interiorRoutes: Routes = [
   ...ARTICLES.map((article): Route => ({
     path: `blognostisphere/${article.slug}`,
     resolve: {
-      article: () =>
-        article.slug === 'flex'
-          ? import('./components/article/flex.content').then(({ ARTICLE }) => ARTICLE)
-          : article.slug === 'the-tyranny-of-good-enough'
-          ? import('./components/article/tyranny-of-good-enough.content').then(
-              ({ ARTICLE }) => ARTICLE,
-            )
-          : article.slug === 'please-pass-the-bottleneck'
-          ? import('./components/article/bottleneck.content').then(({ ARTICLE }) => ARTICLE)
-          : article.slug === 'software-development-is-never-done'
-            ? import('./components/article/never-done.content').then(({ ARTICLE }) => ARTICLE)
-            : article.slug === 'how-do-i-make-it-to-the-top-of-the-stack'
-              ? import('./components/article/top-of-the-stack.content').then(
-                  ({ ARTICLE }) => ARTICLE,
-                )
-              : article.slug === 'honey-should-i-add-bot-herder-to-my-resume'
-                ? import('./components/article/bot-herder.content').then(({ ARTICLE }) => ARTICLE)
-                : article.slug === 'like-a-big-dumb-bass'
-                  ? import('./components/article/big-dumb-bass.content').then(
-                      ({ ARTICLE }) => ARTICLE,
-                    )
-                  : import('./components/article/good-and-good-enough.content').then(
-                      ({ ARTICLE }) => ARTICLE,
-                    ),
+      article: () => {
+        const sanitizer = inject(DomSanitizer);
+        return ARTICLE_LOADERS[article.slug]().then((content) => ({
+          ...content,
+          // The build validates this closed element/attribute schema and escapes every value.
+          // Preserve its fragment IDs, which Angular's default sanitizer removes.
+          publishedBody: sanitizer.bypassSecurityTrustHtml(content.body),
+        }));
+      },
     },
     loadComponent: () => import('./components/article/article').then(({ Article }) => Article),
   })),
