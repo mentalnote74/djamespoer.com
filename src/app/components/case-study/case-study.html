@@ -146,4 +146,13 @@
       </p>
     </nav>
   }
+  @if (commentThread; as thread) {
+    @defer (on viewport) {
+      <app-article-comments [slug]="thread.slug" [pagePath]="thread.path" />
+    } @placeholder {
+      <section id="comments" class="case-study__comments-placeholder" aria-labelledby="comments-heading">
+        <h2 id="comments-heading">Comments</h2>
+      </section>
+    }
+  }
 </article>

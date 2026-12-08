@@ -22,7 +22,7 @@ import { userXIcon } from '../../../components/icon/icons/user-x';
 import { RouterLink } from '@angular/router';
 import { AUTH_ERROR_COPY, AuthApi, type AuthResult } from '../auth-api';
 import { CommentsApi } from '../../comments/comments-api';
-import { ARTICLES } from '../../../content/public-pages';
+import { commentThreadForSlug } from '../../../content/comment-threads';
 import {
   DEFAULT_DISPLAY_NAME,
   DISPLAY_NAME_MAX,
@@ -79,7 +79,7 @@ export class Account {
   readonly renameValue = signal('');
   readonly confirmingDelete = signal(false);
   /** SCRUM-253, owner only: articles with comments waiting for approval. */
-  readonly waiting = signal<{ slug: string; title: string; count: number }[]>([]);
+  readonly waiting = signal<{ slug: string; title: string; path: string; count: number }[]>([]);
   readonly nameMax = DISPLAY_NAME_MAX;
   readonly nicknameMax = PASSKEY_NICKNAME_MAX;
   readonly needsName = computed(() => this.user()?.displayName === DEFAULT_DISPLAY_NAME);
@@ -110,11 +110,10 @@ export class Account {
     const result = await this.commentsApi.pending();
     if (!result.ok) return;
     this.waiting.set(
-      result.value.pending.map(({ slug, count }) => ({
-        slug,
-        count,
-        title: ARTICLES.find((article) => article.slug === slug)?.title ?? slug,
-      })),
+      result.value.pending.flatMap(({ slug, count }) => {
+        const thread = commentThreadForSlug(slug);
+        return thread ? [{ ...thread, count }] : [];
+      }),
     );
   }
 

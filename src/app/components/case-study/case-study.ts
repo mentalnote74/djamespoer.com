@@ -1,7 +1,9 @@
+import { ArticleComments } from '../../features/comments/article-comments';
+import { caseStudyThreadForPath } from '../../content/comment-threads';
 import { HiddenCookie } from '../../features/cookie-hunt/hidden-cookie';
 import { PublicTrack } from '../../services/public-track';
 import { Component, computed, inject, input } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { validateCaseStudy } from './case-study.validation';
 import { CaseStudy as CaseStudyContent } from './case-study.model';
 import { SlideHero } from '../slide-hero/slide-hero';
@@ -17,7 +19,7 @@ const STAT_MAX_LENGTH = 48;
 const CONTENTS_THRESHOLD = 4;
 
 @Component({
-  imports: [PublicTrack, SlideHero, HiddenCookie],
+  imports: [PublicTrack, SlideHero, HiddenCookie, ArticleComments],
   selector: 'app-case-study',
   templateUrl: './case-study.html',
   styleUrl: './case-study.scss',
@@ -62,6 +64,10 @@ export class CaseStudy {
 
   /** Same-document anchors need the page path: the app's base href is "/". */
   protected readonly path = inject(Router).url.split(/[?#]/)[0];
+
+  protected readonly commentThread = caseStudyThreadForPath(
+    '/' + (inject(ActivatedRoute).snapshot.routeConfig?.path ?? ''),
+  );
 
   readonly showContents = computed(() => this.chapters().length >= CONTENTS_THRESHOLD);
 }

@@ -126,10 +126,11 @@ describe('Work routes', () => {
       expect(root.querySelector('article')).not.toBeNull();
       expect(
         Array.from(
-          root.querySelectorAll('article.case-study > section > h2'),
+          root.querySelectorAll('article.case-study > section:not(#comments) > h2'),
           (h) => h.textContent,
         ),
       ).toEqual(study.sections.map((section) => section.heading));
+      expect(root.querySelectorAll('#comments')).toHaveLength(path === 'djamespoer' ? 1 : 0);
       expect(root.textContent).not.toContain('Content pending.');
     },
   );

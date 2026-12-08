@@ -55,6 +55,7 @@ export class ArticleComments {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly slug = input.required<string>();
+  readonly pagePath = input<string>();
 
   readonly load = signal<Load>('loading');
   readonly comments = signal<CommentView[]>([]);
@@ -75,7 +76,10 @@ export class ArticleComments {
     if (left < 0) return `${-left} characters over the limit.`;
     return left <= 100 ? `${left} characters left.` : '';
   });
-  readonly signInLink = computed(() => `/blognostisphere/${this.slug()}`);
+  readonly signInLink = computed(() => {
+    const pagePath = this.pagePath();
+    return pagePath ? pagePath + '#comments' : `/blognostisphere/${this.slug()}`;
+  });
   readonly dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' });
 
   constructor() {

@@ -1,3 +1,7 @@
+## Moderated discussion on case studies
+
+Seven case-study routes share the existing viewport-deferred comment block. Case study thread IDs use the case-study prefix. Existing article IDs and the database schema are unchanged. Sign-in links use the study as the return destination, and owner moderation links resolve through the same thread registry. Eleven Worker tests, 25 focused Angular tests, and production build passed. Prerender verified all seven study placeholders. INTERNAL Chrome verified signed-out lazy loading, sign-in destination, and comment-scoped axe on Shady White Van and TCC using mocked responses.
+
 ## SCRUM-298 article share attribution
 
 Blognostisphere share intents, native sharing, and copy use compact r codes. The inline GA bootstrap decodes them before startup and Angular includes the decoded UTMs on the first page view. Accepted explicit UTMs take precedence and consent and INTERNAL suppression are unchanged. Manual Flex and Bot Herder URLs and the codebook are in docs/analytics/utm-links.md. Mocked share and collector tests, focused Angular tests, and production build passed. No live GA receipt or social-platform repost was used for QA.
