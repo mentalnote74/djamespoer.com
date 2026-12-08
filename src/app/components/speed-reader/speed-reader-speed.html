@@ -1,0 +1,20 @@
+@let reader = session();
+<div class="speed-reader-speed__heading">
+  <label class="speed-reader-speed__label" [for]="speedId">Speed</label>
+  <!-- Duplicates the slider's value text for sighted readers; the slider speaks for itself. -->
+  <span class="speed-reader-speed__value" aria-hidden="true">
+    {{ reader.wpm() }} <span class="speed-reader-speed__unit">words per minute</span>
+  </span>
+</div>
+<input
+  class="speed-reader-speed__slider"
+  type="range"
+  [id]="speedId"
+  [min]="limits.min"
+  [max]="limits.max"
+  [step]="limits.step"
+  [value]="reader.wpm()"
+  [attr.aria-valuetext]="reader.wpm() + ' words per minute'"
+  (input)="changeSpeed($event)"
+  (change)="reader.commitWpm()"
+/>

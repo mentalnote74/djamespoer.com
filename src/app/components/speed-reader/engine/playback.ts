@@ -1,4 +1,10 @@
-import { planDurationMs, sectionIndexAt, sentenceStartAt, type ReadingPlan } from './reading-plan';
+import {
+  nextSentenceStartAfter,
+  planDurationMs,
+  sectionIndexAt,
+  sentenceStartAt,
+  type ReadingPlan,
+} from './reading-plan';
 import { DEFAULT_WPM, clampWpm } from './speed';
 
 /**
@@ -135,6 +141,12 @@ export class SpeedReaderPlayback {
     const start = sentenceStartAt(this.plan, this.index);
     const justBegan = this.index - start < REWIND_GRACE_TOKENS && start > 0;
     this.seek(justBegan ? sentenceStartAt(this.plan, start - 1) : start);
+  }
+
+  /** On to the start of the next sentence. The last sentence has nowhere to go. */
+  forwardSentence(): void {
+    const next = nextSentenceStartAfter(this.plan, this.index);
+    if (next >= 0) this.seek(next);
   }
 
   goToSection(sectionIndex: number): void {

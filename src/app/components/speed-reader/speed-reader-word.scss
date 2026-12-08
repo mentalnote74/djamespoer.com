@@ -19,6 +19,7 @@
     linear-gradient(var(--selected-background), var(--selected-background)) center bottom / 2px
       0.75rem no-repeat;
   font-size: reader.$word-size;
+  font-weight: reader.$word-weight;
   line-height: 1;
   white-space: pre;
   overflow: hidden;
@@ -28,9 +29,12 @@
   text-align: end;
 }
 
-// Bold in the page's own text color, so contrast holds in every theme.
+// Color carries the focal letter; a small step in weight backs it up without
+// thickening the word. Each theme's --reading-focal is a red with at least
+// 4.5:1 against the reader's background.
 .speed-reader-word__focal {
-  font-weight: 800;
+  font-weight: reader.$focal-weight;
+  color: var(--reading-focal);
 }
 
 .speed-reader-word__after {
@@ -40,5 +44,9 @@
 @media (forced-colors: active) {
   .speed-reader-word {
     background: none;
+  }
+
+  .speed-reader-word__focal {
+    color: Highlight;
   }
 }

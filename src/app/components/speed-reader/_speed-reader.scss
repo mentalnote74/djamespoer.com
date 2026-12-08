@@ -11,5 +11,14 @@ $compact-width: 36rem;
 }
 
 // The word stage keeps one fixed height so nothing below it moves while reading.
-$stage-height: 5.5rem;
-$word-size: clamp(2rem, 1.4rem + 3vw, 3rem);
+// Big enough to read at a glance, small enough that a whole word sits inside
+// the sharp center of vision: past the critical print size, larger text adds
+// no speed, only more to take in.
+$stage-height: 6rem;
+$word-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+
+// Semibold, so a word flashed for a fraction of a second holds its shape; the
+// focal letter one step heavier. Color does most of the marking; the weight
+// step only backs it up, and a size step would make the word's baseline jump.
+$word-weight: 600;
+$focal-weight: 700;

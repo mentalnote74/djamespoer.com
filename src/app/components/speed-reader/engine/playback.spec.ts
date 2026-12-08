@@ -153,6 +153,20 @@ describe('Speedreader playback', () => {
     expect(plan.tokens[playback.state.index].text).toBe('One');
   });
 
+  it('moves forward to the next sentence, and stays put in the last one', () => {
+    const { plan, playback } = setup();
+    const two = plan.tokens.findIndex((token) => token.text === 'two');
+    const fifteen = plan.tokens.findIndex((token) => token.text === 'fifteen');
+
+    playback.seek(two);
+    playback.forwardSentence();
+    expect(plan.tokens[playback.state.index].text).toBe('Six');
+
+    playback.seek(fifteen);
+    playback.forwardSentence();
+    expect(playback.state.index).toBe(fifteen);
+  });
+
   it('scrubs by share of reading time and reports progress', () => {
     const { plan, playback } = setup();
     playback.seekProgress(0);

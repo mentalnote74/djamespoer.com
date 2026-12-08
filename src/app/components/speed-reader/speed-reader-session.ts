@@ -96,6 +96,10 @@ export class SpeedReaderSession {
     this.report('rewind');
   }
 
+  forwardSentence(): void {
+    this.playback.forwardSentence();
+  }
+
   previousSection(): void {
     this.playback.previousSection();
   }

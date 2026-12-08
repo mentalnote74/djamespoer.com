@@ -21,14 +21,40 @@
     <!-- Changes only when playback starts, pauses or ends: never once per word. -->
     <p class="speed-reader__status" role="status">{{ session().announcement() }}</p>
 
-    <app-speed-reader-word [session]="session()" />
-    <app-speed-reader-progress [session]="session()" />
-    <app-speed-reader-controls [session]="session()" (returnToArticle)="returnToArticle()" />
+    <!-- Order on screen is the tab order: speed leads, then what it controls. -->
+    <app-speed-reader-speed [session]="session()" />
 
-    <p class="speed-reader__context">
-      @if (session().context(); as context) {
-        <span class="visually-hidden">Current sentence: </span>{{ context }}
+    <div class="speed-reader__reading">
+      <app-speed-reader-word [session]="session()" />
+      <!--
+        Right under the word, where the eye already is when reading pauses.
+        A fixed height keeps the buttons below from moving under the pointer;
+        a long sentence scrolls, so it is focusable whenever it has text.
+      -->
+      @let context = session().context();
+      <p
+        class="speed-reader__context"
+        [attr.tabindex]="context ? 0 : null"
+        [attr.aria-label]="context ? 'Current sentence' : null"
+        [attr.role]="context ? 'region' : null"
+      >
+        {{ context }}
+      </p>
+    </div>
+
+    <app-speed-reader-controls [session]="session()" />
+    <app-speed-reader-progress [session]="session()" />
+
+    <footer class="speed-reader__footer">
+      <button type="button" (click)="session().restart()">
+        <svg [appIcon]="restartIcon" class="action-icon" aria-hidden="true" focusable="false"></svg>
+        Restart
+      </button>
+      @if (session().hasAnchors) {
+        <button type="button" (click)="returnToArticle()">
+          Return to this point in the article
+        </button>
       }
-    </p>
+    </footer>
   </div>
 </dialog>

@@ -1,0 +1,36 @@
+@use '../../../styles/abstracts' as foundation;
+
+:host {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.speed-reader-speed__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.speed-reader-speed__label {
+  font-weight: 700;
+}
+
+// The pace reads at a glance; tabular figures keep it from jittering as it changes.
+.speed-reader-speed__value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.speed-reader-speed__unit {
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.speed-reader-speed__slider {
+  inline-size: 100%;
+  min-block-size: foundation.$control-target;
+  margin: 0;
+  accent-color: var(--selected-background);
+}
