@@ -1,5 +1,22 @@
 [
   {
+    "slug": "reading-is-hard-apparently",
+    "title": "Reading Is Hard. Apparently.",
+    "dek": "In which we attempt to accommodate the human attention span without reducing civilization to a collection of bullet points.",
+    "publishedDate": "2026-12-08",
+    "modifiedDate": "2026-12-08",
+    "author": "Blognosticator"
+  },
+  {
+    "slug": "speedreader",
+    "title": "Speedreader — From Product Idea to Engineering Reality",
+    "dek": "A living case study in UX engineering, content architecture and AI-assisted product development",
+    "publishedDate": "2026-12-08",
+    "modifiedDate": "2026-12-08",
+    "author": "D. James Poer",
+    "kind": "case-study"
+  },
+  {
     "slug": "flex",
     "title": "Flexbox. Flex Bots. Flex.",
     "dek": "Four perfect scores, two platforms, a small army of artificial intelligence, and one thoroughly unreasonable standard.",

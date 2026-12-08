@@ -100,6 +100,8 @@ export async function generateArticles(check = false) {
     const body = article.blocks.map(renderElement).join('\n');
     const renderModel = {
       heading: article.heading,
+      byline: article.byline,
+      signoff: article.signoff,
       coffeeTip: article.coffeeTip,
       sources: article.sources,
     };

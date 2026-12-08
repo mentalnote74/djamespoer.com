@@ -1,3 +1,4 @@
+import { SPEEDREADER_CASE_STUDY } from '../../content/public-pages';
 import { SpeedreaderConstruction } from '../speedreader-construction/speedreader-construction';
 import { Component, ViewEncapsulation, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -41,6 +42,7 @@ export class Article {
     return destinationSlides(destination).length ? destination : ARTICLE_FALLBACK_HERO;
   });
   readonly byline = ARTICLE_BYLINE;
+  readonly speedreaderCaseStudy = SPEEDREADER_CASE_STUDY;
   // This hero paints its own kicker and subtitle on the factory. Other articles
   // keep the subtitle in the magazine header.
   readonly heroEyebrow = computed(() =>

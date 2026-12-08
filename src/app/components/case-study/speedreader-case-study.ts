@@ -1,3 +1,4 @@
+import { ArticleShare } from '../article-share/article-share';
 import { Component, computed, input } from '@angular/core';
 import type { Article } from '../article/article.model';
 import { SpeedreaderConstruction } from '../speedreader-construction/speedreader-construction';
@@ -5,11 +6,25 @@ import { CaseStudy } from './case-study';
 
 @Component({
   selector: 'app-speedreader-case-study',
-  imports: [CaseStudy, SpeedreaderConstruction],
+  imports: [CaseStudy, SpeedreaderConstruction, ArticleShare],
   template: `
     <app-case-study [study]="study()">
       <app-speedreader-construction class="case-study-hero" [showEvidence]="true" />
-      <div [innerHTML]="content().publishedBody ?? content().body"></div>
+      @if (content().byline; as byline) {
+        <p>{{ byline }}</p>
+      }
+      <div
+        class="speedreader-case-study__body"
+        [innerHTML]="content().publishedBody ?? content().body"
+      ></div>
+      @if (content().signoff; as signoff) {
+        <p>{{ signoff }}</p>
+      }
+      <app-article-share
+        [slug]="content().slug"
+        [title]="content().title"
+        pagePath="/case-studies/speedreader"
+      />
       @if (content().sources.length) {
         <section aria-labelledby="speedreader-sources-heading">
           <h2 id="speedreader-sources-heading">Sources</h2>

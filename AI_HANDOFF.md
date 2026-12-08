@@ -1,6 +1,6 @@
 ## SCRUM-302 and SCRUM-303 Speedreader editorial publication
 
-The editorial branch is based on SCRUM-301 and waits for the approved article and case-study drafts. The shared theme-aware banner and milestone JSON use the immutable SCRUM-299 inception timestamp. Prototype and production dates are unset pending verified event timestamps. The live clock uses wall time, stops on verified production, and the case study renders permanent duration and evidence fields. The new case-study route is gated on a canonical source entry and uses existing moderated comments. Existing case-study routes are unaffected. Four canonical tests, 31 article and route tests, and two clock tests passed. Neither editorial page has been published.
+The editorial branch uses SCRUM-301 and includes both approved manuscripts. The shared theme-aware banner and milestone JSON use the immutable SCRUM-299 inception timestamp. Prototype and production dates are unset pending verified event timestamps. The live clock uses wall time, stops on verified production, and the case study renders permanent duration and evidence fields. The new case-study route is gated on a canonical source entry and uses existing moderated comments. Existing case-study routes are unaffected. The built pages preserve the SCRUM-302 manuscript and use the confirmed case study title. Canonical, bootstrap, comments and focused Angular tests passed. INTERNAL Chrome verified live clocks, cross-links, separate comment threads, reflow and banner-scoped axe.
 
 ## SCRUM-301 canonical Blognostisphere articles
 

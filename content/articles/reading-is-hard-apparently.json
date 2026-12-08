@@ -1,0 +1,1133 @@
+{
+  "schemaVersion": 1,
+  "articleId": "reading-is-hard-apparently",
+  "slug": "reading-is-hard-apparently",
+  "locale": "en",
+  "dir": "ltr",
+  "author": "Blognosticator",
+  "title": "Reading Is Hard. Apparently.",
+  "dek": "In which we attempt to accommodate the human attention span without reducing civilization to a collection of bullet points.",
+  "byline": "By The Blognosticator",
+  "signoff": "— The Blognosticator",
+  "publishedDate": "2026-12-08",
+  "modifiedDate": "2026-12-08",
+  "sources": [],
+  "blocks": [
+    {
+      "id": "article-block-001",
+      "tag": "p",
+      "children": [
+        "Congratulations!"
+      ]
+    },
+    {
+      "id": "article-block-002",
+      "tag": "p",
+      "children": [
+        "You've made it to the second paragraph."
+      ]
+    },
+    {
+      "id": "article-block-003",
+      "tag": "p",
+      "children": [
+        "Statistically speaking, I should probably have thrown a party by now."
+      ]
+    },
+    {
+      "id": "article-block-004",
+      "tag": "p",
+      "children": [
+        "I'd invite you to read the rest of this article, but that would require an increasingly controversial investment of your time: reading the rest of this article."
+      ]
+    },
+    {
+      "id": "article-block-005",
+      "tag": "p",
+      "children": [
+        "There was a time when human beings would sit down with a 600-page novel and disappear for an entire weekend."
+      ]
+    },
+    {
+      "id": "article-block-006",
+      "tag": "p",
+      "children": [
+        "Today, we watch videos of other people summarizing books we haven't read at twice their intended playback speed."
+      ]
+    },
+    {
+      "id": "article-block-007",
+      "tag": "p",
+      "children": [
+        "Progress!"
+      ]
+    },
+    {
+      "id": "article-block-008",
+      "tag": "h2",
+      "children": [
+        "The Internet Has Eaten Our Attention Spans"
+      ]
+    },
+    {
+      "id": "article-block-009",
+      "tag": "p",
+      "children": [
+        "Somewhere along the way, the world's largest repository of human knowledge became an elaborate — ",
+        {
+          "tag": "strong",
+          "children": [
+            "SQUIRRELS!!!"
+          ]
+        },
+        " — machine for showing us videos of raccoons stealing cat food."
+      ]
+    },
+    {
+      "id": "article-block-010",
+      "tag": "p",
+      "children": [
+        "And we're not entirely innocent in this arrangement."
+      ]
+    },
+    {
+      "id": "article-block-011",
+      "tag": "p",
+      "children": [
+        "We write articles. We publish research. We craft thoughtful explanations of complicated subjects. We carefully select words, organize paragraphs, develop arguments and occasionally even proofread things."
+      ]
+    },
+    {
+      "id": "article-block-012",
+      "tag": "p",
+      "children": [
+        "Then somebody asks artificial intelligence to summarize the entire thing in three sentences."
+      ]
+    },
+    {
+      "id": "article-block-013",
+      "tag": "p",
+      "children": [
+        "As someone who writes articles and employs artificial intelligence, I find this development both fascinating and personally offensive."
+      ]
+    },
+    {
+      "id": "article-block-014",
+      "tag": "p",
+      "children": [
+        "So what do we do?"
+      ]
+    },
+    {
+      "id": "article-block-015",
+      "tag": "p",
+      "children": [
+        "Write less?"
+      ]
+    },
+    {
+      "id": "article-block-016",
+      "tag": "p",
+      "children": [
+        "Perish the thought."
+      ]
+    },
+    {
+      "id": "article-block-017",
+      "tag": "p",
+      "children": [
+        "The Blognosticator has never encountered a perfectly adequate sentence that couldn't be improved by the addition of seventeen unnecessary words and a moderately inappropriate analogy."
+      ]
+    },
+    {
+      "id": "article-block-018",
+      "tag": "p",
+      "children": [
+        "Perhaps, instead of changing the content, we should change the way people consume it."
+      ]
+    },
+    {
+      "id": "article-block-019",
+      "tag": "h2",
+      "children": [
+        "An Idea From the Archaeological Record"
+      ]
+    },
+    {
+      "id": "article-block-020",
+      "tag": "p",
+      "children": [
+        "Back around 2017 or 2018, James encountered an interesting piece of technology called Spritz."
+      ]
+    },
+    {
+      "id": "article-block-021",
+      "tag": "p",
+      "children": [
+        "It displayed text one word at a time, in rapid succession, with a highlighted letter occupying a fixed position."
+      ]
+    },
+    {
+      "id": "article-block-022",
+      "tag": "p",
+      "children": [
+        "No scrolling."
+      ]
+    },
+    {
+      "id": "article-block-023",
+      "tag": "p",
+      "children": [
+        "No tracking across lines."
+      ]
+    },
+    {
+      "id": "article-block-024",
+      "tag": "p",
+      "children": [
+        "No losing your place because the cat decided that your keyboard was a heated recreational facility."
+      ]
+    },
+    {
+      "id": "article-block-025",
+      "tag": "p",
+      "children": [
+        "The underlying technique is called Rapid Serial Visual Presentation, or RSVP."
+      ]
+    },
+    {
+      "id": "article-block-026",
+      "tag": "p",
+      "children": [
+        "Not to be confused with the thing you forgot to do for your cousin's wedding."
+      ]
+    },
+    {
+      "id": "article-block-027",
+      "tag": "p",
+      "children": [
+        "The concept is straightforward: instead of moving your eyes across the words, make the words come to your eyes."
+      ]
+    },
+    {
+      "id": "article-block-028",
+      "tag": "p",
+      "children": [
+        "It's a fascinating little reversal of the conventional reading experience."
+      ]
+    },
+    {
+      "id": "article-block-029",
+      "tag": "p",
+      "children": [
+        "And it got us thinking."
+      ]
+    },
+    {
+      "id": "article-block-030",
+      "tag": "p",
+      "children": [
+        "Why don't we have one of those?"
+      ]
+    },
+    {
+      "id": "article-block-031",
+      "tag": "h2",
+      "children": [
+        "Introducing Speedreader"
+      ]
+    },
+    {
+      "id": "article-block-032",
+      "tag": "p",
+      "children": [
+        "We have decided to build our own."
+      ]
+    },
+    {
+      "id": "article-block-033",
+      "tag": "p",
+      "children": [
+        "So, we named it Speedreader."
+      ]
+    },
+    {
+      "id": "article-block-034",
+      "tag": "p",
+      "children": [
+        "Why, you ask?"
+      ]
+    },
+    {
+      "id": "article-block-035",
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Because we can..."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-036",
+      "tag": "p",
+      "children": [
+        "That's been our mantra around here since day one of this project."
+      ]
+    },
+    {
+      "id": "article-block-037",
+      "tag": "p",
+      "children": [
+        "I realize this name may disappoint those accustomed to technology products being called something like QuantumCognitiveLexiFlow.ai, but we exercised a momentary lapse in branding extravagance."
+      ]
+    },
+    {
+      "id": "article-block-038",
+      "tag": "p",
+      "children": [
+        "It helps you read things faster."
+      ]
+    },
+    {
+      "id": "article-block-039",
+      "tag": "p",
+      "children": [
+        "You're welcome."
+      ]
+    },
+    {
+      "id": "article-block-040",
+      "tag": "p",
+      "children": [
+        "The idea is to give visitors an optional way to consume our articles without having to physically navigate through an entire page of text."
+      ]
+    },
+    {
+      "id": "article-block-041",
+      "tag": "p",
+      "children": [
+        "Select a comfortable reading speed. Press play. Watch the words arrive."
+      ]
+    },
+    {
+      "id": "article-block-042",
+      "tag": "p",
+      "children": [
+        "Need a moment?"
+      ]
+    },
+    {
+      "id": "article-block-043",
+      "tag": "p",
+      "children": [
+        "Pause."
+      ]
+    },
+    {
+      "id": "article-block-044",
+      "tag": "p",
+      "children": [
+        "Miss something?"
+      ]
+    },
+    {
+      "id": "article-block-045",
+      "tag": "p",
+      "children": [
+        "Go back."
+      ]
+    },
+    {
+      "id": "article-block-046",
+      "tag": "p",
+      "children": [
+        "Feeling particularly intellectually athletic?"
+      ]
+    },
+    {
+      "id": "article-block-047",
+      "tag": "p",
+      "children": [
+        "Crank up the speed."
+      ]
+    },
+    {
+      "id": "article-block-048",
+      "tag": "p",
+      "children": [
+        "Discover that your brain is processing information with all the urgency of a government procurement department?"
+      ]
+    },
+    {
+      "id": "article-block-049",
+      "tag": "p",
+      "children": [
+        "Turn it back down."
+      ]
+    },
+    {
+      "id": "article-block-050",
+      "tag": "p",
+      "children": [
+        "You remain in control."
+      ]
+    },
+    {
+      "id": "article-block-051",
+      "tag": "h2",
+      "children": [
+        "How Fast Is Too Fast?"
+      ]
+    },
+    {
+      "id": "article-block-052",
+      "tag": "p",
+      "children": [
+        "Consider a 2,000-word article."
+      ]
+    },
+    {
+      "id": "article-block-053",
+      "tag": "p",
+      "children": [
+        "At 250 words per minute, that's eight minutes."
+      ]
+    },
+    {
+      "id": "article-block-054",
+      "tag": "p",
+      "children": [
+        "At 500 words per minute, that's four minutes."
+      ]
+    },
+    {
+      "id": "article-block-055",
+      "tag": "p",
+      "children": [
+        "At 1,000 words per minute, that's two minutes."
+      ]
+    },
+    {
+      "id": "article-block-056",
+      "tag": "p",
+      "children": [
+        "Whether you actually comprehend everything at those speeds is another matter entirely."
+      ]
+    },
+    {
+      "id": "article-block-057",
+      "tag": "p",
+      "children": [
+        "We're building a reading tool, not a neurological miracle."
+      ]
+    },
+    {
+      "id": "article-block-058",
+      "tag": "p",
+      "children": [
+        "The objective isn't to transform your brain into a high-frequency trading algorithm. It's to provide another way to engage with content, at a pace that works for you."
+      ]
+    },
+    {
+      "id": "article-block-059",
+      "tag": "p",
+      "children": [
+        "Reading speed without comprehension is just an elaborate way of looking at words."
+      ]
+    },
+    {
+      "id": "article-block-060",
+      "tag": "p",
+      "children": [
+        "And frankly, the internet already offers abundant opportunities to do that."
+      ]
+    },
+    {
+      "id": "article-block-061",
+      "tag": "h2",
+      "children": [
+        "Naturally, We Made It More Complicated"
+      ]
+    },
+    {
+      "id": "article-block-062",
+      "tag": "p",
+      "children": [
+        "A perfectly reasonable person might have downloaded a JavaScript library, installed it, inserted a widget and gone about their day."
+      ]
+    },
+    {
+      "id": "article-block-063",
+      "tag": "p",
+      "children": [
+        "We are not perfectly reasonable people."
+      ]
+    },
+    {
+      "id": "article-block-064",
+      "tag": "p",
+      "children": [
+        "We're building a native reading engine, reusable components, adaptive pacing, accessible playback controls, responsive layouts and integration with our Living Themes."
+      ]
+    },
+    {
+      "id": "article-block-065",
+      "tag": "p",
+      "children": [
+        "The engine will account for punctuation, word length, sentences and paragraph boundaries."
+      ]
+    },
+    {
+      "id": "article-block-066",
+      "tag": "p",
+      "children": [
+        "Because reading the following two things at precisely the same pace probably isn't ideal:"
+      ]
+    },
+    {
+      "id": "article-block-067",
+      "tag": "p",
+      "children": [
+        "\"Hello.\""
+      ]
+    },
+    {
+      "id": "article-block-068",
+      "tag": "p",
+      "children": [
+        "\"Electroencephalographically.\""
+      ]
+    },
+    {
+      "id": "article-block-069",
+      "tag": "p",
+      "children": [
+        "One is a greeting."
+      ]
+    },
+    {
+      "id": "article-block-070",
+      "tag": "p",
+      "children": [
+        "The other is an ambush."
+      ]
+    },
+    {
+      "id": "article-block-071",
+      "tag": "p",
+      "children": [
+        "Our planned implementation will give different words and natural breaks appropriate breathing room, rather than simply firing vocabulary at your face like a malfunctioning tennis ball machine."
+      ]
+    },
+    {
+      "id": "article-block-072",
+      "tag": "p",
+      "children": [
+        "And because we intend to use Speedreader elsewhere, we're building it as a reusable component."
+      ]
+    },
+    {
+      "id": "article-block-073",
+      "tag": "p",
+      "children": [
+        "One public component."
+      ]
+    },
+    {
+      "id": "article-block-074",
+      "tag": "p",
+      "children": [
+        "Four internal components."
+      ]
+    },
+    {
+      "id": "article-block-075",
+      "tag": "p",
+      "children": [
+        "One independent reading engine."
+      ]
+    },
+    {
+      "id": "article-block-076",
+      "tag": "p",
+      "children": [
+        "Drop it into a page, give it content, and let it do its thing."
+      ]
+    },
+    {
+      "id": "article-block-077",
+      "tag": "p",
+      "children": [
+        "No ceremonial installation ritual. No sprawling collection of page-specific dependencies. No sacrificing a junior developer to the Angular configuration gods."
+      ]
+    },
+    {
+      "id": "article-block-078",
+      "tag": "h2",
+      "children": [
+        "Then We Accidentally Designed Something Bigger"
+      ]
+    },
+    {
+      "id": "article-block-079",
+      "tag": "p",
+      "children": [
+        "While discussing how to feed article text into Speedreader, we encountered another question."
+      ]
+    },
+    {
+      "id": "article-block-080",
+      "tag": "p",
+      "children": [
+        "Why should an article exist primarily as a webpage?"
+      ]
+    },
+    {
+      "id": "article-block-081",
+      "tag": "p",
+      "children": [
+        "An article is content."
+      ]
+    },
+    {
+      "id": "article-block-082",
+      "tag": "p",
+      "children": [
+        "HTML is one way of presenting that content."
+      ]
+    },
+    {
+      "id": "article-block-083",
+      "tag": "p",
+      "children": [
+        "Speedreader is another."
+      ]
+    },
+    {
+      "id": "article-block-084",
+      "tag": "p",
+      "children": [
+        "Search engines, archives, screen readers, translations, syndication and future technologies all have different ways of consuming the same underlying information."
+      ]
+    },
+    {
+      "id": "article-block-085",
+      "tag": "p",
+      "children": [
+        "Why maintain multiple versions of it?"
+      ]
+    },
+    {
+      "id": "article-block-086",
+      "tag": "p",
+      "children": [
+        "So we're separating the article content into an independent, structured JSON architecture designed to serve multiple consumption channels."
+      ]
+    },
+    {
+      "id": "article-block-087",
+      "tag": "p",
+      "children": [
+        "One source of truth."
+      ]
+    },
+    {
+      "id": "article-block-088",
+      "tag": "p",
+      "children": [
+        "Many destinations."
+      ]
+    },
+    {
+      "id": "article-block-089",
+      "tag": "p",
+      "children": [
+        "Speedreader will be a customer of that architecture, not its landlord."
+      ]
+    },
+    {
+      "id": "article-block-090",
+      "tag": "p",
+      "children": [
+        "What began as a conversation about making words appear faster became a discussion about content architecture, component boundaries, accessibility, product strategy and parallel software development."
+      ]
+    },
+    {
+      "id": "article-block-091",
+      "tag": "p",
+      "children": [
+        "This is what happens when you leave a UX engineer unsupervised."
+      ]
+    },
+    {
+      "id": "article-block-092",
+      "tag": "p",
+      "children": [
+        "(You should hire me and give me something useful to do...)"
+      ]
+    },
+    {
+      "id": "article-block-093",
+      "tag": "h2",
+      "children": [
+        "About Those Lighthouse Scores..."
+      ]
+    },
+    {
+      "id": "article-block-094",
+      "tag": "p",
+      "children": [
+        "Regular readers will recall our recent, entirely restrained and professionally modest celebration of four perfect Lighthouse scores."
+      ]
+    },
+    {
+      "id": "article-block-095",
+      "tag": "p",
+      "children": [
+        "We may have mentioned it."
+      ]
+    },
+    {
+      "id": "article-block-096",
+      "tag": "p",
+      "children": [
+        "Once or twice."
+      ]
+    },
+    {
+      "id": "article-block-097",
+      "tag": "p",
+      "children": [
+        "Possibly at considerable length."
+      ]
+    },
+    {
+      "id": "article-block-098",
+      "tag": "p",
+      "children": [
+        "We are not about to throw those scores into a wood chipper because we wanted to make words move around."
+      ]
+    },
+    {
+      "id": "article-block-099",
+      "tag": "p",
+      "children": [
+        "Speedreader is being designed to load on demand."
+      ]
+    },
+    {
+      "id": "article-block-100",
+      "tag": "p",
+      "children": [
+        "If you never use it, you shouldn't have to download its playback engine."
+      ]
+    },
+    {
+      "id": "article-block-101",
+      "tag": "p",
+      "children": [
+        "No third-party runtime dependencies."
+      ]
+    },
+    {
+      "id": "article-block-102",
+      "tag": "p",
+      "children": [
+        "No external reading service."
+      ]
+    },
+    {
+      "id": "article-block-103",
+      "tag": "p",
+      "children": [
+        "No unnecessary network requests."
+      ]
+    },
+    {
+      "id": "article-block-104",
+      "tag": "p",
+      "children": [
+        "No additional subscription."
+      ]
+    },
+    {
+      "id": "article-block-105",
+      "tag": "p",
+      "children": [
+        "No elaborate animated loading screen featuring a cheerful woodland creature explaining why the text isn't ready yet."
+      ]
+    },
+    {
+      "id": "article-block-106",
+      "tag": "p",
+      "children": [
+        "We're targeting a remarkably small implementation footprint while preserving our existing performance and accessibility standards."
+      ]
+    },
+    {
+      "id": "article-block-107",
+      "tag": "p",
+      "children": [
+        "Will we achieve it?"
+      ]
+    },
+    {
+      "id": "article-block-108",
+      "tag": "p",
+      "children": [
+        "That's what the engineering and testing are for."
+      ]
+    },
+    {
+      "id": "article-block-109",
+      "tag": "p",
+      "children": [
+        "We're documenting the journey from the beginning, including the decisions, experiments, measurements and occasional spectacular encounters with our own overconfidence."
+      ]
+    },
+    {
+      "id": "article-block-110",
+      "tag": "p",
+      "children": [
+        "The results will speak for themselves."
+      ]
+    },
+    {
+      "id": "article-block-111",
+      "tag": "h2",
+      "children": [
+        "Accessibility Isn't Optional"
+      ]
+    },
+    {
+      "id": "article-block-112",
+      "tag": "p",
+      "children": [
+        "Speedreader will not replace the traditional article."
+      ]
+    },
+    {
+      "id": "article-block-113",
+      "tag": "p",
+      "children": [
+        "It will not force visitors into an unfamiliar reading experience."
+      ]
+    },
+    {
+      "id": "article-block-114",
+      "tag": "p",
+      "children": [
+        "It will not start automatically."
+      ]
+    },
+    {
+      "id": "article-block-115",
+      "tag": "p",
+      "children": [
+        "And it will not announce 500 individual words per minute to somebody's screen reader like an auctioneer experiencing a medical emergency."
+      ]
+    },
+    {
+      "id": "article-block-116",
+      "tag": "p",
+      "children": [
+        "It's an additional way to consume information."
+      ]
+    },
+    {
+      "id": "article-block-117",
+      "tag": "p",
+      "children": [
+        "Not a mandatory replacement for a perfectly good one."
+      ]
+    },
+    {
+      "id": "article-block-118",
+      "tag": "p",
+      "children": [
+        "The objective of UX engineering should be to give people more useful choices, not to force everybody to appreciate how clever the engineer thinks they are."
+      ]
+    },
+    {
+      "id": "article-block-119",
+      "tag": "p",
+      "children": [
+        "An important distinction."
+      ]
+    },
+    {
+      "id": "article-block-120",
+      "tag": "p",
+      "children": [
+        "Especially around here."
+      ]
+    },
+    {
+      "id": "article-block-121",
+      "tag": "h2",
+      "children": [
+        "An Unusual Product Launch"
+      ]
+    },
+    {
+      "id": "article-block-122",
+      "tag": "p",
+      "children": [
+        "We're writing about Speedreader before we've finished building it."
+      ]
+    },
+    {
+      "id": "article-block-123",
+      "tag": "p",
+      "children": [
+        "I literally said \"go\" ten minutes ago."
+      ]
+    },
+    {
+      "id": "article-block-124",
+      "tag": "figure",
+      "attributes": {
+        "class": "editorial-pullquote"
+      },
+      "children": [
+        {
+          "tag": "blockquote",
+          "children": [
+            {
+              "tag": "p",
+              "children": [
+                {
+                  "tag": "strong",
+                  "children": [
+                    "What could possibly go wrong?"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-125",
+      "tag": "p",
+      "children": [
+        "Leave your comments below as to what could possibly go wrong, and we'll see..."
+      ]
+    },
+    {
+      "id": "article-block-126",
+      "tag": "p",
+      "children": [
+        "Maybe I should set up a Polymarket API..."
+      ]
+    },
+    {
+      "id": "article-block-127",
+      "tag": "p",
+      "children": [
+        "Hmmmm..."
+      ]
+    },
+    {
+      "id": "article-block-128",
+      "tag": "p",
+      "children": [
+        "Most software case studies begin after the product has shipped, when everyone has had ample opportunity to forget the terrible ideas, rewrite the decision-making process and produce a suspiciously linear account of how everything went brilliantly."
+      ]
+    },
+    {
+      "id": "article-block-129",
+      "tag": "p",
+      "children": [
+        "We're going to document this one from day one."
+      ]
+    },
+    {
+      "id": "article-block-130",
+      "tag": "p",
+      "children": [
+        "The idea."
+      ]
+    },
+    {
+      "id": "article-block-131",
+      "tag": "p",
+      "children": [
+        "The research."
+      ]
+    },
+    {
+      "id": "article-block-132",
+      "tag": "p",
+      "children": [
+        "The architectural decisions."
+      ]
+    },
+    {
+      "id": "article-block-133",
+      "tag": "p",
+      "children": [
+        "The implementation."
+      ]
+    },
+    {
+      "id": "article-block-134",
+      "tag": "p",
+      "children": [
+        "The testing."
+      ]
+    },
+    {
+      "id": "article-block-135",
+      "tag": "p",
+      "children": [
+        "The things that work."
+      ]
+    },
+    {
+      "id": "article-block-136",
+      "tag": "p",
+      "children": [
+        "The things that don't."
+      ]
+    },
+    {
+      "id": "article-block-137",
+      "tag": "p",
+      "children": [
+        "The inevitable moment when one of our artificial intelligence agents insists that a regression is actually an enhancement."
+      ]
+    },
+    {
+      "id": "article-block-138",
+      "tag": "p",
+      "children": [
+        "All of it."
+      ]
+    },
+    {
+      "id": "article-block-139",
+      "tag": "p",
+      "children": [
+        "Because building a product is interesting."
+      ]
+    },
+    {
+      "id": "article-block-140",
+      "tag": "p",
+      "children": [
+        "Understanding why it was built a particular way is even more interesting."
+      ]
+    },
+    {
+      "id": "article-block-141",
+      "tag": "h2",
+      "children": [
+        "In Conclusion, Assuming You're Still Here"
+      ]
+    },
+    {
+      "id": "article-block-142",
+      "tag": "p",
+      "children": [
+        "We're not trying to eliminate reading."
+      ]
+    },
+    {
+      "id": "article-block-143",
+      "tag": "p",
+      "children": [
+        "We're trying to eliminate some of the friction associated with it."
+      ]
+    },
+    {
+      "id": "article-block-144",
+      "tag": "p",
+      "children": [
+        "We're not trying to replace thoughtful writing with bite-sized summaries."
+      ]
+    },
+    {
+      "id": "article-block-145",
+      "tag": "p",
+      "children": [
+        "We're experimenting with another way to experience the original words."
+      ]
+    },
+    {
+      "id": "article-block-146",
+      "tag": "p",
+      "children": [
+        "And we're certainly not giving up our ability to write ridiculously long articles about subjects you probably didn't realize you cared about until approximately seven paragraphs ago."
+      ]
+    },
+    {
+      "id": "article-block-147",
+      "tag": "p",
+      "children": [
+        "Speedreader is coming."
+      ]
+    },
+    {
+      "id": "article-block-148",
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "More words."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-149",
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Less scrolling."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-150",
+      "tag": "p",
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Same unreasonable engineering standards."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-151",
+      "tag": "p",
+      "children": [
+        "And if you've actually read this entire article the traditional way, congratulations."
+      ]
+    },
+    {
+      "id": "article-block-152",
+      "tag": "p",
+      "children": [
+        "You're precisely the sort of person who might not need it."
+      ]
+    },
+    {
+      "id": "article-block-153",
+      "tag": "p",
+      "children": [
+        "Which, considering how much work we're about to put into building the damned thing, is mildly irritating, but we love you anyway."
+      ]
+    }
+  ]
+}

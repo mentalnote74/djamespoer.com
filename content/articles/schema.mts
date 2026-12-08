@@ -50,6 +50,8 @@ export interface CanonicalArticle {
   description?: string;
   subtitle?: string;
   heading?: string;
+  byline?: string;
+  signoff?: string;
   coffeeTip?: boolean;
   publishedDate: string;
   modifiedDate: string;
@@ -182,7 +184,7 @@ export function validateArticle(value: unknown): asserts value is CanonicalArtic
   requireValid(text(value['locale']) && localePattern.test(value['locale']), 'locale');
   requireValid(value['dir'] === 'ltr' || value['dir'] === 'rtl', 'dir');
   for (const key of ['author', 'title', 'dek']) requireValid(text(value[key]), key);
-  for (const key of ['description', 'subtitle', 'heading']) {
+  for (const key of ['description', 'subtitle', 'heading', 'byline', 'signoff']) {
     requireValid(value[key] === undefined || text(value[key]), key);
   }
   requireValid(

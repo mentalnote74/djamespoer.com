@@ -1,0 +1,441 @@
+{
+  "schemaVersion": 1,
+  "kind": "case-study",
+  "articleId": "speedreader",
+  "slug": "speedreader",
+  "locale": "en",
+  "dir": "ltr",
+  "author": "D. James Poer",
+  "title": "Speedreader — From Product Idea to Engineering Reality",
+  "dek": "A living case study in UX engineering, content architecture and AI-assisted product development",
+  "byline": "By D. James Poer | UX Engineer & Front-End Architect",
+  "signoff": "— D. James Poer",
+  "publishedDate": "2026-12-08",
+  "modifiedDate": "2026-12-08",
+  "sources": [
+    {
+      "label": "Speedreader engineering story and experiment inception",
+      "url": "https://djamespoer.atlassian.net/browse/SCRUM-299"
+    },
+    {
+      "label": "Canonical content architecture and migration PR",
+      "url": "https://github.com/mentalnote74/djamespoer.com/pull/156"
+    },
+    {
+      "label": "Prototype bundle measurement",
+      "url": "https://djamespoer.atlassian.net/browse/SCRUM-299?focusedCommentId=10835"
+    },
+    {
+      "label": "Background loading decision and verification",
+      "url": "https://djamespoer.atlassian.net/browse/SCRUM-299?focusedCommentId=10836"
+    },
+    {
+      "label": "December 7 Thingamajob benchmark",
+      "url": "https://github.com/mentalnote74/djamespoer.com/pull/135"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "article-block-001",
+      "tag": "h2",
+      "children": [
+        "1. The opportunity"
+      ]
+    },
+    {
+      "id": "article-block-002",
+      "tag": "p",
+      "children": [
+        "What if the problem with long-form digital content is not always the content itself, but the friction involved in consuming it?"
+      ]
+    },
+    {
+      "id": "article-block-003",
+      "tag": "p",
+      "children": [
+        "In December 2026, I revisited a reading technology I first encountered around 2017 or 2018: Spritz. Its approach, rapid serial visual presentation (RSVP), presents words individually around a fixed visual focal point. Instead of moving their eyes across a page, readers can focus on a consistent location while the text comes to them."
+      ]
+    },
+    {
+      "id": "article-block-004",
+      "tag": "p",
+      "children": [
+        "That prompted a product question: could we offer another way to consume the original, complete articles on djamespoer.com without compromising the existing reading experience, accessibility or performance?"
+      ]
+    },
+    {
+      "id": "article-block-005",
+      "tag": "p",
+      "children": [
+        "Speedreader is our attempt to answer that question. It is not a claim that reading faster necessarily improves comprehension. It is an experiment in giving people more control over how they consume information."
+      ]
+    },
+    {
+      "id": "article-block-006",
+      "tag": "h2",
+      "children": [
+        "2. A case study with the clock running"
+      ]
+    },
+    {
+      "id": "article-block-007",
+      "tag": "p",
+      "children": [
+        "Most product case studies are published after delivery. This one begins during development, before the outcome is known."
+      ]
+    },
+    {
+      "id": "article-block-008",
+      "tag": "p",
+      "children": [
+        "The documented start of the experiment is December 7, 2026, at 8:00:38.465 PM Eastern Standard Time, when the first Speedreader engineering story was created."
+      ]
+    },
+    {
+      "id": "article-block-009",
+      "tag": "p",
+      "children": [
+        "We are measuring three intervals: idea to working prototype, prototype to verified production, and idea to verified production. The start timestamp comes from Jira. Subsequent milestones will be recorded only when supporting evidence is available. Our public counter measures elapsed wall-clock time, including interruptions, testing, corrections and deployment—not just the hours spent writing code."
+      ]
+    },
+    {
+      "id": "article-block-010",
+      "tag": "p",
+      "children": [
+        "The construction banner accompanying this case study makes that measurement visible. Visitors can follow the development process, leave predictions and offer suggestions while the work is underway. The final measurements will remain part of this case study."
+      ]
+    },
+    {
+      "id": "article-block-011",
+      "tag": "p",
+      "children": [
+        "Speed is an interesting metric, but it is not the only measure of success. A fast delivery that introduces accessibility problems, compromises performance or creates an unmaintainable architecture would not meet our objectives."
+      ]
+    },
+    {
+      "id": "article-block-012",
+      "tag": "h2",
+      "children": [
+        "3. Defining the product"
+      ]
+    },
+    {
+      "id": "article-block-013",
+      "tag": "p",
+      "children": [
+        "The initial product is an optional reading mode for long-form articles in the Blognostisphere. Readers should be able to activate it, select a comfortable pace, pause, resume, revisit material and return to the conventional article."
+      ]
+    },
+    {
+      "id": "article-block-014",
+      "tag": "p",
+      "children": [
+        "The design calls for a stable focal-letter position, configurable word presentation rates, and pacing that can account for natural boundaries such as punctuation and paragraphs. A reader who needs more time should be able to take it without losing their place."
+      ]
+    },
+    {
+      "id": "article-block-015",
+      "tag": "p",
+      "children": [
+        "Our hypothesis is that reducing the visual navigation required to read an article may make the experience more convenient for some visitors. Other readers will prefer conventional text. We intend to support both, not prescribe a universally optimal reading speed."
+      ]
+    },
+    {
+      "id": "article-block-016",
+      "tag": "p",
+      "children": [
+        "We have not yet established whether Speedreader improves engagement or comprehension. Those are questions to investigate rather than outcomes to announce."
+      ]
+    },
+    {
+      "id": "article-block-017",
+      "tag": "h2",
+      "children": [
+        "4. Designing beyond the immediate feature"
+      ]
+    },
+    {
+      "id": "article-block-018",
+      "tag": "p",
+      "children": [
+        "The first architectural discussion raised a more interesting question: why should an article be coupled to its presentation as a webpage?"
+      ]
+    },
+    {
+      "id": "article-block-019",
+      "tag": "p",
+      "children": [
+        "An article is content. HTML is one representation of it. A sequential reading interface is another. Assistive technologies, archives, search engines and future translation or syndication features have different requirements for consuming the same information."
+      ]
+    },
+    {
+      "id": "article-block-020",
+      "tag": "p",
+      "children": [
+        "Maintaining separate manually authored versions for each presentation would create unnecessary duplication and opportunities for inconsistency."
+      ]
+    },
+    {
+      "id": "article-block-021",
+      "tag": "p",
+      "children": [
+        "We therefore separated structured content architecture from the reading feature. The canonical source is JSON; presentation-specific representations derive from that source. The conventional article must retain semantic structure, stable navigation, existing metadata and its established search and archive behavior."
+      ]
+    },
+    {
+      "id": "article-block-022",
+      "tag": "p",
+      "children": [
+        "This is the foundation for a broader content strategy: one source of truth, multiple consumption channels."
+      ]
+    },
+    {
+      "id": "article-block-023",
+      "tag": "p",
+      "children": [
+        "The reader is a consumer of that architecture, not its owner. It should remain usable with content supplied from other parts of the site, rather than depend on the Blognostisphere's internal schema."
+      ]
+    },
+    {
+      "id": "article-block-024",
+      "tag": "h2",
+      "children": [
+        "5. Component boundaries and parallel development"
+      ]
+    },
+    {
+      "id": "article-block-025",
+      "tag": "p",
+      "children": [
+        "The proposed implementation separates a framework-independent TypeScript reading engine from the Angular presentation layer. A public facade coordinates internal responsibilities for activation, display, playback controls and navigation or progress."
+      ]
+    },
+    {
+      "id": "article-block-026",
+      "tag": "p",
+      "children": [
+        "The separation is intended to make the reading logic independently testable, keep presentation concerns localized and reduce coupling with individual pages."
+      ]
+    },
+    {
+      "id": "article-block-027",
+      "tag": "p",
+      "children": [
+        "We divided the engineering work into two primary stories. SCRUM-301 owns structured article content, migration, HTML and metadata projections, and the readable-content adapter. SCRUM-299 owns the reusable reading engine and interface. Both can progress independently against an agreed contract, using isolated worktrees and integration boundaries."
+      ]
+    },
+    {
+      "id": "article-block-028",
+      "tag": "p",
+      "children": [
+        "An additional story, SCRUM-305, covers a homepage demonstration once the underlying work is integrated. The demonstration is intended to use the actual reading component rather than a prerecorded animation or a separate implementation. It will accelerate from 250 to 1,000 words per minute over nine seconds, with a synchronized speed indicator. Its narrative and presentation settings will be configurable as data."
+      ]
+    },
+    {
+      "id": "article-block-029",
+      "tag": "p",
+      "children": [
+        "As of December 8, the content workstream has reported a draft pull request and a readable adapter that derives ordered text segments and stable section anchors from the existing generated article HTML. Its reported validation includes migration parity for eight existing articles, a production build, focused tests and internal accessibility checks. These are development-stage results, not evidence of a completed production release."
+      ]
+    },
+    {
+      "id": "article-block-030",
+      "tag": "h2",
+      "children": [
+        "6. Accessibility as a content capability"
+      ]
+    },
+    {
+      "id": "article-block-031",
+      "tag": "p",
+      "children": [
+        "The conventional article remains a complete, accessible experience. Speedreader must not become an obstacle to reading it."
+      ]
+    },
+    {
+      "id": "article-block-032",
+      "tag": "p",
+      "children": [
+        "Keyboard access, focus management, meaningful controls, reduced-motion preferences and compatibility with assistive technology are design requirements. The article reader is user-initiated. The visual word stream should not flood screen readers with individual live announcements."
+      ]
+    },
+    {
+      "id": "article-block-033",
+      "tag": "p",
+      "children": [
+        "But simply hiding the visual experience from assistive technology does not communicate its purpose. We want the underlying content architecture to support accessible introductions, contextual explanations and interaction instructions as declarative metadata, alongside the canonical narrative."
+      ]
+    },
+    {
+      "id": "article-block-034",
+      "tag": "p",
+      "children": [
+        "For the homepage demonstration, a nonvisual visitor should be able to understand what the acceleration experiment is intended to show, consume the same narrative and discover how to choose a comfortable pace. External screen readers retain control of their own speech rates; the browser cannot reliably set or measure those rates. The experience should cooperate with native assistive technology instead of attempting to override it."
+      ]
+    },
+    {
+      "id": "article-block-035",
+      "tag": "p",
+      "children": [
+        "This approach extends the value of structured content beyond Speedreader. Accessibility information can become reusable content rather than a succession of page-specific patches. The precise metadata contract will be refined against the actual implementation."
+      ]
+    },
+    {
+      "id": "article-block-036",
+      "tag": "p",
+      "children": [
+        "Our target is WCAG 2.2 AA, with automated axe checks and practical NVDA verification. Those checks are not yet a completed acceptance result for Speedreader."
+      ]
+    },
+    {
+      "id": "article-block-037",
+      "tag": "h2",
+      "children": [
+        "7. Performance as an architectural constraint"
+      ]
+    },
+    {
+      "id": "article-block-038",
+      "tag": "p",
+      "children": [
+        "The December 7 Thingamajob runs scored 100 in all four Lighthouse categories on desktop and mobile. Those runs establish a performance baseline. The new feature must earn its place within that budget."
+      ]
+    },
+    {
+      "id": "article-block-039",
+      "tag": "p",
+      "children": [
+        "The implementation keeps the reader engine and interface off the first-paint path, then prefetches them when the browser is idle after page load. It reuses existing content and Living Themes and adds no third-party runtime dependency or separate content request."
+      ]
+    },
+    {
+      "id": "article-block-040",
+      "tag": "p",
+      "children": [
+        "An isolated prototype build measured approximately 8.5 KB compressed for the article reader, including approximately 1 KB associated with the article route. That exceeded the initial 5 KB target. I chose to prioritize a minimal first paint and background loading. Those measurements are from development, and the integrated production payload still needs verification."
+      ]
+    },
+    {
+      "id": "article-block-041",
+      "tag": "p",
+      "children": [
+        "The construction timer and subsequent demonstration should follow the same principles: shared configuration, minimal runtime work, no unnecessary polling, stable layout and appropriate lifecycle cleanup."
+      ]
+    },
+    {
+      "id": "article-block-042",
+      "tag": "p",
+      "children": [
+        "The final assessment will include comparable desktop and mobile Lighthouse runs, bundle-size measurements, accessible interaction checks and regression tests. We will report actual outcomes, including any tradeoffs required to meet the objectives."
+      ]
+    },
+    {
+      "id": "article-block-043",
+      "tag": "h2",
+      "children": [
+        "8. Human direction, AI-assisted execution"
+      ]
+    },
+    {
+      "id": "article-block-044",
+      "tag": "p",
+      "children": [
+        "This project also provides an opportunity to examine how AI agents collaborate on a real engineering problem."
+      ]
+    },
+    {
+      "id": "article-block-045",
+      "tag": "p",
+      "children": [
+        "I am responsible for product direction, architecture, experience design, acceptance criteria and decisions about tradeoffs. The agents contribute research, editorial work, implementation and validation within defined responsibilities."
+      ]
+    },
+    {
+      "id": "article-block-046",
+      "tag": "p",
+      "children": [
+        "The separation of content infrastructure from the reader allows independent implementation work to proceed in parallel without unnecessarily competing for ownership of the same code. Shared contracts, Jira records, isolated worktrees and repository evidence are intended to make handoffs explicit and reduce avoidable rework."
+      ]
+    },
+    {
+      "id": "article-block-047",
+      "tag": "p",
+      "children": [
+        "AI assistance does not remove the need for engineering judgment. Requirements still need interpretation, implementations need review, and claims need evidence. Agent usage limits, interruptions, misunderstandings and corrections are part of the actual delivery process. They belong in our measurement rather than being edited out of it."
+      ]
+    },
+    {
+      "id": "article-block-048",
+      "tag": "p",
+      "children": [
+        "We will distinguish planned work from demonstrated functionality and verified production outcomes throughout this case study."
+      ]
+    },
+    {
+      "id": "article-block-049",
+      "tag": "h2",
+      "children": [
+        "9. What we will measure—and what happens next"
+      ]
+    },
+    {
+      "id": "article-block-050",
+      "tag": "p",
+      "children": [
+        "The reader engine and interface have been exercised in development. Production integration and verification are still ahead. This publication opens the experiment to readers while that engineering work continues."
+      ]
+    },
+    {
+      "id": "article-block-051",
+      "tag": "p",
+      "children": [
+        "We will document elapsed milestone times, implementation and deployment references, changes in the compressed payload, desktop and mobile performance results, accessibility findings, and significant architecture decisions or corrections. Where consent-aware analytics are available, reader activation and interaction patterns may help us understand whether visitors find the feature useful. Voluntary feedback can help us identify where it works well and where it does not. Neither usage counts nor playback rates alone establish comprehension."
+      ]
+    },
+    {
+      "id": "article-block-052",
+      "tag": "p",
+      "children": [
+        "The accompanying Blognosticator article, “",
+        {
+          "tag": "a",
+          "attributes": {
+            "href": "/blognostisphere/reading-is-hard-apparently"
+          },
+          "children": [
+            "Reading Is Hard. Apparently."
+          ]
+        },
+        "”, approaches the same project from a less formal perspective. Both pieces invite readers to participate in the experiment."
+      ]
+    },
+    {
+      "id": "article-block-053",
+      "tag": "p",
+      "children": [
+        "What do you think will happen? Where will the difficult engineering problems emerge? What accessibility or performance considerations might we have overlooked? How long do you think it will take to get from an idea to production?"
+      ]
+    },
+    {
+      "id": "article-block-054",
+      "tag": "p",
+      "children": [
+        "Leave your predictions and suggestions in the comments."
+      ]
+    },
+    {
+      "id": "article-block-055",
+      "tag": "p",
+      "children": [
+        "This case study will evolve alongside the product. Its purpose is not to demonstrate that every initial decision was correct. It is to show how we move from a question to an implemented experience, test our assumptions, respond to evidence and deliver something useful without abandoning the standards that matter."
+      ]
+    },
+    {
+      "id": "article-block-056",
+      "tag": "p",
+      "children": [
+        "The clock is running."
+      ]
+    }
+  ]
+}

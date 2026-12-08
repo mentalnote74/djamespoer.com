@@ -136,7 +136,8 @@
           if (value && /^[a-zA-Z0-9_.-]{1,80}$/.test(value)) campaign[parameter] = value;
         }
         // SCRUM-298: stable article referral codebook. Explicit UTMs own the entire campaign.
-        const slug = /^\/blognostisphere\/([a-z0-9-]{1,80})\/?$/.exec(window.location.pathname)?.[1];
+        const slug = /^\/blognostisphere\/([a-z0-9-]{1,80})\/?$/.exec(window.location.pathname)?.[1]
+          ?? /^\/case-studies\/(speedreader)\/?$/.exec(window.location.pathname)?.[1];
         const code = query.get('r');
         if (slug && code && Object.keys(campaign).length === 0) {
           const referrals = {

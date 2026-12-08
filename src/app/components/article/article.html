@@ -22,7 +22,7 @@
       <p class="blognostisphere-article__dek editorial-lead">{{ article().dek }}</p>
     }
     <p class="magazine-byline">
-      <a href="#article-author-note">{{ byline }}</a>
+      <a href="#article-author-note">{{ article().byline ?? byline }}</a>
       ·
       <time [attr.datetime]="article().publishedDate">{{ publishedLabel() }}</time>
       · {{ readMinutes() }} min read
@@ -33,12 +33,15 @@
   }
   <div class="blognostisphere-article__body magazine-body" [innerHTML]="article().publishedBody ?? article().body"></div>
   <footer>
+    @if (article().slug === 'reading-is-hard-apparently' && speedreaderCaseStudy) {
+      <p><a routerLink="/case-studies/speedreader">Read the living Speedreader case study</a></p>
+    }
     @if (article().coffeeTip) {
       <button type="button" aria-haspopup="dialog" (click)="coffee.open('page-content')">
         Buy James a coffee
       </button>
     }
-    <app-article-signature />
+    <app-article-signature [manuscriptSignoff]="article().signoff" />
     @if (cookieSlot() === 'inline') {
       <app-hidden-cookie />
     }

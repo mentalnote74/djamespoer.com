@@ -43,7 +43,10 @@ export class ArticleShare {
   readonly slug = input.required<string>();
   readonly title = input.required<string>();
 
-  readonly url = computed(() => `${SITE_ORIGIN}/blognostisphere/${this.slug()}`);
+  readonly pagePath = input<`/${string}`>();
+  readonly url = computed(
+    () => SITE_ORIGIN + (this.pagePath() ?? '/blognostisphere/' + this.slug()),
+  );
   /** Same networks, same order as the nav's social links (SOCIAL_PROFILES). */
   readonly links = computed<ShareLink[]>(() => {
     const url = (network: LinkNetwork) => encodeURIComponent(this.shareUrl(network));
