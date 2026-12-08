@@ -1,0 +1,25 @@
+<fieldset class="speed-reader-tuning">
+  <legend>Tuning (experimental)</legend>
+  @for (setting of settings; track setting.key) {
+    <div class="speed-reader-tuning__setting">
+      <div class="speed-reader-tuning__heading">
+        <label [for]="idPrefix + '-' + setting.key">{{ setting.label }}</label>
+        <!-- Duplicates the slider's value text for sighted readers. -->
+        <span class="speed-reader-tuning__value" aria-hidden="true">{{
+          display(setting.key)
+        }}</span>
+      </div>
+      <input
+        type="range"
+        [id]="idPrefix + '-' + setting.key"
+        [min]="setting.min"
+        [max]="setting.max"
+        [step]="setting.step"
+        [value]="values()[setting.key]"
+        [attr.aria-valuetext]="display(setting.key)"
+        (input)="change(setting.key, $event)"
+      />
+    </div>
+  }
+  <button type="button" class="speed-reader-tuning__reset" (click)="reset()">Reset tuning</button>
+</fieldset>

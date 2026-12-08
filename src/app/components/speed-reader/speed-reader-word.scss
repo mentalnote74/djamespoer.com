@@ -18,8 +18,9 @@
       no-repeat,
     linear-gradient(var(--selected-background), var(--selected-background)) center bottom / 2px
       0.75rem no-repeat;
-  font-size: reader.$word-size;
-  font-weight: reader.$word-weight;
+  // The tuning sliders override these while the defaults are being settled.
+  font-size: var(--word-size, #{reader.$word-size});
+  font-weight: var(--word-weight, #{reader.$word-weight});
   line-height: 1;
   white-space: pre;
   overflow: hidden;
@@ -33,7 +34,7 @@
 // --focal-strength (0-1) mixes from the text color toward the theme's
 // strongest focal color, --reading-focal.
 .speed-reader-word__focal {
-  font-weight: reader.$focal-weight;
+  font-weight: var(--focal-weight, #{reader.$focal-weight});
   color: color-mix(
     in srgb,
     var(--reading-focal) calc(var(--focal-strength, 0.5) * 100%),

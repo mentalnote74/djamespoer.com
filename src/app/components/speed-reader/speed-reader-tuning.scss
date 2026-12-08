@@ -1,0 +1,40 @@
+@use '../../../styles/abstracts' as foundation;
+
+.speed-reader-tuning {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px dashed var(--border-separator);
+  border-radius: 0.5rem;
+  font-size: 0.9375rem;
+
+  legend {
+    padding-inline: 0.25rem;
+    font-weight: 700;
+  }
+
+  input {
+    inline-size: 100%;
+    min-block-size: foundation.$control-target;
+    margin: 0;
+    accent-color: var(--selected-background);
+  }
+}
+
+.speed-reader-tuning__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.speed-reader-tuning__value {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.speed-reader-tuning__reset {
+  justify-self: start;
+  min-block-size: foundation.$control-target;
+}

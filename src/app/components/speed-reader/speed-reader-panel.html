@@ -1,7 +1,10 @@
 <dialog
   #dialog
   class="speed-reader surface-raised"
-  [style.--focal-strength]="highlight.strength() / 100"
+  [style.--focal-strength]="tuning.values().highlight / 100"
+  [style.--word-weight]="tuning.values().wordWeight"
+  [style.--focal-weight]="tuning.values().letterWeight"
+  [style.--word-size.px]="tuning.values().size"
   [attr.aria-labelledby]="titleId"
   (close)="onClose()"
 >
@@ -45,7 +48,8 @@
 
     <app-speed-reader-controls [session]="session()" />
     <app-speed-reader-progress [session]="session()" />
-    <app-speed-reader-highlight #highlight />
+
+    <app-speed-reader-tuning #tuning />
 
     <footer class="speed-reader__footer">
       <button type="button" (click)="session().restart()">

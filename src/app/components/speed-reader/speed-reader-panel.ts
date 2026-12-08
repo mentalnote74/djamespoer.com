@@ -3,10 +3,10 @@ import { Icon } from '../icon/icon';
 import { refreshCwIcon } from '../icon/icons/refresh-cw';
 import { xIcon } from '../icon/icons/x';
 import { SpeedReaderControls } from './speed-reader-controls';
-import { SpeedReaderHighlight } from './speed-reader-highlight';
 import { SpeedReaderProgress } from './speed-reader-progress';
 import type { SpeedReaderSession } from './speed-reader-session';
 import { SpeedReaderSpeed } from './speed-reader-speed';
+import { SpeedReaderTuning } from './speed-reader-tuning';
 import { SpeedReaderWord } from './speed-reader-word';
 
 let nextId = 0;
@@ -23,7 +23,7 @@ let nextId = 0;
     SpeedReaderWord,
     SpeedReaderControls,
     SpeedReaderProgress,
-    SpeedReaderHighlight,
+    SpeedReaderTuning,
   ],
   templateUrl: './speed-reader-panel.html',
   styleUrl: './speed-reader-panel.scss',
