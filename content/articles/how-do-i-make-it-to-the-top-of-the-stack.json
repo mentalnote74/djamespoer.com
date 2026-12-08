@@ -1,0 +1,1884 @@
+{
+  "schemaVersion": 1,
+  "articleId": "how-do-i-make-it-to-the-top-of-the-stack",
+  "locale": "en",
+  "dir": "ltr",
+  "author": "Blognosticator",
+  "slug": "how-do-i-make-it-to-the-top-of-the-stack",
+  "title": "How Do I Make It to the Top of the Stack?",
+  "dek": "In a remote job market flooded with applications and increasingly mediated by AI, a better résumé may not be enough. The problem is signal.",
+  "publishedDate": "2026-10-22",
+  "modifiedDate": "2026-10-22",
+  "sources": [
+    {
+      "label": "LinkedIn Economic Graph — US Monthly Economic Insights, March 2026",
+      "url": "https://economicgraph.linkedin.com/content/dam/me/economicgraph/en-us/PDF/us-monthly-insights-march-2026.pdf"
+    },
+    {
+      "label": "LinkedIn Economic Graph — Labor Market Tightness and Job Competition",
+      "url": "https://economicgraph.linkedin.com/blog/labor-market-tightness-linkedins-measure-of-job-competition"
+    },
+    {
+      "label": "Greenhouse — The Hire Standard, 2026 recruiting benchmarks",
+      "url": "https://www.greenhouse.com/recruiting-benchmarks"
+    },
+    {
+      "label": "Greenhouse — How to combat hiring pipeline overload",
+      "url": "https://www.greenhouse.com/blog/hiring-pipeline-overload"
+    },
+    {
+      "label": "Greenhouse — 2025 candidate research announcement",
+      "url": "https://www.prnewswire.com/news-releases/only-7-of-candidates-say-the-job-market-favors-them-amidst-challenges-of-ageism-ai-cheating-and-ghosting-302507370.html"
+    },
+    {
+      "label": "LinkedIn — Future of Recruiting 2025: skills-based hiring",
+      "url": "https://www.linkedin.com/business/talent/blog/talent-acquisition/future-of-recruiting-2025"
+    },
+    {
+      "label": "Ashby — Are referred candidates more likely to get hired?",
+      "url": "https://www.ashbyhq.com/talent-trends-report/reports/referrals"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "article-block-001",
+      "tag": "p",
+      "children": [
+        "There is a strange contradiction in the modern job market."
+      ]
+    },
+    {
+      "id": "article-block-002",
+      "tag": "p",
+      "children": [
+        "Remote work theoretically opened the country."
+      ]
+    },
+    {
+      "id": "article-block-003",
+      "tag": "p",
+      "children": [
+        "If a company in Boston needs a front-end engineer and I live in Florida, geography no longer has to end the conversation. A good job is no longer limited to the people willing to move within commuting distance of an office."
+      ]
+    },
+    {
+      "id": "article-block-004",
+      "tag": "p",
+      "children": [
+        "That sounds like a much larger opportunity."
+      ]
+    },
+    {
+      "id": "article-block-005",
+      "tag": "p",
+      "children": [
+        "It is."
+      ]
+    },
+    {
+      "id": "article-block-006",
+      "tag": "p",
+      "children": [
+        "It is also a much larger pile of résumés."
+      ]
+    },
+    {
+      "id": "article-block-007",
+      "tag": "p",
+      "children": [
+        "In February 2026, only about 9% of paid U.S. job postings on LinkedIn were remote, yet those jobs attracted 37% of applications. Overall U.S. hiring on LinkedIn was still 23% below its February 2020 level."
+      ]
+    },
+    {
+      "id": "article-block-008",
+      "tag": "p",
+      "children": [
+        "LinkedIn had already found something else interesting: compared with the pre-pandemic market, job seekers were submitting roughly twice as many applications even after the number of jobs relative to job seekers had returned closer to historical levels."
+      ]
+    },
+    {
+      "id": "article-block-009",
+      "tag": "p",
+      "children": [
+        "Greenhouse sees the same pressure from the employer side. Its 2026 benchmark work analyzed hundreds of millions of applications and found that applications per recruiter had increased dramatically while recruiting organizations became smaller. Its 2025 data showed applications per opening rising from an average of 28 in 2021 to 95 in 2025."
+      ]
+    },
+    {
+      "id": "article-block-010",
+      "tag": "p",
+      "children": [
+        "And averages are averages."
+      ]
+    },
+    {
+      "id": "article-block-011",
+      "tag": "p",
+      "children": [
+        "A desirable nationwide remote technology job can blow past them almost immediately."
+      ]
+    },
+    {
+      "id": "article-block-012",
+      "tag": "p",
+      "children": [
+        "So I have been asking a different question."
+      ]
+    },
+    {
+      "id": "article-block-013",
+      "tag": "p",
+      "children": [
+        "Not:"
+      ]
+    },
+    {
+      "id": "article-block-014",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "How do I apply to more jobs?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-015",
+      "tag": "p",
+      "children": [
+        "Not even:"
+      ]
+    },
+    {
+      "id": "article-block-016",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "How do I write a better résumé?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-017",
+      "tag": "p",
+      "children": [
+        "The question I care about is:"
+      ]
+    },
+    {
+      "id": "article-block-018",
+      "tag": "h2",
+      "children": [
+        "How do I make it to the top of the stack?"
+      ]
+    },
+    {
+      "id": "article-block-019",
+      "tag": "p",
+      "children": [
+        "That wording is intentional."
+      ]
+    },
+    {
+      "id": "article-block-020",
+      "tag": "p",
+      "children": [
+        "Because somewhere between clicking ",
+        {
+          "tag": "strong",
+          "children": [
+            "Apply"
+          ]
+        },
+        " and talking to a hiring manager, I become an object in a stack."
+      ]
+    },
+    {
+      "id": "article-block-021",
+      "tag": "p",
+      "children": [
+        "And that stack is increasingly being processed by software before it is processed by a person."
+      ]
+    },
+    {
+      "id": "article-block-022",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-023",
+      "tag": "figure",
+      "attributes": {
+        "class": "editorial-pullquote"
+      },
+      "children": [
+        {
+          "tag": "blockquote",
+          "children": [
+            {
+              "tag": "p",
+              "children": [
+                "Memorable enough to inspect, and credible enough to survive inspection."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-024",
+      "tag": "h2",
+      "children": [
+        "Words have become cheap"
+      ]
+    },
+    {
+      "id": "article-block-025",
+      "tag": "p",
+      "children": [
+        "Generative AI has done something remarkable for job seekers."
+      ]
+    },
+    {
+      "id": "article-block-026",
+      "tag": "p",
+      "children": [
+        "It can take a job description and produce a polished résumé."
+      ]
+    },
+    {
+      "id": "article-block-027",
+      "tag": "p",
+      "children": [
+        "It can write a cover letter."
+      ]
+    },
+    {
+      "id": "article-block-028",
+      "tag": "p",
+      "children": [
+        "It can identify keywords."
+      ]
+    },
+    {
+      "id": "article-block-029",
+      "tag": "p",
+      "children": [
+        "It can clean up grammar."
+      ]
+    },
+    {
+      "id": "article-block-030",
+      "tag": "p",
+      "children": [
+        "It can rewrite experience to sound more relevant."
+      ]
+    },
+    {
+      "id": "article-block-031",
+      "tag": "p",
+      "children": [
+        "It can do all of that in seconds."
+      ]
+    },
+    {
+      "id": "article-block-032",
+      "tag": "p",
+      "children": [
+        "Which means everybody else can do it too."
+      ]
+    },
+    {
+      "id": "article-block-033",
+      "tag": "p",
+      "children": [
+        "Greenhouse reported that 22% of surveyed candidates were already using bots to apply automatically, while 26% said AI had actually made it harder for them to stand out."
+      ]
+    },
+    {
+      "id": "article-block-034",
+      "tag": "p",
+      "children": [
+        "That is the paradox."
+      ]
+    },
+    {
+      "id": "article-block-035",
+      "tag": "p",
+      "children": [
+        "AI makes it easier to create a good application while simultaneously reducing the amount of information contained in the fact that an application looks good."
+      ]
+    },
+    {
+      "id": "article-block-036",
+      "tag": "p",
+      "children": [
+        "A beautifully written cover letter used to require some effort."
+      ]
+    },
+    {
+      "id": "article-block-037",
+      "tag": "p",
+      "children": [
+        "Now it requires a prompt."
+      ]
+    },
+    {
+      "id": "article-block-038",
+      "tag": "p",
+      "children": [
+        "A carefully tailored professional summary used to suggest that somebody had read the job description."
+      ]
+    },
+    {
+      "id": "article-block-039",
+      "tag": "p",
+      "children": [
+        "Now it may suggest that software read it."
+      ]
+    },
+    {
+      "id": "article-block-040",
+      "tag": "p",
+      "children": [
+        "This does not make AI bad."
+      ]
+    },
+    {
+      "id": "article-block-041",
+      "tag": "p",
+      "children": [
+        "I use AI constantly."
+      ]
+    },
+    {
+      "id": "article-block-042",
+      "tag": "p",
+      "children": [
+        "The mistake is believing that using the same tool everybody else has somehow creates differentiation."
+      ]
+    },
+    {
+      "id": "article-block-043",
+      "tag": "p",
+      "children": [
+        "It does not."
+      ]
+    },
+    {
+      "id": "article-block-044",
+      "tag": "p",
+      "children": [
+        "It raises the baseline."
+      ]
+    },
+    {
+      "id": "article-block-045",
+      "tag": "p",
+      "children": [
+        "When everybody can generate polished claims, ",
+        {
+          "tag": "strong",
+          "children": [
+            "claims lose value"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-046",
+      "tag": "p",
+      "children": [
+        "Evidence gains value."
+      ]
+    },
+    {
+      "id": "article-block-047",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-048",
+      "tag": "h2",
+      "children": [
+        "There isn't really one stack"
+      ]
+    },
+    {
+      "id": "article-block-049",
+      "tag": "p",
+      "children": [
+        "When I say I want to reach the top of the stack, I am increasingly convinced that there are several stacks sitting on top of each other."
+      ]
+    },
+    {
+      "id": "article-block-050",
+      "tag": "p",
+      "children": [
+        "The first is the ",
+        {
+          "tag": "strong",
+          "children": [
+            "machine stack"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-051",
+      "tag": "p",
+      "children": [
+        "Can an ATS understand who I am?"
+      ]
+    },
+    {
+      "id": "article-block-052",
+      "tag": "p",
+      "children": [
+        "Does my résumé clearly contain the skills the employer is actually looking for?"
+      ]
+    },
+    {
+      "id": "article-block-053",
+      "tag": "p",
+      "children": [
+        "Are Angular, TypeScript, accessibility, UX engineering, front-end architecture and the other relevant capabilities expressed plainly enough that software does not have to infer them?"
+      ]
+    },
+    {
+      "id": "article-block-054",
+      "tag": "p",
+      "children": [
+        "Is the document structured sanely?"
+      ]
+    },
+    {
+      "id": "article-block-055",
+      "tag": "p",
+      "children": [
+        "Is the terminology consistent?"
+      ]
+    },
+    {
+      "id": "article-block-056",
+      "tag": "p",
+      "children": [
+        "Am I making the computer's job unnecessarily difficult because I wanted the résumé to look clever?"
+      ]
+    },
+    {
+      "id": "article-block-057",
+      "tag": "p",
+      "children": [
+        "This part still matters."
+      ]
+    },
+    {
+      "id": "article-block-058",
+      "tag": "p",
+      "children": [
+        "I am not advocating abandoning the résumé or ignoring ATS optimization."
+      ]
+    },
+    {
+      "id": "article-block-059",
+      "tag": "p",
+      "children": [
+        "Quite the opposite."
+      ]
+    },
+    {
+      "id": "article-block-060",
+      "tag": "p",
+      "children": [
+        "The résumé has to survive."
+      ]
+    },
+    {
+      "id": "article-block-061",
+      "tag": "p",
+      "children": [
+        "But survival is not differentiation."
+      ]
+    },
+    {
+      "id": "article-block-062",
+      "tag": "p",
+      "children": [
+        "After that comes the ",
+        {
+          "tag": "strong",
+          "children": [
+            "attention stack"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-063",
+      "tag": "p",
+      "children": [
+        "A human being finally sees me."
+      ]
+    },
+    {
+      "id": "article-block-064",
+      "tag": "p",
+      "children": [
+        "Maybe for ten seconds."
+      ]
+    },
+    {
+      "id": "article-block-065",
+      "tag": "p",
+      "children": [
+        "Maybe five."
+      ]
+    },
+    {
+      "id": "article-block-066",
+      "tag": "p",
+      "children": [
+        "What happens?"
+      ]
+    },
+    {
+      "id": "article-block-067",
+      "tag": "p",
+      "children": [
+        "Do they see another Senior Front-End Whatever Person with Angular, JavaScript, TypeScript, Git, Agile and excellent communication skills?"
+      ]
+    },
+    {
+      "id": "article-block-068",
+      "tag": "p",
+      "children": [
+        "Or is there something that makes them stop?"
+      ]
+    },
+    {
+      "id": "article-block-069",
+      "tag": "p",
+      "children": [
+        "That is a completely different UX problem."
+      ]
+    },
+    {
+      "id": "article-block-070",
+      "tag": "p",
+      "children": [
+        "Then comes what I think may be the most important layer now:"
+      ]
+    },
+    {
+      "id": "article-block-071",
+      "tag": "p",
+      "children": [
+        "The ",
+        {
+          "tag": "strong",
+          "children": [
+            "trust stack"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-072",
+      "tag": "p",
+      "children": [
+        "Can the things I claim be verified?"
+      ]
+    },
+    {
+      "id": "article-block-073",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-074",
+      "tag": "h2",
+      "children": [
+        "The portfolio cannot just say I am good at building products"
+      ]
+    },
+    {
+      "id": "article-block-075",
+      "tag": "p",
+      "children": [
+        "This realization has changed what I think a technical portfolio should be."
+      ]
+    },
+    {
+      "id": "article-block-076",
+      "tag": "p",
+      "children": [
+        "For years, portfolios were essentially galleries."
+      ]
+    },
+    {
+      "id": "article-block-077",
+      "tag": "p",
+      "children": [
+        "Here are some screenshots."
+      ]
+    },
+    {
+      "id": "article-block-078",
+      "tag": "p",
+      "children": [
+        "Here is a project."
+      ]
+    },
+    {
+      "id": "article-block-079",
+      "tag": "p",
+      "children": [
+        "Here is the technology I used."
+      ]
+    },
+    {
+      "id": "article-block-080",
+      "tag": "p",
+      "children": [
+        "Here is a paragraph explaining that I am passionate about solving difficult problems."
+      ]
+    },
+    {
+      "id": "article-block-081",
+      "tag": "p",
+      "children": [
+        "There is nothing inherently wrong with that."
+      ]
+    },
+    {
+      "id": "article-block-082",
+      "tag": "p",
+      "children": [
+        "But in a market drowning in claims, I don't think it is enough."
+      ]
+    },
+    {
+      "id": "article-block-083",
+      "tag": "p",
+      "children": [
+        "If I say I am a front-end architect, I should be able to show architecture."
+      ]
+    },
+    {
+      "id": "article-block-084",
+      "tag": "p",
+      "children": [
+        "If I say I understand accessibility, the portfolio itself should withstand accessibility scrutiny."
+      ]
+    },
+    {
+      "id": "article-block-085",
+      "tag": "p",
+      "children": [
+        "If I say I care about performance, I should measure performance."
+      ]
+    },
+    {
+      "id": "article-block-086",
+      "tag": "p",
+      "children": [
+        "If I say I work iteratively, there should be evidence of iteration."
+      ]
+    },
+    {
+      "id": "article-block-087",
+      "tag": "p",
+      "children": [
+        "If I say I can ship software, something should be shipping."
+      ]
+    },
+    {
+      "id": "article-block-088",
+      "tag": "p",
+      "children": [
+        "That thinking gradually changed ",
+        {
+          "tag": "a",
+          "attributes": {
+            "href": "/work/djamespoer"
+          },
+          "children": [
+            "djamespoer.com"
+          ]
+        },
+        " from a portfolio into something closer to a working laboratory."
+      ]
+    },
+    {
+      "id": "article-block-089",
+      "tag": "p",
+      "children": [
+        "It is built in Angular and TypeScript."
+      ]
+    },
+    {
+      "id": "article-block-090",
+      "tag": "p",
+      "children": [
+        "It has a real deployment pipeline."
+      ]
+    },
+    {
+      "id": "article-block-091",
+      "tag": "p",
+      "children": [
+        "It has accessibility tests."
+      ]
+    },
+    {
+      "id": "article-block-092",
+      "tag": "p",
+      "children": [
+        "It has performance measurements."
+      ]
+    },
+    {
+      "id": "article-block-093",
+      "tag": "p",
+      "children": [
+        "It has bugs."
+      ]
+    },
+    {
+      "id": "article-block-094",
+      "tag": "p",
+      "children": [
+        "It has experiments that work."
+      ]
+    },
+    {
+      "id": "article-block-095",
+      "tag": "p",
+      "children": [
+        "It also has experiments that absolutely suck and get pulled back out."
+      ]
+    },
+    {
+      "id": "article-block-096",
+      "tag": "p",
+      "children": [
+        "That last category may be more important than it sounds."
+      ]
+    },
+    {
+      "id": "article-block-097",
+      "tag": "p",
+      "children": [
+        "Product work is not the ability to make everything you touch brilliant on the first try."
+      ]
+    },
+    {
+      "id": "article-block-098",
+      "tag": "p",
+      "children": [
+        "It is the ability to recognize when something isn't good enough, learn from it and change direction."
+      ]
+    },
+    {
+      "id": "article-block-099",
+      "tag": "p",
+      "children": [
+        "A portfolio that only contains perfect hindsight hides that entire part of the job."
+      ]
+    },
+    {
+      "id": "article-block-100",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-101",
+      "tag": "h2",
+      "children": [
+        "Make the claim inspectable"
+      ]
+    },
+    {
+      "id": "article-block-102",
+      "tag": "p",
+      "children": [
+        "One of the systems we have been building is called ",
+        {
+          "tag": "strong",
+          "children": [
+            {
+              "tag": "a",
+              "attributes": {
+                "href": "/thingamajob"
+              },
+              "children": [
+                "Thingamajob"
+              ]
+            }
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-103",
+      "tag": "p",
+      "children": [
+        "Its premise is simple:"
+      ]
+    },
+    {
+      "id": "article-block-104",
+      "tag": "p",
+      "children": [
+        "Before tailoring a résumé to a job, establish what is actually true."
+      ]
+    },
+    {
+      "id": "article-block-105",
+      "tag": "p",
+      "children": [
+        "Career evidence is gathered into a source-backed Library of Truth. A particular job description can then be evaluated against that evidence."
+      ]
+    },
+    {
+      "id": "article-block-106",
+      "tag": "p",
+      "children": [
+        "The point is not to have AI invent the best possible version of me."
+      ]
+    },
+    {
+      "id": "article-block-107",
+      "tag": "p",
+      "children": [
+        "The point is to let AI help identify the strongest ",
+        {
+          "tag": "strong",
+          "children": [
+            "truthful"
+          ]
+        },
+        " version of me for that particular opportunity."
+      ]
+    },
+    {
+      "id": "article-block-108",
+      "tag": "p",
+      "children": [
+        "That distinction matters more in an AI market, not less."
+      ]
+    },
+    {
+      "id": "article-block-109",
+      "tag": "p",
+      "children": [
+        "Another architectural decision separates my ",
+        {
+          "tag": "a",
+          "attributes": {
+            "href": "/work/exl"
+          },
+          "children": [
+            "Work History"
+          ]
+        },
+        " from my ",
+        {
+          "tag": "a",
+          "attributes": {
+            "href": "/case-studies/exl"
+          },
+          "children": [
+            "Case Studies"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-110",
+      "tag": "p",
+      "children": [
+        "The Work History answers:"
+      ]
+    },
+    {
+      "id": "article-block-111",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "What did you do, where, and when?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-112",
+      "tag": "p",
+      "children": [
+        "The Case Study answers:"
+      ]
+    },
+    {
+      "id": "article-block-113",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Why did you do it that way? What happened? What failed? What did you learn?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-114",
+      "tag": "p",
+      "children": [
+        "Those are different questions."
+      ]
+    },
+    {
+      "id": "article-block-115",
+      "tag": "p",
+      "children": [
+        "Stuffing both into one polished marketing page makes both harder to evaluate."
+      ]
+    },
+    {
+      "id": "article-block-116",
+      "tag": "p",
+      "children": [
+        {
+          "tag": "a",
+          "attributes": {
+            "href": "/buildometer"
+          },
+          "children": [
+            "Buildometer"
+          ]
+        },
+        " takes the same philosophy further."
+      ]
+    },
+    {
+      "id": "article-block-117",
+      "tag": "p",
+      "children": [
+        "Instead of saying the portfolio is actively being developed, it attempts to measure the development."
+      ]
+    },
+    {
+      "id": "article-block-118",
+      "tag": "p",
+      "children": [
+        "What has shipped?"
+      ]
+    },
+    {
+      "id": "article-block-119",
+      "tag": "p",
+      "children": [
+        "What remains?"
+      ]
+    },
+    {
+      "id": "article-block-120",
+      "tag": "p",
+      "children": [
+        "What is the throughput?"
+      ]
+    },
+    {
+      "id": "article-block-121",
+      "tag": "p",
+      "children": [
+        "What is being reworked?"
+      ]
+    },
+    {
+      "id": "article-block-122",
+      "tag": "p",
+      "children": [
+        "The project is trying to turn its own development into evidence."
+      ]
+    },
+    {
+      "id": "article-block-123",
+      "tag": "p",
+      "children": [
+        "The product is documenting the process that creates the product."
+      ]
+    },
+    {
+      "id": "article-block-124",
+      "tag": "p",
+      "children": [
+        "That may be excessive for a portfolio."
+      ]
+    },
+    {
+      "id": "article-block-125",
+      "tag": "p",
+      "children": [
+        "Good."
+      ]
+    },
+    {
+      "id": "article-block-126",
+      "tag": "p",
+      "children": [
+        "That is partly the point."
+      ]
+    },
+    {
+      "id": "article-block-127",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-128",
+      "tag": "h2",
+      "children": [
+        "Skills-based hiring makes this more interesting"
+      ]
+    },
+    {
+      "id": "article-block-129",
+      "tag": "p",
+      "children": [
+        "There is a larger industry movement happening at the same time."
+      ]
+    },
+    {
+      "id": "article-block-130",
+      "tag": "p",
+      "children": [
+        "LinkedIn's 2025 recruiting research found that 93% of talent-acquisition professionals considered accurate skills assessment important to improving quality of hire. Companies doing the most skills-based searching were 12% more likely, by LinkedIn's measure, to make a quality hire."
+      ]
+    },
+    {
+      "id": "article-block-131",
+      "tag": "p",
+      "children": [
+        "That is a useful signal."
+      ]
+    },
+    {
+      "id": "article-block-132",
+      "tag": "p",
+      "children": [
+        "Employers increasingly say they want to know what candidates can actually do."
+      ]
+    },
+    {
+      "id": "article-block-133",
+      "tag": "p",
+      "children": [
+        "But a résumé remains mostly a list of assertions about what somebody can do."
+      ]
+    },
+    {
+      "id": "article-block-134",
+      "tag": "p",
+      "children": [
+        "That creates an opportunity."
+      ]
+    },
+    {
+      "id": "article-block-135",
+      "tag": "p",
+      "children": [
+        "Don't simply tell them."
+      ]
+    },
+    {
+      "id": "article-block-136",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Reduce the cost of verifying it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-137",
+      "tag": "p",
+      "children": [
+        "If my résumé says Angular, the portfolio is Angular."
+      ]
+    },
+    {
+      "id": "article-block-138",
+      "tag": "p",
+      "children": [
+        "If it says accessibility engineering, use the site with a keyboard."
+      ]
+    },
+    {
+      "id": "article-block-139",
+      "tag": "p",
+      "children": [
+        "Inspect the semantics."
+      ]
+    },
+    {
+      "id": "article-block-140",
+      "tag": "p",
+      "children": [
+        "Turn on reduced motion."
+      ]
+    },
+    {
+      "id": "article-block-141",
+      "tag": "p",
+      "children": [
+        "Look at what happens on a phone."
+      ]
+    },
+    {
+      "id": "article-block-142",
+      "tag": "p",
+      "children": [
+        "If I say I understand design systems, architecture, AI-assisted development, performance or product iteration, the work should leave fingerprints."
+      ]
+    },
+    {
+      "id": "article-block-143",
+      "tag": "p",
+      "children": [
+        "A hiring manager should not have to believe my adjectives."
+      ]
+    },
+    {
+      "id": "article-block-144",
+      "tag": "p",
+      "children": [
+        "I want the nouns and verbs to do the work."
+      ]
+    },
+    {
+      "id": "article-block-145",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-146",
+      "tag": "h2",
+      "children": [
+        "The best application may be the one that escapes the application pile"
+      ]
+    },
+    {
+      "id": "article-block-147",
+      "tag": "p",
+      "children": [
+        "There is an uncomfortable piece of data here too."
+      ]
+    },
+    {
+      "id": "article-block-148",
+      "tag": "p",
+      "children": [
+        "Ashby analyzed more than 38 million applications across 93,000 jobs."
+      ]
+    },
+    {
+      "id": "article-block-149",
+      "tag": "p",
+      "children": [
+        "About 94% of applications were ordinary inbound applications."
+      ]
+    },
+    {
+      "id": "article-block-150",
+      "tag": "p",
+      "children": [
+        "Only about 1% came from referrals."
+      ]
+    },
+    {
+      "id": "article-block-151",
+      "tag": "p",
+      "children": [
+        "But those tiny categories behaved very differently once hiring started."
+      ]
+    },
+    {
+      "id": "article-block-152",
+      "tag": "p",
+      "children": [
+        "Approximately 3% of inbound applicants reached an interview."
+      ]
+    },
+    {
+      "id": "article-block-153",
+      "tag": "p",
+      "children": [
+        "About 40% of referred candidates did."
+      ]
+    },
+    {
+      "id": "article-block-154",
+      "tag": "p",
+      "children": [
+        "That does ",
+        {
+          "tag": "strong",
+          "children": [
+            "not"
+          ]
+        },
+        " mean everybody needs to start harassing strangers on LinkedIn asking for referrals."
+      ]
+    },
+    {
+      "id": "article-block-155",
+      "tag": "p",
+      "children": [
+        "It means there is another form of signal at work:"
+      ]
+    },
+    {
+      "id": "article-block-156",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "someone or something has already reduced uncertainty."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-157",
+      "tag": "p",
+      "children": [
+        "A referral says, at minimum, somebody is willing to attach a little of their own credibility to this person."
+      ]
+    },
+    {
+      "id": "article-block-158",
+      "tag": "p",
+      "children": [
+        "So perhaps the portfolio has another job."
+      ]
+    },
+    {
+      "id": "article-block-159",
+      "tag": "p",
+      "children": [
+        "It needs to be easy to forward."
+      ]
+    },
+    {
+      "id": "article-block-160",
+      "tag": "p",
+      "children": [
+        "If somebody I know encounters a position and thinks of me, I want one URL to give them."
+      ]
+    },
+    {
+      "id": "article-block-161",
+      "tag": "p",
+      "children": [
+        "Not:"
+      ]
+    },
+    {
+      "id": "article-block-162",
+      "tag": "p",
+      "children": [
+        {
+          "tag": "em",
+          "children": [
+            "\"Trust me, James is really good.\""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-163",
+      "tag": "p",
+      "children": [
+        "Something closer to:"
+      ]
+    },
+    {
+      "id": "article-block-164",
+      "tag": "p",
+      "children": [
+        {
+          "tag": "em",
+          "children": [
+            "\"Take a look at this. You'll understand why I thought of him.\""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-165",
+      "tag": "p",
+      "children": [
+        "That is a very different objective from building a portfolio whose primary goal is to win design awards."
+      ]
+    },
+    {
+      "id": "article-block-166",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-167",
+      "tag": "h2",
+      "children": [
+        "Signal per second"
+      ]
+    },
+    {
+      "id": "article-block-168",
+      "tag": "p",
+      "children": [
+        "I keep coming back to one phrase:"
+      ]
+    },
+    {
+      "id": "article-block-169",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "signal per second."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-170",
+      "tag": "p",
+      "children": [
+        "The recruiter has too many applications."
+      ]
+    },
+    {
+      "id": "article-block-171",
+      "tag": "p",
+      "children": [
+        "The hiring manager has too many responsibilities."
+      ]
+    },
+    {
+      "id": "article-block-172",
+      "tag": "p",
+      "children": [
+        "Neither one owes me twenty minutes of careful investigation."
+      ]
+    },
+    {
+      "id": "article-block-173",
+      "tag": "p",
+      "children": [
+        "So the design problem becomes:"
+      ]
+    },
+    {
+      "id": "article-block-174",
+      "tag": "p",
+      "children": [
+        "How quickly can I communicate something meaningful?"
+      ]
+    },
+    {
+      "id": "article-block-175",
+      "tag": "p",
+      "children": [
+        "And then:"
+      ]
+    },
+    {
+      "id": "article-block-176",
+      "tag": "p",
+      "children": [
+        "How quickly can I prove it?"
+      ]
+    },
+    {
+      "id": "article-block-177",
+      "tag": "p",
+      "children": [
+        "That is why visual differentiation still matters."
+      ]
+    },
+    {
+      "id": "article-block-178",
+      "tag": "p",
+      "children": [
+        "Not decoration for decoration's sake."
+      ]
+    },
+    {
+      "id": "article-block-179",
+      "tag": "p",
+      "children": [
+        "Attention is the entrance."
+      ]
+    },
+    {
+      "id": "article-block-180",
+      "tag": "p",
+      "children": [
+        "Proof is what has to be behind the door."
+      ]
+    },
+    {
+      "id": "article-block-181",
+      "tag": "p",
+      "children": [
+        "A memorable carousel, a strange visual system, Creative Town, a ridiculous Buildometer muscle car, animated layered artwork or a dog eventually running through the portfolio chasing cookies may sound like exactly the wrong response to a serious job market."
+      ]
+    },
+    {
+      "id": "article-block-182",
+      "tag": "p",
+      "children": [
+        "Maybe."
+      ]
+    },
+    {
+      "id": "article-block-183",
+      "tag": "p",
+      "children": [
+        "But if a thousand technically competent applicants present themselves through nearly identical résumé templates, LinkedIn profiles and Bootstrap-looking portfolio grids, looking like everybody else becomes its own risk."
+      ]
+    },
+    {
+      "id": "article-block-184",
+      "tag": "p",
+      "children": [
+        "The challenge is not to be weird instead of credible."
+      ]
+    },
+    {
+      "id": "article-block-185",
+      "tag": "p",
+      "children": [
+        "The challenge is to be:"
+      ]
+    },
+    {
+      "id": "article-block-186",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "memorable enough to inspect, and credible enough to survive inspection."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-187",
+      "tag": "p",
+      "children": [
+        "Those are not opposites."
+      ]
+    },
+    {
+      "id": "article-block-188",
+      "tag": "p",
+      "children": [
+        "That intersection is where I want the portfolio to live."
+      ]
+    },
+    {
+      "id": "article-block-189",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-190",
+      "tag": "h2",
+      "children": [
+        "AI should increase the need for authorship"
+      ]
+    },
+    {
+      "id": "article-block-191",
+      "tag": "p",
+      "children": [
+        "There is another reason this matters."
+      ]
+    },
+    {
+      "id": "article-block-192",
+      "tag": "p",
+      "children": [
+        "As AI gets better at producing code, writing and design, employers are going to have a harder time determining what a candidate actually contributed."
+      ]
+    },
+    {
+      "id": "article-block-193",
+      "tag": "p",
+      "children": [
+        "I think authorship becomes more important, not less."
+      ]
+    },
+    {
+      "id": "article-block-194",
+      "tag": "p",
+      "children": [
+        "What decision did you make?"
+      ]
+    },
+    {
+      "id": "article-block-195",
+      "tag": "p",
+      "children": [
+        "Why?"
+      ]
+    },
+    {
+      "id": "article-block-196",
+      "tag": "p",
+      "children": [
+        "What constraints did you notice?"
+      ]
+    },
+    {
+      "id": "article-block-197",
+      "tag": "p",
+      "children": [
+        "What did you reject?"
+      ]
+    },
+    {
+      "id": "article-block-198",
+      "tag": "p",
+      "children": [
+        "What happened when reality disagreed with the model?"
+      ]
+    },
+    {
+      "id": "article-block-199",
+      "tag": "p",
+      "children": [
+        "Where did your judgment enter the system?"
+      ]
+    },
+    {
+      "id": "article-block-200",
+      "tag": "p",
+      "children": [
+        "AI can produce alternatives at extraordinary speed."
+      ]
+    },
+    {
+      "id": "article-block-201",
+      "tag": "p",
+      "children": [
+        "It still cannot be accountable for my taste."
+      ]
+    },
+    {
+      "id": "article-block-202",
+      "tag": "p",
+      "children": [
+        "It cannot decide that a slide we spent hours building is ugly and pull the damned thing down because I hate it."
+      ]
+    },
+    {
+      "id": "article-block-203",
+      "tag": "p",
+      "children": [
+        "That is still my job."
+      ]
+    },
+    {
+      "id": "article-block-204",
+      "tag": "p",
+      "children": [
+        "The ability to generate is becoming abundant."
+      ]
+    },
+    {
+      "id": "article-block-205",
+      "tag": "p",
+      "children": [
+        "Judgment remains scarce."
+      ]
+    },
+    {
+      "id": "article-block-206",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-207",
+      "tag": "h2",
+      "children": [
+        "So how do I get to the top of the stack?"
+      ]
+    },
+    {
+      "id": "article-block-208",
+      "tag": "p",
+      "children": [
+        "I don't think there is a trick."
+      ]
+    },
+    {
+      "id": "article-block-209",
+      "tag": "p",
+      "children": [
+        "If there were, everybody would use it and the trick would stop working."
+      ]
+    },
+    {
+      "id": "article-block-210",
+      "tag": "p",
+      "children": [
+        "I think the answer is a system."
+      ]
+    },
+    {
+      "id": "article-block-211",
+      "tag": "p",
+      "children": [
+        "Make the résumé machine-readable and truthful."
+      ]
+    },
+    {
+      "id": "article-block-212",
+      "tag": "p",
+      "children": [
+        "Tailor it aggressively to the job without tailoring reality."
+      ]
+    },
+    {
+      "id": "article-block-213",
+      "tag": "p",
+      "children": [
+        "Make the professional identity consistent enough that a search engine, ATS, recruiter and hiring manager encounter the same person."
+      ]
+    },
+    {
+      "id": "article-block-214",
+      "tag": "p",
+      "children": [
+        "Create something memorable enough to interrupt the scanning pattern."
+      ]
+    },
+    {
+      "id": "article-block-215",
+      "tag": "p",
+      "children": [
+        "Then put evidence immediately behind the claim."
+      ]
+    },
+    {
+      "id": "article-block-216",
+      "tag": "p",
+      "children": [
+        "Expose the work."
+      ]
+    },
+    {
+      "id": "article-block-217",
+      "tag": "p",
+      "children": [
+        "Expose the thinking."
+      ]
+    },
+    {
+      "id": "article-block-218",
+      "tag": "p",
+      "children": [
+        "Measure things."
+      ]
+    },
+    {
+      "id": "article-block-219",
+      "tag": "p",
+      "children": [
+        "Show receipts."
+      ]
+    },
+    {
+      "id": "article-block-220",
+      "tag": "p",
+      "children": [
+        "Make it easy for another human being to forward your work with confidence."
+      ]
+    },
+    {
+      "id": "article-block-221",
+      "tag": "p",
+      "children": [
+        "And keep building in public so the portfolio describes who you are ",
+        {
+          "tag": "strong",
+          "children": [
+            "now"
+          ]
+        },
+        ", not merely who you were at the last company that gave you a title."
+      ]
+    },
+    {
+      "id": "article-block-222",
+      "tag": "p",
+      "children": [
+        "Will that guarantee that I beat two thousand other applicants for a remote position?"
+      ]
+    },
+    {
+      "id": "article-block-223",
+      "tag": "p",
+      "children": [
+        "Of course not."
+      ]
+    },
+    {
+      "id": "article-block-224",
+      "tag": "p",
+      "children": [
+        "That would be bullshit."
+      ]
+    },
+    {
+      "id": "article-block-225",
+      "tag": "p",
+      "children": [
+        "But sending application number 2,001 into the same pile using the same strategy as everyone else does not seem particularly compelling either."
+      ]
+    },
+    {
+      "id": "article-block-226",
+      "tag": "p",
+      "children": [
+        "So this is the experiment."
+      ]
+    },
+    {
+      "id": "article-block-227",
+      "tag": "p",
+      "children": [
+        "Instead of asking how I can produce more applications, I am trying to produce more ",
+        {
+          "tag": "strong",
+          "children": [
+            "signal"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-228",
+      "tag": "p",
+      "children": [
+        "Instead of telling employers that I can build products, I am building one they can inspect."
+      ]
+    },
+    {
+      "id": "article-block-229",
+      "tag": "p",
+      "children": [
+        "Instead of waiting for an interview to explain how I think, I am trying to leave the thinking visible."
+      ]
+    },
+    {
+      "id": "article-block-230",
+      "tag": "p",
+      "children": [
+        "And instead of treating the modern hiring stack as something I have to trick my way through, I am treating it like every other difficult UX problem:"
+      ]
+    },
+    {
+      "id": "article-block-231",
+      "tag": "p",
+      "children": [
+        "Understand the system."
+      ]
+    },
+    {
+      "id": "article-block-232",
+      "tag": "p",
+      "children": [
+        "Understand the humans inside it."
+      ]
+    },
+    {
+      "id": "article-block-233",
+      "tag": "p",
+      "children": [
+        "Remove friction."
+      ]
+    },
+    {
+      "id": "article-block-234",
+      "tag": "p",
+      "children": [
+        "Create a reason to continue."
+      ]
+    },
+    {
+      "id": "article-block-235",
+      "tag": "p",
+      "children": [
+        "Then prove the promise was real."
+      ]
+    },
+    {
+      "id": "article-block-236",
+      "tag": "p",
+      "children": [
+        "Maybe that's how I get to the top of the stack."
+      ]
+    },
+    {
+      "id": "article-block-237",
+      "tag": "p",
+      "children": [
+        "We'll see."
+      ]
+    },
+    {
+      "id": "article-block-238",
+      "tag": "hr"
+    }
+  ]
+}

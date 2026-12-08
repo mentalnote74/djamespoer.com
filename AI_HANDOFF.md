@@ -1,3 +1,7 @@
+## SCRUM-301 canonical Blognostisphere articles
+
+Eight legacy articles now use versioned JSON under content/articles. The generator emits a small shared metadata catalog and separate lazy HTML bodies, with the existing routes, canonicals, byline, and archive order. The independent readArticleContent adapter parses that same HTML on demand, returning text, stable block anchors and section metadata for SCRUM-299. See docs/articles/canonical.md for authoring and translation provenance. Migration comparisons passed for all eight old bodies and metadata. Four schema/projection, 32 focused Angular and 11 Worker tests passed. Production build passed with existing stylesheet warnings. INTERNAL Chrome at 390/1440 passed article-body axe, fragment navigation and accessibility tree checks. Largest measured gzip delta for an article body was 1,573 bytes for anchors. NVDA and the owner-run locked Lighthouse benchmark are pending. No deployment.
+
 ## Moderated discussion on case studies
 
 Seven case-study routes share the existing viewport-deferred comment block. Case study thread IDs use the case-study prefix. Existing article IDs and the database schema are unchanged. Sign-in links use the study as the return destination, and owner moderation links resolve through the same thread registry. Eleven Worker tests, 25 focused Angular tests, and production build passed. Prerender verified all seven study placeholders. INTERNAL Chrome verified signed-out lazy loading, sign-in destination, and comment-scoped axe on Shady White Van and TCC using mocked responses.

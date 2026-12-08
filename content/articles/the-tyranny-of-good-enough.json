@@ -1,0 +1,1401 @@
+{
+  "schemaVersion": 1,
+  "articleId": "the-tyranny-of-good-enough",
+  "locale": "en",
+  "dir": "ltr",
+  "author": "Blognosticator",
+  "slug": "the-tyranny-of-good-enough",
+  "title": "The Tyranny of Good Enough",
+  "subtitle": "How artificial intelligence is industrializing mediocrity",
+  "dek": "When everyone has the power to create something impressive, what happens to our definition of impressive?",
+  "publishedDate": "2026-12-01",
+  "modifiedDate": "2026-12-01",
+  "sources": [
+    {
+      "label": "Usable but Conventional: An Empirical Study on the UX of AI-Generated Interface Prototypes. May 2026. arXiv preprint, 2605.15124.",
+      "url": "https://arxiv.org/abs/2605.15124"
+    },
+    {
+      "label": "Interrogating Design Homogenization in Web Vibe Coding. Microsoft Research, March 2026.",
+      "url": "https://www.microsoft.com/en-us/research/publication/interrogating-design-homogenization-in-web-vibe-coding/"
+    },
+    {
+      "label": "Design Theater: A Benchmark for Generative UI. July 2026. arXiv preprint, 2607.22928.",
+      "url": "https://arxiv.org/abs/2607.22928"
+    },
+    {
+      "label": "Anil R. Doshi and Oliver P. Hauser. Generative AI Enhances Individual Creativity but Reduces the Collective Diversity of Novel Content. Science Advances, July 2024.",
+      "url": "https://doi.org/10.1126/sciadv.adn5290"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "article-block-001",
+      "tag": "p",
+      "children": [
+        "Welcome to the Mediocrity Manufacturing Company."
+      ]
+    },
+    {
+      "id": "article-block-002",
+      "tag": "p",
+      "children": [
+        "Please enjoy your complimentary rounded rectangle."
+      ]
+    },
+    {
+      "id": "article-block-003",
+      "tag": "p",
+      "children": [
+        "Our factory operates twenty-four hours a day, seven days a week. We manufacture premium digital experiences featuring generous whitespace, tastefully muted gradients, floating navigation bars, and absolutely groundbreaking arrangements of three cards in a row."
+      ]
+    },
+    {
+      "id": "article-block-004",
+      "tag": "p",
+      "children": [
+        "Every product is revolutionary. Every experience is seamless. Every dashboard empowers somebody to unlock something."
+      ]
+    },
+    {
+      "id": "article-block-005",
+      "tag": "p",
+      "children": [
+        "Our Employee of the Month is a purple gradient."
+      ]
+    },
+    {
+      "id": "article-block-006",
+      "tag": "p",
+      "children": [
+        "It has won eleven consecutive months."
+      ]
+    },
+    {
+      "id": "article-block-007",
+      "tag": "p",
+      "children": [
+        "Business has never been better."
+      ]
+    },
+    {
+      "id": "article-block-008",
+      "tag": "h2",
+      "children": [
+        "The Industrial Revolution of Adequacy"
+      ]
+    },
+    {
+      "id": "article-block-009",
+      "tag": "p",
+      "children": [
+        "For most of my career, producing a polished digital experience required a considerable investment of time, skill, experimentation, and occasionally vocabulary unsuitable for an open office environment."
+      ]
+    },
+    {
+      "id": "article-block-010",
+      "tag": "p",
+      "children": [
+        "Artificial intelligence has changed that equation dramatically."
+      ]
+    },
+    {
+      "id": "article-block-011",
+      "tag": "p",
+      "children": [
+        "Someone with virtually no design or development experience can now generate a reasonably attractive website before their coffee gets cold. Someone with considerable experience can generate several before remembering where they left their coffee."
+      ]
+    },
+    {
+      "id": "article-block-012",
+      "tag": "p",
+      "children": [
+        "This is an extraordinary technological achievement."
+      ]
+    },
+    {
+      "id": "article-block-013",
+      "tag": "p",
+      "children": [
+        "It is also the beginning of a rather interesting problem."
+      ]
+    },
+    {
+      "id": "article-block-014",
+      "tag": "p",
+      "children": [
+        "We have industrialized the production of acceptable work without establishing what happens to the value of exceptional work when acceptable work becomes practically free."
+      ]
+    },
+    {
+      "id": "article-block-015",
+      "tag": "p",
+      "children": [
+        "Economists should be fascinated. Designers should be concerned. Marketing departments should probably stop ordering the champagne until somebody figures out why all their competitors suddenly have the same website."
+      ]
+    },
+    {
+      "id": "article-block-016",
+      "tag": "p",
+      "children": [
+        "The problem isn't that artificial intelligence produces bad work."
+      ]
+    },
+    {
+      "id": "article-block-017",
+      "tag": "p",
+      "children": [
+        "The problem is that it produces convincing approximations of good work with astonishing efficiency."
+      ]
+    },
+    {
+      "id": "article-block-018",
+      "tag": "p",
+      "children": [
+        "And convincing approximations have a nasty habit of becoming acceptable substitutes."
+      ]
+    },
+    {
+      "id": "article-block-019",
+      "tag": "figure",
+      "attributes": {
+        "class": "editorial-pullquote"
+      },
+      "children": [
+        {
+          "tag": "blockquote",
+          "children": [
+            {
+              "tag": "p",
+              "children": [
+                "The most dangerous thing about mediocre design is that it usually works."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-020",
+      "tag": "h2",
+      "children": [
+        "Welcome to the United States of Same"
+      ]
+    },
+    {
+      "id": "article-block-021",
+      "tag": "p",
+      "children": [
+        "Imagine walking through a shopping district where every storefront has the same architecture, the same signage, the same lighting, and three strategically positioned testimonials explaining how the establishment transformed someone's life."
+      ]
+    },
+    {
+      "id": "article-block-022",
+      "tag": "p",
+      "children": [
+        "The bakery looks like the bank."
+      ]
+    },
+    {
+      "id": "article-block-023",
+      "tag": "p",
+      "children": [
+        "The bank looks like the veterinarian."
+      ]
+    },
+    {
+      "id": "article-block-024",
+      "tag": "p",
+      "children": [
+        "The veterinarian appears to be offering enterprise-grade solutions for scalable pet ownership."
+      ]
+    },
+    {
+      "id": "article-block-025",
+      "tag": "p",
+      "children": [
+        "Nobody knows why the laundromat needs a dark-mode dashboard, but it has one."
+      ]
+    },
+    {
+      "id": "article-block-026",
+      "tag": "p",
+      "children": [
+        "This is increasingly recognizable territory on the internet."
+      ]
+    },
+    {
+      "id": "article-block-027",
+      "tag": "p",
+      "children": [
+        "The issue isn't the existence of familiar interface patterns. Familiarity is fundamental to usability. Nobody wants to complete a puzzle every time they need to locate a shopping cart."
+      ]
+    },
+    {
+      "id": "article-block-028",
+      "tag": "p",
+      "children": [
+        "The issue is the disappearance of meaningful differentiation."
+      ]
+    },
+    {
+      "id": "article-block-029",
+      "tag": "p",
+      "children": [
+        "There's a considerable difference between establishing a common visual language and requiring everybody to write the same sentence."
+      ]
+    },
+    {
+      "id": "article-block-030",
+      "tag": "p",
+      "children": [
+        "Generative AI learns from existing examples. Its capabilities emerge, in part, from identifying patterns within enormous collections of human-created material. Those patterns can be recombined in remarkable ways, but they can also reinforce existing conventions."
+      ]
+    },
+    {
+      "id": "article-block-031",
+      "tag": "p",
+      "children": [
+        "Research is beginning to document the consequences."
+      ]
+    },
+    {
+      "id": "article-block-032",
+      "tag": "p",
+      "children": [
+        "A May 2026 preprint, ",
+        {
+          "tag": "a",
+          "attributes": {
+            "href": "https://arxiv.org/abs/2605.15124"
+          },
+          "children": [
+            {
+              "tag": "em",
+              "children": [
+                "Usable but Conventional: An Empirical Study on the UX of AI-Generated Interface Prototypes"
+              ]
+            }
+          ]
+        },
+        ", found that generative tools could produce functional interfaces while reinforcing familiar visual and structural patterns that affected perceptions of originality. ",
+        {
+          "tag": "a",
+          "attributes": {
+            "href": "https://arxiv.org/abs/2605.15124"
+          },
+          "children": [
+            "[1]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-033",
+      "tag": "p",
+      "children": [
+        "Microsoft Research explored similar questions in ",
+        {
+          "tag": "a",
+          "attributes": {
+            "href": "https://www.microsoft.com/en-us/research/publication/interrogating-design-homogenization-in-web-vibe-coding/"
+          },
+          "children": [
+            {
+              "tag": "em",
+              "children": [
+                "Interrogating Design Homogenization in Web Vibe Coding"
+              ]
+            }
+          ]
+        },
+        ", published in March 2026. ",
+        {
+          "tag": "a",
+          "attributes": {
+            "href": "https://www.microsoft.com/en-us/research/publication/interrogating-design-homogenization-in-web-vibe-coding/"
+          },
+          "children": [
+            "[2]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-034",
+      "tag": "p",
+      "children": [
+        "And a July 2026 preprint with the wonderfully appropriate title ",
+        {
+          "tag": "a",
+          "attributes": {
+            "href": "https://arxiv.org/abs/2607.22928"
+          },
+          "children": [
+            {
+              "tag": "em",
+              "children": [
+                "Design Theater: A Benchmark for Generative UI"
+              ]
+            }
+          ]
+        },
+        " reported convergence in the visual appearance and layout organization of generated interfaces. ",
+        {
+          "tag": "a",
+          "attributes": {
+            "href": "https://arxiv.org/abs/2607.22928"
+          },
+          "children": [
+            "[3]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-035",
+      "tag": "p",
+      "children": [
+        "Apparently, the Mediocrity Manufacturing Company has been doing rather well in its research and development division."
+      ]
+    },
+    {
+      "id": "article-block-036",
+      "tag": "h2",
+      "children": [
+        "Everybody Wins. Collectively, We Lose."
+      ]
+    },
+    {
+      "id": "article-block-037",
+      "tag": "p",
+      "children": [
+        "The most interesting aspect of creative homogenization is that nobody necessarily has to make a bad decision for it to happen."
+      ]
+    },
+    {
+      "id": "article-block-038",
+      "tag": "p",
+      "children": [
+        "In 2024, researchers Anil Doshi and Oliver Hauser published a study in ",
+        {
+          "tag": "em",
+          "children": [
+            "Science Advances"
+          ]
+        },
+        " examining the influence of generative AI on creative writing."
+      ]
+    },
+    {
+      "id": "article-block-039",
+      "tag": "p",
+      "children": [
+        "Participants who received AI-generated ideas produced stories that were generally evaluated more favorably, particularly among participants with lower initial creative performance."
+      ]
+    },
+    {
+      "id": "article-block-040",
+      "tag": "p",
+      "children": [
+        "However, the resulting stories also became more similar to one another. Individual creative performance improved while collective creative diversity declined. ",
+        {
+          "tag": "a",
+          "attributes": {
+            "href": "https://doi.org/10.1126/sciadv.adn5290"
+          },
+          "children": [
+            "[4]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-041",
+      "tag": "p",
+      "children": [
+        "Although writing and interface design are different disciplines, the underlying tension deserves attention."
+      ]
+    },
+    {
+      "id": "article-block-042",
+      "tag": "p",
+      "children": [
+        "Consider a hundred businesses commissioning new websites."
+      ]
+    },
+    {
+      "id": "article-block-043",
+      "tag": "p",
+      "children": [
+        "Each business independently makes a perfectly reasonable economic decision to use AI to accelerate its design process."
+      ]
+    },
+    {
+      "id": "article-block-044",
+      "tag": "p",
+      "children": [
+        "Each receives something polished."
+      ]
+    },
+    {
+      "id": "article-block-045",
+      "tag": "p",
+      "children": [
+        "Each saves money."
+      ]
+    },
+    {
+      "id": "article-block-046",
+      "tag": "p",
+      "children": [
+        "Each congratulates itself on embracing innovation."
+      ]
+    },
+    {
+      "id": "article-block-047",
+      "tag": "p",
+      "children": [
+        "And each launches a website that looks suspiciously like the other ninety-nine."
+      ]
+    },
+    {
+      "id": "article-block-048",
+      "tag": "p",
+      "children": [
+        "Nobody individually failed."
+      ]
+    },
+    {
+      "id": "article-block-049",
+      "tag": "p",
+      "children": [
+        "Collectively, they may have eliminated the very differentiation they were trying to purchase."
+      ]
+    },
+    {
+      "id": "article-block-050",
+      "tag": "p",
+      "children": [
+        "That's a fascinating business problem."
+      ]
+    },
+    {
+      "id": "article-block-051",
+      "tag": "p",
+      "children": [
+        "It's also how we end up with ninety-nine companies offering unique solutions."
+      ]
+    },
+    {
+      "id": "article-block-052",
+      "tag": "p",
+      "children": [
+        "The hundredth company offers uniquely unique solutions."
+      ]
+    },
+    {
+      "id": "article-block-053",
+      "tag": "p",
+      "children": [
+        "They hired a copywriter."
+      ]
+    },
+    {
+      "id": "article-block-054",
+      "tag": "h2",
+      "children": [
+        "The First Draft Has Been Promoted to Senior Vice President"
+      ]
+    },
+    {
+      "id": "article-block-055",
+      "tag": "p",
+      "children": [
+        "The creative process has always involved producing things that shouldn't survive the creative process."
+      ]
+    },
+    {
+      "id": "article-block-056",
+      "tag": "p",
+      "children": [
+        "Sketches. Wireframes. Experiments. Dead ends. Layouts that seemed brilliant at midnight but looked like an unfortunate municipal planning decision the following morning."
+      ]
+    },
+    {
+      "id": "article-block-057",
+      "tag": "p",
+      "children": [
+        "These are not failures. They're how design develops."
+      ]
+    },
+    {
+      "id": "article-block-058",
+      "tag": "p",
+      "children": [
+        "A first draft is a hypothesis made visible."
+      ]
+    },
+    {
+      "id": "article-block-059",
+      "tag": "p",
+      "children": [
+        "Generative AI has made that hypothesis remarkably presentable."
+      ]
+    },
+    {
+      "id": "article-block-060",
+      "tag": "p",
+      "children": [
+        "Unfortunately, presentation has always had a complicated relationship with perceived quality."
+      ]
+    },
+    {
+      "id": "article-block-061",
+      "tag": "p",
+      "children": [
+        "Give a stakeholder a rough wireframe, and they understand that they're looking at an unfinished idea."
+      ]
+    },
+    {
+      "id": "article-block-062",
+      "tag": "p",
+      "children": [
+        "Give them a fully rendered interface with animations, professional photography, and suspiciously enthusiastic customer testimonials, and suddenly they're asking when it can go into production."
+      ]
+    },
+    {
+      "id": "article-block-063",
+      "tag": "p",
+      "children": [
+        "The artifact has acquired the visual authority of a finished product before earning the intellectual authority of one."
+      ]
+    },
+    {
+      "id": "article-block-064",
+      "tag": "p",
+      "children": [
+        "This changes the psychology of review."
+      ]
+    },
+    {
+      "id": "article-block-065",
+      "tag": "p",
+      "children": [
+        "We're no longer evaluating whether the concept is right. We're evaluating whether anything looks sufficiently wrong to justify changing it."
+      ]
+    },
+    {
+      "id": "article-block-066",
+      "tag": "p",
+      "children": [
+        "That's a substantially lower standard."
+      ]
+    },
+    {
+      "id": "article-block-067",
+      "tag": "p",
+      "children": [
+        "The Mediocrity Manufacturing Company recognized this opportunity immediately."
+      ]
+    },
+    {
+      "id": "article-block-068",
+      "tag": "p",
+      "children": [
+        "Its quality assurance department now consists of a gentleman named Gary who looks at the screen from approximately six feet away and says, \"Yeah, I'd ship that.\""
+      ]
+    },
+    {
+      "id": "article-block-069",
+      "tag": "p",
+      "children": [
+        "Gary has been promoted twice."
+      ]
+    },
+    {
+      "id": "article-block-070",
+      "tag": "h2",
+      "children": [
+        "The Economics of Craftsmanship"
+      ]
+    },
+    {
+      "id": "article-block-071",
+      "tag": "p",
+      "children": [
+        "There is a principle in manufacturing that becomes particularly relevant when production costs decline: value migrates toward whatever remains scarce."
+      ]
+    },
+    {
+      "id": "article-block-072",
+      "tag": "p",
+      "children": [
+        "When generating code was expensive, the ability to generate code was valuable."
+      ]
+    },
+    {
+      "id": "article-block-073",
+      "tag": "p",
+      "children": [
+        "When creating polished visual assets was expensive, producing polished visual assets was valuable."
+      ]
+    },
+    {
+      "id": "article-block-074",
+      "tag": "p",
+      "children": [
+        "As these capabilities become increasingly accessible, professional value doesn't necessarily disappear."
+      ]
+    },
+    {
+      "id": "article-block-075",
+      "tag": "p",
+      "children": [
+        "It moves."
+      ]
+    },
+    {
+      "id": "article-block-076",
+      "tag": "p",
+      "children": [
+        "Toward judgment."
+      ]
+    },
+    {
+      "id": "article-block-077",
+      "tag": "p",
+      "children": [
+        "Toward problem definition."
+      ]
+    },
+    {
+      "id": "article-block-078",
+      "tag": "p",
+      "children": [
+        "Toward taste, contextual understanding, technical architecture, and the ability to recognize when something that looks correct is fundamentally inappropriate."
+      ]
+    },
+    {
+      "id": "article-block-079",
+      "tag": "p",
+      "children": [
+        "Consider the difference between a designer who can produce fifty concepts and a designer who understands why forty-nine of them shouldn't exist."
+      ]
+    },
+    {
+      "id": "article-block-080",
+      "tag": "p",
+      "children": [
+        "The second capability is substantially harder to demonstrate in a promotional video."
+      ]
+    },
+    {
+      "id": "article-block-081",
+      "tag": "p",
+      "children": [
+        "It is also substantially more valuable."
+      ]
+    },
+    {
+      "id": "article-block-082",
+      "tag": "p",
+      "children": [
+        "Years ago, I trained as a luthier. Building a guitar provides an unusually effective education in the relationship between craftsmanship and intention."
+      ]
+    },
+    {
+      "id": "article-block-083",
+      "tag": "p",
+      "children": [
+        "A beautiful piece of wood is not automatically a suitable piece of wood. A visually impressive instrument is not automatically a comfortable instrument. Every material, dimension, joint, and structural decision contributes to a system whose ultimate purpose extends beyond its appearance."
+      ]
+    },
+    {
+      "id": "article-block-084",
+      "tag": "p",
+      "children": [
+        "You can manufacture something that looks like an excellent guitar without manufacturing an excellent guitar."
+      ]
+    },
+    {
+      "id": "article-block-085",
+      "tag": "p",
+      "children": [
+        "Software is no different."
+      ]
+    },
+    {
+      "id": "article-block-086",
+      "tag": "p",
+      "children": [
+        "Except that nobody has yet figured out how to make a guitar functional by adding a hamburger menu."
+      ]
+    },
+    {
+      "id": "article-block-087",
+      "tag": "h2",
+      "children": [
+        "Design Systems Are Not the Enemy"
+      ]
+    },
+    {
+      "id": "article-block-088",
+      "tag": "p",
+      "children": [
+        "Before somebody sends the Design Systems Enforcement Division to my house, let me clarify something."
+      ]
+    },
+    {
+      "id": "article-block-089",
+      "tag": "p",
+      "children": [
+        "Consistency is good."
+      ]
+    },
+    {
+      "id": "article-block-090",
+      "tag": "p",
+      "children": [
+        "Reusable components are good."
+      ]
+    },
+    {
+      "id": "article-block-091",
+      "tag": "p",
+      "children": [
+        "Established interaction patterns are good."
+      ]
+    },
+    {
+      "id": "article-block-092",
+      "tag": "p",
+      "children": [
+        "I have spent a substantial portion of my career advocating for precisely these things."
+      ]
+    },
+    {
+      "id": "article-block-093",
+      "tag": "p",
+      "children": [
+        "A design system reduces unnecessary decisions, improves maintainability, reinforces accessibility, and allows designers and engineers to concentrate on problems worth solving."
+      ]
+    },
+    {
+      "id": "article-block-094",
+      "tag": "p",
+      "children": [
+        "But a design system should establish a vocabulary, not dictate the entire conversation."
+      ]
+    },
+    {
+      "id": "article-block-095",
+      "tag": "p",
+      "children": [
+        "Consider what musicians accomplish with twelve notes."
+      ]
+    },
+    {
+      "id": "article-block-096",
+      "tag": "p",
+      "children": [
+        "Nobody listens to Miles Davis and Led Zeppelin and complains that both organizations appear to be using the same underlying tonal framework."
+      ]
+    },
+    {
+      "id": "article-block-097",
+      "tag": "p",
+      "children": [
+        "Constraints can enable enormous creative diversity."
+      ]
+    },
+    {
+      "id": "article-block-098",
+      "tag": "p",
+      "children": [
+        "The problem arises when we confuse standardization of implementation with standardization of expression."
+      ]
+    },
+    {
+      "id": "article-block-099",
+      "tag": "p",
+      "children": [
+        "A button should behave like a button."
+      ]
+    },
+    {
+      "id": "article-block-100",
+      "tag": "p",
+      "children": [
+        "That doesn't mean every digital experience needs to look like it was designed by the same committee during the same disappointing lunch break."
+      ]
+    },
+    {
+      "id": "article-block-101",
+      "tag": "figure",
+      "attributes": {
+        "class": "editorial-pullquote"
+      },
+      "children": [
+        {
+          "tag": "blockquote",
+          "children": [
+            {
+              "tag": "p",
+              "children": [
+                "Standardize what must work. Differentiate what must communicate."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-102",
+      "tag": "p",
+      "children": [
+        "That distinction is increasingly important as AI becomes embedded in the design process."
+      ]
+    },
+    {
+      "id": "article-block-103",
+      "tag": "h2",
+      "children": [
+        "Building Against the Current"
+      ]
+    },
+    {
+      "id": "article-block-104",
+      "tag": "p",
+      "children": [
+        "I've been exploring this tension through several of my own projects."
+      ]
+    },
+    {
+      "id": "article-block-105",
+      "tag": "p",
+      "children": [
+        "One of the architectural experiments on ",
+        {
+          "tag": "a",
+          "attributes": {
+            "href": "/work/djamespoer"
+          },
+          "children": [
+            "djamespoer.com"
+          ]
+        },
+        " is Living Themes: a system intended to support substantially different visual personalities while maintaining a coherent underlying application."
+      ]
+    },
+    {
+      "id": "article-block-106",
+      "tag": "p",
+      "children": [
+        "The challenge isn't simply changing a few CSS variables and declaring that the website has discovered its individuality."
+      ]
+    },
+    {
+      "id": "article-block-107",
+      "tag": "p",
+      "children": [
+        "It's establishing a visual architecture capable of expressing different moods through color, atmosphere, depth, and supporting visual elements without sacrificing semantic structure, accessibility, or maintainability."
+      ]
+    },
+    {
+      "id": "article-block-108",
+      "tag": "p",
+      "children": [
+        "The underlying system provides consistency. The expressive layer provides variation."
+      ]
+    },
+    {
+      "id": "article-block-109",
+      "tag": "p",
+      "children": [
+        {
+          "tag": "a",
+          "attributes": {
+            "href": "/case-studies/shady-white-van"
+          },
+          "children": [
+            "Shady White Van"
+          ]
+        },
+        " presents a different creative challenge."
+      ]
+    },
+    {
+      "id": "article-block-110",
+      "tag": "p",
+      "children": [
+        "A music-oriented experience has opportunities to communicate personality that would be entirely inappropriate in an insurance administration application. Its visual identity, dimensional presentation, and interaction design should reflect its own context rather than simply inherit whatever happens to be fashionable in contemporary SaaS products."
+      ]
+    },
+    {
+      "id": "article-block-111",
+      "tag": "p",
+      "children": [
+        "Neither project needs to be original in every conceivable respect."
+      ]
+    },
+    {
+      "id": "article-block-112",
+      "tag": "p",
+      "children": [
+        "Both need to be intentional."
+      ]
+    },
+    {
+      "id": "article-block-113",
+      "tag": "p",
+      "children": [
+        "That is where generative AI becomes particularly interesting as a creative collaborator."
+      ]
+    },
+    {
+      "id": "article-block-114",
+      "tag": "p",
+      "children": [
+        "It can accelerate experiments. It can explore visual possibilities. It can assist with technical execution and help investigate alternatives that might otherwise consume considerable development time."
+      ]
+    },
+    {
+      "id": "article-block-115",
+      "tag": "p",
+      "children": [
+        "But the creative direction still needs to come from somewhere."
+      ]
+    },
+    {
+      "id": "article-block-116",
+      "tag": "p",
+      "children": [
+        "Without it, the fastest route to a completed experience may also be the fastest route to an experience nobody remembers."
+      ]
+    },
+    {
+      "id": "article-block-117",
+      "tag": "h2",
+      "children": [
+        "Artificial Intelligence Needs Better Assignments"
+      ]
+    },
+    {
+      "id": "article-block-118",
+      "tag": "p",
+      "children": [
+        "One of the simplest ways to get conventional results from AI is to ask conventional questions."
+      ]
+    },
+    {
+      "id": "article-block-119",
+      "tag": "p",
+      "children": [
+        "\"Design a modern website.\""
+      ]
+    },
+    {
+      "id": "article-block-120",
+      "tag": "p",
+      "children": [
+        "\"Make this more professional.\""
+      ]
+    },
+    {
+      "id": "article-block-121",
+      "tag": "p",
+      "children": [
+        "\"Create an engaging user experience.\""
+      ]
+    },
+    {
+      "id": "article-block-122",
+      "tag": "p",
+      "children": [
+        "These instructions are spectacularly vague. They delegate enormous creative decisions while supplying almost no meaningful criteria for making them."
+      ]
+    },
+    {
+      "id": "article-block-123",
+      "tag": "p",
+      "children": [
+        "What does modern mean?"
+      ]
+    },
+    {
+      "id": "article-block-124",
+      "tag": "p",
+      "children": [
+        "Professional according to whom?"
+      ]
+    },
+    {
+      "id": "article-block-125",
+      "tag": "p",
+      "children": [
+        "Engaging for what purpose?"
+      ]
+    },
+    {
+      "id": "article-block-126",
+      "tag": "p",
+      "children": [
+        "The phrase \"make it pop\" has finally met its technological soulmate."
+      ]
+    },
+    {
+      "id": "article-block-127",
+      "tag": "p",
+      "children": [
+        "Instead of asking AI to produce something attractive, consider asking it to investigate competing creative directions."
+      ]
+    },
+    {
+      "id": "article-block-128",
+      "tag": "p",
+      "children": [
+        "Explore approaches informed by different periods of graphic design. Examine how editorial composition could influence an interface. Investigate whether typography can communicate information currently being carried by excessive containers. Challenge assumptions about layout while preserving accessibility and interaction conventions."
+      ]
+    },
+    {
+      "id": "article-block-129",
+      "tag": "p",
+      "children": [
+        "Ask what should be removed."
+      ]
+    },
+    {
+      "id": "article-block-130",
+      "tag": "p",
+      "children": [
+        "Ask why a particular component exists."
+      ]
+    },
+    {
+      "id": "article-block-131",
+      "tag": "p",
+      "children": [
+        "Ask whether a design decision serves the user or merely satisfies the statistical expectations of a generic interface."
+      ]
+    },
+    {
+      "id": "article-block-132",
+      "tag": "p",
+      "children": [
+        "And don't evaluate ten variations of the same concept as if you've evaluated ten different concepts."
+      ]
+    },
+    {
+      "id": "article-block-133",
+      "tag": "p",
+      "children": [
+        "A blue rectangle, a green rectangle, and a purple rectangle are not necessarily evidence of divergent thinking."
+      ]
+    },
+    {
+      "id": "article-block-134",
+      "tag": "p",
+      "children": [
+        "Sometimes they're evidence that somebody discovered the color picker."
+      ]
+    },
+    {
+      "id": "article-block-135",
+      "tag": "h2",
+      "children": [
+        "When Good Enough Is Actually Good Enough"
+      ]
+    },
+    {
+      "id": "article-block-136",
+      "tag": "p",
+      "children": [
+        "There is an important distinction between adequacy and mediocrity."
+      ]
+    },
+    {
+      "id": "article-block-137",
+      "tag": "p",
+      "children": [
+        "Not everything needs to be extraordinary."
+      ]
+    },
+    {
+      "id": "article-block-138",
+      "tag": "p",
+      "children": [
+        "A password-reset screen does not require an immersive narrative experience exploring the existential consequences of forgetting one's credentials."
+      ]
+    },
+    {
+      "id": "article-block-139",
+      "tag": "p",
+      "children": [
+        "I would prefer to reset my password."
+      ]
+    },
+    {
+      "id": "article-block-140",
+      "tag": "p",
+      "children": [
+        "A medical appointment scheduler shouldn't sacrifice clarity because somebody recently discovered experimental typography."
+      ]
+    },
+    {
+      "id": "article-block-141",
+      "tag": "p",
+      "children": [
+        "And the checkout process is probably not the appropriate location for an interpretive dance."
+      ]
+    },
+    {
+      "id": "article-block-142",
+      "tag": "p",
+      "children": [
+        "Good design requires understanding where creativity adds value and where it introduces unnecessary friction."
+      ]
+    },
+    {
+      "id": "article-block-143",
+      "tag": "p",
+      "children": [
+        "Sometimes the most appropriate solution is conventional."
+      ]
+    },
+    {
+      "id": "article-block-144",
+      "tag": "p",
+      "children": [
+        "Sometimes the economical solution is the responsible solution."
+      ]
+    },
+    {
+      "id": "article-block-145",
+      "tag": "p",
+      "children": [
+        "Sometimes good enough is exactly good enough."
+      ]
+    },
+    {
+      "id": "article-block-146",
+      "tag": "p",
+      "children": [
+        "The tyranny begins when adequacy stops being a deliberate decision and becomes the ceiling of our ambition."
+      ]
+    },
+    {
+      "id": "article-block-147",
+      "tag": "p",
+      "children": [
+        "When we apply the same aesthetic and intellectual standards to every problem, we stop designing experiences for their circumstances and start manufacturing experiences for our convenience."
+      ]
+    },
+    {
+      "id": "article-block-148",
+      "tag": "p",
+      "children": [
+        "That's not efficiency."
+      ]
+    },
+    {
+      "id": "article-block-149",
+      "tag": "p",
+      "children": [
+        "That's creative surrender with an attractive quarterly earnings report."
+      ]
+    },
+    {
+      "id": "article-block-150",
+      "tag": "h2",
+      "children": [
+        "The Five Questions"
+      ]
+    },
+    {
+      "id": "article-block-151",
+      "tag": "p",
+      "children": [
+        "Before accepting an AI-generated design, I suggest asking five questions:"
+      ]
+    },
+    {
+      "id": "article-block-152",
+      "tag": "ol",
+      "children": [
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Why does this look the way it does?"
+              ]
+            },
+            " Can we explain the decisions beyond saying that it looks modern?"
+          ]
+        },
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Does it solve the actual problem?"
+              ]
+            },
+            " Or does it merely resemble something that solves a similar problem?"
+          ]
+        },
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Could a competitor use this unchanged?"
+              ]
+            },
+            " If so, where is the meaningful differentiation?"
+          ]
+        },
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "What alternatives have we genuinely explored?"
+              ]
+            },
+            " Not cosmetic variations, but fundamentally different approaches."
+          ]
+        },
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "What have we verified beyond appearance?"
+              ]
+            },
+            " Accessibility, performance, usability, maintainability, and actual functionality don't materialize simply because the screenshot looks expensive."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-153",
+      "tag": "p",
+      "children": [
+        "These questions apply equally well to human-generated work."
+      ]
+    },
+    {
+      "id": "article-block-154",
+      "tag": "p",
+      "children": [
+        "Artificial intelligence has simply made it considerably easier to bypass the process of answering them."
+      ]
+    },
+    {
+      "id": "article-block-155",
+      "tag": "h2",
+      "children": [
+        "Beyond the Factory Gates"
+      ]
+    },
+    {
+      "id": "article-block-156",
+      "tag": "p",
+      "children": [
+        "I don't believe artificial intelligence will destroy creativity."
+      ]
+    },
+    {
+      "id": "article-block-157",
+      "tag": "p",
+      "children": [
+        "I do believe it will make passive creativity increasingly indistinguishable from automated production."
+      ]
+    },
+    {
+      "id": "article-block-158",
+      "tag": "p",
+      "children": [
+        "There is enormous potential in these tools for people willing to experiment, challenge conventions, develop architectural frameworks, and pursue ideas that previously exceeded their available time or resources."
+      ]
+    },
+    {
+      "id": "article-block-159",
+      "tag": "p",
+      "children": [
+        "But realizing that potential requires resisting the temptation to treat the first plausible answer as the final appropriate answer."
+      ]
+    },
+    {
+      "id": "article-block-160",
+      "tag": "p",
+      "children": [
+        "The opportunity is not merely to produce more of what we already know how to produce."
+      ]
+    },
+    {
+      "id": "article-block-161",
+      "tag": "p",
+      "children": [
+        "It is to explore what we might never have attempted before."
+      ]
+    },
+    {
+      "id": "article-block-162",
+      "tag": "p",
+      "children": [
+        "When everyone can produce something polished, polish ceases to be a meaningful differentiator."
+      ]
+    },
+    {
+      "id": "article-block-163",
+      "tag": "p",
+      "children": [
+        "When everyone can generate something professional, professionalism becomes the starting point."
+      ]
+    },
+    {
+      "id": "article-block-164",
+      "tag": "p",
+      "children": [
+        "And when everyone can manufacture something good enough, perhaps the most important competitive advantage becomes the refusal to settle for it without understanding why."
+      ]
+    },
+    {
+      "id": "article-block-165",
+      "tag": "p",
+      "children": [
+        "Meanwhile, back at the Mediocrity Manufacturing Company, management has announced an exciting new initiative."
+      ]
+    },
+    {
+      "id": "article-block-166",
+      "tag": "p",
+      "children": [
+        "They are disrupting the existing paradigm through unprecedented creative differentiation."
+      ]
+    },
+    {
+      "id": "article-block-167",
+      "tag": "p",
+      "children": [
+        "The purple gradient has been replaced with a slightly different purple gradient."
+      ]
+    },
+    {
+      "id": "article-block-168",
+      "tag": "p",
+      "children": [
+        "Gary has approved it for production."
+      ]
+    }
+  ]
+}

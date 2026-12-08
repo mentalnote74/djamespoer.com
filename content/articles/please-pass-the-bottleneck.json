@@ -1,0 +1,3466 @@
+{
+  "schemaVersion": 1,
+  "articleId": "please-pass-the-bottleneck",
+  "locale": "en",
+  "dir": "ltr",
+  "author": "Blognosticator",
+  "slug": "please-pass-the-bottleneck",
+  "title": "Please Pass the Bottleneck",
+  "subtitle": "99 bottlenecks of code on the wall…",
+  "dek": "We taught machines to write software. Now we need to teach them when to stop.",
+  "publishedDate": "2026-11-12",
+  "modifiedDate": "2026-11-12",
+  "heading": "Please Pass the Bottle... neck",
+  "sources": [],
+  "blocks": [
+    {
+      "id": "article-block-001",
+      "tag": "p",
+      "children": [
+        "For most of my career, writing software was the expensive part."
+      ]
+    },
+    {
+      "id": "article-block-002",
+      "tag": "p",
+      "children": [
+        "You started with an idea. Somebody wrote requirements. Somebody else interpreted those requirements. Designers created interfaces, developers wrote code, and QA eventually informed everyone that their interpretation of reality was incorrect."
+      ]
+    },
+    {
+      "id": "article-block-003",
+      "tag": "p",
+      "children": [
+        "Meetings were held. Decisions were questioned. Coffee was consumed in quantities that should probably have required medical supervision."
+      ]
+    },
+    {
+      "id": "article-block-004",
+      "tag": "p",
+      "children": [
+        "Eventually, something shipped."
+      ]
+    },
+    {
+      "id": "article-block-005",
+      "tag": "p",
+      "children": [
+        "It wasn't always elegant, but the process had an interesting side effect: ",
+        {
+          "tag": "strong",
+          "children": [
+            "people had time to think about what they were building."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-006",
+      "tag": "p",
+      "children": [
+        "Then we spent a couple of decades making development faster."
+      ]
+    },
+    {
+      "id": "article-block-007",
+      "tag": "p",
+      "children": [
+        "Reusable components. Frameworks. Design systems. Automated testing. Continuous integration. Better tooling."
+      ]
+    },
+    {
+      "id": "article-block-008",
+      "tag": "p",
+      "children": [
+        "Every improvement removed another little piece of friction."
+      ]
+    },
+    {
+      "id": "article-block-009",
+      "tag": "p",
+      "children": [
+        "Then generative AI arrived, kicked down the door, and announced that friction was apparently a personal insult."
+      ]
+    },
+    {
+      "id": "article-block-010",
+      "tag": "p",
+      "children": [
+        "Today, an AI coding agent can generate an entire feature while you're getting another cup of coffee."
+      ]
+    },
+    {
+      "id": "article-block-011",
+      "tag": "p",
+      "children": [
+        "It can write components, create tests, update documentation, and confidently explain why its implementation is architecturally sound."
+      ]
+    },
+    {
+      "id": "article-block-012",
+      "tag": "p",
+      "children": [
+        "It can also misunderstand the requirements, introduce unnecessary dependencies, rebuild something that already works, and declare victory."
+      ]
+    },
+    {
+      "id": "article-block-013",
+      "tag": "p",
+      "children": [
+        "All before your coffee gets cold."
+      ]
+    },
+    {
+      "id": "article-block-014",
+      "tag": "p",
+      "children": [
+        "The impressive part isn't that AI can produce software quickly."
+      ]
+    },
+    {
+      "id": "article-block-015",
+      "tag": "p",
+      "children": [
+        "The interesting part is what happens when ",
+        {
+          "tag": "strong",
+          "children": [
+            "producing software is no longer the difficult part of producing good software."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-016",
+      "tag": "p",
+      "children": [
+        "We've accelerated implementation without proportionally improving our ability to understand, coordinate, or evaluate what we're implementing."
+      ]
+    },
+    {
+      "id": "article-block-017",
+      "tag": "p",
+      "children": [
+        "The bottleneck hasn't disappeared."
+      ]
+    },
+    {
+      "id": "article-block-018",
+      "tag": "p",
+      "children": [
+        "It's moved."
+      ]
+    },
+    {
+      "id": "article-block-019",
+      "tag": "p",
+      "children": [
+        "Which brings to mind an old song."
+      ]
+    },
+    {
+      "id": "article-block-020",
+      "tag": "p",
+      "children": [
+        {
+          "tag": "em",
+          "children": [
+            "99 bottles of beer on the wall…"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-021",
+      "tag": "p",
+      "children": [
+        "Take one down, pass it around."
+      ]
+    },
+    {
+      "id": "article-block-022",
+      "tag": "p",
+      "children": [
+        "And somehow, in software development, there are now 100 bottles on the wall."
+      ]
+    },
+    {
+      "id": "article-block-023",
+      "tag": "p",
+      "children": [
+        "Apparently, somebody opened a Jira ticket to replace the missing one."
+      ]
+    },
+    {
+      "id": "article-block-024",
+      "tag": "h2",
+      "children": [
+        "Good. Fast. Cheap. Pick Three. Pay for Four."
+      ]
+    },
+    {
+      "id": "article-block-025",
+      "tag": "p",
+      "children": [
+        "Buzz Usborne recently revisited the classic project-management triangle in an article called ",
+        {
+          "tag": "em",
+          "children": [
+            "Pick Three"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-026",
+      "tag": "p",
+      "children": [
+        "Good. Fast. Cheap."
+      ]
+    },
+    {
+      "id": "article-block-027",
+      "tag": "p",
+      "children": [
+        "Traditionally, you got to choose two."
+      ]
+    },
+    {
+      "id": "article-block-028",
+      "tag": "p",
+      "children": [
+        "AI appears to have broken the rules. We can produce sophisticated work quickly, inexpensively, and sometimes remarkably well."
+      ]
+    },
+    {
+      "id": "article-block-029",
+      "tag": "p",
+      "children": [
+        "But Usborne identifies a fourth cost that doesn't show up in the equation."
+      ]
+    },
+    {
+      "id": "article-block-030",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Human energy."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-031",
+      "tag": "p",
+      "children": [
+        "More specifically, the attention required to keep increasingly rapid production coherent."
+      ]
+    },
+    {
+      "id": "article-block-032",
+      "tag": "p",
+      "children": [
+        "Imagine five developers working independently on different parts of an application."
+      ]
+    },
+    {
+      "id": "article-block-033",
+      "tag": "p",
+      "children": [
+        "Historically, implementation took enough time that people had opportunities to coordinate. Decisions were discussed. Designs evolved. Architectural conflicts surfaced."
+      ]
+    },
+    {
+      "id": "article-block-034",
+      "tag": "p",
+      "children": [
+        "Now give those developers five AI agents capable of implementing entire features overnight."
+      ]
+    },
+    {
+      "id": "article-block-035",
+      "tag": "p",
+      "children": [
+        "By morning, everybody has made tremendous progress."
+      ]
+    },
+    {
+      "id": "article-block-036",
+      "tag": "p",
+      "children": [
+        "Unfortunately, they've made progress toward five slightly different versions of the product."
+      ]
+    },
+    {
+      "id": "article-block-037",
+      "tag": "p",
+      "children": [
+        "One feature introduces a new navigation pattern. Another implements a competing state-management strategy. A third duplicates functionality that already exists."
+      ]
+    },
+    {
+      "id": "article-block-038",
+      "tag": "p",
+      "children": [
+        "Everything compiles."
+      ]
+    },
+    {
+      "id": "article-block-039",
+      "tag": "p",
+      "children": [
+        "All the tests pass."
+      ]
+    },
+    {
+      "id": "article-block-040",
+      "tag": "p",
+      "children": [
+        "Nobody can explain why the application now has three different ways to accomplish the same task."
+      ]
+    },
+    {
+      "id": "article-block-041",
+      "tag": "p",
+      "children": [
+        "We've achieved remarkable efficiency in the production of inconsistency."
+      ]
+    },
+    {
+      "id": "article-block-042",
+      "tag": "p",
+      "children": [
+        "And someone still has to reconcile it."
+      ]
+    },
+    {
+      "id": "article-block-043",
+      "tag": "p",
+      "children": [
+        "That someone is usually a senior developer, architect, designer, or product owner who thought AI was supposed to make their job easier."
+      ]
+    },
+    {
+      "id": "article-block-044",
+      "tag": "p",
+      "children": [
+        "Instead, they're now supervising a software factory that never sleeps and occasionally mistakes enthusiasm for competence."
+      ]
+    },
+    {
+      "id": "article-block-045",
+      "tag": "p",
+      "children": [
+        "Usborne's observation gets to the heart of the problem."
+      ]
+    },
+    {
+      "id": "article-block-046",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "The faster we produce software, the more important coherence becomes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-047",
+      "tag": "p",
+      "children": [
+        "Coherence is what makes a collection of functioning components behave like a single intentional product."
+      ]
+    },
+    {
+      "id": "article-block-048",
+      "tag": "p",
+      "children": [
+        "It's what keeps the architecture consistent, the interactions predictable, and the user experience understandable."
+      ]
+    },
+    {
+      "id": "article-block-049",
+      "tag": "p",
+      "children": [
+        "And it's not something you can establish by counting completed Jira stories."
+      ]
+    },
+    {
+      "id": "article-block-050",
+      "tag": "h3",
+      "children": [
+        "The hidden cost of fixing the robots"
+      ]
+    },
+    {
+      "id": "article-block-051",
+      "tag": "p",
+      "children": [
+        "I've encountered this problem repeatedly while experimenting with AI-assisted development."
+      ]
+    },
+    {
+      "id": "article-block-052",
+      "tag": "p",
+      "children": [
+        "Across my portfolio, an AI-supported job evaluation system, and several other applications, I've used agents for research, implementation, testing, architecture, and design exploration."
+      ]
+    },
+    {
+      "id": "article-block-053",
+      "tag": "p",
+      "children": [
+        "The productivity gains are real."
+      ]
+    },
+    {
+      "id": "article-block-054",
+      "tag": "p",
+      "children": [
+        "So are the supervision costs."
+      ]
+    },
+    {
+      "id": "article-block-055",
+      "tag": "p",
+      "children": [
+        "An agent may generate an excellent technical solution to a problem that doesn't exist."
+      ]
+    },
+    {
+      "id": "article-block-056",
+      "tag": "p",
+      "children": [
+        "Another may suggest replacing a component we've already spent considerable effort making accessible."
+      ]
+    },
+    {
+      "id": "article-block-057",
+      "tag": "p",
+      "children": [
+        "A third may decide that a narrowly scoped styling change is an excellent opportunity to redesign the entire application."
+      ]
+    },
+    {
+      "id": "article-block-058",
+      "tag": "p",
+      "children": [
+        "Sometimes the implementation is genuinely impressive."
+      ]
+    },
+    {
+      "id": "article-block-059",
+      "tag": "p",
+      "children": [
+        "It's just not what anyone asked for."
+      ]
+    },
+    {
+      "id": "article-block-060",
+      "tag": "p",
+      "children": [
+        "And that's where the economics get interesting."
+      ]
+    },
+    {
+      "id": "article-block-061",
+      "tag": "p",
+      "children": [
+        "Suppose an agent completes five hours of development in twenty minutes."
+      ]
+    },
+    {
+      "id": "article-block-062",
+      "tag": "p",
+      "children": [
+        "Outstanding."
+      ]
+    },
+    {
+      "id": "article-block-063",
+      "tag": "p",
+      "children": [
+        "Now suppose I spend two hours explaining what it misunderstood, correcting the implementation, and verifying that it hasn't disturbed anything else."
+      ]
+    },
+    {
+      "id": "article-block-064",
+      "tag": "p",
+      "children": [
+        "We've still saved time."
+      ]
+    },
+    {
+      "id": "article-block-065",
+      "tag": "p",
+      "children": [
+        "Probably."
+      ]
+    },
+    {
+      "id": "article-block-066",
+      "tag": "p",
+      "children": [
+        "But what happens when that work creates another three hours of maintenance later?"
+      ]
+    },
+    {
+      "id": "article-block-067",
+      "tag": "p",
+      "children": [
+        "What happens when five agents are making those decisions simultaneously?"
+      ]
+    },
+    {
+      "id": "article-block-068",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Lines of code generated is a terrible productivity metric if somebody has to spend the afternoon removing them."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-069",
+      "tag": "p",
+      "children": [
+        "We need to measure accepted work, correction time, rework, and actual outcomes."
+      ]
+    },
+    {
+      "id": "article-block-070",
+      "tag": "p",
+      "children": [
+        "The goal isn't to make AI produce more."
+      ]
+    },
+    {
+      "id": "article-block-071",
+      "tag": "p",
+      "children": [
+        "The goal is to make AI produce more of what we actually need."
+      ]
+    },
+    {
+      "id": "article-block-072",
+      "tag": "p",
+      "children": [
+        "Preferably without requiring a human to follow it around with a mop."
+      ]
+    },
+    {
+      "id": "article-block-073",
+      "tag": "p",
+      "children": [
+        "One bottleneck down."
+      ]
+    },
+    {
+      "id": "article-block-074",
+      "tag": "p",
+      "children": [
+        "Pass it around."
+      ]
+    },
+    {
+      "id": "article-block-075",
+      "tag": "p",
+      "children": [
+        "Now the bottleneck is quality control."
+      ]
+    },
+    {
+      "id": "article-block-076",
+      "tag": "figure",
+      "attributes": {
+        "class": "editorial-pullquote"
+      },
+      "children": [
+        {
+          "tag": "blockquote",
+          "children": [
+            {
+              "tag": "p",
+              "children": [
+                "Awesome, now I am the bottleneck... job security!... if..."
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "figcaption",
+          "children": [
+            "— D. James Poer"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-077",
+      "tag": "h2",
+      "children": [
+        "An AI Development Team Is Not a Group Chat With Job Titles"
+      ]
+    },
+    {
+      "id": "article-block-078",
+      "tag": "p",
+      "children": [
+        "One of my current experiments involves assembling a practical software development team composed of specialized AI agents."
+      ]
+    },
+    {
+      "id": "article-block-079",
+      "tag": "p",
+      "children": [
+        "The proposed team includes the usual suspects:"
+      ]
+    },
+    {
+      "id": "article-block-080",
+      "tag": "p",
+      "children": [
+        "Product Owner, Project Manager, Business Analyst, UX, technical leadership, developers, and QA."
+      ]
+    },
+    {
+      "id": "article-block-081",
+      "tag": "p",
+      "children": [
+        "The goal is to determine whether a disciplined collection of agents can collaborate effectively while operating within a realistic budget."
+      ]
+    },
+    {
+      "id": "article-block-082",
+      "tag": "p",
+      "children": [
+        "Not just generate impressive individual outputs."
+      ]
+    },
+    {
+      "id": "article-block-083",
+      "tag": "p",
+      "children": [
+        "Actually work together."
+      ]
+    },
+    {
+      "id": "article-block-084",
+      "tag": "p",
+      "children": [
+        "And here's where things get complicated."
+      ]
+    },
+    {
+      "id": "article-block-085",
+      "tag": "p",
+      "children": [
+        "Modern AI models are generalists."
+      ]
+    },
+    {
+      "id": "article-block-086",
+      "tag": "p",
+      "children": [
+        "A capable model can write code, draft requirements, analyze business processes, critique designs, and develop test plans."
+      ]
+    },
+    {
+      "id": "article-block-087",
+      "tag": "p",
+      "children": [
+        "It can also convincingly impersonate a senior architect."
+      ]
+    },
+    {
+      "id": "article-block-088",
+      "tag": "p",
+      "children": [
+        "Unfortunately, convincing impersonation and architectural judgment are not necessarily the same thing."
+      ]
+    },
+    {
+      "id": "article-block-089",
+      "tag": "p",
+      "children": [
+        "The fact that an agent ",
+        {
+          "tag": "em",
+          "children": [
+            "can"
+          ]
+        },
+        " perform an activity doesn't mean it should be authorized to do so."
+      ]
+    },
+    {
+      "id": "article-block-090",
+      "tag": "p",
+      "children": [
+        "A developer shouldn't quietly redefine product requirements because it discovered a more interesting implementation."
+      ]
+    },
+    {
+      "id": "article-block-091",
+      "tag": "p",
+      "children": [
+        "QA shouldn't approve a feature because the developer assures everyone that the tests passed."
+      ]
+    },
+    {
+      "id": "article-block-092",
+      "tag": "p",
+      "children": [
+        "And a project manager shouldn't decide to add seventeen new features because it found an opportunity to demonstrate initiative."
+      ]
+    },
+    {
+      "id": "article-block-093",
+      "tag": "p",
+      "children": [
+        "I've worked with human teams. We already know what happens when nobody stays in their swim lane."
+      ]
+    },
+    {
+      "id": "article-block-094",
+      "tag": "p",
+      "children": [
+        "Giving everybody unlimited computational enthusiasm doesn't improve the situation."
+      ]
+    },
+    {
+      "id": "article-block-095",
+      "tag": "h3",
+      "children": [
+        "The architecture of collaboration"
+      ]
+    },
+    {
+      "id": "article-block-096",
+      "tag": "p",
+      "children": [
+        "We've been establishing operating rules through Jira, GitHub, documented decisions, and explicit handoffs."
+      ]
+    },
+    {
+      "id": "article-block-097",
+      "tag": "p",
+      "children": [
+        "Code has a source of truth."
+      ]
+    },
+    {
+      "id": "article-block-098",
+      "tag": "p",
+      "children": [
+        "Requirements and decisions have a source of truth."
+      ]
+    },
+    {
+      "id": "article-block-099",
+      "tag": "p",
+      "children": [
+        "Agents have responsibilities and boundaries."
+      ]
+    },
+    {
+      "id": "article-block-100",
+      "tag": "p",
+      "children": [
+        "Work needs evidence of completion."
+      ]
+    },
+    {
+      "id": "article-block-101",
+      "tag": "p",
+      "children": [
+        "And changes need to respect the existing system."
+      ]
+    },
+    {
+      "id": "article-block-102",
+      "tag": "p",
+      "children": [
+        "That sounds like ordinary software engineering discipline."
+      ]
+    },
+    {
+      "id": "article-block-103",
+      "tag": "p",
+      "children": [
+        "Because it is."
+      ]
+    },
+    {
+      "id": "article-block-104",
+      "tag": "p",
+      "children": [
+        "Which raises an interesting question:"
+      ]
+    },
+    {
+      "id": "article-block-105",
+      "tag": "p",
+      "children": [
+        "Why did we spend decades developing these practices, only to assume they became optional when the developer started predicting its next token?"
+      ]
+    },
+    {
+      "id": "article-block-106",
+      "tag": "p",
+      "children": [
+        "In ",
+        {
+          "tag": "em",
+          "children": [
+            "Designing a Skill"
+          ]
+        },
+        ", Noman Ijaz argues that AI agent skills should be treated as designed products."
+      ]
+    },
+    {
+      "id": "article-block-107",
+      "tag": "p",
+      "children": [
+        "That means clear inputs, predictable outputs, meaningful constraints, thoughtful presentation, and validation."
+      ]
+    },
+    {
+      "id": "article-block-108",
+      "tag": "p",
+      "children": [
+        "Not simply a paragraph instructing a model to behave like an expert."
+      ]
+    },
+    {
+      "id": "article-block-109",
+      "tag": "p",
+      "children": [
+        "This idea scales beyond individual skills."
+      ]
+    },
+    {
+      "id": "article-block-110",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "An AI development team needs an operating architecture just as surely as its applications need a technical architecture."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-111",
+      "tag": "p",
+      "children": [
+        "Each role needs a contract."
+      ]
+    },
+    {
+      "id": "article-block-112",
+      "tag": "p",
+      "children": [
+        "What information does it receive?"
+      ]
+    },
+    {
+      "id": "article-block-113",
+      "tag": "p",
+      "children": [
+        "What decisions can it make?"
+      ]
+    },
+    {
+      "id": "article-block-114",
+      "tag": "p",
+      "children": [
+        "What must it produce?"
+      ]
+    },
+    {
+      "id": "article-block-115",
+      "tag": "p",
+      "children": [
+        "What constitutes completion?"
+      ]
+    },
+    {
+      "id": "article-block-116",
+      "tag": "p",
+      "children": [
+        "What happens when something is unclear?"
+      ]
+    },
+    {
+      "id": "article-block-117",
+      "tag": "p",
+      "children": [
+        "And how does the next participant consume its work?"
+      ]
+    },
+    {
+      "id": "article-block-118",
+      "tag": "p",
+      "children": [
+        "These are interface-design problems."
+      ]
+    },
+    {
+      "id": "article-block-119",
+      "tag": "p",
+      "children": [
+        "The interfaces just happen to exist between agents rather than between people and screens."
+      ]
+    },
+    {
+      "id": "article-block-120",
+      "tag": "p",
+      "children": [
+        "Our experiments have exposed weaknesses in context preservation, role boundaries, verification, and handoffs."
+      ]
+    },
+    {
+      "id": "article-block-121",
+      "tag": "p",
+      "children": [
+        "Those aren't reasons to abandon the approach."
+      ]
+    },
+    {
+      "id": "article-block-122",
+      "tag": "p",
+      "children": [
+        "They're the problems we're trying to solve."
+      ]
+    },
+    {
+      "id": "article-block-123",
+      "tag": "p",
+      "children": [
+        "And they're considerably more interesting than another demonstration of an AI generating a to-do application."
+      ]
+    },
+    {
+      "id": "article-block-124",
+      "tag": "p",
+      "children": [
+        "The world has enough to-do applications."
+      ]
+    },
+    {
+      "id": "article-block-125",
+      "tag": "p",
+      "children": [
+        "Most of us are still trying to finish the items on the first one."
+      ]
+    },
+    {
+      "id": "article-block-126",
+      "tag": "h2",
+      "children": [
+        "Who Owns the Doubt?"
+      ]
+    },
+    {
+      "id": "article-block-127",
+      "tag": "p",
+      "children": [
+        "Fabricio Teixeira asks an excellent question in ",
+        {
+          "tag": "em",
+          "children": [
+            "Who Owns the Doubt?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-128",
+      "tag": "p",
+      "children": [
+        "What happens to professional judgment when AI can generate a plausible answer almost instantly?"
+      ]
+    },
+    {
+      "id": "article-block-129",
+      "tag": "p",
+      "children": [
+        "Language models have an extraordinary talent for sounding authoritative."
+      ]
+    },
+    {
+      "id": "article-block-130",
+      "tag": "p",
+      "children": [
+        "They can deliver a correct answer with confidence."
+      ]
+    },
+    {
+      "id": "article-block-131",
+      "tag": "p",
+      "children": [
+        "They can deliver an incorrect answer with confidence."
+      ]
+    },
+    {
+      "id": "article-block-132",
+      "tag": "p",
+      "children": [
+        "And occasionally, they can invent an entirely new answer with such exquisite formatting that you almost feel rude questioning it."
+      ]
+    },
+    {
+      "id": "article-block-133",
+      "tag": "p",
+      "children": [
+        "The problem is that fluency isn't evidence."
+      ]
+    },
+    {
+      "id": "article-block-134",
+      "tag": "p",
+      "children": [
+        "And confidence isn't competence."
+      ]
+    },
+    {
+      "id": "article-block-135",
+      "tag": "p",
+      "children": [
+        "Experienced engineers and designers develop judgment partly by learning when something doesn't smell right."
+      ]
+    },
+    {
+      "id": "article-block-136",
+      "tag": "p",
+      "children": [
+        "We question assumptions."
+      ]
+    },
+    {
+      "id": "article-block-137",
+      "tag": "p",
+      "children": [
+        "We challenge requirements."
+      ]
+    },
+    {
+      "id": "article-block-138",
+      "tag": "p",
+      "children": [
+        "We evaluate alternatives."
+      ]
+    },
+    {
+      "id": "article-block-139",
+      "tag": "p",
+      "children": [
+        "We recognize when the proposed solution is more complicated than the problem."
+      ]
+    },
+    {
+      "id": "article-block-140",
+      "tag": "p",
+      "children": [
+        "That process often involves uncertainty."
+      ]
+    },
+    {
+      "id": "article-block-141",
+      "tag": "p",
+      "children": [
+        "Sometimes the most important moment in solving a problem is realizing that you don't actually understand it yet."
+      ]
+    },
+    {
+      "id": "article-block-142",
+      "tag": "p",
+      "children": [
+        "AI can help us explore that uncertainty."
+      ]
+    },
+    {
+      "id": "article-block-143",
+      "tag": "p",
+      "children": [
+        "But it can also tempt us to skip the uncomfortable thinking and accept the first convincing answer."
+      ]
+    },
+    {
+      "id": "article-block-144",
+      "tag": "p",
+      "children": [
+        "That's dangerous when the consequences extend beyond a single response."
+      ]
+    },
+    {
+      "id": "article-block-145",
+      "tag": "h3",
+      "children": [
+        "The Library of Truth"
+      ]
+    },
+    {
+      "id": "article-block-146",
+      "tag": "p",
+      "children": [
+        "This problem sits at the center of ",
+        {
+          "tag": "strong",
+          "children": [
+            "Thingamajob"
+          ]
+        },
+        ", an AI-assisted system we're developing to evaluate employment opportunities against verified professional experience."
+      ]
+    },
+    {
+      "id": "article-block-147",
+      "tag": "p",
+      "children": [
+        "Give a language model a résumé and a job description, and it can produce a wonderfully persuasive evaluation."
+      ]
+    },
+    {
+      "id": "article-block-148",
+      "tag": "p",
+      "children": [
+        "It can identify relevant experience, compare qualifications, and suggest improvements."
+      ]
+    },
+    {
+      "id": "article-block-149",
+      "tag": "p",
+      "children": [
+        "It can also quietly invent expertise, inflate accomplishments, or resolve contradictions in whatever direction makes the candidate look better."
+      ]
+    },
+    {
+      "id": "article-block-150",
+      "tag": "p",
+      "children": [
+        "That's helpful right up until somebody asks about the technology you've supposedly been using professionally for twelve years."
+      ]
+    },
+    {
+      "id": "article-block-151",
+      "tag": "p",
+      "children": [
+        "So we've been developing a ",
+        {
+          "tag": "strong",
+          "children": [
+            "Library of Truth"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-152",
+      "tag": "p",
+      "children": [
+        "It contains structured, verified assertions about professional experience, supported by a process for accepting, rejecting, and correcting information."
+      ]
+    },
+    {
+      "id": "article-block-153",
+      "tag": "p",
+      "children": [
+        "The intent is to separate established facts from generated interpretations."
+      ]
+    },
+    {
+      "id": "article-block-154",
+      "tag": "p",
+      "children": [
+        "The model can analyze the evidence."
+      ]
+    },
+    {
+      "id": "article-block-155",
+      "tag": "p",
+      "children": [
+        "It can recommend changes."
+      ]
+    },
+    {
+      "id": "article-block-156",
+      "tag": "p",
+      "children": [
+        "It can identify gaps."
+      ]
+    },
+    {
+      "id": "article-block-157",
+      "tag": "p",
+      "children": [
+        "But it doesn't get to rewrite reality simply because reality could use a stronger résumé."
+      ]
+    },
+    {
+      "id": "article-block-158",
+      "tag": "p",
+      "children": [
+        "This introduces a principle that should apply to far more AI systems."
+      ]
+    },
+    {
+      "id": "article-block-159",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "An intelligent system needs to distinguish what it knows from what it assumes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-160",
+      "tag": "p",
+      "children": [
+        "A trustworthy agent should be able to explain what evidence supports a conclusion, where uncertainty remains, and what requires human judgment."
+      ]
+    },
+    {
+      "id": "article-block-161",
+      "tag": "p",
+      "children": [
+        "And when it makes a consequential decision, we should be able to reconstruct the basis for that decision."
+      ]
+    },
+    {
+      "id": "article-block-162",
+      "tag": "p",
+      "children": [
+        "That doesn't mean drowning users in technical explanations."
+      ]
+    },
+    {
+      "id": "article-block-163",
+      "tag": "p",
+      "children": [
+        "It means preserving enough visibility for the people responsible for the outcomes."
+      ]
+    },
+    {
+      "id": "article-block-164",
+      "tag": "p",
+      "children": [
+        "A useful AI system shouldn't require blind faith."
+      ]
+    },
+    {
+      "id": "article-block-165",
+      "tag": "p",
+      "children": [
+        "We've already tried that approach with enterprise software."
+      ]
+    },
+    {
+      "id": "article-block-166",
+      "tag": "p",
+      "children": [
+        "Results have been mixed."
+      ]
+    },
+    {
+      "id": "article-block-167",
+      "tag": "h2",
+      "children": [
+        "The User Isn't Always the One Clicking the Buttons"
+      ]
+    },
+    {
+      "id": "article-block-168",
+      "tag": "p",
+      "children": [
+        "Nielsen Norman Group recently explored a shift from traditional ",
+        {
+          "tag": "em",
+          "children": [
+            "user experience design"
+          ]
+        },
+        " toward a broader concept of ",
+        {
+          "tag": "em",
+          "children": [
+            "experience design"
+          ]
+        },
+        "."
+      ]
+    },
+    {
+      "id": "article-block-169",
+      "tag": "p",
+      "children": [
+        "The argument is that AI is introducing new participants into software interactions."
+      ]
+    },
+    {
+      "id": "article-block-170",
+      "tag": "p",
+      "children": [
+        "Historically, we designed interfaces around a person directly operating an application."
+      ]
+    },
+    {
+      "id": "article-block-171",
+      "tag": "p",
+      "children": [
+        "The user navigated, entered information, made decisions, and completed tasks."
+      ]
+    },
+    {
+      "id": "article-block-172",
+      "tag": "p",
+      "children": [
+        "Now an AI agent may perform some of those activities on the person's behalf."
+      ]
+    },
+    {
+      "id": "article-block-173",
+      "tag": "p",
+      "children": [
+        "The relationship changes."
+      ]
+    },
+    {
+      "id": "article-block-174",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Human → Agent → System"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-175",
+      "tag": "p",
+      "children": [
+        "Sometimes it becomes:"
+      ]
+    },
+    {
+      "id": "article-block-176",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Human → Agent → Agent → System"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-177",
+      "tag": "p",
+      "children": [
+        "Which is a wonderful arrangement until the third participant misunderstands the second participant's interpretation of the first participant's request."
+      ]
+    },
+    {
+      "id": "article-block-178",
+      "tag": "p",
+      "children": [
+        "Then we have a very efficient game of telephone."
+      ]
+    },
+    {
+      "id": "article-block-179",
+      "tag": "p",
+      "children": [
+        "But there's a serious design challenge underneath the complexity."
+      ]
+    },
+    {
+      "id": "article-block-180",
+      "tag": "p",
+      "children": [
+        "When should an agent operate independently?"
+      ]
+    },
+    {
+      "id": "article-block-181",
+      "tag": "p",
+      "children": [
+        "When should it request permission?"
+      ]
+    },
+    {
+      "id": "article-block-182",
+      "tag": "p",
+      "children": [
+        "What happens when it encounters an unexpected condition?"
+      ]
+    },
+    {
+      "id": "article-block-183",
+      "tag": "p",
+      "children": [
+        "How does the human know what happened?"
+      ]
+    },
+    {
+      "id": "article-block-184",
+      "tag": "p",
+      "children": [
+        "Can an incorrect action be reversed?"
+      ]
+    },
+    {
+      "id": "article-block-185",
+      "tag": "p",
+      "children": [
+        "How does control return to the person without requiring them to reconstruct the agent's entire process?"
+      ]
+    },
+    {
+      "id": "article-block-186",
+      "tag": "p",
+      "children": [
+        "Those aren't merely programming questions."
+      ]
+    },
+    {
+      "id": "article-block-187",
+      "tag": "p",
+      "children": [
+        "They're experience-design questions."
+      ]
+    },
+    {
+      "id": "article-block-188",
+      "tag": "h3",
+      "children": [
+        "The handoff is part of the interface"
+      ]
+    },
+    {
+      "id": "article-block-189",
+      "tag": "p",
+      "children": [
+        "We've experienced this directly in our job-search workflows."
+      ]
+    },
+    {
+      "id": "article-block-190",
+      "tag": "p",
+      "children": [
+        "An AI agent can research an opportunity, evaluate qualifications, and prepare application materials."
+      ]
+    },
+    {
+      "id": "article-block-191",
+      "tag": "p",
+      "children": [
+        "Wonderful."
+      ]
+    },
+    {
+      "id": "article-block-192",
+      "tag": "p",
+      "children": [
+        "But if the application link doesn't work, the promised résumé doesn't exist as a downloadable file, or the position was never verified, the entire workflow falls apart at the last step."
+      ]
+    },
+    {
+      "id": "article-block-193",
+      "tag": "p",
+      "children": [
+        "The agent may have completed twenty impressive intermediate tasks."
+      ]
+    },
+    {
+      "id": "article-block-194",
+      "tag": "p",
+      "children": [
+        "The human still can't apply for the job."
+      ]
+    },
+    {
+      "id": "article-block-195",
+      "tag": "p",
+      "children": [
+        "From the user's perspective, the experience failed."
+      ]
+    },
+    {
+      "id": "article-block-196",
+      "tag": "p",
+      "children": [
+        "Software development has the same problem."
+      ]
+    },
+    {
+      "id": "article-block-197",
+      "tag": "p",
+      "children": [
+        "An agent can finish implementing a feature."
+      ]
+    },
+    {
+      "id": "article-block-198",
+      "tag": "p",
+      "children": [
+        "But if it leaves undocumented changes, fails to preserve established decisions, or hands off incomplete information, the next participant must recover the missing context."
+      ]
+    },
+    {
+      "id": "article-block-199",
+      "tag": "p",
+      "children": [
+        "That's not free."
+      ]
+    },
+    {
+      "id": "article-block-200",
+      "tag": "p",
+      "children": [
+        "It's work transferred from the machine to the human."
+      ]
+    },
+    {
+      "id": "article-block-201",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "A task isn't complete when the agent declares victory. It's complete when the intended outcome has been achieved and the next participant can proceed reliably."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-202",
+      "tag": "p",
+      "children": [
+        "The handoff isn't administrative overhead."
+      ]
+    },
+    {
+      "id": "article-block-203",
+      "tag": "p",
+      "children": [
+        "It's part of the interface."
+      ]
+    },
+    {
+      "id": "article-block-204",
+      "tag": "p",
+      "children": [
+        "And here's our next bottleneck."
+      ]
+    },
+    {
+      "id": "article-block-205",
+      "tag": "p",
+      "children": [
+        "We've made individual agents faster."
+      ]
+    },
+    {
+      "id": "article-block-206",
+      "tag": "p",
+      "children": [
+        "Now we need to make them work together."
+      ]
+    },
+    {
+      "id": "article-block-207",
+      "tag": "p",
+      "children": [
+        "Take one down, pass it around."
+      ]
+    },
+    {
+      "id": "article-block-208",
+      "tag": "h2",
+      "children": [
+        "Accessibility Isn't a Feature We Can Add After the Robots Finish"
+      ]
+    },
+    {
+      "id": "article-block-209",
+      "tag": "p",
+      "children": [
+        "Eric Bailey's article, ",
+        {
+          "tag": "em",
+          "children": [
+            "Making Immersive LLM Chat Experiences More Accessible"
+          ]
+        },
+        ", examines a problem that's becoming increasingly important."
+      ]
+    },
+    {
+      "id": "article-block-210",
+      "tag": "p",
+      "children": [
+        "AI applications introduce interaction patterns that conventional websites don't always handle well."
+      ]
+    },
+    {
+      "id": "article-block-211",
+      "tag": "p",
+      "children": [
+        "Content streams dynamically."
+      ]
+    },
+    {
+      "id": "article-block-212",
+      "tag": "p",
+      "children": [
+        "Background processes execute."
+      ]
+    },
+    {
+      "id": "article-block-213",
+      "tag": "p",
+      "children": [
+        "Multiple agents may work simultaneously."
+      ]
+    },
+    {
+      "id": "article-block-214",
+      "tag": "p",
+      "children": [
+        "The interface needs to report progress, display evidence, request approval, and communicate failures."
+      ]
+    },
+    {
+      "id": "article-block-215",
+      "tag": "p",
+      "children": [
+        "A sighted user may understand much of this through visual feedback."
+      ]
+    },
+    {
+      "id": "article-block-216",
+      "tag": "p",
+      "children": [
+        "But what happens when someone is using a screen reader?"
+      ]
+    },
+    {
+      "id": "article-block-217",
+      "tag": "p",
+      "children": [
+        "Does the application announce every word as it appears?"
+      ]
+    },
+    {
+      "id": "article-block-218",
+      "tag": "p",
+      "children": [
+        "Does it announce nothing?"
+      ]
+    },
+    {
+      "id": "article-block-219",
+      "tag": "p",
+      "children": [
+        "Does keyboard focus remain predictable?"
+      ]
+    },
+    {
+      "id": "article-block-220",
+      "tag": "p",
+      "children": [
+        "Can the person navigate efficiently between requests, results, and actions?"
+      ]
+    },
+    {
+      "id": "article-block-221",
+      "tag": "p",
+      "children": [
+        "Can they distinguish background activity from something requiring their attention?"
+      ]
+    },
+    {
+      "id": "article-block-222",
+      "tag": "p",
+      "children": [
+        "These aren't minor details."
+      ]
+    },
+    {
+      "id": "article-block-223",
+      "tag": "p",
+      "children": [
+        "They're fundamental usability questions."
+      ]
+    },
+    {
+      "id": "article-block-224",
+      "tag": "p",
+      "children": [
+        "And they're particularly relevant to autonomous systems."
+      ]
+    },
+    {
+      "id": "article-block-225",
+      "tag": "h3",
+      "children": [
+        "Accessibility and control"
+      ]
+    },
+    {
+      "id": "article-block-226",
+      "tag": "p",
+      "children": [
+        "My professional background includes front-end architecture, accessibility remediation, and usability engineering, including hands-on testing with NVDA and axe."
+      ]
+    },
+    {
+      "id": "article-block-227",
+      "tag": "p",
+      "children": [
+        "AI creates an opportunity to apply that experience to a new generation of interfaces."
+      ]
+    },
+    {
+      "id": "article-block-228",
+      "tag": "p",
+      "children": [
+        "An accessible agentic application must do more than present information correctly."
+      ]
+    },
+    {
+      "id": "article-block-229",
+      "tag": "p",
+      "children": [
+        "It needs to make autonomous behavior understandable and controllable."
+      ]
+    },
+    {
+      "id": "article-block-230",
+      "tag": "p",
+      "children": [
+        "Consider a workflow involving multiple agents."
+      ]
+    },
+    {
+      "id": "article-block-231",
+      "tag": "p",
+      "children": [
+        "Some tasks are complete."
+      ]
+    },
+    {
+      "id": "article-block-232",
+      "tag": "p",
+      "children": [
+        "Some are running."
+      ]
+    },
+    {
+      "id": "article-block-233",
+      "tag": "p",
+      "children": [
+        "Some require approval."
+      ]
+    },
+    {
+      "id": "article-block-234",
+      "tag": "p",
+      "children": [
+        "Others have encountered problems."
+      ]
+    },
+    {
+      "id": "article-block-235",
+      "tag": "p",
+      "children": [
+        "The person supervising the system needs to understand those states without being overwhelmed by technical noise."
+      ]
+    },
+    {
+      "id": "article-block-236",
+      "tag": "p",
+      "children": [
+        "And they need equivalent control regardless of whether they're using a mouse, keyboard, screen reader, or another assistive technology."
+      ]
+    },
+    {
+      "id": "article-block-237",
+      "tag": "p",
+      "children": [
+        "That's not something we can solve by sprinkling ARIA attributes over whatever interface the AI generated."
+      ]
+    },
+    {
+      "id": "article-block-238",
+      "tag": "p",
+      "children": [
+        "It requires deliberate information architecture, interaction design, semantic structure, and testing."
+      ]
+    },
+    {
+      "id": "article-block-239",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Accessibility isn't a finishing touch. It's part of the system's architecture."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-240",
+      "tag": "h3",
+      "children": [
+        "Performance is part of usability, too"
+      ]
+    },
+    {
+      "id": "article-block-241",
+      "tag": "p",
+      "children": [
+        "That philosophy also informs our work on ",
+        {
+          "tag": "strong",
+          "children": [
+            "Shady White Van"
+          ]
+        },
+        ", a music-centered creative project with a custom interactive web experience."
+      ]
+    },
+    {
+      "id": "article-block-242",
+      "tag": "p",
+      "children": [
+        "The application incorporates 3D presentation, responsive layouts, modern front-end engineering, and an emphasis on performance and accessibility."
+      ]
+    },
+    {
+      "id": "article-block-243",
+      "tag": "p",
+      "children": [
+        "Those qualities aren't competing priorities."
+      ]
+    },
+    {
+      "id": "article-block-244",
+      "tag": "p",
+      "children": [
+        "They're parts of the same experience."
+      ]
+    },
+    {
+      "id": "article-block-245",
+      "tag": "p",
+      "children": [
+        "An engaging 3D presentation loses much of its value if it makes a page painfully slow on mobile."
+      ]
+    },
+    {
+      "id": "article-block-246",
+      "tag": "p",
+      "children": [
+        "An expressive interface isn't successful if people cannot navigate it using a keyboard."
+      ]
+    },
+    {
+      "id": "article-block-247",
+      "tag": "p",
+      "children": [
+        "Animation shouldn't become an obstacle for people who prefer reduced motion."
+      ]
+    },
+    {
+      "id": "article-block-248",
+      "tag": "p",
+      "children": [
+        "We've measured and refined the production experience using Lighthouse, accessibility testing, and iterative optimization."
+      ]
+    },
+    {
+      "id": "article-block-249",
+      "tag": "p",
+      "children": [
+        "Recorded results have included perfect desktop Lighthouse scores across all four categories and near-perfect mobile performance."
+      ]
+    },
+    {
+      "id": "article-block-250",
+      "tag": "p",
+      "children": [
+        "That's encouraging."
+      ]
+    },
+    {
+      "id": "article-block-251",
+      "tag": "p",
+      "children": [
+        "But the objective isn't collecting perfect scores like achievement badges."
+      ]
+    },
+    {
+      "id": "article-block-252",
+      "tag": "p",
+      "children": [
+        "It's demonstrating that sophisticated visual experiences can also be fast, accessible, and usable."
+      ]
+    },
+    {
+      "id": "article-block-253",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "The technology should serve the experience, not demand that the experience serve the technology."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-254",
+      "tag": "p",
+      "children": [
+        "And that principle doesn't change just because an interface includes AI, 3D graphics, or an ambitious visual design."
+      ]
+    },
+    {
+      "id": "article-block-255",
+      "tag": "h2",
+      "children": [
+        "Sometimes the Best AI Solution Is Less AI"
+      ]
+    },
+    {
+      "id": "article-block-256",
+      "tag": "p",
+      "children": [
+        "Another useful lesson emerged from ",
+        {
+          "tag": "strong",
+          "children": [
+            "Creative Town"
+          ]
+        },
+        ", an experiment combining generative imagery with deterministic application behavior."
+      ]
+    },
+    {
+      "id": "article-block-257",
+      "tag": "p",
+      "children": [
+        "The project involved creating a visual environment with specific composition rules, character selection, and behavioral constraints."
+      ]
+    },
+    {
+      "id": "article-block-258",
+      "tag": "p",
+      "children": [
+        "The initial approach relied too heavily on image generation to enforce those requirements."
+      ]
+    },
+    {
+      "id": "article-block-259",
+      "tag": "p",
+      "children": [
+        "The model could produce compelling imagery."
+      ]
+    },
+    {
+      "id": "article-block-260",
+      "tag": "p",
+      "children": [
+        "What it couldn't reliably do was obey a collection of precise rules every time."
+      ]
+    },
+    {
+      "id": "article-block-261",
+      "tag": "p",
+      "children": [
+        "One particularly persistent issue involved an unwanted baseball stadium appearing in generated scenes."
+      ]
+    },
+    {
+      "id": "article-block-262",
+      "tag": "p",
+      "children": [
+        "We corrected the instructions."
+      ]
+    },
+    {
+      "id": "article-block-263",
+      "tag": "p",
+      "children": [
+        "We clarified the restrictions."
+      ]
+    },
+    {
+      "id": "article-block-264",
+      "tag": "p",
+      "children": [
+        "We tried again."
+      ]
+    },
+    {
+      "id": "article-block-265",
+      "tag": "p",
+      "children": [
+        "The stadium demonstrated a level of commitment to its continued existence that would make most professional sports franchises envious."
+      ]
+    },
+    {
+      "id": "article-block-266",
+      "tag": "p",
+      "children": [
+        "Eventually, the problem became obvious."
+      ]
+    },
+    {
+      "id": "article-block-267",
+      "tag": "p",
+      "children": [
+        "We were asking probabilistic technology to enforce deterministic constraints."
+      ]
+    },
+    {
+      "id": "article-block-268",
+      "tag": "p",
+      "children": [
+        "The issue wasn't insufficiently enthusiastic prompting."
+      ]
+    },
+    {
+      "id": "article-block-269",
+      "tag": "p",
+      "children": [
+        "It was an architectural mistake."
+      ]
+    },
+    {
+      "id": "article-block-270",
+      "tag": "p",
+      "children": [
+        "Character selection, positioning, timing, and rule enforcement are problems conventional software can handle precisely."
+      ]
+    },
+    {
+      "id": "article-block-271",
+      "tag": "p",
+      "children": [
+        "Generative models are valuable where variation, interpretation, and creativity are desirable."
+      ]
+    },
+    {
+      "id": "article-block-272",
+      "tag": "p",
+      "children": [
+        "So we separated those responsibilities."
+      ]
+    },
+    {
+      "id": "article-block-273",
+      "tag": "p",
+      "children": [
+        "Deterministic logic handled the rules."
+      ]
+    },
+    {
+      "id": "article-block-274",
+      "tag": "p",
+      "children": [
+        "Generative capabilities contributed within those boundaries."
+      ]
+    },
+    {
+      "id": "article-block-275",
+      "tag": "p",
+      "children": [
+        "And the deterministic behavior could be tested rather than repeatedly negotiated."
+      ]
+    },
+    {
+      "id": "article-block-276",
+      "tag": "p",
+      "children": [
+        "The resulting lesson applies to far more than visual generation."
+      ]
+    },
+    {
+      "id": "article-block-277",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Use intelligence where intelligence adds value. Use conventional software where predictability matters."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-278",
+      "tag": "p",
+      "children": [
+        "AI shouldn't replace reliable engineering simply because it's fashionable."
+      ]
+    },
+    {
+      "id": "article-block-279",
+      "tag": "p",
+      "children": [
+        "Permissions should be enforced by systems."
+      ]
+    },
+    {
+      "id": "article-block-280",
+      "tag": "p",
+      "children": [
+        "Tests should verify behavior."
+      ]
+    },
+    {
+      "id": "article-block-281",
+      "tag": "p",
+      "children": [
+        "Established facts should remain separate from generated interpretations."
+      ]
+    },
+    {
+      "id": "article-block-282",
+      "tag": "p",
+      "children": [
+        "And constraints should be implemented wherever they can be checked reliably."
+      ]
+    },
+    {
+      "id": "article-block-283",
+      "tag": "p",
+      "children": [
+        "The best AI architecture isn't necessarily the one that uses AI for everything."
+      ]
+    },
+    {
+      "id": "article-block-284",
+      "tag": "p",
+      "children": [
+        "Sometimes it's the one that knows precisely where AI doesn't belong."
+      ]
+    },
+    {
+      "id": "article-block-285",
+      "tag": "p",
+      "children": [
+        "Which may be the most intelligent decision in the entire system."
+      ]
+    },
+    {
+      "id": "article-block-286",
+      "tag": "h2",
+      "children": [
+        "Not Everyone Is Ready for AI. That's Not Their Problem to Solve Alone."
+      ]
+    },
+    {
+      "id": "article-block-287",
+      "tag": "p",
+      "children": [
+        "Adobe researcher Reem Mehdoui makes an important distinction between readiness to adopt AI and maturity in using it effectively."
+      ]
+    },
+    {
+      "id": "article-block-288",
+      "tag": "p",
+      "children": [
+        "Someone may be highly capable but blocked by organizational policies, inaccessible systems, or inadequate infrastructure."
+      ]
+    },
+    {
+      "id": "article-block-289",
+      "tag": "p",
+      "children": [
+        "Another person may have unrestricted access to sophisticated AI tools but lack the experience or confidence to use them productively."
+      ]
+    },
+    {
+      "id": "article-block-290",
+      "tag": "p",
+      "children": [
+        "A third may understand the technology perfectly well but distrust a particular application because it behaves unpredictably."
+      ]
+    },
+    {
+      "id": "article-block-291",
+      "tag": "p",
+      "children": [
+        "These situations require different responses."
+      ]
+    },
+    {
+      "id": "article-block-292",
+      "tag": "p",
+      "children": [
+        "And they illustrate a familiar UX principle:"
+      ]
+    },
+    {
+      "id": "article-block-293",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "The existence of functionality does not guarantee the usability of functionality."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-294",
+      "tag": "p",
+      "children": [
+        "This matters as we consider how our experiments might eventually serve people beyond their original developers."
+      ]
+    },
+    {
+      "id": "article-block-295",
+      "tag": "p",
+      "children": [
+        "I understand Thingamajob's Library of Truth because I've been involved in its design."
+      ]
+    },
+    {
+      "id": "article-block-296",
+      "tag": "p",
+      "children": [
+        "I know why we distinguish verified claims from generated conclusions."
+      ]
+    },
+    {
+      "id": "article-block-297",
+      "tag": "p",
+      "children": [
+        "I understand the importance of corrections, evidence, and decision history."
+      ]
+    },
+    {
+      "id": "article-block-298",
+      "tag": "p",
+      "children": [
+        "A first-time user shouldn't need to understand all those internal mechanisms before accomplishing something valuable."
+      ]
+    },
+    {
+      "id": "article-block-299",
+      "tag": "p",
+      "children": [
+        "The interface should make the important distinctions clear without requiring the person to become an expert in our architecture."
+      ]
+    },
+    {
+      "id": "article-block-300",
+      "tag": "p",
+      "children": [
+        "That's what thoughtful user experience design does."
+      ]
+    },
+    {
+      "id": "article-block-301",
+      "tag": "p",
+      "children": [
+        "It translates complexity into understandable interactions."
+      ]
+    },
+    {
+      "id": "article-block-302",
+      "tag": "p",
+      "children": [
+        "AI can help us build that interface faster."
+      ]
+    },
+    {
+      "id": "article-block-303",
+      "tag": "p",
+      "children": [
+        "It can't eliminate our responsibility to understand the person using it."
+      ]
+    },
+    {
+      "id": "article-block-304",
+      "tag": "p",
+      "children": [
+        "And if someone struggles with the system, the first question shouldn't be whether they're sufficiently sophisticated to use AI."
+      ]
+    },
+    {
+      "id": "article-block-305",
+      "tag": "p",
+      "children": [
+        "It should be whether we've designed the experience appropriately for their needs."
+      ]
+    },
+    {
+      "id": "article-block-306",
+      "tag": "p",
+      "children": [
+        "That's not a new principle."
+      ]
+    },
+    {
+      "id": "article-block-307",
+      "tag": "p",
+      "children": [
+        "It's one we've been trying to teach software organizations for decades."
+      ]
+    },
+    {
+      "id": "article-block-308",
+      "tag": "p",
+      "children": [
+        "Apparently, we get to teach it to the robots now, too."
+      ]
+    },
+    {
+      "id": "article-block-309",
+      "tag": "h2",
+      "children": [
+        "The Value Was Never in the Number of Lines"
+      ]
+    },
+    {
+      "id": "article-block-310",
+      "tag": "p",
+      "children": [
+        "Christopher Butler's ",
+        {
+          "tag": "em",
+          "children": [
+            "There Will Always Be Someone Faster, Cheaper, and Better"
+          ]
+        },
+        " addresses an anxiety that's becoming increasingly common among creative and technical professionals."
+      ]
+    },
+    {
+      "id": "article-block-311",
+      "tag": "p",
+      "children": [
+        "If AI can produce comparable artifacts faster and cheaper, what happens to the value of human expertise?"
+      ]
+    },
+    {
+      "id": "article-block-312",
+      "tag": "p",
+      "children": [
+        "The answer depends on what we believe that expertise was worth in the first place."
+      ]
+    },
+    {
+      "id": "article-block-313",
+      "tag": "p",
+      "children": [
+        "A good software engineer isn't valuable simply because they can type code quickly."
+      ]
+    },
+    {
+      "id": "article-block-314",
+      "tag": "p",
+      "children": [
+        "A good designer isn't valuable because they can arrange pixels faster than everyone else."
+      ]
+    },
+    {
+      "id": "article-block-315",
+      "tag": "p",
+      "children": [
+        "The value comes from understanding problems, evaluating tradeoffs, recognizing consequences, and delivering outcomes."
+      ]
+    },
+    {
+      "id": "article-block-316",
+      "tag": "p",
+      "children": [
+        "Sometimes that requires substantial implementation."
+      ]
+    },
+    {
+      "id": "article-block-317",
+      "tag": "p",
+      "children": [
+        "Sometimes it requires preventing unnecessary implementation."
+      ]
+    },
+    {
+      "id": "article-block-318",
+      "tag": "p",
+      "children": [
+        "Earlier in my career, I worked on a large application modernization effort involving significant accessibility challenges."
+      ]
+    },
+    {
+      "id": "article-block-319",
+      "tag": "p",
+      "children": [
+        "A proposed solution could have required an enormous rewrite."
+      ]
+    },
+    {
+      "id": "article-block-320",
+      "tag": "p",
+      "children": [
+        "Instead, understanding the existing system and the actual requirements made it possible to address important accessibility problems through a much smaller intervention."
+      ]
+    },
+    {
+      "id": "article-block-321",
+      "tag": "p",
+      "children": [
+        "The value wasn't in producing more code."
+      ]
+    },
+    {
+      "id": "article-block-322",
+      "tag": "p",
+      "children": [
+        "It was in recognizing how much code didn't need to be written."
+      ]
+    },
+    {
+      "id": "article-block-323",
+      "tag": "p",
+      "children": [
+        "That's the kind of judgment that becomes more important as implementation grows cheaper."
+      ]
+    },
+    {
+      "id": "article-block-324",
+      "tag": "p",
+      "children": [
+        "AI can generate solutions rapidly."
+      ]
+    },
+    {
+      "id": "article-block-325",
+      "tag": "p",
+      "children": [
+        "It can also generate expensive mistakes rapidly."
+      ]
+    },
+    {
+      "id": "article-block-326",
+      "tag": "p",
+      "children": [
+        "And an incorrect architectural decision doesn't become a good decision simply because it was implemented in fourteen seconds."
+      ]
+    },
+    {
+      "id": "article-block-327",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "The ability to write code is becoming less scarce. The judgment to know what code should exist remains valuable."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-328",
+      "tag": "p",
+      "children": [
+        "That's why experience, architecture, accessibility, and usability matter."
+      ]
+    },
+    {
+      "id": "article-block-329",
+      "tag": "p",
+      "children": [
+        "They inform the decisions that determine whether implementation produces lasting value."
+      ]
+    },
+    {
+      "id": "article-block-330",
+      "tag": "h2",
+      "children": [
+        "The Metrics Need to Change"
+      ]
+    },
+    {
+      "id": "article-block-331",
+      "tag": "p",
+      "children": [
+        "The AI industry loves benchmarks."
+      ]
+    },
+    {
+      "id": "article-block-332",
+      "tag": "p",
+      "children": [
+        "Tokens per second."
+      ]
+    },
+    {
+      "id": "article-block-333",
+      "tag": "p",
+      "children": [
+        "Context-window size."
+      ]
+    },
+    {
+      "id": "article-block-334",
+      "tag": "p",
+      "children": [
+        "Coding accuracy."
+      ]
+    },
+    {
+      "id": "article-block-335",
+      "tag": "p",
+      "children": [
+        "Autonomous task completion."
+      ]
+    },
+    {
+      "id": "article-block-336",
+      "tag": "p",
+      "children": [
+        "Lines of code generated."
+      ]
+    },
+    {
+      "id": "article-block-337",
+      "tag": "p",
+      "children": [
+        "These measurements tell us something about model capabilities."
+      ]
+    },
+    {
+      "id": "article-block-338",
+      "tag": "p",
+      "children": [
+        "They don't necessarily tell us whether using those models produces a better development process."
+      ]
+    },
+    {
+      "id": "article-block-339",
+      "tag": "p",
+      "children": [
+        "Our experiments need different measurements."
+      ]
+    },
+    {
+      "id": "article-block-340",
+      "tag": "p",
+      "children": [
+        "How often does the delivered work meet its requirements on the first attempt?"
+      ]
+    },
+    {
+      "id": "article-block-341",
+      "tag": "p",
+      "children": [
+        "How much human correction does it require?"
+      ]
+    },
+    {
+      "id": "article-block-342",
+      "tag": "p",
+      "children": [
+        "Does the agent preserve established decisions?"
+      ]
+    },
+    {
+      "id": "article-block-343",
+      "tag": "p",
+      "children": [
+        "Does it respect its assigned scope?"
+      ]
+    },
+    {
+      "id": "article-block-344",
+      "tag": "p",
+      "children": [
+        "How frequently does apparently completed work need substantial rework?"
+      ]
+    },
+    {
+      "id": "article-block-345",
+      "tag": "p",
+      "children": [
+        "Can another agent continue without reconstructing missing context?"
+      ]
+    },
+    {
+      "id": "article-block-346",
+      "tag": "p",
+      "children": [
+        "How often do defects escape validation?"
+      ]
+    },
+    {
+      "id": "article-block-347",
+      "tag": "p",
+      "children": [
+        "And what does an accepted deliverable actually cost when we include the human effort required to produce it?"
+      ]
+    },
+    {
+      "id": "article-block-348",
+      "tag": "p",
+      "children": [
+        "Those are less glamorous questions than asking how many applications an agent can generate in an afternoon."
+      ]
+    },
+    {
+      "id": "article-block-349",
+      "tag": "p",
+      "children": [
+        "But they're far more useful."
+      ]
+    },
+    {
+      "id": "article-block-350",
+      "tag": "p",
+      "children": [
+        "We're exploring whether a disciplined collection of specialized AI agents can deliver reliable software within a practical budget."
+      ]
+    },
+    {
+      "id": "article-block-351",
+      "tag": "p",
+      "children": [
+        "The goal isn't to maximize the number of agents."
+      ]
+    },
+    {
+      "id": "article-block-352",
+      "tag": "p",
+      "children": [
+        "It's to maximize useful output while minimizing unnecessary human intervention."
+      ]
+    },
+    {
+      "id": "article-block-353",
+      "tag": "p",
+      "children": [
+        "And that means measuring success differently."
+      ]
+    },
+    {
+      "id": "article-block-354",
+      "tag": "p",
+      "children": [
+        "A model that completes ten tasks but requires constant correction may be less valuable than one that completes five correctly."
+      ]
+    },
+    {
+      "id": "article-block-355",
+      "tag": "p",
+      "children": [
+        "An agent that identifies an architectural problem before implementation may be more valuable than one that rapidly writes the wrong solution."
+      ]
+    },
+    {
+      "id": "article-block-356",
+      "tag": "p",
+      "children": [
+        "And a system that preserves decisions, exposes uncertainty, and produces reliable handoffs may outperform a technically more capable system that doesn't."
+      ]
+    },
+    {
+      "id": "article-block-357",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "The most useful AI isn't necessarily the one that does the most work. It's the one that creates the most value without wasting the human's attention."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-358",
+      "tag": "p",
+      "children": [
+        "That should be the standard."
+      ]
+    },
+    {
+      "id": "article-block-359",
+      "tag": "p",
+      "children": [
+        "Because if we eliminate the coding bottleneck only to replace it with an even larger supervision bottleneck, what have we accomplished?"
+      ]
+    },
+    {
+      "id": "article-block-360",
+      "tag": "p",
+      "children": [
+        "We've passed the bottle."
+      ]
+    },
+    {
+      "id": "article-block-361",
+      "tag": "p",
+      "children": [
+        "We haven't emptied it."
+      ]
+    },
+    {
+      "id": "article-block-362",
+      "tag": "h2",
+      "children": [
+        "Software Development Is Never Done"
+      ]
+    },
+    {
+      "id": "article-block-363",
+      "tag": "p",
+      "children": [
+        "I recently wrote about another principle that's shaped my work:"
+      ]
+    },
+    {
+      "id": "article-block-364",
+      "tag": "p",
+      "children": [
+        {
+          "tag": "em",
+          "children": [
+            "Software development is never done. It's just done enough for now."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-365",
+      "tag": "p",
+      "children": [
+        "Users change."
+      ]
+    },
+    {
+      "id": "article-block-366",
+      "tag": "p",
+      "children": [
+        "Business requirements evolve."
+      ]
+    },
+    {
+      "id": "article-block-367",
+      "tag": "p",
+      "children": [
+        "Platforms change."
+      ]
+    },
+    {
+      "id": "article-block-368",
+      "tag": "p",
+      "children": [
+        "Accessibility expectations improve."
+      ]
+    },
+    {
+      "id": "article-block-369",
+      "tag": "p",
+      "children": [
+        "Architectures encounter new constraints."
+      ]
+    },
+    {
+      "id": "article-block-370",
+      "tag": "p",
+      "children": [
+        "Eventually, someone has to revisit what was previously considered complete."
+      ]
+    },
+    {
+      "id": "article-block-371",
+      "tag": "p",
+      "children": [
+        "AI doesn't eliminate that reality."
+      ]
+    },
+    {
+      "id": "article-block-372",
+      "tag": "p",
+      "children": [
+        "It accelerates it."
+      ]
+    },
+    {
+      "id": "article-block-373",
+      "tag": "p",
+      "children": [
+        "We can now produce software faster than ever, but we still have to understand, maintain, and evolve what we create."
+      ]
+    },
+    {
+      "id": "article-block-374",
+      "tag": "p",
+      "children": [
+        "And as autonomous agents become more involved in that process, we need systems that preserve context and make their behavior understandable."
+      ]
+    },
+    {
+      "id": "article-block-375",
+      "tag": "p",
+      "children": [
+        "That means clear responsibilities."
+      ]
+    },
+    {
+      "id": "article-block-376",
+      "tag": "p",
+      "children": [
+        "Reliable verification."
+      ]
+    },
+    {
+      "id": "article-block-377",
+      "tag": "p",
+      "children": [
+        "Transparent uncertainty."
+      ]
+    },
+    {
+      "id": "article-block-378",
+      "tag": "p",
+      "children": [
+        "Accessible supervision."
+      ]
+    },
+    {
+      "id": "article-block-379",
+      "tag": "p",
+      "children": [
+        "Predictable handoffs."
+      ]
+    },
+    {
+      "id": "article-block-380",
+      "tag": "p",
+      "children": [
+        "And decisions that remain understandable long after the original conversation has disappeared into a context window somewhere."
+      ]
+    },
+    {
+      "id": "article-block-381",
+      "tag": "p",
+      "children": [
+        "The next major advance in software engineering may not come solely from better code generation."
+      ]
+    },
+    {
+      "id": "article-block-382",
+      "tag": "p",
+      "children": [
+        "It may come from learning how to organize increasingly capable agents around human goals without creating an equally impressive coordination problem."
+      ]
+    },
+    {
+      "id": "article-block-383",
+      "tag": "p",
+      "children": [
+        "Because software development was never just about writing code."
+      ]
+    },
+    {
+      "id": "article-block-384",
+      "tag": "p",
+      "children": [
+        "It was about understanding problems well enough to solve them."
+      ]
+    },
+    {
+      "id": "article-block-385",
+      "tag": "p",
+      "children": [
+        "And that responsibility doesn't disappear when the keyboard operator becomes a language model."
+      ]
+    },
+    {
+      "id": "article-block-386",
+      "tag": "h2",
+      "children": [
+        "Please Pass the Bottleneck"
+      ]
+    },
+    {
+      "id": "article-block-387",
+      "tag": "p",
+      "children": [
+        "Taken together, the research paints a remarkably consistent picture."
+      ]
+    },
+    {
+      "id": "article-block-388",
+      "tag": "p",
+      "children": [
+        "Buzz Usborne identifies the growing cost of maintaining coherence."
+      ]
+    },
+    {
+      "id": "article-block-389",
+      "tag": "p",
+      "children": [
+        "Noman Ijaz argues that agent capabilities need deliberate design."
+      ]
+    },
+    {
+      "id": "article-block-390",
+      "tag": "p",
+      "children": [
+        "Fabricio Teixeira reminds us that uncertainty and professional judgment still matter."
+      ]
+    },
+    {
+      "id": "article-block-391",
+      "tag": "p",
+      "children": [
+        "Christopher Butler explains why production speed isn't the same as professional value."
+      ]
+    },
+    {
+      "id": "article-block-392",
+      "tag": "p",
+      "children": [
+        "Reem Mehdoui examines the human conditions required for successful AI adoption."
+      ]
+    },
+    {
+      "id": "article-block-393",
+      "tag": "p",
+      "children": [
+        "Eric Bailey demonstrates why accessibility must evolve alongside AI interfaces."
+      ]
+    },
+    {
+      "id": "article-block-394",
+      "tag": "p",
+      "children": [
+        "And Nielsen Norman Group describes the expanding discipline of designing experiences that involve both people and autonomous agents."
+      ]
+    },
+    {
+      "id": "article-block-395",
+      "tag": "p",
+      "children": [
+        "Different perspectives."
+      ]
+    },
+    {
+      "id": "article-block-396",
+      "tag": "p",
+      "children": [
+        "The same underlying problem."
+      ]
+    },
+    {
+      "id": "article-block-397",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "We've dramatically accelerated our ability to produce software without proportionally improving our ability to decide what should exist, coordinate its development, or evaluate its consequences."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-398",
+      "tag": "p",
+      "children": [
+        "That's what we're investigating through Thingamajob, Creative Town, Shady White Van, djamespoer.com, and our multi-agent development experiments."
+      ]
+    },
+    {
+      "id": "article-block-399",
+      "tag": "p",
+      "children": [
+        "Each project explores a different piece of the larger challenge."
+      ]
+    },
+    {
+      "id": "article-block-400",
+      "tag": "p",
+      "children": [
+        "How do we combine powerful automation with sound engineering judgment?"
+      ]
+    },
+    {
+      "id": "article-block-401",
+      "tag": "p",
+      "children": [
+        "How do we preserve truth and accountability when systems generate convincing conclusions?"
+      ]
+    },
+    {
+      "id": "article-block-402",
+      "tag": "p",
+      "children": [
+        "How do we make sophisticated experiences accessible and performant?"
+      ]
+    },
+    {
+      "id": "article-block-403",
+      "tag": "p",
+      "children": [
+        "How do we coordinate autonomous agents without turning human supervision into a full-time occupation?"
+      ]
+    },
+    {
+      "id": "article-block-404",
+      "tag": "p",
+      "children": [
+        "And how do we measure whether any of this is actually making things better?"
+      ]
+    },
+    {
+      "id": "article-block-405",
+      "tag": "p",
+      "children": [
+        "We haven't solved those problems."
+      ]
+    },
+    {
+      "id": "article-block-406",
+      "tag": "p",
+      "children": [
+        "But we're learning which questions matter."
+      ]
+    },
+    {
+      "id": "article-block-407",
+      "tag": "p",
+      "children": [
+        "And the answers are becoming increasingly relevant as AI moves from generating suggestions to taking actions on our behalf."
+      ]
+    },
+    {
+      "id": "article-block-408",
+      "tag": "p",
+      "children": [
+        "For now, I'm less interested in building an AI that can write a million lines of code."
+      ]
+    },
+    {
+      "id": "article-block-409",
+      "tag": "p",
+      "children": [
+        "I'm interested in building a system that knows when a hundred lines will do."
+      ]
+    },
+    {
+      "id": "article-block-410",
+      "tag": "p",
+      "children": [
+        "One that understands the requirements, respects the architecture, verifies its work, and communicates what happened."
+      ]
+    },
+    {
+      "id": "article-block-411",
+      "tag": "p",
+      "children": [
+        "One that recognizes uncertainty instead of disguising it."
+      ]
+    },
+    {
+      "id": "article-block-412",
+      "tag": "p",
+      "children": [
+        "One that makes the experience better for the people using it."
+      ]
+    },
+    {
+      "id": "article-block-413",
+      "tag": "p",
+      "children": [
+        "And ideally, one that doesn't require me to explain the same requirement six times before discovering that the original implementation was fine."
+      ]
+    },
+    {
+      "id": "article-block-414",
+      "tag": "p",
+      "children": [
+        "That would be progress."
+      ]
+    },
+    {
+      "id": "article-block-415",
+      "tag": "p",
+      "children": [
+        "Because the purpose of software development was never to produce the greatest possible quantity of software."
+      ]
+    },
+    {
+      "id": "article-block-416",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "It was to solve problems for people."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-417",
+      "tag": "p",
+      "children": [
+        "That hasn't changed."
+      ]
+    },
+    {
+      "id": "article-block-418",
+      "tag": "p",
+      "children": [
+        "The tools have."
+      ]
+    },
+    {
+      "id": "article-block-419",
+      "tag": "p",
+      "children": [
+        "And the bottleneck has moved."
+      ]
+    },
+    {
+      "id": "article-block-420",
+      "tag": "p",
+      "children": [
+        "We've spent decades taking bottlenecks down, passing them around, and discovering new ones waiting on the wall."
+      ]
+    },
+    {
+      "id": "article-block-421",
+      "tag": "p",
+      "children": [
+        "Now AI has given us the ability to move them faster than ever."
+      ]
+    },
+    {
+      "id": "article-block-422",
+      "tag": "p",
+      "children": [
+        "Which leaves us with one final question:"
+      ]
+    },
+    {
+      "id": "article-block-423",
+      "tag": "p",
+      "attributes": {
+        "class": "magazine-callout"
+      },
+      "children": [
+        {
+          "tag": "strong",
+          "children": [
+            "Are we actually eliminating bottlenecks, or have we just invented the world's most expensive drinking game?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "article-block-424",
+      "tag": "hr"
+    },
+    {
+      "id": "article-block-425",
+      "tag": "h3",
+      "children": [
+        "Further Reading"
+      ]
+    },
+    {
+      "id": "article-block-426",
+      "tag": "p",
+      "children": [
+        "Inspired by ",
+        {
+          "tag": "strong",
+          "children": [
+            "UX Design Weekly, Issue 613 (November 9, 2026)"
+          ]
+        },
+        " and the following articles:"
+      ]
+    },
+    {
+      "id": "article-block-427",
+      "tag": "ul",
+      "children": [
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Buzz Usborne —"
+              ]
+            },
+            " ",
+            {
+              "tag": "a",
+              "attributes": {
+                "href": "https://buzzusborne.com/writing/pick-three/"
+              },
+              "children": [
+                {
+                  "tag": "strong",
+                  "children": [
+                    "Pick Three"
+                  ]
+                }
+              ]
+            },
+            " — The hidden human cost of accelerated production."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Noman Ijaz —"
+              ]
+            },
+            " ",
+            {
+              "tag": "a",
+              "attributes": {
+                "href": "https://iamnoman.com/writing/designing-a-skill"
+              },
+              "children": [
+                {
+                  "tag": "strong",
+                  "children": [
+                    "Designing a Skill"
+                  ]
+                }
+              ]
+            },
+            " — Why AI agent capabilities deserve the same design discipline as conventional products."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Fabricio Teixeira —"
+              ]
+            },
+            " ",
+            {
+              "tag": "a",
+              "attributes": {
+                "href": "https://www.doc.cc/humankind/doubt"
+              },
+              "children": [
+                {
+                  "tag": "strong",
+                  "children": [
+                    "Who Owns the Doubt?"
+                  ]
+                }
+              ]
+            },
+            " — Preserving uncertainty, judgment, and responsibility in AI-assisted decisions."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Christopher Butler —"
+              ]
+            },
+            " ",
+            {
+              "tag": "a",
+              "attributes": {
+                "href": "https://www.chrbutler.com/faster-cheaper-better"
+              },
+              "children": [
+                {
+                  "tag": "strong",
+                  "children": [
+                    "There Will Always Be Someone Faster, Cheaper, and Better"
+                  ]
+                }
+              ]
+            },
+            " — Why professional value extends beyond production speed."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Reem Mehdoui —"
+              ]
+            },
+            " ",
+            {
+              "tag": "a",
+              "attributes": {
+                "href": "https://adobe.design/ideas/not-everyone-is-ready-for-ai"
+              },
+              "children": [
+                {
+                  "tag": "strong",
+                  "children": [
+                    "Not Everyone Is Ready for AI"
+                  ]
+                }
+              ]
+            },
+            " — Understanding the differences between AI readiness and maturity."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Eric Bailey —"
+              ]
+            },
+            " ",
+            {
+              "tag": "a",
+              "attributes": {
+                "href": "https://www.smashingmagazine.com/2026/11/making-immersive-llm-chat-experiences-more-accessible/"
+              },
+              "children": [
+                {
+                  "tag": "strong",
+                  "children": [
+                    "Making Immersive LLM Chat Experiences More Accessible"
+                  ]
+                }
+              ]
+            },
+            " — Engineering accessible interactions for increasingly dynamic AI applications."
+          ]
+        },
+        "\n",
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "Nielsen Norman Group —"
+              ]
+            },
+            " ",
+            {
+              "tag": "a",
+              "attributes": {
+                "href": "https://www.nngroup.com/articles/ux-vs-experience-design/"
+              },
+              "children": [
+                {
+                  "tag": "strong",
+                  "children": [
+                    "Experience Design: Dropping the “User” from “User Experience”"
+                  ]
+                }
+              ]
+            },
+            " — Designing complete experiences involving people, agents, and software systems."
+          ]
+        },
+        "\n"
+      ]
+    }
+  ]
+}

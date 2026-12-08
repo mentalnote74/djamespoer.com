@@ -26,6 +26,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - run: node --test scripts/articles/canonical.test.mjs
       - run: npx ng test --watch=false
       # SCRUM-252: the auth Worker's required security tests (real schema on node:sqlite).
       - run: node --test server/auth/auth.test.mjs server/comments/comments.test.mjs

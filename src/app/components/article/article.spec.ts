@@ -53,12 +53,15 @@ describe('article shared hero composition', () => {
       );
       expect(route?.loadComponent).toBeTypeOf('function');
       const resolve = route?.resolve?.['article'] as () => Promise<ArticleContent>;
-      const content = await resolve();
+      const content = await TestBed.runInInjectionContext(resolve);
       expect(content.slug).toBe(summary.slug);
       expect(content.title).toBe(summary.title);
       expect(content.body.length).toBeGreaterThan(100);
       // SCRUM-189: every article carries at least one pull quote.
-      expect(content.body).toContain('<figure class="editorial-pullquote"><blockquote>');
+      const template = document.createElement('template');
+      template.innerHTML = content.body;
+      expect(template.content.querySelector('figure.editorial-pullquote > blockquote')).not.toBeNull();
+      expect(Array.from(template.content.children).every((block) => block.id)).toBe(true);
     }
   });
 });
