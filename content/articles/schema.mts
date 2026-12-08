@@ -39,6 +39,7 @@ export interface ArticleBlock extends ArticleElement {
 
 export interface CanonicalArticle {
   schemaVersion: 1;
+  kind?: 'case-study';
   articleId: string;
   slug: string;
   locale: string;
@@ -177,6 +178,7 @@ export function validateArticle(value: unknown): asserts value is CanonicalArtic
   for (const key of ['articleId', 'slug']) {
     requireValid(text(value[key]) && slugPattern.test(value[key]), key);
   }
+  requireValid(value['kind'] === undefined || value['kind'] === 'case-study', 'kind');
   requireValid(text(value['locale']) && localePattern.test(value['locale']), 'locale');
   requireValid(value['dir'] === 'ltr' || value['dir'] === 'rtl', 'dir');
   for (const key of ['author', 'title', 'dek']) requireValid(text(value[key]), key);

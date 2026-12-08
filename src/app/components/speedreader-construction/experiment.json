@@ -1,0 +1,23 @@
+{
+  "banner": {
+    "title": "Speedreader Coming Soon!",
+    "releasedTitle": "Speedreader Is Live",
+    "subtitle": "From Idea to Production: A Live Experiment",
+    "message": "We're currently building the very thing you're reading about. The clock is ticking, the agents are coding, and you're invited to watch it happen.",
+    "releasedMessage": "The experiment reached production. The clock below records the full elapsed time.",
+    "elapsedLabel": "Elapsed time since inception:",
+    "timeline": "Idea → Prototype → Production",
+    "question": "How long will it take? What could possibly go wrong?",
+    "invitation": "Place your predictions in the comments below."
+  },
+  "milestones": {
+    "idea": {
+      "timestamp": "2026-12-08T01:00:38.465Z",
+      "originalTimestamp": "2026-12-07T20:00:38.465-0500",
+      "sourceUrl": "https://djamespoer.atlassian.net/browse/SCRUM-299",
+      "evidence": "Jira creation timestamp for SCRUM-299"
+    },
+    "prototype": null,
+    "production": null
+  }
+}

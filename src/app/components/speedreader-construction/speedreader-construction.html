@@ -1,0 +1,47 @@
+<section class="construction" aria-labelledby="speedreader-construction-heading">
+  <h2 id="speedreader-construction-heading">
+    <span aria-hidden="true">🚧</span> {{ released ? banner.releasedTitle : banner.title }}
+  </h2>
+  <p>
+    <strong>{{ banner.subtitle }}</strong>
+  </p>
+  <p>{{ released ? banner.releasedMessage : banner.message }}</p>
+  <p>
+    <strong id="speedreader-elapsed-label">{{ banner.elapsedLabel }}</strong>
+  </p>
+  <p class="construction__clock" role="timer" aria-labelledby="speedreader-elapsed-label">
+    {{ elapsed() }}
+  </p>
+  <p>
+    <strong>{{ banner.timeline }}</strong>
+  </p>
+  @if (!released) {
+    <p>{{ banner.question }}</p>
+    <p>{{ banner.invitation }}</p>
+  }
+  @if (showEvidence()) {
+    <h3>Milestone measurements</h3>
+    <dl class="construction__measurements">
+      @for (item of measurements; track item.label) {
+        <div>
+          <dt>{{ item.label }}</dt>
+          <dd>{{ item.duration }}</dd>
+        </div>
+      }
+    </dl>
+    <h3>Milestone evidence</h3>
+    <ul>
+      @for (milestone of evidence; track milestone.label) {
+        <li>
+          <strong>{{ milestone.label }}</strong>
+          @if (milestone.record; as record) {
+            <time [attr.datetime]="record.timestamp">{{ record.timestamp }}</time>
+            <a [href]="record.sourceUrl">{{ record.evidence }}</a>
+          } @else {
+            <span>Awaiting verification</span>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

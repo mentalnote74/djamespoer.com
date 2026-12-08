@@ -1,6 +1,7 @@
 import ARTICLE_SUMMARIES from './generated-articles/summaries.json' with { type: 'json' };
 
 export interface ArticleSummary {
+  kind?: string;
   slug: string;
   author: string;
   title: string;
@@ -17,7 +18,11 @@ export function newestArticlesFirst(articles: readonly ArticleSummary[]): Articl
   return [...articles].sort((a, b) => b.publishedDate.localeCompare(a.publishedDate));
 }
 
-export const ARTICLES: readonly ArticleSummary[] = newestArticlesFirst(ARTICLE_SUMMARIES);
+export const CANONICAL_PUBLICATIONS: readonly ArticleSummary[] = ARTICLE_SUMMARIES;
+export const ARTICLES = newestArticlesFirst(CANONICAL_PUBLICATIONS.filter(({ kind }) => !kind));
+export const SPEEDREADER_CASE_STUDY = CANONICAL_PUBLICATIONS.find(
+  ({ kind, slug }) => kind === 'case-study' && slug === 'speedreader',
+);
 
 /** Published public content only. Shared by routing, prerendering and the sitemap. */
 export const SITE_ORIGIN = 'https://djamespoer.com';
@@ -232,6 +237,17 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
       'Original articles on UX, front-end engineering and AI, written under D. James Poer’s direction as Blognosticator and grounded in building djamespoer.com.',
     lastModified: ARTICLES[0].publishedDate,
   },
+  ...(SPEEDREADER_CASE_STUDY
+    ? [
+        {
+          path: 'case-studies/speedreader',
+          title: SPEEDREADER_CASE_STUDY.title + ' | D. James Poer',
+          description: SPEEDREADER_CASE_STUDY.description ?? SPEEDREADER_CASE_STUDY.dek,
+          lastModified: SPEEDREADER_CASE_STUDY.modifiedDate,
+          kind: 'work' as const,
+        },
+      ]
+    : []),
   ...ARTICLES.map((article): PublicPage => ({
     path: `blognostisphere/${article.slug}`,
     title: `${article.title} | Blognostisphere`,

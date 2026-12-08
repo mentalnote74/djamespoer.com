@@ -50,8 +50,9 @@ export function toSummary({
   publishedDate,
   modifiedDate,
   author,
+  kind,
 }) {
-  return { slug, title, dek, description, subtitle, publishedDate, modifiedDate, author };
+  return { slug, title, dek, description, subtitle, publishedDate, modifiedDate, author, kind };
 }
 
 export async function generateArticles(check = false) {

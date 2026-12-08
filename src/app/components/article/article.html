@@ -6,6 +6,9 @@
     [eyebrow]="heroEyebrow()"
     [subheading]="heroDeck()"
   />
+  @if (article().slug === 'reading-is-hard-apparently') {
+    <app-speedreader-construction />
+  }
   <header>
     <p class="magazine-kicker"><a routerLink="/blognostisphere">Back to Blognostisphere</a></p>
     @if (article().subtitle && !heroDeck()) {
