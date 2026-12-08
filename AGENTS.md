@@ -15,6 +15,7 @@ djamespoer.com is a master class in UX/UI, HTML, Sass (.scss), front-end enginee
 - Lighthouse 100 in Performance, Accessibility, Best Practices, and SEO is the benchmark. A score under 100 is a defect to fix, not variance to explain. Mobile Performance 100 is the open goal tracked in SCRUM-284.
 - WCAG 2.2 AA is the floor: semantic HTML first, real headings and landmarks, full keyboard access, visible focus, sufficient contrast.
 - Design system first: reuse the shared tokens, styles, and components. A literal value is fine when it isn't a design decision.
+- Every button has an icon, from the shared icon set, with `aria-hidden` on the icon. Keep the visible label short, one or two words. An icon-only button keeps its full name in visually hidden text and shows it as a `title` tooltip.
 - Sass is structured, token-driven, and free of dead code.
 - Loading: lazy-load everything below the fold. The above-the-fold hero/LCP image stays eager with `fetchpriority="high"`; nothing else gets preload or high priority. Animation uses transform and opacity only.
 - Prerendered first paint must work without hydration. When changing startup order, verify early keyboard input, the generated Content Security Policy, and both desktop and mobile before release. Use the same Lighthouse configuration on the same page and keep a known-good baseline.

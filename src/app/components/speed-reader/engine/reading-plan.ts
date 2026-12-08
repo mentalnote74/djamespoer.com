@@ -153,6 +153,19 @@ export function sentenceStartAt(plan: ReadingPlan, tokenIndex: number): number {
   return starts[low] ?? 0;
 }
 
+/** The index of the first sentence start after a token, or -1 in the last sentence. */
+export function nextSentenceStartAfter(plan: ReadingPlan, tokenIndex: number): number {
+  const starts = plan.sentenceStarts;
+  let low = 0;
+  let high = starts.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (starts[middle] <= tokenIndex) low = middle + 1;
+    else high = middle;
+  }
+  return low < starts.length ? starts[low] : -1;
+}
+
 /** The text of the sentence containing a token, for paused context. */
 export function sentenceText(plan: ReadingPlan, tokenIndex: number): string {
   const start = sentenceStartAt(plan, tokenIndex);

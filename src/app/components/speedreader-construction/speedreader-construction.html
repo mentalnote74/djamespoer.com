@@ -1,23 +1,27 @@
 <section class="construction" aria-labelledby="speedreader-construction-heading">
-  <h2 id="speedreader-construction-heading">
-    <span aria-hidden="true">🚧</span> {{ released ? banner.releasedTitle : banner.title }}
-  </h2>
+  <h2 id="speedreader-construction-heading"><span aria-hidden="true">🚧</span> {{ title }}</h2>
   <p>
     <strong>{{ banner.subtitle }}</strong>
   </p>
-  <p>{{ released ? banner.releasedMessage : banner.message }}</p>
+  <p>{{ message }}</p>
   <p>
     <strong id="speedreader-elapsed-label">{{ banner.elapsedLabel }}</strong>
   </p>
   <p class="construction__clock" role="timer" aria-labelledby="speedreader-elapsed-label">
     {{ elapsed() }}
   </p>
+  @if (prototypeElapsed; as prototypeTime) {
+    <p class="construction__milestone">
+      <strong>{{ banner.prototypeLabel }}</strong>
+      <span class="construction__time">{{ prototypeTime }}</span>
+    </p>
+  }
   <p>
-    <strong>{{ banner.timeline }}</strong>
+    <strong>{{ timeline }}</strong>
   </p>
   @if (!released) {
-    <p>{{ banner.question }}</p>
-    <p>{{ banner.invitation }}</p>
+    <p>{{ question }}</p>
+    <p>{{ invitation }}</p>
   }
   @if (showEvidence()) {
     <h3>Milestone measurements</h3>

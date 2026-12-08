@@ -1,5 +1,7 @@
 @use 'sass:map';
 // Static definitions are authoritative; components consume only semantic properties.
+// 'reading-focal' is Speedreader's strongest focal-letter color: the theme's
+// accent hue set at 4.5:1 on the reader, as far from the text as that allows.
 $themes: (
   'teetotaler': (
     'page-background': #f7f7f7,
@@ -18,6 +20,7 @@ $themes: (
     'secondary-text': #454b52,
     'selected-background': #202020,
     'selected-foreground': #fff,
+    'reading-focal': #b84646,
     'component-surface': Canvas,
     'component-text': CanvasText,
     'component-border': currentColor,
@@ -43,6 +46,7 @@ $themes: (
     'secondary-text': #633b2e,
     'selected-background': #873323,
     'selected-foreground': #fff9ed,
+    'reading-focal': #a53e2b,
     'component-surface': #ffe4b5,
     'component-text': #421b18,
     'component-border': #873323,
@@ -71,6 +75,7 @@ $themes: (
     'secondary-text': #355747,
     'selected-background': #256447,
     'selected-foreground': #f6fff7,
+    'reading-focal': #29704f,
     'component-surface': #d7f1df,
     'component-text': #173e31,
     'component-border': #256447,
@@ -99,6 +104,7 @@ $themes: (
     'secondary-text': #515438,
     'selected-background': #42652c,
     'selected-foreground': #fffdf4,
+    'reading-focal': #45702a,
     'component-surface': #f3e4b6,
     'component-text': #283c24,
     'component-border': #42652c,
@@ -127,6 +133,7 @@ $themes: (
     'secondary-text': #5c3b2a,
     'selected-background': #703c22,
     'selected-foreground': #fff5e5,
+    'reading-focal': #804527,
     'component-surface': #f1d3a9,
     'component-text': #3d281d,
     'component-border': #703c22,
@@ -155,6 +162,7 @@ $themes: (
     'secondary-text': #593448,
     'selected-background': #74334c,
     'selected-foreground': #fff3e8,
+    'reading-focal': #823151,
     'component-surface': #eac3c1,
     'component-text': #392031,
     'component-border': #74334c,
@@ -183,6 +191,7 @@ $themes: (
     'secondary-text': #dfc5d7,
     'selected-background': #e5bacf,
     'selected-foreground': #2d1930,
+    'reading-focal': #c86c99,
     'component-surface': #302238,
     'component-text': #fff0df,
     'component-border': #cfa3bd,
@@ -211,6 +220,7 @@ $themes: (
     'secondary-text': #d8cfb9,
     'selected-background': #e3a17b,
     'selected-foreground': #321f19,
+    'reading-focal': #db8757,
     'component-surface': #28332c,
     'component-text': #fff0d2,
     'component-border': #c6bc83,

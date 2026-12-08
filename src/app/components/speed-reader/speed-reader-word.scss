@@ -12,13 +12,17 @@
   align-items: center;
   block-size: reader.$stage-height;
   padding-inline: 0.5rem;
-  border-block: 2px solid var(--border-separator);
+  // The panel clears the rules in focus mode; the center ticks stay as the guide.
+  border-block: 2px solid var(--stage-rule, var(--border-separator));
+  transition: border-color 0.3s ease;
   background:
     linear-gradient(var(--selected-background), var(--selected-background)) center top / 2px 0.75rem
       no-repeat,
     linear-gradient(var(--selected-background), var(--selected-background)) center bottom / 2px
       0.75rem no-repeat;
-  font-size: reader.$word-size;
+  // The tuning sliders override these while the defaults are being settled.
+  font-size: var(--word-size, #{reader.$word-size});
+  font-weight: var(--word-weight, #{reader.$word-weight});
   line-height: 1;
   white-space: pre;
   overflow: hidden;
@@ -28,17 +32,34 @@
   text-align: end;
 }
 
-// Bold in the page's own text color, so contrast holds in every theme.
+// Color carries the focal letter; one step of weight backs it up. The panel's
+// --focal-strength (0-1) mixes from the text color toward the theme's
+// strongest focal color, --reading-focal.
 .speed-reader-word__focal {
-  font-weight: 800;
+  font-weight: var(--focal-weight, #{reader.$focal-weight});
+  color: color-mix(
+    in srgb,
+    var(--reading-focal) calc(var(--focal-strength, 0.5) * 100%),
+    var(--page-foreground)
+  );
 }
 
 .speed-reader-word__after {
   text-align: start;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .speed-reader-word {
+    transition: none;
+  }
+}
+
 @media (forced-colors: active) {
   .speed-reader-word {
     background: none;
+  }
+
+  .speed-reader-word__focal {
+    color: Highlight;
   }
 }

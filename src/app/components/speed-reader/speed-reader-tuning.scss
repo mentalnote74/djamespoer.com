@@ -1,0 +1,56 @@
+@use '../../../styles/abstracts' as foundation;
+@use 'speed-reader' as reader;
+
+.speed-reader-tuning {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px dashed var(--border-separator);
+  border-radius: 0.5rem;
+  font-size: 0.9375rem;
+
+  legend {
+    padding-inline: 0.25rem;
+    font-weight: 700;
+  }
+
+  input {
+    inline-size: 100%;
+    min-block-size: foundation.$control-target;
+    margin: 0;
+    accent-color: var(--selected-background);
+  }
+}
+
+// Four short sliders in a row; two by two on compact screens.
+.speed-reader-tuning__settings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem 1.25rem;
+
+  @include reader.compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.speed-reader-tuning__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 0.5rem;
+}
+
+.speed-reader-tuning__value {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.speed-reader-tuning__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  justify-self: start;
+  min-block-size: foundation.$control-target;
+}

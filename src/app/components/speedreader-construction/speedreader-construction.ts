@@ -44,6 +44,30 @@ export class SpeedreaderConstruction {
   readonly showEvidence = input(false);
   readonly banner = experiment.banner;
   readonly released = milestones.production !== null;
+  // A working prototype is live but the finished version is not: the clock keeps running.
+  readonly prototypeLive = milestones.prototype !== null && !this.released;
+  readonly prototypeElapsed = milestones.prototype
+    ? elapsedLabel(this.inception, timestamp(milestones.prototype))
+    : null;
+  readonly title = this.released
+    ? experiment.banner.releasedTitle
+    : this.prototypeLive
+      ? experiment.banner.prototypeTitle
+      : experiment.banner.title;
+  readonly message = this.released
+    ? experiment.banner.releasedMessage
+    : this.prototypeLive
+      ? experiment.banner.prototypeMessage
+      : experiment.banner.message;
+  readonly timeline = this.prototypeLive
+    ? experiment.banner.prototypeTimeline
+    : experiment.banner.timeline;
+  readonly question = this.prototypeLive
+    ? experiment.banner.prototypeQuestion
+    : experiment.banner.question;
+  readonly invitation = this.prototypeLive
+    ? experiment.banner.prototypeInvitation
+    : experiment.banner.invitation;
   readonly elapsed = computed(() =>
     elapsedLabel(
       this.inception,

@@ -1,55 +1,30 @@
 @use '../../../styles/abstracts' as foundation;
-@use 'speed-reader' as reader;
 
 // Buttons use the shared button chrome; only arrangement lives here.
-:host {
-  display: grid;
-  gap: 1rem;
-}
-
-.speed-reader-controls__play {
-  display: inline-flex;
-  align-items: center;
+.speed-reader-controls {
+  display: flex;
+  align-items: stretch;
   justify-content: center;
   gap: 0.5rem;
-  justify-self: center;
-  min-inline-size: 10rem;
-  font-weight: 700;
-}
 
-// One row of equal buttons; two rows of two on compact screens.
-.speed-reader-controls__navigation {
-  display: grid;
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
-  gap: 0.5rem;
-
-  @include reader.compact {
-    grid-template-columns: 1fr 1fr;
-    grid-auto-flow: row;
-  }
-}
-
-.speed-reader-controls__speed {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 0.75rem;
-
-  input {
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
     min-block-size: foundation.$control-target;
-    margin: 0;
-    accent-color: var(--selected-background);
   }
 }
 
-// Reserves the widest value so the slider never changes length.
-.speed-reader-controls__wpm {
-  min-inline-size: 4.5em;
-  text-align: end;
-  font-variant-numeric: tabular-nums;
+// Square icon buttons for the moves.
+.speed-reader-controls button:not(.speed-reader-controls__play) {
+  flex: 0 0 foundation.$control-target;
+  padding-inline: 0;
 }
 
-.speed-reader-controls__return {
-  justify-self: start;
+// The one primary action, wider than the moves around it.
+.speed-reader-controls button.speed-reader-controls__play {
+  flex: 0 1 9rem;
+  font-weight: 700;
+  white-space: nowrap;
 }

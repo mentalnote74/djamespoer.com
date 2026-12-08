@@ -106,7 +106,7 @@ describe('Speedreader facade', () => {
     const fixture = await render();
     const dialog = await openReader(fixture);
     const back = [...dialog.querySelectorAll('button')].find((button) =>
-      button.textContent?.includes('Return to this point'),
+      button.textContent?.includes('Back to article'),
     );
 
     back?.click();
@@ -128,7 +128,7 @@ describe('Speedreader facade', () => {
   it('remembers a chosen speed on this device', async () => {
     const fixture = await render();
     const dialog = await openReader(fixture);
-    const speed = dialog.querySelector('.speed-reader-controls__speed input') as HTMLInputElement;
+    const speed = dialog.querySelector('.speed-reader-speed__slider') as HTMLInputElement;
 
     speed.value = '400';
     speed.dispatchEvent(new Event('input'));
