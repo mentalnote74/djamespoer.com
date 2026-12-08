@@ -53,13 +53,12 @@ describe('Speedreader facade', () => {
       'app-speed-reader-trigger button',
     ) as HTMLButtonElement;
     trigger.click();
-    // The session module and the deferred UI both load on activation.
-    for (
-      let attempt = 0;
-      attempt < 10 && !fixture.nativeElement.querySelector('dialog');
-      attempt++
-    ) {
-      await new Promise((resolve) => setTimeout(resolve));
+    // The session module and the deferred UI both load on activation. The
+    // first open in a run imports them cold, which is slow on CI, so wait on
+    // a time budget rather than a fixed number of turns.
+    const deadline = Date.now() + 5000;
+    while (!fixture.nativeElement.querySelector('dialog') && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
       await fixture.whenStable();
     }
     return fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
