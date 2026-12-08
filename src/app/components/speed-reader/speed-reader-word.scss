@@ -29,9 +29,8 @@
   text-align: end;
 }
 
-// Color carries the focal letter; a small step in weight backs it up without
-// thickening the word. Each theme's --reading-focal is a red with at least
-// 4.5:1 against the reader's background.
+// The theme's accent color carries the focal letter; one step of weight
+// backs it up. --reading-focal is defined with the theme tokens.
 .speed-reader-word__focal {
   font-weight: reader.$focal-weight;
   color: var(--reading-focal);
