@@ -29,11 +29,16 @@
   text-align: end;
 }
 
-// The theme's accent color carries the focal letter; one step of weight
-// backs it up. --reading-focal is defined with the theme tokens.
+// Color carries the focal letter; one step of weight backs it up. The panel's
+// --focal-strength (0-1) mixes from the text color toward the theme's
+// strongest focal color, --reading-focal.
 .speed-reader-word__focal {
   font-weight: reader.$focal-weight;
-  color: var(--reading-focal);
+  color: color-mix(
+    in srgb,
+    var(--reading-focal) calc(var(--focal-strength, 0.5) * 100%),
+    var(--page-foreground)
+  );
 }
 
 .speed-reader-word__after {

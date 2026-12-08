@@ -1,0 +1,25 @@
+@use '../../../styles/abstracts' as foundation;
+
+:host {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.speed-reader-highlight__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9375rem;
+}
+
+.speed-reader-highlight__value {
+  font-variant-numeric: tabular-nums;
+}
+
+.speed-reader-highlight__slider {
+  inline-size: 100%;
+  min-block-size: foundation.$control-target;
+  margin: 0;
+  accent-color: var(--selected-background);
+}

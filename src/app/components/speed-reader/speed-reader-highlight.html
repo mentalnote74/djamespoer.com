@@ -1,0 +1,16 @@
+<div class="speed-reader-highlight__heading">
+  <label [for]="sliderId">Letter highlight</label>
+  <!-- Duplicates the slider's value text for sighted readers. -->
+  <span class="speed-reader-highlight__value" aria-hidden="true">{{ ratioText() }}</span>
+</div>
+<input
+  class="speed-reader-highlight__slider"
+  type="range"
+  min="0"
+  max="100"
+  step="5"
+  [id]="sliderId"
+  [value]="strength()"
+  [attr.aria-valuetext]="'Contrast with the text ' + ratioText()"
+  (input)="change($event)"
+/>

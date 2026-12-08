@@ -3,6 +3,7 @@ import { Icon } from '../icon/icon';
 import { refreshCwIcon } from '../icon/icons/refresh-cw';
 import { xIcon } from '../icon/icons/x';
 import { SpeedReaderControls } from './speed-reader-controls';
+import { SpeedReaderHighlight } from './speed-reader-highlight';
 import { SpeedReaderProgress } from './speed-reader-progress';
 import type { SpeedReaderSession } from './speed-reader-session';
 import { SpeedReaderSpeed } from './speed-reader-speed';
@@ -16,7 +17,14 @@ let nextId = 0;
  */
 @Component({
   selector: 'app-speed-reader-panel',
-  imports: [Icon, SpeedReaderSpeed, SpeedReaderWord, SpeedReaderControls, SpeedReaderProgress],
+  imports: [
+    Icon,
+    SpeedReaderSpeed,
+    SpeedReaderWord,
+    SpeedReaderControls,
+    SpeedReaderProgress,
+    SpeedReaderHighlight,
+  ],
   templateUrl: './speed-reader-panel.html',
   styleUrl: './speed-reader-panel.scss',
 })
