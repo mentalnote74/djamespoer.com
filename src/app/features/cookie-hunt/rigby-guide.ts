@@ -8,6 +8,8 @@ import {
   effect,
   untracked,
   afterNextRender,
+  afterRenderEffect,
+  ElementRef,
   DestroyRef,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
@@ -34,6 +36,7 @@ export class RigbyGuide {
   readonly hunt = inject(CookieHuntService);
   readonly rigby = inject(RigbyPreferences);
   readonly preferences = inject(CookiePreferencesService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly document = inject(DOCUMENT);
   private readonly destroy = inject(DestroyRef);
   private readonly router = inject(Router, { optional: true });
@@ -99,6 +102,17 @@ export class RigbyGuide {
   private hopTimer = 0;
   private placementDirty = true;
   constructor() {
+    afterRenderEffect({
+      write: () => {
+        if (!this.rigby.controlsRequested() || !this.rigby.enabled()) return;
+        const controls = this.host.nativeElement.querySelector<HTMLElement>('#rigby-controls');
+        const disclosure = controls?.closest('details');
+        if (!controls || !disclosure) return;
+        disclosure.open = true;
+        controls.focus();
+        this.rigby.controlsRequested.set(false);
+      },
+    });
     effect(() => {
       const enabled = this.rigby.enabled();
       const opened = this.preferences.opened();
