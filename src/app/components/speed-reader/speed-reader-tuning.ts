@@ -16,7 +16,7 @@ interface Setting {
 }
 
 const SETTINGS: readonly Setting[] = [
-  { key: 'highlight', label: 'Letter highlight', min: 0, max: 100, step: 5, initial: 50 },
+  { key: 'highlight', label: 'Highlight', min: 0, max: 100, step: 5, initial: 50 },
   { key: 'wordWeight', label: 'Word weight', min: 300, max: 900, step: 50, initial: 600 },
   { key: 'letterWeight', label: 'Letter weight', min: 300, max: 900, step: 50, initial: 700 },
   { key: 'size', label: 'Word size', min: 16, max: 48, step: 1, initial: 28 },
@@ -45,11 +45,18 @@ export class SpeedReaderTuning {
     focalContrast(this.document, this.values().highlight / 100),
   );
 
-  /** The value as read on screen and by a screen reader. */
-  protected display(key: Setting['key']): string {
+  /** The value as a screen reader speaks it. */
+  protected spoken(key: Setting['key']): string {
     const value = this.values()[key];
     if (key === 'highlight') return `${this.ratio().toFixed(1)} to 1 contrast with the text`;
     return key === 'size' ? `${value} pixels` : String(value);
+  }
+
+  /** The same value, short enough for a narrow column. */
+  protected shown(key: Setting['key']): string {
+    const value = this.values()[key];
+    if (key === 'highlight') return `${this.ratio().toFixed(1)}:1`;
+    return key === 'size' ? `${value}px` : String(value);
   }
 
   protected change(key: Setting['key'], event: Event): void {

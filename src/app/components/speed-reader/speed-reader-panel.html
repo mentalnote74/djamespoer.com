@@ -1,15 +1,20 @@
 <dialog
   #dialog
   class="speed-reader surface-raised"
+  [class.speed-reader--focus]="focusMode()"
   [style.--focal-strength]="tuning.values().highlight / 100"
   [style.--word-weight]="tuning.values().wordWeight"
   [style.--focal-weight]="tuning.values().letterWeight"
   [style.--word-size.px]="tuning.values().size"
   [attr.aria-labelledby]="titleId"
   (close)="onClose()"
+  (pointermove)="reveal()"
+  (pointerdown)="reveal()"
 >
   <div class="speed-reader__content">
-    <header class="speed-reader__header">
+    <!-- Divs, not header/footer: a dialog is not a sectioning element, so those
+         would add page-level banner and contentinfo landmarks. -->
+    <div class="speed-reader__header">
       <h2 class="speed-reader__title" [id]="titleId">
         Speedreader
         @if (label()) {
@@ -20,7 +25,7 @@
         <svg [appIcon]="closeIcon" class="action-icon" aria-hidden="true" focusable="false"></svg>
         <span class="visually-hidden">Close Speedreader</span>
       </button>
-    </header>
+    </div>
 
     <!-- Changes only when playback starts, pauses or ends: never once per word. -->
     <p class="speed-reader__status" role="status">{{ session().announcement() }}</p>
@@ -51,7 +56,7 @@
 
     <app-speed-reader-tuning #tuning />
 
-    <footer class="speed-reader__footer">
+    <div class="speed-reader__footer">
       <button type="button" (click)="session().restart()">
         <svg [appIcon]="restartIcon" class="action-icon" aria-hidden="true" focusable="false"></svg>
         Restart
@@ -61,6 +66,6 @@
           Return to this point in the article
         </button>
       }
-    </footer>
+    </div>
   </div>
 </dialog>

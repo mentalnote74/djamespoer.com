@@ -12,7 +12,9 @@
   align-items: center;
   block-size: reader.$stage-height;
   padding-inline: 0.5rem;
-  border-block: 2px solid var(--border-separator);
+  // The panel clears the rules in focus mode; the center ticks stay as the guide.
+  border-block: 2px solid var(--stage-rule, var(--border-separator));
+  transition: border-color 0.3s ease;
   background:
     linear-gradient(var(--selected-background), var(--selected-background)) center top / 2px 0.75rem
       no-repeat,
@@ -44,6 +46,12 @@
 
 .speed-reader-word__after {
   text-align: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speed-reader-word {
+    transition: none;
+  }
 }
 
 @media (forced-colors: active) {
