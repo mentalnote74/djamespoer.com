@@ -52,7 +52,7 @@
               <ul>
                 @for (item of waiting(); track item.slug) {
                   <li>
-                    <a [routerLink]="['/blognostisphere', item.slug]" fragment="comments">{{
+                    <a [href]="item.path + '#comments'">{{
                       item.title
                     }}</a>
                     ({{ item.count }} waiting)

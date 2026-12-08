@@ -237,3 +237,13 @@ ol.case-study__list li::before {
   font: 800 clamp(2rem, 1rem + 3.6vw, 3.75rem) / 1.02 var(--font-display);
   letter-spacing: -0.04em;
 }
+
+.case-study__comments-placeholder {
+  min-block-size: var(--article-comments-reserve, 8.5rem);
+  margin-block: 2rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+}

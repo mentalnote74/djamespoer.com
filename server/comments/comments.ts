@@ -13,7 +13,8 @@ import {
   type CurrentSession,
   type SignInEmail,
 } from '../auth/auth';
-import { ARTICLES, SITE_ORIGIN } from '../../src/app/content/public-pages';
+import { SITE_ORIGIN } from '../../src/app/content/public-pages';
+import { commentThreadForSlug } from '../../src/app/content/comment-threads';
 import {
   COMMENT_MAX,
   cleanCommentBody,
@@ -39,8 +40,6 @@ export interface CommentsDeps {
   notify(env: AuthEnv, message: SignInEmail): Promise<void>;
 }
 const defaultDeps: CommentsDeps = { now: () => Date.now(), notify: brevoSend };
-
-const articleTitle = (slug: string) => ARTICLES.find((article) => article.slug === slug)?.title;
 
 function json(body: unknown, status = 200, headers: HeadersInit = {}): Response {
   const response = Response.json(body, { status, headers });
@@ -158,8 +157,9 @@ async function post(
     .bind(row.id, slug, user.id, text, status, now, status === 'approved' ? now : null)
     .run();
   log('posted');
-  if (status === 'pending' && env.BREVO_API_KEY) {
-    const title = articleTitle(slug);
+  const thread = commentThreadForSlug(slug);
+  if (status === 'pending' && env.BREVO_API_KEY && thread) {
+    const { title, path } = thread;
     waitUntil(
       deps
         .notify(env, {
@@ -170,7 +170,7 @@ async function post(
             '',
             text,
             '',
-            `Approve or delete it on the article: ${SITE_ORIGIN}/blognostisphere/${slug}#comments`,
+            `Approve or delete it on the page: ${SITE_ORIGIN}${path}#comments`,
           ].join('\n'),
           tag: 'comment-waiting',
         })
@@ -251,7 +251,7 @@ export async function handleComments(
     if (request.method === 'GET') {
       if (action) return failure('invalid_request', 404);
       if (first === 'pending') return await pending(request, bound, deps);
-      if (!articleTitle(first)) return failure('not_found', 404);
+      if (!commentThreadForSlug(first)) return failure('not_found', 404);
       const session = await currentSession(request, env, deps);
       const headers: Record<string, string> = session
         ? session.renewal
@@ -267,7 +267,7 @@ export async function handleComments(
       return failure('forbidden', 403);
     }
     if (!action) {
-      if (!articleTitle(first)) return failure('not_found', 404);
+      if (!commentThreadForSlug(first)) return failure('not_found', 404);
       return await post(request, bound, deps, first, waitUntil);
     }
     if (!ID.test(first) || (action !== 'approve' && action !== 'delete'))

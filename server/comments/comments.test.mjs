@@ -288,3 +288,21 @@ test('SCRUM-273: only the owner is marked, nobody can take the owner name, and a
   assert.equal((await rename(james, 'D. James Poer')).status, 200);
   assert.equal((await t.thread()).comments.length, 1);
 });
+
+test('case-study threads share moderation without mixing with article or work history threads', async () => {
+  const t = setup();
+  const reader = await t.user('Reader');
+  const owner = await t.user('James', 'owner');
+  const path = '/api/comments/case-study-tcc';
+  const post = await t.call(path, { cookie: reader, body: { body: 'Useful case study.' } });
+  assert.equal(post.status, 201);
+  const { comment } = await post.json();
+  await Promise.all(t.waits);
+  assert.match(t.sent[0].text, /https:\/\/djamespoer\.com\/case-studies\/tcc#comments/);
+  assert.deepEqual((await t.thread()).comments, []);
+  assert.equal((await t.call('/api/comments/tcc', { method: 'GET' })).status, 404);
+  assert.equal((await t.call('/api/comments/case-study-unknown', { method: 'GET' })).status, 404);
+  assert.equal((await t.call(`/api/comments/${comment.id}/approve`, { cookie: owner })).status, 200);
+  const listed = await t.call(path, { method: 'GET' });
+  assert.deepEqual((await listed.json()).comments.map(({ body }) => body), ['Useful case study.']);
+});
