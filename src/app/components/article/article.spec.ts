@@ -15,10 +15,10 @@ class HeroStub {
   readonly subheading = input('');
 }
 
-describe('article shared hero composition', () => {
-  // SCRUM-189: every article has a hero; a unit test keeps future ones honest.
+describe('article heading and hero composition', () => {
+  // Keep one H1 for both illustrated and text-only openings.
   for (const { slug } of ARTICLES) {
-    it(`renders one live hero and one article H1 for ${slug}`, async () => {
+    it(`renders the correct opening and one article H1 for ${slug}`, async () => {
       const summary = ARTICLES.find((article) => article.slug === slug);
       expect(summary).toBeDefined();
       TestBed.configureTestingModule({ imports: [Article], providers: [provideRouter([])] });
@@ -39,7 +39,11 @@ describe('article shared hero composition', () => {
       const root: HTMLElement = fixture.nativeElement;
       expect(root.querySelectorAll('h1')).toHaveLength(1);
       expect(root.querySelector('h1')?.textContent).toBe(summary?.title);
-      expect(root.querySelectorAll('app-slide-hero')).toHaveLength(1);
+      const isSpeedreaderEditorial = slug === 'reading-is-hard-apparently';
+      expect(root.querySelectorAll('app-slide-hero')).toHaveLength(isSpeedreaderEditorial ? 0 : 1);
+      expect(root.querySelectorAll('app-speedreader-construction')).toHaveLength(
+        isSpeedreaderEditorial ? 1 : 0,
+      );
       expect(root.querySelector('.blognostisphere-article__body')?.textContent).toBe(
         'Article body.',
       );
