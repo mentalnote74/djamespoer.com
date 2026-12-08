@@ -23,6 +23,10 @@
       </div>
     }
   </div>
+  <label class="speed-reader-tuning__toggle">
+    <input type="checkbox" [checked]="negative()" (change)="changeNegative($event)" />
+    Negative card
+  </label>
   <button type="button" class="speed-reader-tuning__reset" (click)="reset()">
     <svg [appIcon]="resetIcon" class="action-icon" aria-hidden="true" focusable="false"></svg>
     Reset

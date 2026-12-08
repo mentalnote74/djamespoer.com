@@ -40,13 +40,13 @@
 .speed-reader__content {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 2rem;
   box-sizing: border-box;
   max-block-size: inherit;
   block-size: 100%;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 1.5rem clamp(1.25rem, 4vw, 2rem) 1.75rem;
+  padding: 2rem clamp(1.5rem, 5vw, 3rem) 2.25rem;
 }
 
 .speed-reader__header {
@@ -74,18 +74,38 @@
   min-block-size: foundation.$control-target;
 }
 
+// The word and the paused sentence read as one unit. The presentation card
+// is anchored to it, so playback happens in the same place.
+.speed-reader__reading {
+  display: grid;
+  anchor-name: --speed-reader-reading;
+}
+
+// Status, transport and position belong together: playing the reading above.
+.speed-reader__playback {
+  display: grid;
+  gap: 1rem;
+}
+
 // One line, always reserved, so a status change never moves the controls.
 .speed-reader__status {
   min-block-size: 1.5em;
   margin: 0;
   font-size: 0.9375rem;
+  text-align: center;
 }
 
-// The word and the paused sentence read as one unit, with clear space
-// between them and the controls above and below.
-.speed-reader__reading {
+// Adjustments, set apart from playback: speed first, then the tuning.
+.speed-reader__settings {
   display: grid;
-  margin-block: 0.75rem;
+  gap: 1.25rem;
+  padding-block-start: 2rem;
+  border-block-start: 1px solid var(--border-separator);
+}
+
+.speed-reader__settings-title {
+  margin: 0;
+  font-size: 1.125rem;
 }
 
 // Three lines, always reserved and never more, so pausing never moves a
@@ -105,7 +125,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.5rem;
-  padding-block-start: 1rem;
+  padding-block-start: 2rem;
   border-block-start: 1px solid var(--border-separator);
 
   button {
@@ -116,47 +136,77 @@
   }
 }
 
-// Focus mode, while playing: the panel's edges and every part but the word
-// fade out. Hidden parts ignore the pointer until they come back, and a part
-// holding keyboard focus stays visible.
-.speed-reader {
-  transition:
-    border-color 0.3s ease,
-    box-shadow 0.3s ease;
+// The presentation modal lands exactly on the reading unit, a little larger
+// on every side: the word seems to lift forward in place, and the reader
+// around it stays in view, dimmed by a translucent backdrop in its own color
+// and inert while playing. Without anchor positioning it centers instead.
+.speed-reader-stage {
+  box-sizing: border-box;
+  inline-size: min(40rem, calc(100vw - 2rem));
+  max-inline-size: none;
+  max-block-size: none;
+  padding: 0;
+  border: 1px solid var(--panel-border);
+  border-radius: 0.5rem;
+  color: var(--page-foreground);
+  background-color: var(--section-surface);
+  box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / 0.35);
+
+  &::backdrop {
+    background: color-mix(in srgb, var(--reader-paper, var(--section-surface)) 78%, transparent);
+  }
+
+  @supports (anchor-name: --a) {
+    position-anchor: --speed-reader-reading;
+    inset: auto;
+    inset-block-start: calc(anchor(top) - 1rem);
+    inset-inline-start: calc(anchor(left) - 1rem);
+    inline-size: calc(anchor-size(width) + 2rem);
+    block-size: calc(anchor-size(height) + 2rem);
+    margin: 0;
+  }
 }
 
-.speed-reader__content > *,
-.speed-reader__context {
-  transition:
-    opacity 0.3s ease,
-    background-color 0.3s ease;
-}
-
-.speed-reader--focus {
+// The word sits where it sat in the reader; Pause sits under it.
+.speed-reader-stage__card {
+  // No rules above and below: only the ticks at the focal letter.
   --stage-rule: transparent;
 
-  border-color: transparent;
-  box-shadow: none;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  box-sizing: border-box;
+  block-size: 100%;
+  min-block-size: 14rem;
+  gap: 1rem;
+  padding: 1rem 1rem 1.5rem;
 
-  .speed-reader__content > :not(.speed-reader__reading):not(:has(:focus-visible)) {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .speed-reader__context {
-    background-color: transparent;
-  }
-
-  // Transparent rather than removed, so the word does not shift sideways.
-  .speed-reader__content {
-    scrollbar-color: transparent transparent;
+  app-speed-reader-word {
+    align-self: center;
+    inline-size: 100%;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .speed-reader,
-  .speed-reader__content > *,
-  .speed-reader__context {
-    transition: none;
+// Quiet, out of the line of sight, and still a full-size target.
+.speed-reader-stage__pause {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-block-size: foundation.$control-target;
+}
+
+// Negative card (experimental): the card in the theme's own colors, reversed.
+// The text color becomes the card and the surface becomes the word; the focal
+// color keeps its hue with its lightness flipped. Captured on the reader
+// first, because a custom property cannot be swapped with another in place.
+.speed-reader--negative {
+  --reader-ink: var(--page-foreground);
+  --reader-paper: var(--section-surface);
+  --reader-focal: var(--reading-focal);
+
+  .speed-reader-stage {
+    --page-foreground: var(--reader-paper);
+    --section-surface: var(--reader-ink);
+    --reading-focal: oklch(from var(--reader-focal) calc(1 - l) c h);
   }
 }

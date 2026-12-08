@@ -15,7 +15,7 @@
     font-weight: 700;
   }
 
-  input {
+  input[type='range'] {
     inline-size: 100%;
     min-block-size: foundation.$control-target;
     margin: 0;
@@ -45,6 +45,21 @@
 .speed-reader-tuning__value {
   font-variant-numeric: tabular-nums;
   text-align: end;
+}
+
+.speed-reader-tuning__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: start;
+  min-block-size: foundation.$control-target;
+
+  input {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin: 0;
+    accent-color: var(--selected-background);
+  }
 }
 
 .speed-reader-tuning__reset {

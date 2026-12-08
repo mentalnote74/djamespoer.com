@@ -102,6 +102,24 @@ describe('Speedreader facade', () => {
     });
   });
 
+  it('plays in a presentation modal that pauses when it closes', async () => {
+    const fixture = await render();
+    const dialog = await openReader(fixture);
+    const stage = dialog.querySelector('.speed-reader-stage') as HTMLDialogElement;
+    const play = dialog.querySelector('.speed-reader-controls__play') as HTMLButtonElement;
+
+    play.click();
+    await fixture.whenStable();
+    expect(stage.open).toBe(true);
+    expect(stage.getAttribute('aria-label')).toBe('Speedreader playback');
+
+    (stage.querySelector('.speed-reader-stage__pause') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(stage.open).toBe(false);
+    expect(play.textContent?.trim()).toBe('Play');
+    expect(dialog.open).toBe(true);
+  });
+
   it('returns focus to the paragraph being read', async () => {
     const fixture = await render();
     const dialog = await openReader(fixture);

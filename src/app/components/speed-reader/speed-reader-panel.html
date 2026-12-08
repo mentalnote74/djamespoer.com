@@ -1,15 +1,17 @@
+<!--
+  One reading order, top to bottom: what is being read, how to play it, the
+  settings, then the way out. Screen order is the tab order.
+-->
 <dialog
   #dialog
   class="speed-reader surface-raised"
-  [class.speed-reader--focus]="focusMode()"
+  [class.speed-reader--negative]="tuning.negative()"
   [style.--focal-strength]="tuning.values().highlight / 100"
   [style.--word-weight]="tuning.values().wordWeight"
   [style.--focal-weight]="tuning.values().letterWeight"
   [style.--word-size.px]="tuning.values().size"
   [attr.aria-labelledby]="titleId"
   (close)="onClose()"
-  (pointermove)="reveal()"
-  (pointerdown)="reveal()"
 >
   <div class="speed-reader__content">
     <!-- Divs, not header/footer: a dialog is not a sectioning element, so those
@@ -21,23 +23,17 @@
           <span class="speed-reader__label">{{ label() }}</span>
         }
       </h2>
-      <button type="button" class="speed-reader__close" (click)="close()">
+      <button type="button" class="speed-reader__close" title="Close Speedreader" (click)="close()">
         <svg [appIcon]="closeIcon" class="action-icon" aria-hidden="true" focusable="false"></svg>
         <span class="visually-hidden">Close Speedreader</span>
       </button>
     </div>
 
-    <!-- Changes only when playback starts, pauses or ends: never once per word. -->
-    <p class="speed-reader__status" role="status">{{ session().announcement() }}</p>
-
-    <!-- Order on screen is the tab order: speed leads, then what it controls. -->
-    <app-speed-reader-speed [session]="session()" />
-
+    <!-- 1. What is being read: the current word, and its sentence while paused. -->
     <div class="speed-reader__reading">
       <app-speed-reader-word [session]="session()" />
       <!--
-        Right under the word, where the eye already is when reading pauses.
-        A fixed height keeps the buttons below from moving under the pointer;
+        A fixed height keeps the controls below from moving under the pointer;
         a long sentence scrolls, so it is focusable whenever it has text.
       -->
       @let context = session().context();
@@ -51,11 +47,22 @@
       </p>
     </div>
 
-    <app-speed-reader-controls [session]="session()" />
-    <app-speed-reader-progress [session]="session()" />
+    <!-- 2. Playing it: status, the transport row, and where you are. -->
+    <div class="speed-reader__playback">
+      <!-- Changes only when playback starts, pauses or ends: never once per word. -->
+      <p class="speed-reader__status" role="status">{{ session().announcement() }}</p>
+      <app-speed-reader-controls [session]="session()" />
+      <app-speed-reader-progress [session]="session()" />
+    </div>
 
-    <app-speed-reader-tuning #tuning />
+    <!-- 3. Settings: speed is the first adjustment. -->
+    <div class="speed-reader__settings">
+      <h3 class="speed-reader__settings-title">Settings</h3>
+      <app-speed-reader-speed [session]="session()" />
+      <app-speed-reader-tuning #tuning />
+    </div>
 
+    <!-- 4. The way out: start over, or go back to the article. -->
     <div class="speed-reader__footer">
       <button type="button" (click)="session().restart()">
         <svg [appIcon]="restartIcon" class="action-icon" aria-hidden="true" focusable="false"></svg>
@@ -74,4 +81,26 @@
       }
     </div>
   </div>
+
+  <!--
+    The presentation: while playing, the word opens in its own modal over the
+    reader. The reader stays visible behind it, dimmed and inert, so nothing
+    shows or hides and nothing behind it can be bumped. Pause, Escape or a
+    click outside the card closes it, which pauses; focus returns to Play.
+  -->
+  <dialog
+    #stage
+    class="speed-reader-stage"
+    aria-label="Speedreader playback"
+    (click)="closeStageFromBackdrop($event)"
+    (close)="onStageClose()"
+  >
+    <div class="speed-reader-stage__card">
+      <app-speed-reader-word [session]="session()" />
+      <button type="button" class="speed-reader-stage__pause" (click)="closeStage()">
+        <svg [appIcon]="pauseIcon" class="action-icon" aria-hidden="true" focusable="false"></svg>
+        Pause
+      </button>
+    </div>
+  </dialog>
 </dialog>
