@@ -33,4 +33,17 @@ describe('Speedreader experiment clock', () => {
       vi.useRealTimers();
     }
   });
+
+  it('records the live prototype and keeps the clock running toward production', () => {
+    const fixture = TestBed.createComponent(SpeedreaderConstruction);
+    fixture.componentRef.setInput('showEvidence', true);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('h2')?.textContent).toContain('Speedreader Prototype Is Live');
+    expect(root.querySelector('.construction__milestone')?.textContent).toContain(
+      '00d : 20h : 38m : 16s',
+    );
+    expect(root.textContent).toContain('Awaiting verified milestone');
+    fixture.destroy();
+  });
 });

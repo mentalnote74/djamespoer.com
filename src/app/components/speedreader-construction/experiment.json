@@ -1,14 +1,17 @@
 {
   "banner": {
     "title": "Speedreader Coming Soon!",
+    "prototypeTitle": "Speedreader Prototype Is Live",
     "releasedTitle": "Speedreader Is Live",
     "subtitle": "From Idea to Production: A Live Experiment",
     "message": "We're currently building the very thing you're reading about. The clock is ticking, the agents are coding, and you're invited to watch it happen.",
+    "prototypeMessage": "A working prototype reached production. Try it on any Blognostisphere article. The clock keeps running until the finished Speedreader ships.",
     "releasedMessage": "The experiment reached production. The clock below records the full elapsed time.",
     "elapsedLabel": "Elapsed time since inception:",
     "timeline": "Idea → Prototype → Production",
     "question": "How long will it take? What could possibly go wrong?",
-    "invitation": "Place your predictions in the comments below."
+    "invitation": "Place your predictions in the comments below.",
+    "prototypeLabel": "Idea → Working prototype:"
   },
   "milestones": {
     "idea": {
@@ -17,7 +20,12 @@
       "sourceUrl": "https://djamespoer.atlassian.net/browse/SCRUM-299",
       "evidence": "Jira creation timestamp for SCRUM-299"
     },
-    "prototype": null,
+    "prototype": {
+      "timestamp": "2026-12-08T21:38:55.000Z",
+      "originalTimestamp": "2026-12-08T16:38:55-0500",
+      "sourceUrl": "https://github.com/mentalnote74/djamespoer.com/pull/158",
+      "evidence": "Cloudflare Workers Builds production deploy of PR #158 (main 0e43092)"
+    },
     "production": null
   }
 }
