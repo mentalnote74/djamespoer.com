@@ -4,6 +4,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.75rem;
+  // Room to breathe between the byline above and the article below.
+  margin-block: 0.75rem 1.5rem;
 }
 
 .speed-reader-trigger__estimate {

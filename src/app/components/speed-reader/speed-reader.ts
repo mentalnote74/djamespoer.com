@@ -4,9 +4,11 @@ import {
   DestroyRef,
   afterNextRender,
   computed,
+  effect,
   inject,
   input,
   signal,
+  untracked,
 } from '@angular/core';
 import { PublicAnalytics } from '../../services/public-analytics';
 import { DEFAULT_WPM, clampWpm } from './engine/speed';
@@ -69,6 +71,13 @@ export class SpeedReader {
       clearTimeout(this.loadingTimer);
       this.session()?.destroy();
     });
+
+    // A page can reuse this component for new content, as an article route
+    // does between articles: the old session must not read the old text.
+    effect(() => {
+      this.source();
+      untracked(() => this.reset());
+    });
   }
 
   protected async open(): Promise<void> {
@@ -79,13 +88,19 @@ export class SpeedReader {
     let session = this.session();
     try {
       if (!session) {
+        const source = this.source();
         const { openSession } = await import('./speed-reader-session');
-        session = await openSession(this.source(), {
+        session = await openSession(source, {
           wpm: this.wpm(),
           document: this.document,
           analytics: this.analytics,
           onSpeed: (wpm) => this.storeWpm(wpm),
         });
+        // The content changed while it loaded: this session reads the old text.
+        if (source !== this.source()) {
+          session.destroy();
+          return;
+        }
         this.session.set(session);
       }
       session.opened();
@@ -94,6 +109,13 @@ export class SpeedReader {
       this.opened.set(false);
       this.shown();
     }
+  }
+
+  private reset(): void {
+    this.session()?.destroy();
+    this.session.set(null);
+    this.opened.set(false);
+    this.shown();
   }
 
   /** The reader is on screen, or failed to load: either way, stop showing progress. */

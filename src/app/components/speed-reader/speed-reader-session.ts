@@ -196,7 +196,7 @@ export interface ResolvedSource {
 }
 
 async function resolveSource(source: SpeedReaderSource): Promise<ResolvedSource> {
-  if (typeof source === 'function') return resolveSource(source());
+  if (typeof source === 'function') return resolveSource(await source());
   if (typeof source === 'string') {
     return { content: contentFromText(source), elements: null, hasAnchors: false };
   }

@@ -27,6 +27,7 @@
       <time [attr.datetime]="article().publishedDate">{{ publishedLabel() }}</time>
       · {{ readMinutes() }} min read
     </p>
+    <app-speed-reader [source]="readableSource()" [words]="words()" [label]="article().title" />
   </header>
   @if (cookieSlot() === 'early') {
     <app-hidden-cookie placement="early" />
