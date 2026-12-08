@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ARTICLE_LOADERS } from './content/generated-articles/loaders';
 import { Route, Routes } from '@angular/router';
-import { PUBLIC_PAGES } from './content/public-pages';
+import { PUBLIC_PAGES, SPEEDREADER_CASE_STUDY } from './content/public-pages';
 import { ARTICLES } from './content/articles';
 import { destinationSlides } from './content/portfolio-slides';
 import { NOT_FOUND } from './content/not-found';
@@ -123,7 +123,28 @@ const createProofRoute = (path: string, heading: string): Route => ({
   loadComponent: loadProofPage,
 });
 
+function resolveCanonicalPublication(slug: string) {
+  const sanitizer = inject(DomSanitizer);
+  return ARTICLE_LOADERS[slug]().then((content) => ({
+    ...content,
+    // Preserve anchors only for HTML emitted by the validated canonical generator.
+    publishedBody: sanitizer.bypassSecurityTrustHtml(content.body),
+  }));
+}
+
 export const interiorRoutes: Routes = [
+  ...(SPEEDREADER_CASE_STUDY
+    ? [
+        {
+          path: 'case-studies/speedreader',
+          resolve: { content: () => resolveCanonicalPublication('speedreader') },
+          loadComponent: () =>
+            import('./components/case-study/speedreader-case-study').then(
+              ({ SpeedreaderCaseStudy }) => SpeedreaderCaseStudy,
+            ),
+        },
+      ]
+    : []),
   {
     path: 'case-studies/shady-white-van',
     loadComponent: () =>
@@ -138,17 +159,7 @@ export const interiorRoutes: Routes = [
   },
   ...ARTICLES.map((article): Route => ({
     path: `blognostisphere/${article.slug}`,
-    resolve: {
-      article: () => {
-        const sanitizer = inject(DomSanitizer);
-        return ARTICLE_LOADERS[article.slug]().then((content) => ({
-          ...content,
-          // The build validates this closed element/attribute schema and escapes every value.
-          // Preserve its fragment IDs, which Angular's default sanitizer removes.
-          publishedBody: sanitizer.bypassSecurityTrustHtml(content.body),
-        }));
-      },
-    },
+    resolve: { article: () => resolveCanonicalPublication(article.slug) },
     loadComponent: () => import('./components/article/article').then(({ Article }) => Article),
   })),
   {

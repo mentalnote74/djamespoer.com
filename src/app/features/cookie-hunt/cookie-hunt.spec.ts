@@ -8,10 +8,10 @@ import { publicPath } from '../../services/public-analytics';
 import { publicEventParameters } from '../../services/public-event-parameters';
 
 describe('Flex article integration', () => {
-  it('lists Flex first and encodes its route and Rigby cookie for GA', () => {
+  it('encodes the Flex route and Rigby cookie for GA', () => {
     const path = '/blognostisphere/flex';
     const stop = COOKIE_TRAIL.find((item) => item.path === path);
-    expect(ARTICLES[0].slug).toBe('flex');
+    expect(ARTICLES.some(({ slug }) => slug === 'flex')).toBe(true);
     expect(publicPath(path)).toBe(path);
     expect(stop?.id).toBe('article-flex');
     const event = {

@@ -50,8 +50,9 @@ export function toSummary({
   publishedDate,
   modifiedDate,
   author,
+  kind,
 }) {
-  return { slug, title, dek, description, subtitle, publishedDate, modifiedDate, author };
+  return { slug, title, dek, description, subtitle, publishedDate, modifiedDate, author, kind };
 }
 
 export async function generateArticles(check = false) {
@@ -99,6 +100,8 @@ export async function generateArticles(check = false) {
     const body = article.blocks.map(renderElement).join('\n');
     const renderModel = {
       heading: article.heading,
+      byline: article.byline,
+      signoff: article.signoff,
       coffeeTip: article.coffeeTip,
       sources: article.sources,
     };

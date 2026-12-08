@@ -12,6 +12,7 @@ import { ARTICLE_AUTHOR_NOTE } from '../../content/articles';
   styleUrl: './article-signature.scss',
 })
 export class ArticleSignature {
+  readonly manuscriptSignoff = input<string>();
   readonly noteId = input('article-author-note');
   readonly note = ARTICLE_AUTHOR_NOTE;
 }

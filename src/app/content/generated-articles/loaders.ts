@@ -2,6 +2,8 @@
 import type { Article } from '../../components/article/article.model';
 
 export const ARTICLE_LOADERS: Readonly<Record<string, () => Promise<Article>>> = {
+  'reading-is-hard-apparently': () => import('./reading-is-hard-apparently').then(({ ARTICLE }) => ARTICLE),
+  'speedreader': () => import('./speedreader').then(({ ARTICLE }) => ARTICLE),
   'flex': () => import('./flex').then(({ ARTICLE }) => ARTICLE),
   'the-tyranny-of-good-enough': () => import('./the-tyranny-of-good-enough').then(({ ARTICLE }) => ARTICLE),
   'please-pass-the-bottleneck': () => import('./please-pass-the-bottleneck').then(({ ARTICLE }) => ARTICLE),

@@ -1,3 +1,5 @@
+import { SPEEDREADER_CASE_STUDY } from '../../content/public-pages';
+import { SpeedreaderConstruction } from '../speedreader-construction/speedreader-construction';
 import { Component, ViewEncapsulation, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ARTICLES, ARTICLE_BYLINE, articleDateLabel } from '../../content/articles';
@@ -16,7 +18,15 @@ const ARTICLE_FALLBACK_HERO = '/work/djamespoer';
 
 @Component({
   selector: 'app-article',
-  imports: [RouterLink, SlideHero, HiddenCookie, ArticleSignature, ArticleShare, ArticleComments],
+  imports: [
+    RouterLink,
+    SlideHero,
+    HiddenCookie,
+    ArticleSignature,
+    ArticleShare,
+    ArticleComments,
+    SpeedreaderConstruction,
+  ],
   templateUrl: './article.html',
   styleUrl: './article.scss',
   // Authored innerHTML needs descendant styles; every selector is article-prefixed.
@@ -32,6 +42,7 @@ export class Article {
     return destinationSlides(destination).length ? destination : ARTICLE_FALLBACK_HERO;
   });
   readonly byline = ARTICLE_BYLINE;
+  readonly speedreaderCaseStudy = SPEEDREADER_CASE_STUDY;
   // This hero paints its own kicker and subtitle on the factory. Other articles
   // keep the subtitle in the magazine header.
   readonly heroEyebrow = computed(() =>
@@ -41,9 +52,7 @@ export class Article {
     this.article().slug === 'the-tyranny-of-good-enough' ? (this.article().subtitle ?? '') : '',
   );
   // inline sits after the signature. early sits under the byline, before the essay.
-  readonly cookieSlot = computed(() =>
-    cookiePlacement('/blognostisphere/' + this.article().slug),
-  );
+  readonly cookieSlot = computed(() => cookiePlacement('/blognostisphere/' + this.article().slug));
   readonly publishedLabel = computed(() => articleDateLabel(this.article().publishedDate));
   // Derived from the authored body (about 230 words per minute), never hand-entered.
   readonly readMinutes = computed(() => {
