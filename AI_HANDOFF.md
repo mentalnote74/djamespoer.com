@@ -1,3 +1,7 @@
+## SCRUM-302 first-paint correction
+
+James's desktop Lighthouse report measured 90 Performance and 0.166 CLS on Reading Is Hard. Apparently. The default artwork changed after hydration, temporarily collapsing its deferred frame and moving the construction banner by about 268 px. The editorial now uses a stable text heading; illustrated articles retain their established heroes. The production build and 21 focused tests passed. INTERNAL Chrome at 390 and 1350 px recorded zero layout shift, no slide artwork requests, a ticking clock, and zero article-scoped axe violations. The locked Lighthouse rerun remains owner-run.
+
 ## SCRUM-302 and SCRUM-303 Speedreader editorial publication
 
 The editorial branch uses SCRUM-301 and includes both approved manuscripts. The shared theme-aware banner and milestone JSON use the immutable SCRUM-299 inception timestamp. Prototype and production dates are unset pending verified event timestamps. The live clock uses wall time, stops on verified production, and the case study renders permanent duration and evidence fields. The new case-study route is gated on a canonical source entry and uses existing moderated comments. Existing case-study routes are unaffected. The built pages preserve the SCRUM-302 manuscript and use the confirmed case study title. Canonical, bootstrap, comments and focused Angular tests passed. INTERNAL Chrome verified live clocks, cross-links, separate comment threads, reflow and banner-scoped axe.
