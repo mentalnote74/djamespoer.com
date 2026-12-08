@@ -1,0 +1,34 @@
+<dialog
+  #dialog
+  class="speed-reader surface-raised"
+  [attr.aria-labelledby]="titleId"
+  (close)="onClose()"
+>
+  <div class="speed-reader__content">
+    <header class="speed-reader__header">
+      <h2 class="speed-reader__title" [id]="titleId">
+        Speedreader
+        @if (label()) {
+          <span class="speed-reader__label">{{ label() }}</span>
+        }
+      </h2>
+      <button type="button" class="speed-reader__close" (click)="close()">
+        <svg [appIcon]="closeIcon" class="action-icon" aria-hidden="true" focusable="false"></svg>
+        <span class="visually-hidden">Close Speedreader</span>
+      </button>
+    </header>
+
+    <!-- Changes only when playback starts, pauses or ends: never once per word. -->
+    <p class="speed-reader__status" role="status">{{ session().announcement() }}</p>
+
+    <app-speed-reader-word [session]="session()" />
+    <app-speed-reader-progress [session]="session()" />
+    <app-speed-reader-controls [session]="session()" (returnToArticle)="returnToArticle()" />
+
+    <p class="speed-reader__context">
+      @if (session().context(); as context) {
+        <span class="visually-hidden">Current sentence: </span>{{ context }}
+      }
+    </p>
+  </div>
+</dialog>

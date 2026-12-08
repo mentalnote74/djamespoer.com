@@ -1,0 +1,15 @@
+<button
+  type="button"
+  aria-haspopup="dialog"
+  [attr.aria-describedby]="minutes() ? estimateId : null"
+  (click)="activate.emit()"
+>
+  <svg [appIcon]="icon" class="action-icon" aria-hidden="true" focusable="false"></svg>
+  Speedreader
+</button>
+@if (minutes()) {
+  <span class="speed-reader-trigger__estimate" [id]="estimateId">
+    About {{ minutes() }} {{ minutes() === 1 ? 'minute' : 'minutes' }} at {{ wpm() }} words per
+    minute
+  </span>
+}

@@ -1,0 +1,15 @@
+// Speedreader's own layout decisions. Emits no CSS until a component uses it.
+
+// Below this width the reader fills the screen and the controls wrap into
+// two rows. Chosen where the one-row controls stop fitting, not for a device.
+$compact-width: 36rem;
+
+@mixin compact {
+  @media (max-width: $compact-width) {
+    @content;
+  }
+}
+
+// The word stage keeps one fixed height so nothing below it moves while reading.
+$stage-height: 5.5rem;
+$word-size: clamp(2rem, 1.4rem + 3vw, 3rem);

@@ -1,6 +1,7 @@
 import { contentFromText } from './readable-content';
 import { buildReadingPlan, planDurationMs } from './reading-plan';
-import { MAX_WPM, MIN_WPM, SpeedReaderPlayback, clampWpm, type PlaybackClock } from './playback';
+import { SpeedReaderPlayback, type PlaybackClock } from './playback';
+import { MAX_WPM, MIN_WPM, clampWpm } from './speed';
 
 /** A clock the test moves by hand. Timers can be made to fire late. */
 class FakeClock implements PlaybackClock {
@@ -217,6 +218,7 @@ describe('Speedreader playback', () => {
 
     playback.destroy();
     playback.destroy();
+    playback.play();
     expect(clock.pending).toBe(0);
     clock.advance(10_000);
     expect(listener).not.toHaveBeenCalled();

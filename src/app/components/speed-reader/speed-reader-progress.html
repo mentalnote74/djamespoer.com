@@ -1,0 +1,24 @@
+@let section = session().sectionHeading();
+<p class="speed-reader-progress__section">
+  @if (section) {
+    <span class="visually-hidden">Section: </span>{{ section }}
+  }
+</p>
+<label class="speed-reader-progress__label" [for]="sliderId">Position</label>
+<input
+  class="speed-reader-progress__slider"
+  type="range"
+  min="0"
+  max="100"
+  step="1"
+  [id]="sliderId"
+  [value]="percent()"
+  [attr.aria-valuetext]="valueText()"
+  (input)="scrub($event)"
+  (focus)="focus()"
+  (blur)="blur()"
+/>
+<p class="speed-reader-progress__time" aria-hidden="true">
+  <span>{{ percent() }}% read</span>
+  <span>{{ remaining() }} left</span>
+</p>

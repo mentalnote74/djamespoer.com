@@ -1,4 +1,5 @@
 import { planDurationMs, sectionIndexAt, sentenceStartAt, type ReadingPlan } from './reading-plan';
+import { DEFAULT_WPM, clampWpm } from './speed';
 
 /**
  * Plays a reading plan one token at a time.
@@ -10,11 +11,6 @@ import { planDurationMs, sectionIndexAt, sentenceStartAt, type ReadingPlan } fro
  *
  * Framework-free: the Angular facade owns this object and listens for changes.
  */
-
-export const MIN_WPM = 100;
-export const MAX_WPM = 1000;
-export const DEFAULT_WPM = 250;
-export const WPM_STEP = 25;
 
 /** Lateness beyond this restarts the timeline instead of shortening words. */
 const LATE_TOLERANCE_MS = 50;
@@ -46,16 +42,12 @@ export interface PlaybackOptions {
   readonly clock?: PlaybackClock;
 }
 
-export function clampWpm(wpm: number): number {
-  if (!Number.isFinite(wpm)) return DEFAULT_WPM;
-  return Math.min(MAX_WPM, Math.max(MIN_WPM, Math.round(wpm)));
-}
-
 export class SpeedReaderPlayback {
   private index = 0;
   private status: PlaybackStatus = 'ready';
   private wpm: number;
   private timer: unknown = null;
+  private destroyed = false;
   /** When the current token's display time ends, on the clock's timeline. */
   private dueAt = 0;
   private readonly clock: PlaybackClock;
@@ -92,7 +84,7 @@ export class SpeedReaderPlayback {
   }
 
   play(): void {
-    if (this.status === 'playing' || this.plan.tokens.length === 0) return;
+    if (this.destroyed || this.status === 'playing' || this.plan.tokens.length === 0) return;
     if (this.status === 'finished') this.index = 0;
     this.status = 'playing';
     this.showCurrentToken();
@@ -176,8 +168,9 @@ export class SpeedReaderPlayback {
     this.notify();
   }
 
-  /** Stops the timer and drops listeners. Safe to call more than once. */
+  /** Stops the timer and drops listeners for good. Safe to call more than once. */
   destroy(): void {
+    this.destroyed = true;
     this.stopTimer();
     this.listeners.clear();
     if (this.status === 'playing') this.status = 'paused';

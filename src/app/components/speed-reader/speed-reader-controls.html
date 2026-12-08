@@ -1,0 +1,42 @@
+@let reader = session();
+<!-- Play comes first, on screen and in tab order, and has focus when the reader opens. -->
+<button type="button" class="speed-reader-controls__play" autofocus (click)="reader.toggle()">
+  <svg
+    [appIcon]="playing() ? icons.pause : icons.play"
+    class="action-icon"
+    aria-hidden="true"
+    focusable="false"
+  ></svg>
+  {{ playLabel() }}
+</button>
+
+<div class="speed-reader-controls__navigation" role="group" aria-label="Move through the text">
+  <button type="button" (click)="reader.restart()">Restart</button>
+  <button type="button" (click)="reader.rewindSentence()">Back a sentence</button>
+  @if (hasSections()) {
+    <button type="button" (click)="reader.previousSection()">Previous section</button>
+    <button type="button" (click)="reader.nextSection()">Next section</button>
+  }
+</div>
+
+<div class="speed-reader-controls__speed">
+  <label [for]="speedId">Speed</label>
+  <input
+    type="range"
+    [id]="speedId"
+    [min]="limits.min"
+    [max]="limits.max"
+    [step]="limits.step"
+    [value]="reader.wpm()"
+    [attr.aria-valuetext]="reader.wpm() + ' words per minute'"
+    (input)="changeSpeed($event)"
+    (change)="reader.commitWpm()"
+  />
+  <span class="speed-reader-controls__wpm" aria-hidden="true">{{ reader.wpm() }} wpm</span>
+</div>
+
+@if (reader.hasAnchors) {
+  <button type="button" class="speed-reader-controls__return" (click)="returnToArticle.emit()">
+    Return to this point in the article
+  </button>
+}

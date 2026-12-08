@@ -1,0 +1,13 @@
+<app-speed-reader-trigger [minutes]="minutes()" [wpm]="wpm()" (activate)="open()" />
+
+<!-- The reader opens in the top layer, so nothing here takes space on the page. -->
+@defer (when opened()) {
+  @if (session(); as session) {
+    <app-speed-reader-panel
+      [session]="session"
+      [open]="opened()"
+      [label]="label()"
+      (closed)="closed($event)"
+    />
+  }
+}

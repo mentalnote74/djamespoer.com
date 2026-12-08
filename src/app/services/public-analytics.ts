@@ -167,6 +167,12 @@ export interface EventParameters {
   sign_up: Common & { method: 'passkey' | 'email' };
   tip_cancelled: Common;
   article_share: Common & { network: ShareNetwork };
+  /** SCRUM-299 Speedreader: finite actions, speed and a coarse progress band. Never text. */
+  speed_reader: Common & {
+    action: 'open' | 'start' | 'pause' | 'rewind' | 'speed' | 'complete' | 'exit' | 'return';
+    reading_speed?: string;
+    reading_progress?: '0-25' | '25-50' | '50-75' | '75-100';
+  };
   coffee_book_click: Common & {
     verdict: 'visitor_buys' | 'james_buys' | 'tie' | 'no_verdict' | 'solo';
     site_host?: string;

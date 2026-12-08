@@ -1,0 +1,11 @@
+// Loads with the page: layout only. The button itself uses the shared button chrome.
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.speed-reader-trigger__estimate {
+  font-size: 0.9375rem;
+}

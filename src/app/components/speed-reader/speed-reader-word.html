@@ -1,0 +1,6 @@
+@let token = session().token();
+<div class="speed-reader-word" aria-hidden="true">
+  <span class="speed-reader-word__before">{{ token?.before }}</span>
+  <b class="speed-reader-word__focal">{{ token?.focal }}</b>
+  <span class="speed-reader-word__after">{{ token?.after }}{{ token?.joinsNext ? '‐' : '' }}</span>
+</div>

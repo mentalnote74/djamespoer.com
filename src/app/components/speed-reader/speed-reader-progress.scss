@@ -1,0 +1,37 @@
+@use '../../../styles/abstracts' as foundation;
+
+:host {
+  display: grid;
+  gap: 0.25rem;
+}
+
+// One line, always reserved, so a section change never moves the slider.
+.speed-reader-progress__section {
+  min-block-size: 1.5em;
+  margin: 0;
+  overflow: hidden;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.speed-reader-progress__label {
+  font-size: 0.9375rem;
+}
+
+.speed-reader-progress__slider {
+  inline-size: 100%;
+  min-block-size: foundation.$control-target;
+  margin: 0;
+  accent-color: var(--selected-background);
+}
+
+// Duplicates the slider's value text for sighted readers; the slider speaks for itself.
+.speed-reader-progress__time {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
