@@ -136,9 +136,9 @@
 
       <!-- Below the first screen at 390, 768 and 1280. Kept out of the prerender so it
          does not join the style and layout work before first paint. Every block below renders
-         on idle as well as on viewport: Tab can't scroll an empty placeholder into view, so a
-         viewport-only trigger left this content unreachable by keyboard (SCRUM-289). -->
-      @defer (on idle; on viewport) {
+         on the first key press as well as on viewport: Tab can't scroll an empty placeholder into
+         view, so a viewport-only trigger left this content unreachable by keyboard (SCRUM-289). -->
+      @defer (on viewport; when keyboard.active()) {
         <div class="home-opening__rest">
           <h3>There's considerably more going on under the hood.</h3>
           <p>
@@ -202,13 +202,13 @@
   <!-- The rail is the cards' grid cell, so the sliding stack stays between the opening heading
        and the end of the essay (SCRUM-296). -->
   <div class="home-gallery-rail">
-    @defer (on idle; on viewport) {
+    @defer (on viewport; when keyboard.active()) {
       <app-project-gallery />
     } @placeholder {
       <div class="fold-slot fold-slot--gallery" aria-hidden="true"></div>
     }
   </div>
-  @defer (on idle; on viewport) {
+  @defer (on viewport; when keyboard.active()) {
     <app-daily-scrum-brief [collapsible]="true" data-rigby-anchor="journal" />
   } @placeholder {
     <div class="fold-slot fold-slot--brief" aria-hidden="true"></div>
