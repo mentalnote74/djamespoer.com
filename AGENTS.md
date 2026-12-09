@@ -70,6 +70,8 @@ On mobile, FCP went from 1.7s to 1.0s and LCP went from 1.9s to about 1.0-1.7s. 
 
 A new above-the-fold resource, third-party script, font, or inline script stays off the first-paint path. New homepage slides reuse the shared slide styles. Check them at 390, 768, and 1280 before handoff, the same viewports Standard of craft already requires for every visual change.
 
+Below-the-fold content never renders `on idle`. PR #139 rendered the site footer and three homepage blocks `on idle` so keyboard users could Tab into them. Every page then built them about a second into load, one 406 ms rendering task on simulated mobile, and Performance fell from 100 to 90 site-wide. PR #175 fixed it: use `@defer (on viewport; when keyboard.active())`. `KeyboardIntent` (`src/app/services/keyboard-intent.ts`) turns true on the first key press, so keyboard and screen reader users still reach the content and nothing renders during load. Reuse it for any deferred content a keyboard must reach. `prefetch on idle` is fine: it downloads code but renders nothing.
+
 ### Sign-off
 
 Every agent working on djamespoer.com must sign this benchmark before its next change to the site, by commenting `Signed: <agent>` on PR #135 (https://github.com/mentalnote74/djamespoer.com/pull/135) and filling in its row below in the same PR as that change, or in a separate one. An agent that hasn't signed may not open site PRs. Future handoff entries from Grok's cloud agents should be headed `[Grok]`, not `[Cursor]`.
