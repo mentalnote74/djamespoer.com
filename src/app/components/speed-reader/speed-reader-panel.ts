@@ -1,16 +1,13 @@
 import {
   Component,
-  DestroyRef,
   ElementRef,
-  computed,
   effect,
-  inject,
   input,
   output,
-  signal,
   viewChild,
 } from '@angular/core';
 import { Icon } from '../icon/icon';
+import { pauseIcon } from '../icon/icons/pause';
 import { refreshCwIcon } from '../icon/icons/refresh-cw';
 import { undo2Icon } from '../icon/icons/undo-2';
 import { xIcon } from '../icon/icons/x';
@@ -22,9 +19,6 @@ import { SpeedReaderTuning } from './speed-reader-tuning';
 import { SpeedReaderWord } from './speed-reader-word';
 
 let nextId = 0;
-
-/** How long the controls stay visible after the pointer moves during playback. */
-const REVEAL_MS = 2500;
 
 /**
  * The reader's modal shell. A native <dialog> supplies focus containment,
@@ -53,24 +47,14 @@ export class SpeedReaderPanel {
   protected readonly closeIcon = xIcon;
   protected readonly restartIcon = refreshCwIcon;
   protected readonly returnIcon = undo2Icon;
+  protected readonly pauseIcon = pauseIcon;
   protected readonly titleId = `speed-reader-title-${++nextId}`;
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly stage = viewChild.required<ElementRef<HTMLDialogElement>>('stage');
   private returning = false;
 
-  /**
-   * Focus mode: while playing, everything but the word fades so nothing
-   * competes for the eye. Pointer movement brings the controls back briefly,
-   * as on a video player; a keyboard-focused control always stays visible.
-   */
-  private readonly revealed = signal(false);
-  private revealTimer = 0;
-  protected readonly focusMode = computed(
-    () => this.session().status() === 'playing' && !this.revealed(),
-  );
-
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.revealTimer));
     effect(() => {
       const dialog = this.dialog().nativeElement;
       if (this.open() && !dialog.open) {
@@ -78,12 +62,30 @@ export class SpeedReaderPanel {
         this.shown.emit();
       }
     });
+
+    // The presentation is open exactly while playing. Closing it here when
+    // playback finishes runs before the status text updates, so the reader
+    // is no longer inert when "Finished" is announced.
+    effect(() => {
+      const stage = this.stage().nativeElement;
+      const playing = this.session().status() === 'playing';
+      if (playing && !stage.open) stage.showModal();
+      if (!playing && stage.open) stage.close();
+    });
   }
 
-  protected reveal(): void {
-    this.revealed.set(true);
-    clearTimeout(this.revealTimer);
-    this.revealTimer = window.setTimeout(() => this.revealed.set(false), REVEAL_MS);
+  protected closeStage(): void {
+    this.stage().nativeElement.close();
+  }
+
+  /** A click on the dialog itself, not its card, is a click on the backdrop. */
+  protected closeStageFromBackdrop(event: MouseEvent): void {
+    if (event.target === this.stage().nativeElement) this.closeStage();
+  }
+
+  /** Every way out of the presentation (Pause, Escape, backdrop) pauses. */
+  protected onStageClose(): void {
+    this.session().pause();
   }
 
   protected close(): void {
