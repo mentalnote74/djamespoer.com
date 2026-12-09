@@ -3,6 +3,7 @@
     <header>
       <h1>{{ article().heading ?? article().title }}</h1>
     </header>
+    <app-speed-reader-feature [hero]="true" />
     <app-speedreader-construction />
   } @else {
     <app-slide-hero
@@ -36,7 +37,7 @@
   @if (cookieSlot() === 'early') {
     <app-hidden-cookie placement="early" />
   }
-  <div class="blognostisphere-article__body magazine-body" [innerHTML]="article().publishedBody ?? article().body"></div>
+  <div id="article-body" class="blognostisphere-article__body magazine-body" [innerHTML]="article().publishedBody ?? article().body"></div>
   <footer>
     @if (isSpeedreaderEditorial() && speedreaderCaseStudy) {
       <p><a routerLink="/case-studies/speedreader">Read the living Speedreader case study</a></p>

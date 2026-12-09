@@ -1,9 +1,46 @@
-<app-speed-reader-trigger
-  [minutes]="minutes()"
-  [wpm]="wpm()"
-  [loading]="loading()"
-  (activate)="open()"
-/>
+@if (demonstration()) {
+  @defer (when demoActive() && (demoRequested() || (demoInView() && demoAutoplay() && motionAllowed()))) {
+    <app-speed-reader-demo
+      #demoPlayer
+      [active]="demoActive()"
+      [inView]="demoInView()"
+      [autoplay]="demoAutoplay() && motionAllowed()"
+      [requested]="demoRequested()"
+      [motionAllowed]="motionAllowed()"
+      [dialogOpen]="opened()"
+    />
+  } @placeholder {
+    <div class="demo-placeholder" aria-hidden="true">
+      <div></div>
+      <div class="demo-ticks">
+        @for (tick of demo.rates; track tick) { <span>{{ tick }}</span> }
+      </div>
+    </div>
+  } @error {
+    <div class="demo-placeholder">The animated demo is unavailable.</div>
+  }
+  @let player = demoPlayer();
+  @let status = player?.status();
+  <div class="demo-controls" aria-label="Speedreader demo controls" role="group">
+    <button type="button" (click)="toggleDemo()" [attr.aria-disabled]="player?.available === false ? 'true' : null">
+      @switch (status) {
+        @case ('playing') { Pause demo }
+        @case ('paused') { Play demo }
+        @case ('finished') { Replay demo }
+        @default { Start demo }
+      }
+    </button>
+    <button type="button" (click)="player?.stop()" [attr.aria-disabled]="status !== 'playing' && status !== 'paused'">Stop</button>
+    <button type="button" (click)="open()" [attr.aria-busy]="opened()">Choose my pace</button>
+  </div>
+} @else {
+  <app-speed-reader-trigger
+    [minutes]="minutes()"
+    [wpm]="wpm()"
+    [loading]="loading()"
+    (activate)="open()"
+  />
+}
 
 <!--
   Fetched in the background once the page has settled; rendered on open. The

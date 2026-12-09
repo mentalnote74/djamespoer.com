@@ -16,6 +16,7 @@ import {
   input,
   linkedSignal,
   signal,
+  untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { CarouselSlide } from './carousel-slide';
@@ -117,12 +118,18 @@ export class Carousel implements AfterContentInit {
       return;
     }
 
-    this.transitionAt.set(Date.now() + this.rotationInterval());
-    const timer = window.setInterval(() => {
-      this.advance();
-      this.transitionAt.set(Date.now() + this.rotationInterval());
-    }, this.rotationInterval());
-    onCleanup(() => window.clearInterval(timer));
+    const defaultDuration = this.rotationInterval();
+    let timer: number;
+    const scheduleNext = () => {
+      const duration = this.currentSlide()?.dwellMs() ?? defaultDuration;
+      this.transitionAt.set(Date.now() + duration);
+      timer = window.setTimeout(() => {
+        this.advance();
+        scheduleNext();
+      }, duration);
+    };
+    untracked(scheduleNext);
+    onCleanup(() => window.clearTimeout(timer));
   });
 
   constructor() {
@@ -209,6 +216,10 @@ export class Carousel implements AfterContentInit {
       this.pause();
     }
   };
+
+  pauseForInteraction(slide: CarouselSlide): void {
+    if (slide.dwellMs()) this.pause();
+  }
 
   private pause(): void {
     this.rotationRequested.set(false);

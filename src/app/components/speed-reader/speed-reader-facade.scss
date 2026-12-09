@@ -1,0 +1,28 @@
+.demo-placeholder,
+.demo-controls {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.demo-placeholder {
+  grid-template-rows: 6rem auto;
+
+  > div:first-child {
+    border-block: 2px solid var(--border-separator);
+  }
+}
+
+.demo-ticks {
+  display: flex;
+  justify-content: space-between;
+  border-block-start: 2px solid var(--border-separator);
+  padding-block-start: 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-block-start: 0.75rem;
+}

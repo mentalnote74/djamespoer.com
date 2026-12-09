@@ -12,6 +12,8 @@
       @for (slide of slides(); track slide; let index = $index) {
         <section
           class="carousel__slide"
+          (focusin)="pauseForInteraction(slide)"
+          (click)="pauseForInteraction(slide)"
           [attr.data-slide-id]="slide.id() || null"
           role="group"
           aria-roledescription="slide"

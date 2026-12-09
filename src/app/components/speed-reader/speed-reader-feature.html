@@ -1,0 +1,24 @@
+<section class="speedreader-feature" aria-label="Speedreader demonstration">
+  <h2>{{ demo.heading }}</h2>
+  <p>{{ demo.introduction }}</p>
+  <app-speed-reader
+    [source]="demo.narrative"
+    [label]="demo.heading"
+    [demonstration]="hero() ? 'hero' : 'carousel'"
+    [demoActive]="active()"
+    [demoAutoplay]="autoplay()"
+  />
+  <p><strong>{{ demo.closing }}</strong></p>
+  <a
+    publicTrack
+    [href]="hero() ? '#article-body' : demo.articlePath"
+    [trackLocation]="hero() ? 'page-content' : 'carousel'"
+    [trackSource]="hero() ? 'page-content' : 'carousel'"
+    [trackSlide]="hero() ? undefined : 'speedreader-demo'"
+  >{{ hero() ? 'Continue to the article' : demo.articleLabel }}</a>
+  <details>
+    <summary>Read the demo transcript</summary>
+    <p>{{ demo.narrative }}</p>
+    <p>{{ demo.accessiblePace }}</p>
+  </details>
+</section>

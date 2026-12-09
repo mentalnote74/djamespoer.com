@@ -1,3 +1,5 @@
+import demo from '../../../content/speedreader-demo.json';
+import { buildDemoTimeline } from './demo-timing';
 import { contentFromText } from './readable-content';
 import { buildReadingPlan, planDurationMs } from './reading-plan';
 import { SpeedReaderPlayback, type PlaybackClock } from './playback';
@@ -249,5 +251,38 @@ describe('Speedreader playback', () => {
     expect(second.state).toMatchObject({ index: 0, status: 'ready', wpm: 600 });
     first.destroy();
     expect(clock.pending).toBe(0);
+  });
+});
+
+describe('Speedreader demonstration', () => {
+  it('plays every token in the published sequence at the scheduled rate and preserves pause time', () => {
+    const plan = buildReadingPlan(contentFromText(demo.narrative));
+    expect(plan.tokens).toHaveLength(94);
+    const timeline = buildDemoTimeline(plan.tokens.length, 9_000, 250, 1_000)!;
+    expect(timeline[18]).toBeLessThan(3_000);
+    expect(timeline[19]).toBeGreaterThan(3_000);
+    expect(timeline[50]).toBeCloseTo(6_000);
+    expect(buildDemoTimeline(93, 9_000, 250, 1_000)).toBeNull();
+
+    const clock = new FakeClock();
+    const playback = new SpeedReaderPlayback(plan, { clock, timeline });
+    const seen = new Set<number>();
+    playback.subscribe(({ index, status }) => {
+      if (status === 'playing') seen.add(index);
+    });
+    playback.play();
+    clock.advance(3_000);
+    expect(playback.elapsedMs).toBeCloseTo(3_000);
+    playback.pause();
+    clock.advance(10_000);
+    expect(playback.elapsedMs).toBeCloseTo(3_000);
+    expect(clock.pending).toBe(0);
+    playback.play();
+    clock.advance(3_001);
+    expect(playback.state.index).toBe(50);
+    clock.advance(2_999);
+    expect(playback.state.status).toBe('finished');
+    expect(playback.elapsedMs).toBe(9_000);
+    expect([...seen]).toEqual(everyIndex(94));
   });
 });

@@ -1,0 +1,12 @@
+<div class="demo-display" aria-hidden="true">
+  <app-speed-reader-word [word]="word()" />
+  <div class="demo-rates">
+    <span class="demo-marker" [title]="rate() + ' words per minute'" [style.inset-inline-start.%]="progress() * 100"></span>
+    @for (tick of demo.rates; track tick) {
+      <span>{{ tick }}</span>
+    }
+  </div>
+</div>
+@if (!available) {
+  <p>The animated demo is unavailable. You can still read the transcript or choose a pace.</p>
+}

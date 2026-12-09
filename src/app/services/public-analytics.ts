@@ -35,7 +35,8 @@ export type Slide =
   | 'big-dumb-bass'
   | 'shady-white-van'
   | 'the-tyranny-of-good-enough'
-  | 'flex-hero';
+  | 'flex-hero'
+  | 'speedreader-demo';
 export const PUBLIC_ROUTES = PUBLIC_PAGES.map((page) => '/' + page.path);
 type PublicPath = `/${string}`;
 type NavigationMethod =

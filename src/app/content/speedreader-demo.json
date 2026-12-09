@@ -1,0 +1,16 @@
+{
+  "heading": "Speedreader",
+  "introduction": "Watch the reader accelerate from 250 to 1,000 words per minute in nine seconds.",
+  "durationMs": 9000,
+  "rates": [
+    250,
+    500,
+    750,
+    1000
+  ],
+  "narrative": "Once upon a time, people actually read things. You're reading at a perfectly civilized pace, but we're about to make things a little more interesting. Still with us? Good. Your brain is doing something rather impressive right now, because these words are arriving faster than they were a moment ago. You might find that just a little easier than you thought. Or you might think your internal narrator is about to file a formal complaint. Both are fair. This isn't a test. It's a chance to notice the pace that feels right for you.",
+  "accessiblePace": "The visual speed markers are 250, 500, 750, and 1,000 words per minute. Choose my pace opens Speedreader with an adjustable visual speed. For spoken reading, use your screen reader's usual speech rate controls.",
+  "closing": "Where did we lose you? Find your speed.",
+  "articleLabel": "Read “Reading Is Hard. Apparently.”",
+  "articlePath": "/blognostisphere/reading-is-hard-apparently"
+}

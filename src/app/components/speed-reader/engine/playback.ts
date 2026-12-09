@@ -46,6 +46,7 @@ export interface PlaybackState {
 export interface PlaybackOptions {
   readonly wpm?: number;
   readonly clock?: PlaybackClock;
+  readonly timeline?: readonly number[];
 }
 
 export class SpeedReaderPlayback {
@@ -56,6 +57,8 @@ export class SpeedReaderPlayback {
   private destroyed = false;
   /** When the current token's display time ends, on the clock's timeline. */
   private dueAt = 0;
+  private pausedRemaining: number | undefined;
+  private readonly timeline?: readonly number[];
   private readonly clock: PlaybackClock;
   private readonly listeners = new Set<(state: PlaybackState) => void>();
 
@@ -65,10 +68,23 @@ export class SpeedReaderPlayback {
   ) {
     this.wpm = clampWpm(options.wpm ?? DEFAULT_WPM);
     this.clock = options.clock ?? browserClock;
+    this.timeline = options.timeline;
   }
 
   get state(): PlaybackState {
     return { index: this.index, status: this.status, wpm: this.wpm };
+  }
+
+  /** Position on the presentation timeline, including partial tokens. */
+  get elapsedMs(): number {
+    if (!this.timeline) return 0;
+    if (this.status === 'finished') return this.timeline[this.plan.tokens.length];
+    const start = this.timeline[this.index];
+    const end = this.timeline[this.index + 1];
+    const remaining = this.status === 'playing'
+      ? Math.max(0, this.dueAt - this.clock.now())
+      : this.pausedRemaining ?? end - start;
+    return Math.max(start, end - remaining);
   }
 
   /** Share of the reading time already behind the current token, 0 to 1. */
@@ -99,6 +115,7 @@ export class SpeedReaderPlayback {
 
   pause(): void {
     if (this.status !== 'playing') return;
+    if (this.timeline) this.pausedRemaining = Math.max(0, this.dueAt - this.clock.now());
     this.stopTimer();
     this.status = 'paused';
     this.notify();
@@ -115,6 +132,7 @@ export class SpeedReaderPlayback {
 
   /** Moves to a token. Playback keeps playing; a finished reader becomes paused. */
   seek(index: number): void {
+    this.pausedRemaining = undefined;
     const last = this.plan.tokens.length - 1;
     this.index = Math.min(Math.max(0, Math.round(index)), Math.max(0, last));
     if (this.status === 'finished') this.status = 'paused';
@@ -167,6 +185,7 @@ export class SpeedReaderPlayback {
 
   /** Changes speed, keeping the share of the current token already shown. */
   setWpm(wpm: number): void {
+    if (this.timeline) return;
     const next = clampWpm(wpm);
     if (next === this.wpm) return;
     if (this.status === 'playing') {
@@ -190,7 +209,8 @@ export class SpeedReaderPlayback {
 
   /** Shows the current token for its full time, starting now. */
   private showCurrentToken(): void {
-    this.dueAt = this.clock.now() + this.tokenMs(this.index);
+    this.dueAt = this.clock.now() + (this.pausedRemaining ?? this.tokenMs(this.index));
+    this.pausedRemaining = undefined;
     this.scheduleTick();
   }
 
@@ -225,6 +245,7 @@ export class SpeedReaderPlayback {
   }
 
   private tokenMs(index: number): number {
+    if (this.timeline) return this.timeline[index + 1] - this.timeline[index];
     return (this.plan.tokens[index].weight * 60_000) / this.wpm;
   }
 
