@@ -138,7 +138,13 @@ James's direction for the One-Man-Band pilot: agents write their work on the Jir
 
 - **Design the dominoes, then James tips the first one.** Before work starts, the story names the chain: every chair in order, which agent sits in each, what each one hands to the next, and what proves the work is done. James approves that design. His one go-ahead, such as "go SCRUM-305", covers every planned pass, so no pass waits for him. The dominoes then fall in that order.
 - **One agent can hold several chairs.** An agent may sit in more than one chair in a chain and pass the baton to itself, for example `FE.cl>QA.cl`. Log every pass in Jira so the record shows which chair did what.
-- **A blocked domino goes to PM, not James.** Send `BL` or `RJ` to the acting PM. PM fixes the problem within the approved design: retry, swap the agent, or split the step. PM logs the change on the story. Only a change to the scope, the cost or what proves the work is done goes back to James as an `AK`.
+- **A snag goes to whoever can fix it.** First document it in a Jira comment on the story: what happened, the evidence, and what would unblock it. Then ring the chair that can fix it:
+  - Bad or missing input: `RJ` to the chair that produced it.
+  - A technical question: `AK` or `BL` to TL.
+  - A security concern: to SEC.
+  - Out of usage, a scope problem, or no clear owner: `BL` to the acting PM.
+  - Production broken or budget at risk: `AL` to PM and EX.
+- **Escalate only as far as the issue needs.** Owning chair first, then PM. PM fixes what it can within the approved design: retry, swap the agent, or split the step. PM logs the change on the story. Only a change to the scope, the cost or what proves the work is done goes to James as an `AK`.
 - **Comment first, then the line.** Work and evidence go in a Jira comment on the story, headed `[FROM → TO | PROJ | KEY | VERB]`. Then post one line in #team pointing at it. Never pass large data between agents; the next chair reads the story and the comment.
 - **The line is machine-only.** Write it as `S1|PROJ|NUM|FROM>TO|VB|cID`, for example `S1|DJPC|305|FE.lx>QA|HO|c10912`. Use no prose, links or emoji. Chair codes come from SCRUM-343. The agent tags are `jp` James, `cl` Claude, `lx` Larry, `gk` Grok and `cg` ChatGPT. Verbs: `AK` ask, `AS` assign, `OK` ack, `RJ` reject, `BL` blocked, `HO` handoff, `VF` verified, `FL` failed, `DC` decide, `AC` accept, `AL` alert, `ST` status, `IN` info. Every line except `OK`, `ST` and `IN` carries a Jira comment id.
 - **The next domino is the check.** When you receive an `AS` or `HO`, first check the inputs, then answer `OK` or `RJ` with what's missing. Act only when your chair is in TO. Never reply to `OK`, `ST`, `IN` or a broadcast, and send one line per event.
