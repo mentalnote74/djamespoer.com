@@ -1,4 +1,4 @@
-import { Component, input, linkedSignal } from '@angular/core';
+import { Component, computed, input, linkedSignal } from '@angular/core';
 import { chooseSlide, destinationSlides } from '../../content/portfolio-slides';
 import { SlideVisual } from '../slide-visual/slide-visual';
 
@@ -7,6 +7,9 @@ import { SlideVisual } from '../slide-visual/slide-visual';
   imports: [SlideVisual],
   templateUrl: './slide-hero.html',
   styleUrl: './slide-hero.scss',
+  host: {
+    '[class.stage-locked]': 'stageLocked()',
+  },
 })
 export class SlideHero {
   readonly destination = input.required<string>();
@@ -14,6 +17,14 @@ export class SlideHero {
   readonly eyebrow = input('');
   readonly subheading = input('');
   readonly selected = linkedSignal(() => destinationSlides(this.destination())[0]);
+  /**
+   * The djp.com family replaces its prerendered opener after hydration.
+   * The host keeps the 3:1 stage while that next variant's chunk loads.
+   */
+  protected readonly stageLocked = computed(() => {
+    const slides = destinationSlides(this.destination());
+    return slides.length > 1 && slides.every((slide) => slide.family === 'djp');
+  });
 
   private initializedDestination: string | undefined;
   selectVariant(): void {

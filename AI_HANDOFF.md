@@ -1,3 +1,13 @@
+## [Grok] 2026-12-09: Speedreader stays off the first load (SCRUM-299)
+
+The Reading Is Hard article's mobile Lighthouse run (2026-12-09, Performance 96) had a text LCP: the construction banner's message, simulated 2.7 s. The reader UI and engine were separate chunks, but the page prefetched both after idle, so they loaded during that run.
+
+- Removed `app-speedreader-construction` from the article and the Speedreader case study, and deleted the component. The cookie sprite is unchanged.
+- The article opens with the same eager slide hero as the other posts (`fetchpriority="high"` on the opener image). While a later djp.com variant loads, the hero host keeps the 3:1 stage.
+- The Speedreader button still renders with the article. The panel and the engine load on that click, not on idle.
+- Prerendered initial JS (main plus its modulepreloads) went from 497,244 bytes (156,029 gzip) to 489,519 (153,559 gzip). The panel (24,075) and engine (9,454) are outside that set. A local Chrome check at 390 did not request them until the button was clicked.
+- Checked: 30 focused tests passed. Production build passed with the existing style-budget warnings. At 390, 768, and 1280 the page has one heading, no horizontal overflow, and the cookie sprite. Opening the reader focuses Play; Escape closes it and returns focus to the button. A forced swap to the moonlight hero at 390 recorded CLS 0. James runs Lighthouse after deploy.
+
 ## [Claude] 2026-12-09: OMB design session (SCRUM-340, 324, 346, 355–357)
 
 Design mode only. No site code changed. We're planning the work now and working the plan later. Everything is in Jira:

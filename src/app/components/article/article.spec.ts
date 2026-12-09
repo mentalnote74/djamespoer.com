@@ -16,7 +16,7 @@ class HeroStub {
 }
 
 describe('article heading and hero composition', () => {
-  // Keep one H1 for both illustrated and text-only openings.
+  // The hero carries the one page H1. The construction banner is not part of an article.
   for (const { slug } of ARTICLES) {
     it(`renders the correct opening and one article H1 for ${slug}`, async () => {
       const summary = ARTICLES.find((article) => article.slug === slug);
@@ -39,11 +39,8 @@ describe('article heading and hero composition', () => {
       const root: HTMLElement = fixture.nativeElement;
       expect(root.querySelectorAll('h1')).toHaveLength(1);
       expect(root.querySelector('h1')?.textContent).toBe(summary?.title);
-      const isSpeedreaderEditorial = slug === 'reading-is-hard-apparently';
-      expect(root.querySelectorAll('app-slide-hero')).toHaveLength(isSpeedreaderEditorial ? 0 : 1);
-      expect(root.querySelectorAll('app-speedreader-construction')).toHaveLength(
-        isSpeedreaderEditorial ? 1 : 0,
-      );
+      expect(root.querySelectorAll('app-slide-hero')).toHaveLength(1);
+      expect(root.querySelectorAll('app-speedreader-construction')).toHaveLength(0);
       expect(root.querySelector('.blognostisphere-article__body')?.textContent).toBe(
         'Article body.',
       );

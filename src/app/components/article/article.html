@@ -1,18 +1,11 @@
 <article class="blognostisphere-article editorial-content magazine-feature">
-  @if (isSpeedreaderEditorial()) {
-    <header>
-      <h1>{{ article().heading ?? article().title }}</h1>
-    </header>
-    <app-speedreader-construction />
-  } @else {
-    <app-slide-hero
-      class="editorial-wide"
-      [destination]="heroDestination()"
-      [heading]="article().heading ?? article().title"
-      [eyebrow]="heroEyebrow()"
-      [subheading]="heroDeck()"
-    />
-  }
+  <app-slide-hero
+    class="editorial-wide"
+    [destination]="heroDestination()"
+    [heading]="article().heading ?? article().title"
+    [eyebrow]="heroEyebrow()"
+    [subheading]="heroDeck()"
+  />
   <header>
     <p class="magazine-kicker"><a routerLink="/blognostisphere">Back to Blognostisphere</a></p>
     @if (article().subtitle && !heroDeck()) {

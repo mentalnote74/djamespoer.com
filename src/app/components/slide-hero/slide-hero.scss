@@ -9,6 +9,11 @@
   // the page's top padding (page.scss).
   margin: calc(-1 * clamp(0.75rem, 2vw, 1.5rem)) auto clamp(1rem, 2vw, 1.75rem);
 }
+// The next djp.com variant arrives in its own chunk. Hold this box so the
+// article under the hero does not jump while that frame is empty.
+:host.stage-locked {
+  aspect-ratio: 3 / 1;
+}
 // The unchanged 3:1 stage occupies one grid cell; unusually enlarged text can
 // reflow without clipping.
 .slide-hero {
