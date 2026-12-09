@@ -1,3 +1,4 @@
+import { KeyboardIntent } from './services/keyboard-intent';
 import { CookiePreferencesService } from './features/cookie-preferences/cookie-preferences.service';
 import { RigbyPreferences } from './features/cookie-preferences/rigby-preferences';
 import { CookieLoadError } from './features/cookie-preferences/cookie-load-error';
@@ -20,6 +21,7 @@ import { ExternalLinks } from './services/external-links';
   templateUrl: './app.html',
 })
 export class App {
+  readonly keyboard = inject(KeyboardIntent);
   readonly themeState = inject(ThemeState);
   readonly moduleRecovery = inject(ModuleRecovery);
   readonly rigby = inject(RigbyPreferences);

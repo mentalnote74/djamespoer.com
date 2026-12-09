@@ -1,3 +1,4 @@
+import { KeyboardIntent } from './../../services/keyboard-intent';
 import { PORTFOLIO_SLIDES, shufflePortfolioDeck } from '../../content/portfolio-slides';
 import { SlideVisual } from '../slide-visual/slide-visual';
 import { DailyScrumBrief } from '../daily-scrum-brief/daily-scrum-brief';
@@ -27,6 +28,7 @@ import { ProjectGallery } from '../project-gallery/project-gallery';
   styleUrl: './home.scss',
 })
 export class Home {
+  readonly keyboard = inject(KeyboardIntent);
   private readonly rigby = inject(RigbyPreferences);
   private readonly cookiePreferences = inject(CookiePreferencesService);
   readonly slides = PORTFOLIO_SLIDES.filter(
