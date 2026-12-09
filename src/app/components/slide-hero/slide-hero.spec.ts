@@ -44,6 +44,7 @@ describe('destination hero composition', () => {
         expect(root.contains(initialArt)).toBe(false);
       }
       expect(root.querySelector('.hero-copy h1')?.textContent).toBe('djamespoer.com');
+      expect(root.classList.contains('stage-locked')).toBe(true);
       expect(root.querySelector('.slide-hero')?.getAttribute('data-slide-id')).toBe(id);
       expect(
         (root.querySelector('.slide-hero') as HTMLElement).style.getPropertyValue('--copy-width'),

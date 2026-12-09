@@ -27,8 +27,8 @@ const LOADING_DELAY_MS = 200;
  * `<app-speed-reader [source]="content" [words]="wordCount" label="Article title" />`
  *
  * A page supplies its existing content and nothing else. The facade owns the
- * session's lifecycle and the speed preference. Only this and the trigger load
- * with the page; the engine and the reader UI follow once the page has settled.
+ * session's lifecycle and the speed preference. The trigger loads with the
+ * page. The reader and its engine load only when a visitor opens Speedreader.
  */
 @Component({
   selector: 'app-speed-reader',
@@ -47,8 +47,6 @@ export class SpeedReader {
 
   protected readonly wpm = signal(DEFAULT_WPM);
   protected readonly opened = signal(false);
-  /** True once the page has loaded and the browser is idle: time to fetch the reader. */
-  protected readonly warm = signal(false);
   /** Shown on the trigger only when opening takes long enough to notice. */
   protected readonly loading = signal(false);
   private loadingTimer: ReturnType<typeof setTimeout> | undefined;
@@ -64,8 +62,6 @@ export class SpeedReader {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       this.wpm.set(this.storedWpm());
-      const cancel = whenPageSettles(this.document, () => this.prefetch());
-      destroyRef.onDestroy(cancel);
     });
     destroyRef.onDestroy(() => {
       clearTimeout(this.loadingTimer);
@@ -82,7 +78,7 @@ export class SpeedReader {
 
   protected async open(): Promise<void> {
     if (this.opened()) return; // already opening: a second click changes nothing
-    // Starts loading the reader UI, if the background fetch hasn't already.
+    // The reader UI and the engine both start loading on this click.
     this.opened.set(true);
     this.loadingTimer = setTimeout(() => this.loading.set(true), LOADING_DELAY_MS);
     let session = this.session();
@@ -129,20 +125,6 @@ export class SpeedReader {
     this.session()?.closed(reason);
   }
 
-  /**
-   * First paint ships only the trigger's HTML. The reader UI and engine are
-   * fetched in the background once nothing else needs the network or the
-   * main thread, so a click opens the reader without waiting.
-   */
-  private prefetch(): void {
-    this.warm.set(true);
-    // A failed prefetch is retried by open(), so errors are ignored here.
-    import('./speed-reader-session').catch(() => undefined);
-    if (this.source() instanceof Element) {
-      import('./engine/element-source').catch(() => undefined);
-    }
-  }
-
   private storedWpm(): number {
     try {
       const stored = this.document.defaultView?.localStorage.getItem(SPEED_KEY);
@@ -160,33 +142,6 @@ export class SpeedReader {
       /* The choice still applies for this visit. */
     }
   }
-}
-
-/**
- * Runs a task after the window's load event and then an idle period, so it
- * never competes with the page's own loading. Returns a cancel function.
- */
-function whenPageSettles(document: Document, task: () => void): () => void {
-  const window = document.defaultView;
-  if (!window) return () => undefined;
-
-  let idleHandle: number | undefined;
-  const runWhenIdle = () => {
-    idleHandle =
-      typeof window.requestIdleCallback === 'function'
-        ? window.requestIdleCallback(task, { timeout: 5_000 })
-        : window.setTimeout(task, 1_000);
-  };
-
-  if (document.readyState === 'complete') runWhenIdle();
-  else window.addEventListener('load', runWhenIdle, { once: true });
-
-  return () => {
-    window.removeEventListener('load', runWhenIdle);
-    if (idleHandle === undefined) return;
-    if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleHandle);
-    else window.clearTimeout(idleHandle);
-  };
 }
 
 function countWords(text: string): number {

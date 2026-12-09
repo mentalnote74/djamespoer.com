@@ -6,10 +6,10 @@
 />
 
 <!--
-  Fetched in the background once the page has settled; rendered on open. The
-  reader opens in the top layer, so nothing here takes space on the page.
+  Loaded and rendered only after the visitor opens the reader. The reader sits
+  in the top layer, so nothing here takes space on the page.
 -->
-@defer (when opened(); prefetch when warm()) {
+@defer (when opened()) {
   @if (session(); as session) {
     <app-speed-reader-panel
       [session]="session"

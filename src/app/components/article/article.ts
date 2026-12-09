@@ -1,5 +1,4 @@
 import { SPEEDREADER_CASE_STUDY } from '../../content/public-pages';
-import { SpeedreaderConstruction } from '../speedreader-construction/speedreader-construction';
 import { DOCUMENT } from '@angular/common';
 import { Component, ViewEncapsulation, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -28,7 +27,6 @@ const ARTICLE_FALLBACK_HERO = '/work/djamespoer';
     ArticleSignature,
     ArticleShare,
     ArticleComments,
-    SpeedreaderConstruction,
     SpeedReader,
   ],
   templateUrl: './article.html',

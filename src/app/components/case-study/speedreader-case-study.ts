@@ -1,15 +1,13 @@
 import { ArticleShare } from '../article-share/article-share';
 import { Component, computed, input } from '@angular/core';
 import type { Article } from '../article/article.model';
-import { SpeedreaderConstruction } from '../speedreader-construction/speedreader-construction';
 import { CaseStudy } from './case-study';
 
 @Component({
   selector: 'app-speedreader-case-study',
-  imports: [CaseStudy, SpeedreaderConstruction, ArticleShare],
+  imports: [CaseStudy, ArticleShare],
   template: `
     <app-case-study [study]="study()">
-      <app-speedreader-construction class="case-study-hero" [showEvidence]="true" />
       @if (content().byline; as byline) {
         <p>{{ byline }}</p>
       }
