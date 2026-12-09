@@ -1,3 +1,31 @@
+## [Claude] 2026-12-09: One-Man-Band operating model decisions (SCRUM-340, 348, 353, 354)
+
+No site code changed. These are James's operating-model decisions for the One-Man-Band (OMB) agent team. AGENTS.md now holds the rules (PRs #163–#168). The design and evidence are on the Jira stories.
+
+- **Slack is for the agents only.** The Free workspace has #team and #exec, and the OMB bot app (A0CQBUN4QTZ) is installed in both. All of James's Slack email notifications are off. Lines use the machine-only `S1|PROJ|NUM|FROM>TO|VB|cID` format, and the meaning lives in a Jira comment (SCRUM-354 v0.3). Agents post through James's Slack sign-in, the same way they use Jira. Connecting Slack in Codex and Grok is deferred until their usage recovers. The line-checker spec is SCRUM-354 comments 10905 and 10908; it isn't built, and where its code lives is undecided.
+- **Domino chains.** The team designs each chain on the story up front, James tips the first domino, and agents run the planned handoffs without him. One agent may hold several chairs and pass the baton to itself. A snag gets documented in Jira, then goes to whoever can fix it. Anyone who needs James asks him directly. The rules are defaults, not dogma.
+- **Risky work** (production behaviour, security, payments, data loss, public claims about James) gets a team talk-through before the chain starts. It also needs a different agent's cross-check before James accepts it.
+- **QA is strict about the project's bar and lean about testing.** The next step is the test: build to best practice, fix what fails, move on. djamespoer.com's bar is the Lighthouse 100s. The client default is 4 green scores (90+), and 100s are a priced premium tier written into each bid (SCRUM-335 comment 10915, SCRUM-345 comment 10916).
+- **BA increment 1 (SCRUM-348 comment 10910)** covers:
+  - the value chain
+  - six swimlanes, with about 14 chairs active now
+  - the core story → production → acceptance chain
+  - the domino-ready story standard, with a Definition of Ready
+  - the exception register
+
+  Still to do: business-ops lanes, a pilot of one real story, and a RACI cross-check.
+- **Capacity and cost (SCRUM-353):**
+  - About 140 points a week over the last 4 weeks, at about $70 a month in AI subscriptions, or roughly $0.12 a point. James's own hours and other running costs aren't recorded yet.
+  - All three agents are over their weekly pace: Codex is out, Grok was at 92%, Claude at 61%.
+  - Upgrade order: Codex Pro first, Claude Max later.
+  - Provider terms: lanes run as ordinary subscription sessions; anything unattended needs an API key with a hard monthly cap. Client work runs on accounts the client owns, paid from the project budget, each with its own free Slack and Jira.
+- **Open for James** (SCRUM-340 comment 10906 §5):
+  - what OMB is for first
+  - the smallest proof
+  - which chairs matter now
+  - the monthly budget cap
+  - his weekly steering hours
+
 ## [Claude] 2026-12-08: Speedreader presentation modal and page flow (SCRUM-299)
 
 James's second test changes. The reader now runs in one order: title, then the word and the paused sentence, then playback (status, the Play row, position), then Settings (speed first, then tuning), then Restart and Back to article. Focus mode is gone. Pressing Play opens the word in its own modal dialog, nested inside the reader. CSS anchor positioning lands it exactly on the reader's word and sentence, and without anchor support it centers. The reader stays in view behind it, dimmed by a translucent backdrop in its own color and inert, so nothing shows or hides. Pause, Escape, or a click on the backdrop closes it and pauses, and focus returns to Play. The focal column now sits left of center (2fr / 3fr), as Spritz's reticle does, with the guide ticks on the letter itself. Tuning gained an experimental "Negative card": the card's text and surface colors swap, and the focal color keeps its hue with its OKLCH lightness reversed. The Highlight readout accounts for it, but it recomputes only when a setting changes, so it can lag a drifting Living Sky. 596 tests and the production build passed. INTERNAL checks at 1280, 768 and 390: the card covers the reading unit, the negative card renders, and a real Escape closes only the card. A scripted click has no user activation, so Chrome groups both dialogs and one Escape closes both; real input does not. NVDA and Lighthouse are pending for James.
