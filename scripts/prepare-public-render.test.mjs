@@ -313,3 +313,38 @@ test('the homepage build replaces main.js with the mobile hero gate', async () =
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('an article with a hero image gets the same mobile hero gate', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'public-render-article-'));
+  try {
+    await mkdir(join(dir, 'browser', 'blognostisphere', 'post'), { recursive: true });
+    await writeFile(join(dir, 'browser', 'styles-abc.css'), 'body{color:#17212b}');
+    await writeFile(
+      join(dir, 'browser-stats.json'),
+      JSON.stringify({ outputs: {
+        'main-abc.js': { entryPoint: 'src/main.ts', imports: [] },
+        'route-abc.js': { entryPoint: 'src/app/components/thingamajob-product/thingamajob-product.ts', imports: [] },
+      } }),
+    );
+    await writeFile(
+      join(dir, 'browser', 'index.csr.html'),
+      '<html><head><title>Home</title><link rel="stylesheet" href="styles-abc.css"></head><body><app-root></app-root></body></html>',
+    );
+    const page = (hero) => `<html><head><meta name="viewport" content="width=device-width"><style>body{}</style><link rel="stylesheet" href="styles-abc.css"></head><body>
+        ${hero}<link rel="modulepreload" href="core-abc.js"><script src="main-abc.js" type="module"></script>
+      </body></html>`;
+    await writeFile(join(dir, 'browser', 'index.html'), page(''));
+    await writeFile(
+      join(dir, 'browser', 'blognostisphere', 'post', 'index.html'),
+      page('<img fetchpriority="high" src="/hero.avif">'),
+    );
+    await preparePublicRender(dir);
+    const article = await readFile(join(dir, 'browser', 'blognostisphere', 'post', 'index.html'), 'utf8');
+    assert.match(article, /<script data-home-hydration>/);
+    assert.doesNotMatch(article, /<script src="main-abc\.js"/);
+    const plain = await readFile(join(dir, 'browser', 'index.html'), 'utf8');
+    assert.match(plain, /<script src="main-abc\.js" type="module" fetchpriority="low">/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

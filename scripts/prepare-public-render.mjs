@@ -246,8 +246,13 @@ function scheduleFlexHydration(html) {
   );
 }
 
+// SCRUM-299: any other prerendered page with a high-priority hero image (the
+// Blognostisphere articles) gets the same mobile hold, so main.js is not requested
+// before that image becomes the LCP. Thingamajob and Flex were rewritten above, so
+// their entry script no longer matches here.
 function scheduleHomeHydration(html) {
-  if (!html.includes('data-home-lcp')) return html;
+  const hasHero = html.includes('data-home-lcp') || /<img\b[^>]*\bfetchpriority="high"/.test(html);
+  if (!hasHero) return html;
   const entry = html.match(/<script src="(main-[\w-]+\.js)" type="module" fetchpriority="low"><\/script>/);
   if (!entry) return html;
   const hints = /<link rel="modulepreload" href="([\w-]+\.js)" fetchpriority="low">/g;
