@@ -35,7 +35,7 @@ export async function validate() {
   let checked = 0;
   const registry = await readFile('src/app/content/portfolio-slides.ts', 'utf8');
   const visuals = [...registry.matchAll(/visual: '([^']+)'/g)].map((m) => m[1]);
-  const covered = new Set([...sets.map((s) => s.id), 'perspective', 'creative']);
+  const covered = new Set([...sets.map((s) => s.id), 'perspective', 'creative', 'speedreader-demo']);
   // The live SWV scene is an external exhibit, not a registered bitmap family.
   const swv = await readFile('src/app/components/swv-slide/swv-slide.html', 'utf8');
   const swvSource = await readFile('src/app/components/swv-slide/swv-slide.ts', 'utf8');

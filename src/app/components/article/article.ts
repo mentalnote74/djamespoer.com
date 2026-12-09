@@ -14,6 +14,7 @@ import { ArticleShare } from '../article-share/article-share';
 import { ArticleComments } from '../../features/comments/article-comments';
 
 import { CoffeeDrawerService } from '../../features/coffee/coffee-drawer.service';
+import { SpeedReaderFeature } from '../speed-reader/speed-reader-feature';
 import { SpeedReader } from '../speed-reader/speed-reader';
 import type { SpeedReaderSource } from '../speed-reader/speed-reader-source';
 
@@ -30,6 +31,7 @@ const ARTICLE_FALLBACK_HERO = '/work/djamespoer';
     ArticleComments,
     SpeedreaderConstruction,
     SpeedReader,
+    SpeedReaderFeature,
   ],
   templateUrl: './article.html',
   styleUrl: './article.scss',

@@ -16,6 +16,7 @@ import { BlognostisphereSlide } from '../blognostisphere-slide/blognostisphere-s
 import { TccPigSlide } from '../tcc-pig-slide/tcc-pig-slide';
 import { BigDumbBassSlide } from '../big-dumb-bass-slide/big-dumb-bass-slide';
 import { TyrannyOfGoodEnoughSlide } from '../tyranny-of-good-enough-slide/tyranny-of-good-enough-slide';
+import { SpeedReaderFeature } from '../speed-reader/speed-reader-feature';
 import { FlexHeroSlide } from '../flex-hero-slide/flex-hero-slide';
 
 @Component({
@@ -38,6 +39,7 @@ import { FlexHeroSlide } from '../flex-hero-slide/flex-hero-slide';
     BigDumbBassSlide,
     TyrannyOfGoodEnoughSlide,
     FlexHeroSlide,
+    SpeedReaderFeature,
   ],
   templateUrl: './slide-visual.html',
   styleUrl: './slide-visual.scss',

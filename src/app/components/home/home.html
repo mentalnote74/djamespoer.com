@@ -17,6 +17,7 @@
       let-active
       let-transitionAt="transitionAt"
       [label]="slide.label"
+      [dwellMs]="slide.id === 'speedreader-demo' ? speedreaderDwellMs : undefined"
       [id]="slide.id"
       [preload]="slide.id === 'shady-white-van'"
     >

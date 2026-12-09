@@ -47,7 +47,10 @@ describe('article heading and hero composition', () => {
       expect(root.querySelector('.blognostisphere-article__body')?.textContent).toBe(
         'Article body.',
       );
-      expect(root.querySelector('a')?.getAttribute('href')).toBe('/blognostisphere');
+      expect(root.querySelector('.magazine-kicker a')?.getAttribute('href')).toBe('/blognostisphere');
+      expect(root.querySelectorAll('app-speed-reader-feature')).toHaveLength(
+        isSpeedreaderEditorial ? 1 : 0,
+      );
     });
   }
   it('resolves every existing and new article by slug after publication-date sorting', async () => {

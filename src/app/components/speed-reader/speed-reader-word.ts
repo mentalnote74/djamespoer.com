@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import type { SpeedReaderSession } from './speed-reader-session';
+import type { ReaderToken } from './engine/reading-plan';
 
 /**
  * Shows one word with its focal letter fixed at the center line. Three text
@@ -15,5 +15,5 @@ import type { SpeedReaderSession } from './speed-reader-session';
   styleUrl: './speed-reader-word.scss',
 })
 export class SpeedReaderWord {
-  readonly session = input.required<SpeedReaderSession>();
+  readonly word = input.required<ReaderToken | null>();
 }

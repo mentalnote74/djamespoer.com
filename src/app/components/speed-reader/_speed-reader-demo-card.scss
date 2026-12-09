@@ -1,0 +1,13 @@
+@mixin palette {
+  // Use the reader presentation's negative palette and keep the focal hue.
+  --reader-ink: var(--page-foreground);
+  --reader-paper: var(--section-surface);
+  --reader-focal: var(--reading-focal);
+}
+
+@mixin negative-card {
+  box-sizing: border-box;
+  padding: 2rem clamp(1rem, 5vw, 2rem);
+  color: var(--reader-paper);
+  background: var(--reader-ink);
+}

@@ -1,3 +1,4 @@
+import demo from '../../content/speedreader-demo.json';
 import { PORTFOLIO_SLIDES, shufflePortfolioDeck } from '../../content/portfolio-slides';
 import { SlideVisual } from '../slide-visual/slide-visual';
 import { DailyScrumBrief } from '../daily-scrum-brief/daily-scrum-brief';
@@ -33,6 +34,7 @@ export class Home {
     (slide) => !['ips', 'buildometer', 'exl'].includes(slide.id),
   );
   readonly deck = signal(this.slides);
+  readonly speedreaderDwellMs = demo.durationMs + 3_000;
   readonly deckIds = computed(() => this.deck().map((slide) => slide.id));
   openRigbyControls(): void {
     if (this.rigby.enabled()) this.rigby.controlsRequested.set(true);

@@ -1,4 +1,7 @@
 @switch (slide().visual) {
+  @case ('speedreader-demo') {
+    <app-speed-reader-feature [active]="active()" [hero]="hero()" [autoplay]="transitionAt() !== null" />
+  }
   @case ('flex-hero') {
     @defer (on immediate; hydrate when active()) {
       <app-flex-hero-slide

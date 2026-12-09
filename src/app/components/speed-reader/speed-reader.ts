@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import {
   Component,
   DestroyRef,
+  ElementRef,
   afterNextRender,
   computed,
   effect,
@@ -9,12 +10,15 @@ import {
   input,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { PublicAnalytics } from '../../services/public-analytics';
 import { DEFAULT_WPM, clampWpm } from './engine/speed';
 import { SpeedReaderPanel } from './speed-reader-panel';
 import type { SpeedReaderSession } from './speed-reader-session';
 import type { SpeedReaderSource } from './speed-reader-source';
+import { SpeedReaderDemo } from './speed-reader-demo';
+import demo from '../../content/speedreader-demo.json';
 import { SpeedReaderTrigger } from './speed-reader-trigger';
 
 /** The visitor's chosen speed, kept on this device only. */
@@ -32,8 +36,9 @@ const LOADING_DELAY_MS = 200;
  */
 @Component({
   selector: 'app-speed-reader',
-  imports: [SpeedReaderTrigger, SpeedReaderPanel],
+  imports: [SpeedReaderTrigger, SpeedReaderPanel, SpeedReaderDemo],
   templateUrl: './speed-reader.html',
+  styleUrl: './speed-reader-facade.scss',
 })
 export class SpeedReader {
   readonly source = input.required<SpeedReaderSource>();
@@ -41,6 +46,15 @@ export class SpeedReader {
   readonly words = input<number>();
   /** What is being read, such as the article title. */
   readonly label = input('');
+  readonly demonstration = input<'carousel' | 'hero'>();
+  readonly demoActive = input(true);
+  readonly demoAutoplay = input(false);
+  protected readonly demo = demo;
+  protected readonly demoRequested = signal(false);
+  protected readonly motionAllowed = signal(false);
+  protected readonly demoInView = signal(false);
+  protected readonly demoPlayer = viewChild<SpeedReaderDemo>('demoPlayer');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly document = inject(DOCUMENT);
   private readonly analytics = inject(PublicAnalytics);
@@ -64,6 +78,25 @@ export class SpeedReader {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       this.wpm.set(this.storedWpm());
+      if (this.demonstration()) {
+        const query = this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)');
+        if (query) {
+          const update = () => this.motionAllowed.set(!query.matches);
+          update();
+          query.addEventListener('change', update);
+          destroyRef.onDestroy(() => query.removeEventListener('change', update));
+        }
+        if (typeof IntersectionObserver === 'undefined') {
+          this.demoInView.set(true);
+        } else {
+          const observer = new IntersectionObserver(([entry]) => {
+            this.demoInView.set(entry.isIntersecting);
+          });
+          observer.observe(this.host.nativeElement);
+          destroyRef.onDestroy(() => observer.disconnect());
+        }
+        return;
+      }
       const cancel = whenPageSettles(this.document, () => this.prefetch());
       destroyRef.onDestroy(cancel);
     });
@@ -78,6 +111,12 @@ export class SpeedReader {
       this.source();
       untracked(() => this.reset());
     });
+  }
+
+  protected toggleDemo(): void {
+    const player = this.demoPlayer();
+    if (player) player.toggle();
+    else this.demoRequested.set(true);
   }
 
   protected async open(): Promise<void> {

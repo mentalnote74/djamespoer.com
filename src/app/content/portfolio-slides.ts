@@ -13,7 +13,8 @@ export type SlideVisualKind =
   | 'big-dumb-bass'
   | 'shady-white-van'
   | 'the-tyranny-of-good-enough'
-  | 'flex-hero';
+  | 'flex-hero'
+  | 'speedreader-demo';
 export interface HeroCopyZone {
   width: number;
   alignment: 'start' | 'center' | 'end';
@@ -30,6 +31,7 @@ const LEFT: HeroCopyZone = {
 };
 const HERO_COPY: Record<SlideVisualKind, HeroCopyZone> = {
   'flex-hero': LEFT,
+  'speedreader-demo': LEFT,
   'shady-white-van': LEFT,
   perspective: LEFT,
   creative: {
@@ -161,6 +163,12 @@ const definitions: readonly PortfolioSlideDefinition[] = [
     label: 'Like a Big Dumb Bass',
     destination: '/blognostisphere/like-a-big-dumb-bass',
     visual: 'big-dumb-bass',
+  },
+  {
+    id: 'speedreader-demo',
+    label: 'Speedreader',
+    destination: '/blognostisphere/reading-is-hard-apparently',
+    visual: 'speedreader-demo',
   },
   {
     id: 'flex-hero',

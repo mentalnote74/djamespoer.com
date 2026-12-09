@@ -31,7 +31,7 @@
 
     <!-- 1. What is being read: the current word, and its sentence while paused. -->
     <div class="speed-reader__reading">
-      <app-speed-reader-word [session]="session()" />
+      <app-speed-reader-word [word]="session().token()" />
       <!--
         A fixed height keeps the controls below from moving under the pointer;
         a long sentence scrolls, so it is focusable whenever it has text.
@@ -96,7 +96,7 @@
     (close)="onStageClose()"
   >
     <div class="speed-reader-stage__card">
-      <app-speed-reader-word [session]="session()" />
+      <app-speed-reader-word [word]="session().token()" />
       <button type="button" class="speed-reader-stage__pause" (click)="closeStage()">
         <svg [appIcon]="pauseIcon" class="action-icon" aria-hidden="true" focusable="false"></svg>
         Pause
