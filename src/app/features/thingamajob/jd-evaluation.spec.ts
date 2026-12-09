@@ -1,3 +1,4 @@
+import { CoffeeDrawerService } from '../coffee/coffee-drawer.service';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
@@ -124,6 +125,33 @@ describe('one-action JD evaluator', () => {
     expect(root.querySelector('img')).toBeNull();
     expect(root.querySelector('#prepared-jd')).toBeNull();
     expect(root.querySelector('textarea')?.labels?.length).toBe(1);
+    http.verify();
+  });
+  it('out of AI credit shows the fallback and a tip button that opens the coffee drawer', async () => {
+    const { fixture, http, component } = setup();
+    component.jd.set('A complete fictional job description.');
+    const pending = component.evaluate(new Event('submit'));
+    http
+      .expectOne('/test/thingamajob/jd-input')
+      .flush(prepared('Normalized fictional job description.'));
+    await Promise.resolve();
+    http.expectOne('/test/thingamajob/evaluate').flush(
+      {
+        error: 'Thingamajob has used up its AI budget for now.',
+        evaluationId: 'jd-credit',
+        unavailable: 'out_of_credit',
+      },
+      { status: 503, statusText: 'Unavailable' },
+    );
+    await pending;
+    expect(component.outOfCredit()).toBe(true);
+    expect(component.status()).toBe('Thingamajob has used up its AI budget for now.');
+    fixture.detectChanges();
+    const tip = fixture.nativeElement.querySelector('.out-of-credit button') as HTMLButtonElement;
+    expect(tip.textContent).toContain('Leave a tip');
+    expect(tip.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    tip.click();
+    expect(TestBed.inject(CoffeeDrawerService).opened()).toBe(true);
     http.verify();
   });
   it('quota failure retains input and normalized text, with explicit retry and no cached success', async () => {

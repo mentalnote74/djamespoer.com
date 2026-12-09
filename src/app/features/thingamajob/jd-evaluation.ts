@@ -12,6 +12,9 @@ import {
   DestroyRef,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+import { Icon } from '../../components/icon/icon';
+import { coffeeIcon } from '../../components/icon/icons/coffee';
+import { CoffeeDrawerService } from '../coffee/coffee-drawer.service';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -77,7 +80,7 @@ export const JD_EVALUATION_API = new InjectionToken<{
 });
 @Component({
   selector: 'app-jd-evaluation',
-  imports: [RouterLink, HiringBrief],
+  imports: [RouterLink, HiringBrief, Icon],
   templateUrl: './jd-evaluation.html',
   styleUrl: './jd-evaluation.scss',
 })
@@ -111,6 +114,10 @@ export class JdEvaluation {
   readonly result = signal<JdResult | null>(null);
   readonly status = signal('');
   readonly failed = signal(false);
+  /** The AI provider is out of credit: show the fallback and offer a tip. */
+  readonly outOfCredit = signal(false);
+  protected readonly coffee = inject(CoffeeDrawerService);
+  protected readonly coffeeIcon = coffeeIcon;
   private readonly brief = viewChild(HiringBrief);
   readonly resultHeading = viewChild<ElementRef<HTMLElement>>('resultHeading');
   readonly tailoring = signal(false);
@@ -268,6 +275,10 @@ export class JdEvaluation {
       this.useFiles([], false);
       return 'Your session no longer has access. Sign in again.';
     }
+    if (error instanceof HttpErrorResponse && error.error?.unavailable === 'out_of_credit') {
+      this.outOfCredit.set(true);
+      if (typeof error.error.error === 'string') return error.error.error;
+    }
     if (error instanceof HttpErrorResponse && typeof error.error?.error === 'string')
       return (
         error.error.error +
@@ -284,6 +295,7 @@ export class JdEvaluation {
     this.clearShare();
     this.busy.set(true);
     this.failed.set(false);
+    this.outOfCredit.set(false);
     this.result.set(null);
     this.stopViewing?.();
     const method = this.prepared()?.method ?? this.mode();
