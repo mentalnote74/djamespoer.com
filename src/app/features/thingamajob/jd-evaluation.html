@@ -123,6 +123,15 @@
 </form>
 <div class="feedback" [class.feedback--active]="busy() || !!status()">
   <p role="status" class="status" [class.error]="failed()">{{ status() }}</p>
+  @if (outOfCredit()) {
+    <p class="out-of-credit">
+      Every brief is written by a paid AI model. A tip buys the next round.
+      <button type="button" aria-haspopup="dialog" (click)="coffee.open('page-content')">
+        <svg [appIcon]="coffeeIcon" class="action-icon" aria-hidden="true" focusable="false"></svg>
+        Leave a tip
+      </button>
+    </p>
+  }
   <p class="timing" [class.pending]="busy()">This usually takes 30 to 45 seconds.</p>
 </div>
 @if (failed() && mode() !== 'text') {

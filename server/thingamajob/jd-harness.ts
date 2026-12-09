@@ -74,6 +74,13 @@ function safeDetails(details: Record<string, string | number | null>) {
   return safe;
 }
 
+/** Provider error codes that mean the account has no credit left, not that the request failed. */
+const OUT_OF_CREDIT_CODES = new Set([
+  'credit_balance_exhausted',
+  'insufficient_quota',
+  'billing_hard_limit_reached',
+]);
+
 async function failure(
   env: JdHarnessEnvironment,
   reference: string,
@@ -84,6 +91,11 @@ async function failure(
   const quota = /7500|exceeded.*(?:row.read|daily.*limit)|D1.*quota/i.test(
     error instanceof Error ? error.message : '',
   );
+  // The AI provider account has run out of credit. Visitors get the out-of-credit
+  // fallback (and a way to tip) instead of a support reference.
+  const outOfCredit =
+    error instanceof EvaluationUnavailable &&
+    OUT_OF_CREDIT_CODES.has(String(error.details['providerCode'] ?? ''));
   const code =
     error instanceof EvaluationUnavailable && /^[a-z0-9_]{1,80}$/.test(error.code)
       ? error.code
@@ -106,6 +118,13 @@ async function failure(
       console.error('jd-harness-diagnostic-write-failed', reference);
     }
   console.error('jd-harness-failure', JSON.stringify({ reference, stage, code, ...details }));
+  if (outOfCredit)
+    return reply(503, {
+      error:
+        "Thingamajob has used up its AI budget for now, so it can't write a brief. Your job description is still here. Please try again later.",
+      evaluationId: reference,
+      unavailable: 'out_of_credit',
+    });
   const problem = quota
     ? 'Evaluation is temporarily unavailable because the career-evidence database has reached its daily allowance. Please try again later.'
     : stage === 'canonical'
