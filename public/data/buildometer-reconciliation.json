@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-08T15:01:14.780Z",
+  "checkedAt": "2026-12-09T17:17:38.738Z",
   "scope": "djamespoer.com known scope (Jira SCRUM)",
-  "observedAt": "2026-12-08T15:01:14.740Z",
-  "shipped": 772,
-  "total": 998,
-  "remaining": 226,
-  "percent": 77.4,
+  "observedAt": "2026-12-09T17:17:38.700Z",
+  "shipped": 783,
+  "total": 1106,
+  "remaining": 323,
+  "percent": 70.8,
   "status": "observed",
   "reason": "Recalculated from Jira and recorded a new observation."
 }
