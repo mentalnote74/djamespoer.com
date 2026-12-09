@@ -132,6 +132,17 @@ Several AI agents work on this repository. Roles stay fixed; agents can be swapp
   - Alternates and experiments live outside this repository, on GitHub or in an archive. Never put them in the working checkout.
   - Git-ignored private files, such as `server/thingamajob/wrangler.private.jsonc`, have one canonical copy in the primary checkout. Copy that file into a worktree when you need it, and never deploy from a copy in another clone. Worker deploys do not need a dry run.
 
+### Slackenese: the domino chain (SCRUM-354)
+
+James's direction for the One-Man-Band pilot: agents write their work on the Jira story, and Slack only tells the next chair what to look at. Each chair picks up the baton, does its task, then passes it to the next role. The aim is efficiency without sacrificing quality. Until the Slack pilot is live, James still passes every baton, as above.
+
+- **Plan the work, then work the plan.** Before the first baton moves, the plan on the story names the chain: which chairs, in what order, and what each one hands to the next. The dominoes then fall in that order; a change to the chain is a change to the plan, recorded on the story.
+- **Comment first, then the line.** Work and evidence go in a Jira comment on the story, headed `[FROM → TO | PROJ | KEY | VERB]`. Then post one line in #team pointing at it. Never pass large data between agents; the next chair reads the story and the comment.
+- **The line is machine-only.** Write it as `S1|PROJ|NUM|FROM>TO|VB|cID`, for example `S1|DJPC|305|FE.lx>QA|HO|c10912`. Use no prose, links or emoji. Chair codes come from SCRUM-343. The agent tags are `jp` James, `cl` Claude, `lx` Larry, `gk` Grok and `cg` ChatGPT. Verbs: `AK` ask, `AS` assign, `OK` ack, `RJ` reject, `BL` blocked, `HO` handoff, `VF` verified, `FL` failed, `DC` decide, `AC` accept, `AL` alert, `ST` status, `IN` info. Every line except `OK`, `ST` and `IN` carries a Jira comment id.
+- **The next domino is the check.** When you receive an `AS` or `HO`, first check the inputs, then answer `OK` or `RJ` with what's missing. Act only when your chair is in TO. Never reply to `OK`, `ST`, `IN` or a broadcast, and send one line per event.
+- **Quality gates stay.** Independent QA, security review and James's `AC` are never skipped for speed. Speed comes from cutting relays and duplicate reviews.
+- **James and the bot.** James writes plain English in #exec, and the PM chair translates. Agents post through the one OMB bot app, never James's login. Only James's own account can `DC` or `AC` as `EX.jp`.
+
 Keep changes focused and reviewable. `main` is the canonical production branch. Jira is the intended project-management source of truth and GitHub is the engineering source of truth. When Jira issue keys become available, use them in relevant engineering work and commit messages as directed.
 
 ## Sass / CSS Architecture
