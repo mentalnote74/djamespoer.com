@@ -1,3 +1,5 @@
+@use 'speed-reader-demo-card' as card;
+
 .demo-placeholder,
 .demo-controls {
   display: grid;
@@ -5,10 +7,15 @@
 }
 
 .demo-placeholder {
-  grid-template-rows: 6rem auto;
+  @include card.palette;
+
+  grid-template-rows: auto auto;
+  gap: 1.5rem;
 
   > div:first-child {
-    border-block: 2px solid var(--border-separator);
+    @include card.negative-card;
+
+    min-block-size: 10rem;
   }
 }
 
@@ -24,5 +31,5 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  margin-block-start: 0.75rem;
+  margin-block-start: 1.5rem;
 }

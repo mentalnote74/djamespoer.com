@@ -1,13 +1,27 @@
+@use 'speed-reader-demo-card' as card;
+
 :host {
   display: grid;
   gap: 0.75rem;
 }
 
 .demo-display {
+  @include card.palette;
+
   display: grid;
-  gap: 0.75rem;
+  gap: 1.5rem;
   --word-size: clamp(1.35rem, 4vw, 2.25rem);
   min-inline-size: 0;
+}
+
+.demo-display app-speed-reader-word {
+  @include card.negative-card;
+
+  --page-foreground: var(--reader-paper);
+  --stage-rule: transparent;
+  --reading-focal: oklch(from var(--reader-focal) calc(1 - l) c h);
+  --focal-strength: 1;
+  --focal-tick: currentColor;
 }
 
 .demo-rates {
