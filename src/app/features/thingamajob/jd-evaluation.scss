@@ -106,9 +106,7 @@ button.primary {
     text-decoration: underline;
   }
 }
-// The idle card ends on the data notice. The band opens only while a brief
-// is in progress or a status message is showing.
-.feedback--active {
+.feedback {
   min-block-size: 4.75rem;
   margin-block-start: 0.75rem;
 }
@@ -117,7 +115,7 @@ button.primary {
   margin: 0;
 }
 .timing:not(.pending) {
-  display: none;
+  visibility: hidden;
 }
 .error {
   font-weight: 700;
