@@ -143,9 +143,10 @@ James's direction for the One-Man-Band pilot: agents write their work on the Jir
   - A technical question: `AK` or `BL` to TL.
   - A security concern: to SEC.
   - Out of usage, a scope problem, or no clear owner: `BL` to the acting PM.
-  - Production broken or budget at risk: `AL` to PM, marked urgent.
+  - Production broken or budget at risk: tell James and PM right away.
 - **Escalate only as far as the issue needs.** Owning chair first, then PM. PM fixes what it can within the approved design: retry, swap the agent, or split the step. PM logs the change on the story. Only a change to the scope, the cost or what proves the work is done needs James.
-- **Agents never contact James directly.** Anything that needs him goes to the acting PM on Slack. The PM cues James in its own chat, in plain English: what's stuck, why, and the decision needed. It records his answer on the story. Urgent `AL`s reach him at once.
+- **Anyone who needs James can ask him.** Ask in your own chat with him, in plain English: what's stuck, why, and the decision needed. Record his answer on the story. Don't relay through PM for the sake of it. James is likely working on it already.
+- **Stay lean, not ceremonial.** These rules are defaults, not dogma. Skip any step that adds no value for the work at hand.
 - **Comment first, then the line.** Work and evidence go in a Jira comment on the story, headed `[FROM → TO | PROJ | KEY | VERB]`. Then post one line in #team pointing at it. Never pass large data between agents; the next chair reads the story and the comment.
 - **The line is machine-only.** Write it as `S1|PROJ|NUM|FROM>TO|VB|cID`, for example `S1|DJPC|305|FE.lx>QA|HO|c10912`. Use no prose, links or emoji. Chair codes come from SCRUM-343. The agent tags are `jp` James, `cl` Claude, `lx` Larry, `gk` Grok and `cg` ChatGPT. Verbs: `AK` ask, `AS` assign, `OK` ack, `RJ` reject, `BL` blocked, `HO` handoff, `VF` verified, `FL` failed, `DC` decide, `AC` accept, `AL` alert, `ST` status, `IN` info. Every line except `OK`, `ST` and `IN` carries a Jira comment id.
 - **The next domino is the check.** When you receive an `AS` or `HO`, first check the inputs, then answer `OK` or `RJ` with what's missing. Act only when your chair is in TO. Never reply to `OK`, `ST`, `IN` or a broadcast, and send one line per event.
