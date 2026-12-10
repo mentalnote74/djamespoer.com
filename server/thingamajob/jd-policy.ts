@@ -1,3 +1,4 @@
+import type { PrivateGuidanceConfiguration } from './private-evaluator-guidance.ts';
 import type { EvaluationTruth, EvaluatedRequirement } from './jd-contract.ts';
 
 /** Employment logistics never determine professional qualification fit. Current
@@ -24,8 +25,7 @@ export interface EvaluationContext {
   professionalInventory: 'complete' | 'unconfirmed';
   authority: string | null;
 }
-export interface CompletenessConfiguration {
-  TEST_REFERENCE_WORKSPACE?: string;
+export interface CompletenessConfiguration extends PrivateGuidanceConfiguration {
   JD_COMPLETE_CORPUS_DIGEST?: string;
 }
 export const incompleteInventory: EvaluationContext = {

@@ -188,3 +188,25 @@ optional source-run reference. Only a résumé feedback adapter needs a résumé
 evaluation ID. Other agent feeds can submit to the same existing LoT proposal
 and owner-review model using their own scoped identity and source reference.
 Enabling a client requires configuring its authorization separately.
+
+### Private evaluator guidance
+
+Use an existing reviewed LoT claim with the current usage marked
+`private_only`. After owner approval, configure the TEST Worker's
+`JD_PRIVATE_GUIDANCE` secret with an array of approved mappings. For example,
+`[{"proposalId":"<private-proposal-id>","revision":2,"rule":"shipped_evidence"}]`.
+The reference workspace and exact usage revision are checked on every new
+evaluation. A superseded claim or changed usage revision stops steering.
+Unmapped `private_only` items remain excluded.
+
+Supported rules are `shipped_evidence`, `precise_attribution` and
+`transferable_evidence`. They steer which verified evidence the evaluator
+considers and presents. The provider receives fixed wording and the normal
+canonical evidence, without the note text or private ID. Neither the rule
+nor the note supplies a candidate fact or relaxes evidence requirements.
+
+The note is shown separately on the owner review and on an authorized
+Dottie owner report for its matching run. The Dottie report keeps the notes
+used for that run, separate from the PDF. Public results, shared cards,
+résumé generation, diagnostics and LoT evidence exports do not carry note
+text. No private record is enabled until the approved mapping is configured.

@@ -16,6 +16,7 @@ import { composeResume, resumeEvidence, validateResume, renderResumePdf, resumeF
 import type { ResumeSource, TailoredResume } from './jd-resume.ts';
 import type { OriginalBucket } from './original-storage.ts';
 import { PUBLIC_PREFIX } from './public-evaluation.ts';
+import { evaluatorGuidance, privateEvaluatorNotes } from './private-evaluator-guidance.ts';
 import { withOwnerPositioning } from './owner-positioning.ts';
 import { createPublicShare, findPublicShare, readSharedCard } from './public-shares.ts';
 import {
@@ -420,6 +421,7 @@ export async function jdHarness(
     stage = 'provider';
     await updateAttempt(env, identity.id, 'evaluating', stage, metadata);
     const evaluationTruths = withOwnerPositioning(truths);
+    const guidance = await evaluatorGuidance(env.IDENTITY_DB, env, env.TEST_REFERENCE_WORKSPACE!);
     const raw = await (
       reasoner ?? openAiReasoner(env.OPENAI_API_KEY!, env.JD_EVALUATION_MODEL!)
     ).evaluate(jd, evaluationTruths, context, async (usage, body) => {
@@ -437,7 +439,7 @@ export async function jdHarness(
         failed = true;
       }
       if (failed) throw new EvaluationUnavailable('audit_store', safeDetails(metadata));
-    });
+    }, guidance);
     metadata = { ...metadata, ...providerMetadata(raw) };
     stage = 'validation';
     await updateAttempt(env, identity.id, 'evaluating', stage, safeDetails(metadata));
@@ -687,9 +689,11 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
       const canonical = await snapshot(env);
       const truths = resumeEvidence(withOwnerPositioning(canonical));
       const context = await evaluationContext(env.TEST_REFERENCE_WORKSPACE!, canonical, env);
+      const privateNotes = await privateEvaluatorNotes(env.IDENTITY_DB, env, workspaceId);
       const rawEvaluation = await (
         reasoner ?? openAiReasoner(OPENAI_API_KEY, JD_EVALUATION_MODEL)
-      ).evaluate(jobDescription, truths, context);
+      ).evaluate(jobDescription, truths, context, undefined,
+        privateNotes.map(({ rule }) => rule));
       const evaluation = validateEvaluation(rawEvaluation, jobDescription, truths, context);
       const rawResume = await composeResume(OPENAI_API_KEY, JD_EVALUATION_MODEL, jobDescription, truths);
       checkpoint = { ...requestRecord, resume: validateResume(rawResume, truths, evaluation.requirements) };
@@ -698,6 +702,7 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
         jobDescription,
         truthDigest: await canonicalInventoryDigest(canonical),
         evaluation,
+        privateEvaluatorNotes: privateNotes,
       };
       if (!(await DOTTIE_RESUMES.put(key + 'owner-report.json', encode(report), createOnly)))
         throw new EvaluationUnavailable('owner_report_storage');

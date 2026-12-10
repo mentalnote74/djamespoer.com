@@ -33,6 +33,7 @@ export interface RequirementGroup {
   visitorCount: number;
 }
 interface Review {
+  privateEvaluatorNotes?: { note: string; rule: string }[];
   evaluations: ReviewedEvaluation[];
   groups: RequirementGroup[];
 }

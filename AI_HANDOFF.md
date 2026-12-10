@@ -22,6 +22,15 @@ approved machine access and secret configuration. The live pilot requires
 Dottie's independent exact-JD/PDF comparison against its verified pinned
 snapshot before any employer release. Keep broader access disabled.
 
+### Private LoT evaluator guidance
+
+Owner-approved `private_only` claims can be mapped to a fixed evaluator rule
+with `JD_PRIVATE_GUIDANCE`, scoped to the current usage revision and reference
+workspace. The model receives only the fixed instruction. The actual note
+appears in the private owner review and Dottie's matching authorized owner
+report, separated from cited facts. This is staged locally. No private record
+or mapping has been activated.
+
 ### Dottie TEST connector foreground proof
 
 The personal Thingamajob Dottie TEST plugin is connected through the private

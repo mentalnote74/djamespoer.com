@@ -99,10 +99,15 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   const { fetch } = createWorker(undefined, { evaluate });
   const token = 'a'.repeat(43);
   const limits = { limit: async () => ({ success: true }) };
-  const prepare = t.mock.fn(() => ({
-    bind: () => ({ first: async () => ({ truths: JSON.stringify([...facts, {
-      truthId: 'rust-gap', statement: 'No production Rust delivery', state: 'accepted', qualifications: [],
-    }]) }) }),
+  const notes = [{ note: 'FICTIONAL OWNER ONLY NOTE', rule: 'shipped_evidence' }];
+  const prepare = t.mock.fn((sql) => ({
+    bind: () => ({
+      first: async () => sql.includes('claim.statement,')
+        ? { result: JSON.stringify(notes) }
+        : { truths: JSON.stringify([...facts, {
+          truthId: 'rust-gap', statement: 'No production Rust delivery', state: 'accepted', qualifications: [],
+        }]) },
+    }),
   }));
   const objects = new Map();
   let failDelivery = true;
@@ -123,6 +128,7 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   const env = {
     JD_HARNESS_ENABLED: 'true', THINGAMAJOB_DOTTIE_TOKEN: token, DOTTIE_RESUMES: bucket,
     TEST_REFERENCE_WORKSPACE: 'workspace-one',
+    JD_PRIVATE_GUIDANCE: JSON.stringify([{ proposalId: 'private-note', revision: 1, rule: 'shipped_evidence' }]),
     JD_CLIENT_LIMIT: limits, JD_HARNESS_LIMIT: limits,
     OPENAI_API_KEY: 'fixture', JD_EVALUATION_MODEL: 'fixture', IDENTITY_DB: { prepare },
   };
@@ -224,6 +230,11 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   assert.match(report.truthDigest, /^[a-f0-9]{64}$/);
   assert.equal(report.evaluation.requirements.find((row) => row.id === 'rust').outcome, 'NOT MET');
   assert.match(report.jobDescription, /Production Rust delivery/);
+  assert.deepEqual(report.privateEvaluatorNotes, notes);
+  assert.doesNotMatch(text, /FICTIONAL OWNER ONLY NOTE/);
+  assert.doesNotMatch(JSON.stringify(evaluate.mock.calls[0].arguments), /FICTIONAL OWNER ONLY NOTE/);
+  assert.deepEqual(evaluate.mock.calls[0].arguments[4], ['shipped_evidence']);
+  assert.doesNotMatch(JSON.stringify(provider.mock.calls[0].arguments), /FICTIONAL OWNER ONLY NOTE|shipped_evidence/);
 
   const checkpoint = JSON.parse(new TextDecoder().decode([...objects.entries()]
     .find(([key]) => key.endsWith('/resume.json'))[1]));
@@ -267,7 +278,7 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   const requestPath = [...objects.keys()].find((key) => key.endsWith('/request.json'));
   objects.set(requestPath, new TextEncoder().encode(JSON.stringify({ workspaceId: 'workspace-one', createdAt: Date.now() - 8 * 86_400_000 })));
   assert.equal((await fetch(feedback({ feedbackId: crypto.randomUUID() }), env)).status, 410);
-  assert.equal(prepare.mock.callCount(), 1);
+  assert.equal(prepare.mock.callCount(), 2);
   assert.equal(evaluate.mock.callCount(), 1);
   assert.equal(provider.mock.callCount(), 1);
 });
