@@ -37,6 +37,9 @@ export interface JdHarnessEnvironment
   TEST_REFERENCE_WORKSPACE?: string;
   OPENAI_API_KEY?: string;
   THINGAMAJOB_DOTTIE_TOKEN?: string;
+  THINGAMAJOB_DOTTIE_PROD_TOKEN?: string;
+  DOTTIE_DATA_MODE?: 'TEST' | 'PROD';
+  DOTTIE_PROD_ORIGIN?: string;
   DOTTIE_LOT_PROPOSER_ACTOR?: string;
   DOTTIE_RESUMES?: OriginalBucket;
   JD_EVALUATION_MODEL?: string;
@@ -555,17 +558,22 @@ async function sharedBrief(request: Request, env: JdHarnessEnvironment, suffix: 
   }
 }
 
-const dottiePath = '/api/thingamajob/test/v1/resumes';
+const dottieTestPath = '/api/thingamajob/test/v1/resumes';
+const dottieProdPath = '/api/thingamajob/prod/v1/resumes';
+type DottieDataMode = 'TEST' | 'PROD';
+const matchesDottiePath = (pathname: string, root: string) =>
+  pathname === root || pathname.startsWith(root + '/');
 const dottiePrefix = 'dottie-resumes/v1/';
 const dottieRetentionMs = 7 * 24 * 60 * 60 * 1000;
 const dottiePendingMs = 10 * 60 * 1000;
 
 export function isDottieResume(request: Request) {
   const { pathname } = new URL(request.url);
-  return pathname === dottiePath || pathname.startsWith(dottiePath + '/');
+  return matchesDottiePath(pathname, dottieTestPath) || matchesDottiePath(pathname, dottieProdPath);
 }
 
 type DottieRequest = {
+  dataMode?: DottieDataMode;
   workspaceId?: string;
   campaignTag?: string;
   createdAt: number;
@@ -577,12 +585,18 @@ const createOnly = { onlyIf: { etagDoesNotMatch: '*' } };
 
 export async function botResume(request: Request, env: JdHarnessEnvironment, reasoner?: JdReasoner) {
   const { origin, pathname } = new URL(request.url);
-  const token = env.THINGAMAJOB_DOTTIE_TOKEN;
-  if (origin !== 'https://api-test.djamespoer.com' || env.JD_HARNESS_ENABLED !== 'true'
+  const prod = matchesDottiePath(pathname, dottieProdPath);
+  const dataMode: DottieDataMode = prod ? 'PROD' : 'TEST';
+  const dottiePath = prod ? dottieProdPath : dottieTestPath;
+  const token = prod ? env.THINGAMAJOB_DOTTIE_PROD_TOKEN : env.THINGAMAJOB_DOTTIE_TOKEN;
+  const productionEnabled = env.DOTTIE_DATA_MODE === 'PROD';
+  const allowedOrigin = prod ? env.DOTTIE_PROD_ORIGIN : 'https://api-test.djamespoer.com';
+  if (origin !== allowedOrigin || (prod ? !productionEnabled : env.JD_HARNESS_ENABLED !== 'true')
     || !token || !/^[A-Za-z0-9_-]{43,128}$/.test(token)) {
     return reply(404, { error: 'Not found' });
   }
   const generation = pathname === dottiePath;
+  const health = prod && pathname === dottiePath + '/health';
   const [resumeId, action, ...extra] = pathname.slice(dottiePath.length + 1).split('/');
   const feedback = action === 'feedback' && !extra.length;
   const ownerReport = action === 'owner-report' && !extra.length;
@@ -606,6 +620,20 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
   }
   if (difference !== 0) return unauthorizedBot();
 
+  if (health) {
+    try {
+      if (!env.TEST_REFERENCE_WORKSPACE || !env.DOTTIE_RESUMES || !env.JD_CLIENT_LIMIT
+        || !env.JD_HARNESS_LIMIT || !env.OPENAI_API_KEY || !env.JD_EVALUATION_MODEL)
+        return reply(503, { error: 'Production configuration is incomplete.' });
+      const canonical = await snapshot(env);
+      return reply(200, { dataMode, truthDigest: await canonicalInventoryDigest(canonical) });
+    } catch {
+      return reply(503, { error: 'Production workspace is unavailable.' });
+    }
+  }
+  if (!prod && productionEnabled && (generation || feedback))
+    return reply(404, { error: 'Not found' });
+
   const requestId = generation
     ? request.headers.get('Idempotency-Key')
     : resumeId;
@@ -619,10 +647,11 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
   const status = (code: number, error: string, retryable: boolean) => {
     const response = reply(code, { error, evaluationId, downloadPath, retryable });
     response.headers.set('X-Thingamajob-Resume-Id', evaluationId);
+    response.headers.set('X-Thingamajob-Data-Mode', dataMode);
     return response;
   };
   const { OPENAI_API_KEY, JD_EVALUATION_MODEL, JD_CLIENT_LIMIT, JD_HARNESS_LIMIT, DOTTIE_RESUMES } = env;
-  const key = dottiePrefix + evaluationId + '/';
+  const key = dottiePrefix + (prod ? 'prod/' : '') + evaluationId + '/';
 
   try {
     if (!DOTTIE_RESUMES || !JD_CLIENT_LIMIT)
@@ -633,7 +662,8 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
     const previous = await DOTTIE_RESUMES.get(key + 'request.json');
     if (previous) {
       const claimed = decode(await previous.arrayBuffer()) as DottieRequest;
-      if (claimed.workspaceId !== env.TEST_REFERENCE_WORKSPACE || ((ownerReport || feedback) && !claimed.workspaceId))
+      if ((claimed.dataMode ?? 'TEST') !== dataMode || claimed.workspaceId !== env.TEST_REFERENCE_WORKSPACE
+        || ((ownerReport || feedback) && !claimed.workspaceId))
         return status(404, 'No result for this evaluation ID.', false);
       if (Date.now() - claimed.createdAt >= dottieRetentionMs)
         return status(410, 'This result expired.', false);
@@ -648,7 +678,7 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
         if (!(await DOTTIE_RESUMES.get(key + 'resume.pdf')))
           return status(409, 'Feedback requires a completed PDF.', true);
         return await recordDottieFeedback(
-          request, DOTTIE_RESUMES, key, evaluationId, feedbackKey!.toLowerCase(), env,
+          request, DOTTIE_RESUMES, key, evaluationId, feedbackKey!.toLowerCase(), env, dataMode,
         );
       }
       if (generation) {
@@ -675,18 +705,24 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
     if (campaignTag !== null && !uuid(campaignTag))
       return status(400, 'The campaign tag must be an opaque version 4 UUID.', false);
     const { jobDescription } = await intakeJd(request);
+    const pinnedDigest = prod ? request.headers.get('X-Thingamajob-Truth-Digest') : null;
+    if (prod && !/^[a-f0-9]{64}$/.test(pinnedDigest ?? ''))
+      return status(400, 'Supply the exact canonical revision from the production health check.', false);
+    const pinnedCanonical = prod ? await snapshot(env) : undefined;
+    if (pinnedCanonical && pinnedDigest !== await canonicalInventoryDigest(pinnedCanonical))
+      return status(412, 'The canonical revision changed. Verify the revision before submitting.', false);
     if (!(await JD_HARNESS_LIMIT.limit({ key: 'temporary-jd-harness' })).success)
       return status(429, 'The résumé builder is busy. Wait a minute and try again.', true);
 
     const workspaceId = env.TEST_REFERENCE_WORKSPACE;
     if (!workspaceId) return status(503, 'The résumé pilot has no configured workspace.', false);
-    const requestRecord = { workspaceId, campaignTag: campaignTag?.toLowerCase(), createdAt: Date.now() };
+    const requestRecord = { workspaceId, dataMode, campaignTag: campaignTag?.toLowerCase(), createdAt: Date.now() };
     if (!(await DOTTIE_RESUMES.put(key + 'request.json', encode(requestRecord), createOnly)))
       return status(409, 'The result is not ready. Poll the download path.', true);
 
     let checkpoint: ResumeCheckpoint;
     try {
-      const canonical = await snapshot(env);
+      const canonical = pinnedCanonical ?? await snapshot(env);
       const truths = resumeEvidence(withOwnerPositioning(canonical));
       const context = await evaluationContext(env.TEST_REFERENCE_WORKSPACE!, canonical, env);
       const privateNotes = await privateEvaluatorNotes(env.IDENTITY_DB, env, workspaceId);
@@ -699,6 +735,7 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
       checkpoint = { ...requestRecord, resume: validateResume(rawResume, truths, evaluation.requirements) };
       const report = {
         evaluationId,
+        dataMode,
         jobDescription,
         truthDigest: await canonicalInventoryDigest(canonical),
         evaluation,
@@ -733,6 +770,7 @@ async function recordDottieFeedback(
   evaluationId: string,
   feedbackId: string,
   env: JdHarnessEnvironment,
+  dataMode: DottieDataMode,
 ) {
   const mediaType = request.headers.get('Content-Type')?.split(';', 1)[0].trim().toLowerCase();
   if (mediaType !== 'application/json')
@@ -761,7 +799,7 @@ async function recordDottieFeedback(
         .map((byte) => byte.toString(16).padStart(2, '0')).join('')
     : undefined;
   const key = resumeKey + 'feedback/' + feedbackId + '.json';
-  const receipt = { evaluationId, feedbackId };
+  const receipt = { evaluationId, feedbackId, dataMode };
   const saved = await bucket.put(key, encode({ ...receipt, createdAt: Date.now(), note, proposalDigest }), createOnly);
   if (!saved) {
     const existing = await bucket.get(key);
@@ -780,7 +818,7 @@ async function recordDottieFeedback(
           'Content-Type': 'application/json',
           'Idempotency-Key': 'dottie-' + evaluationId + '-' + feedbackId + '-' + index,
         },
-        body: JSON.stringify(agentProposalInput(proposal, 'Dottie TEST, evaluation ' + evaluationId)),
+        body: JSON.stringify(agentProposalInput(proposal, 'Dottie ' + dataMode + ', evaluation ' + evaluationId)),
       });
       const result = await createDottieProposal(request, env.IDENTITY_DB, workspaceId!, actor!);
       proposalReceipts.push({ proposalId: result.proposalId, disposition: result.reviewDisposition });
@@ -829,9 +867,11 @@ async function storedDottiePdf(
   evaluationId: string,
   checkpoint: ResumeCheckpoint,
 ) {
-  return storedResumePdf(bucket, key + 'resume.pdf', checkpoint.resume, {
+  const response = await storedResumePdf(bucket, key + 'resume.pdf', checkpoint.resume, {
     source: 'dottie', resumeId: evaluationId, campaignTag: checkpoint.campaignTag,
   });
+  response.headers.set('X-Thingamajob-Data-Mode', checkpoint.dataMode ?? 'TEST');
+  return response;
 }
 
 async function tokenDigest(token: string) {

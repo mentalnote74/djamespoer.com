@@ -187,6 +187,23 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   assert.equal(prepare.mock.callCount(), 0);
   assert.equal(provider.mock.callCount(), 0);
 
+  const prodEndpoint = endpoint.replace('/test/v1/', '/prod/v1/');
+  const prodToken = 'p'.repeat(43);
+  const prodEnv = {
+    ...env,
+    DOTTIE_DATA_MODE: 'PROD',
+    DOTTIE_PROD_ORIGIN: new URL(endpoint).origin,
+    THINGAMAJOB_DOTTIE_PROD_TOKEN: prodToken,
+  };
+  const prodHealth = (credential) => new Request(prodEndpoint + '/health', {
+    headers: { Authorization: 'Bearer ' + credential },
+  });
+  assert.equal((await fetch(prodHealth(prodToken), env)).status, 404);
+  assert.equal((await fetch(prodHealth(token), prodEnv)).status, 401);
+  assert.equal((await fetch(request(), prodEnv)).status, 404);
+  assert.equal((await fetch(request(prodToken, tag, prodEndpoint), prodEnv)).status, 400);
+  assert.equal(provider.mock.callCount(), 0);
+
   const failure = await fetch(request(), env);
   assert.equal(failure.status, 503);
   const recovery = await failure.json();
@@ -262,7 +279,7 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   assert.deepEqual(concurrent.map(({ status }) => status).sort(), [200, 201]);
   for (const result of concurrent) {
     assert.equal(result.headers.get('Cache-Control'), 'no-store');
-    assert.deepEqual(await result.json(), { evaluationId: id, feedbackId });
+    assert.deepEqual(await result.json(), { evaluationId: id, feedbackId, dataMode: 'TEST' });
   }
   assert.equal((await fetch(feedback({ body: { feedback: 'Different note' } }), env)).status, 409);
   const nextFeedback = await fetch(feedback({

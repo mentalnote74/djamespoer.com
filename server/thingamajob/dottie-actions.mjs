@@ -11,24 +11,37 @@ export const tools = Object.freeze([
 ]);
 
 /** Local action scaffold. A transport must supply verified authorization and private secrets. */
-export function makeActions({ authorize, loadSecrets, transport }) {
+export function makeActions({ authorize, loadSecrets, transport, dataMode = 'TEST' }) {
+  if (!['TEST', 'PROD'].includes(dataMode)) throw new Error('Invalid integration data mode');
+  const production = dataMode === 'PROD';
+  const endpoint = production ? root.replace('/test/v1/', '/prod/v1/') : root;
   return async function call(name, input, requestContext) {
     if (!tools.includes(name)) throw new Error('Unknown TEST tool');
     if (!(await authorize(requestContext, name))) throw new Error('Forbidden TEST tool');
     if (!input || typeof input !== 'object' || Array.isArray(input))
       throw new Error('Invalid TEST tool input');
 
-    if (name === 'thingamajob_test_health') {
+    if (!production && name === 'thingamajob_test_health') {
       only(input, ['nonce']);
       return { status: 'ok', service: 'thingamajob-test', nonce: id(input.nonce) };
     }
 
-    let url = root;
+    let url = endpoint;
     let method = 'POST';
     let body;
     const headers = new Headers();
-    if (name === 'thingamajob_test_generate') {
-      only(input, ['evaluationId', 'posting', 'campaignTag']);
+    if (name === 'thingamajob_test_health') {
+      only(input, ['nonce']);
+      id(input.nonce);
+      url += '/health';
+      method = 'GET';
+    } else if (name === 'thingamajob_test_generate') {
+      only(input, ['evaluationId', 'posting', 'campaignTag', ...(production ? ['truthDigest'] : [])]);
+      if (production) {
+        if (typeof input.truthDigest !== 'string' || !/^[a-f0-9]{64}$/.test(input.truthDigest))
+          throw new Error('A pinned canonical revision is required');
+        headers.set('X-Thingamajob-Truth-Digest', input.truthDigest);
+      }
       const evaluationId = id(input.evaluationId);
       text(input.posting, 100_000);
       headers.set('Idempotency-Key', evaluationId);
@@ -87,7 +100,7 @@ export function makeActions({ authorize, loadSecrets, transport }) {
     headers.set('Authorization', 'Bearer ' + resumeToken);
     if (body) headers.set('Content-Type', 'application/json');
 
-    const evaluationId = id(input.evaluationId);
+    const evaluationId = name === 'thingamajob_test_health' ? undefined : id(input.evaluationId);
     const response = await transport(url, {
       method, headers, body: body && JSON.stringify(body), redirect: 'manual',
     });
@@ -99,9 +112,15 @@ export function makeActions({ authorize, loadSecrets, transport }) {
         ...(name === 'thingamajob_test_feedback' && { feedbackId: id(input.feedbackId) }),
       };
     }
+    if (name === 'thingamajob_test_health') {
+      const proof = await jsonResult(response, 4096);
+      if (proof.dataMode !== 'PROD' || typeof proof.truthDigest !== 'string' || !/^[a-f0-9]{64}$/.test(proof.truthDigest))
+        throw new Error('Invalid production workspace response');
+      return { status: 'ok', dataMode, truthDigest: proof.truthDigest, nonce: input.nonce };
+    }
     if (name === 'thingamajob_test_owner_report') {
       const report = await jsonResult(response, maxPdfSize);
-      if (report.evaluationId !== evaluationId) throw new Error('Invalid TEST owner report identity');
+      if (report.evaluationId !== evaluationId || (production && report.dataMode !== dataMode)) throw new Error('Invalid TEST owner report identity');
       return { status: response.status, evaluationId, report };
     }
     if (name === 'thingamajob_test_feedback') {
@@ -118,7 +137,8 @@ export function makeActions({ authorize, loadSecrets, transport }) {
       return { status: response.status, evaluationId, feedbackId };
     }
     if (response.headers.get('Content-Type')?.split(';', 1)[0] !== 'application/pdf'
-      || response.headers.get('X-Thingamajob-Resume-Id') !== evaluationId)
+      || response.headers.get('X-Thingamajob-Resume-Id') !== evaluationId
+      || (production && response.headers.get('X-Thingamajob-Data-Mode') !== dataMode))
       throw new Error('Invalid TEST PDF response');
     const bytes = await readBody(response, maxPdfSize);
     if (bytes.subarray(0, 5).toString('ascii') !== '%PDF-') throw new Error('Invalid TEST PDF bytes');

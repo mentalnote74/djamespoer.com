@@ -1,0 +1,82 @@
+import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { isAbsolute } from 'node:path';
+import { promisify } from 'node:util';
+import { makeActions } from './dottie-actions.mjs';
+import { fixtureTools } from './dottie-fixture-bridge.mjs';
+
+const execute = promisify(execFile);
+const digest = { type: 'string', pattern: '^[a-f0-9]{64}$' };
+const description = {
+  generate: 'Start one approved résumé evaluation using an exact job description and a pinned canonical revision. Poll PDF retrieval by evaluation ID.',
+  get_pdf: 'Retrieve the private PDF bytes by evaluation ID without regeneration.',
+  owner_report: 'Retrieve the separate private owner report and canonical revision for this evaluation.',
+  feedback: 'Save private résumé feedback or send factual proposals to the existing pending owner review.',
+  health: 'Verify production access and read the workspace canonical revision without generating a résumé.',
+};
+
+export function productionTools(health) {
+  return [health, ...fixtureTools].map((tool) => {
+    const action = tool.name.replace('thingamajob_test_', '');
+    const inputSchema = action === 'generate' ? {
+      ...tool.inputSchema,
+      required: [...tool.inputSchema.required, 'truthDigest'],
+      properties: { ...tool.inputSchema.properties, truthDigest: digest },
+    } : tool.inputSchema;
+    return { ...tool, name: 'thingamajob_prod_' + action, description: description[action], inputSchema };
+  });
+}
+
+export function createProductionBridge(credentialReader) {
+  if (typeof credentialReader !== 'string' || !isAbsolute(credentialReader))
+    throw new Error('A private production credential reader is required');
+  const context = Symbol('private production caller');
+  const call = makeActions({
+    dataMode: 'PROD',
+    authorize: (candidate) => candidate === context,
+    loadSecrets: async () => {
+      const { stdout } = await execute('pwsh', ['-NoLogo', '-NoProfile', '-NonInteractive', '-File', credentialReader],
+        { windowsHide: true, timeout: 10_000, maxBuffer: 16_384 });
+      return JSON.parse(stdout);
+    },
+    transport: fetch,
+  });
+  let pending;
+  let latest;
+  return async (name, input) => {
+    const action = name.replace('thingamajob_prod_', 'thingamajob_test_');
+    let result;
+    if (action === 'thingamajob_test_generate') {
+      const { evaluationId, truthDigest, posting, campaignTag = evaluationId } = input;
+      const id = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
+      if (![evaluationId, campaignTag].every((value) => typeof value === 'string' && id.test(value))
+        || typeof truthDigest !== 'string' || !new RegExp(digest.pattern).test(truthDigest)
+        || typeof posting !== 'string' || !posting.trim() || posting.length > 100_000)
+        throw new Error('Invalid production generation request');
+      if (pending || latest?.evaluationId === evaluationId)
+        return wrap({ status: 409, evaluationId, next: 'Use PDF retrieval only.' });
+      pending = call(action, { ...input, campaignTag }, context);
+      void pending.then(({ status }) => { latest = { evaluationId, status }; })
+        .catch(() => { latest = { evaluationId, status: 'unconfirmed' }; })
+        .finally(() => { pending = undefined; });
+      result = { status: 202, evaluationId, campaignTag, next: 'Use PDF retrieval only.' };
+    } else {
+      result = await call(action, input, context);
+      if (result.status === 404 && latest?.evaluationId === result.evaluationId)
+        result.generationStatus = latest.status;
+    }
+    return wrap(result);
+  };
+}
+
+function wrap(result) {
+  const { bytes, ...metadata } = result;
+  const structuredContent = { dataMode: 'PROD', ...metadata, ...(bytes && {
+    byteLength: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
+  }) };
+  const content = [{ type: 'text', text: JSON.stringify(structuredContent) }];
+  if (bytes) content.push({ type: 'resource', resource: {
+    uri: 'urn:thingamajob:prod:' + result.evaluationId, mimeType: 'application/pdf', blob: bytes.toString('base64'),
+  } });
+  return { content, structuredContent };
+}
