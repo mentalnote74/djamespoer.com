@@ -24,7 +24,7 @@
           Your Library of Truth has not changed. Unsaved input must be entered again after sign-in.
         </p>
         <p><a class="action action--primary" [href]="signInUrl">Sign in again</a></p>
-        <button class="action" type="button" (click)="session.check()">Retry access check</button>
+        <button class="action" type="button" (click)="session.check()"><svg [appIcon]="icons.retry" class="action-icon" aria-hidden="true" focusable="false"></svg>Retry access check</button>
         <p>
           If sign-in succeeds but access is still denied, your workspace authorization needs an
           operator check.

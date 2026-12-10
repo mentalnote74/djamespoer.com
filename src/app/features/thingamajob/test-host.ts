@@ -1,14 +1,20 @@
 import { afterRenderEffect, Component, ElementRef, inject, OnInit, viewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TestSession } from './test-session';
+import { Icon } from '../../components/icon/icon';
+import { refreshCwIcon } from '../../components/icon/icons/refresh-cw';
 @Component({
   selector: 'app-thingamajob-test',
-  imports: [RouterOutlet],
+  imports: [Icon, RouterOutlet],
   templateUrl: './test-host.html',
   styleUrl: './test-host.scss',
   host: { '(window:pageshow)': 'restore($event)' },
 })
 export class ThingamajobTestHost implements OnInit {
+  /** Icons for this view's buttons (SCRUM-366). */
+  protected readonly icons = {
+    retry: refreshCwIcon,
+  };
   readonly session = inject(TestSession);
   readonly recovery = viewChild<ElementRef<HTMLElement>>('recovery');
   constructor() {

@@ -68,6 +68,11 @@
     [attr.aria-pressed]="userPaused()"
     [attr.aria-controls]="stageId"
   >
+    @if (userPaused()) {
+      <svg [appIcon]="icons.play" class="action-icon" aria-hidden="true" focusable="false"></svg>
+    } @else {
+      <svg [appIcon]="icons.pause" class="action-icon" aria-hidden="true" focusable="false"></svg>
+    }
     {{ userPaused() ? 'Play motion' : 'Pause motion' }}
   </button>
 </div>

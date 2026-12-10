@@ -2,6 +2,20 @@ import { Component, computed, ElementRef, inject, output, signal, viewChild } fr
 import { HttpErrorResponse } from '@angular/common/http';
 import type { Proposal } from './workflow.models';
 import { WorkflowApi } from './workflow-api';
+import { Icon } from '../../components/icon/icon';
+import { arrowRightIcon } from '../../components/icon/icons/arrow-right';
+import { checkIcon } from '../../components/icon/icons/check';
+import { chevronLeftIcon } from '../../components/icon/icons/chevron-left';
+import { chevronRightIcon } from '../../components/icon/icons/chevron-right';
+import { circleAlertIcon } from '../../components/icon/icons/circle-alert';
+import { circleHelpIcon } from '../../components/icon/icons/circle-help';
+import { historyIcon } from '../../components/icon/icons/history';
+import { pencilIcon } from '../../components/icon/icons/pencil';
+import { refreshCwIcon } from '../../components/icon/icons/refresh-cw';
+import { saveIcon } from '../../components/icon/icons/save';
+import { uploadIcon } from '../../components/icon/icons/upload';
+import { xIcon } from '../../components/icon/icons/x';
+
 export interface BaselineIssue {
   id: string;
   question: string;
@@ -70,10 +84,26 @@ async function hash(file: File) {
 }
 @Component({
   selector: 'app-extraction-run',
+  imports: [Icon],
   templateUrl: './extraction-run.html',
   styleUrl: './extraction-run.scss',
 })
 export class ExtractionRunPanel {
+  /** Icons for this view's buttons (SCRUM-366). */
+  protected readonly icons = {
+    reload: refreshCwIcon,
+    upload: uploadIcon,
+    attention: circleAlertIcon,
+    questions: circleHelpIcon,
+    save: saveIcon,
+    open: arrowRightIcon,
+    correct: pencilIcon,
+    accept: checkIcon,
+    reject: xIcon,
+    history: historyIcon,
+    previous: chevronLeftIcon,
+    next: chevronRightIcon,
+  };
   private readonly api = inject(WorkflowApi);
   readonly reviewProposal = output<string>();
   readonly reviewed = output<void>();

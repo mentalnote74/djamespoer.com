@@ -2,6 +2,8 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { Icon } from '../../components/icon/icon';
+import { refreshCwIcon } from '../../components/icon/icons/refresh-cw';
 
 // SCRUM-282: James's private review of the qualifications public evaluations didn't find.
 // Read-only toward the Library of Truth; a label only queues follow-up work for an agent.
@@ -51,11 +53,15 @@ const BASIS: Record<string, string> = {
 
 @Component({
   selector: 'app-unmet-review',
-  imports: [DatePipe],
+  imports: [Icon, DatePipe],
   templateUrl: './unmet-review.html',
   styleUrl: './unmet-review.scss',
 })
 export class UnmetReview implements OnInit {
+  /** Icons for this view's buttons (SCRUM-366). */
+  protected readonly icons = {
+    retry: refreshCwIcon,
+  };
   private readonly http = inject(HttpClient);
   readonly state = signal<'loading' | 'ready' | 'denied' | 'unavailable'>('loading');
   readonly review = signal<Review>({ evaluations: [], groups: [] });

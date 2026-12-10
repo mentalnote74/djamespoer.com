@@ -5,7 +5,7 @@
     retain their original extraction lineage.
   </p>
   <p role="status">{{ message() }}</p>
-  <button type="button" [disabled]="busy()" (click)="load()">Load candidate run</button>
+  <button type="button" [disabled]="busy()" (click)="load()"><svg [appIcon]="icons.reload" class="action-icon" aria-hidden="true" focusable="false"></svg>Load candidate run</button>
   <details>
     <summary>Import authorized Client #1 package</summary>
     <p>
@@ -24,6 +24,7 @@
         (change)="choose(packageFiles)"
     /></label>
     <button type="button" [disabled]="busy()" (click)="import()">
+      <svg [appIcon]="icons.upload" class="action-icon" aria-hidden="true" focusable="false"></svg>
       Import / continue pending candidates
     </button>
   </details>
@@ -44,6 +45,7 @@
           [disabled]="busy() || !openIssues().length"
           (click)="chooseIssue(openIssues()[0]?.id ?? '')"
         >
+          <svg [appIcon]="icons.attention" class="action-icon" aria-hidden="true" focusable="false"></svg>
           Review {{ openIssues().length }} items that need your attention
         </button>
       } @else {
@@ -109,6 +111,7 @@
         (click)="questionsOpen.set(!questionsOpen())"
         [attr.aria-expanded]="questionsOpen()"
       >
+        <svg [appIcon]="icons.questions" class="action-icon" aria-hidden="true" focusable="false"></svg>
         Owner questions ({{ r.baseline?.issues?.length ?? r.document.questions.length }})
       </button>
     </div>
@@ -188,6 +191,7 @@
                 intact.
               </p>
               <button type="button" [disabled]="!issueAnswer().trim()" (click)="saveIssue()">
+                <svg [appIcon]="icons.save" class="action-icon" aria-hidden="true" focusable="false"></svg>
                 Save answer and reviewed wording
               </button>
             </fieldset>
@@ -218,6 +222,7 @@
                     pendingOnly.set(false); source.set(''); questionsOpen.set(false); select(id)
                   "
                 >
+                  <svg [appIcon]="icons.open" class="action-icon" aria-hidden="true" focusable="false"></svg>
                   View related claim {{ id }}
                 </button>
               }
@@ -312,6 +317,7 @@
             p.reviewDisposition === 'proposed'
           ) {
             <button type="button" [disabled]="busy()" (click)="challenge.set(!challenge())">
+              <svg [appIcon]="icons.correct" class="action-icon" aria-hidden="true" focusable="false"></svg>
               Correct or challenge this fact (optional)
             </button>
           }
@@ -343,9 +349,9 @@
                 Stay on this claim after saving</label
               >
               <div class="navigation">
-                <button type="button" (click)="decide('accepted')">Accept</button
-                ><button type="button" (click)="decide('corrected')">Correct</button
-                ><button type="button" (click)="decide('rejected')">Reject</button>
+                <button type="button" (click)="decide('accepted')"><svg [appIcon]="icons.accept" class="action-icon" aria-hidden="true" focusable="false"></svg>Accept</button
+                ><button type="button" (click)="decide('corrected')"><svg [appIcon]="icons.correct" class="action-icon" aria-hidden="true" focusable="false"></svg>Correct</button
+                ><button type="button" (click)="decide('rejected')"><svg [appIcon]="icons.reject" class="action-icon" aria-hidden="true" focusable="false"></svg>Reject</button>
               </div>
               <p>
                 Accept or Correct creates a reviewed claim. Review does not automatically resolve an
@@ -354,13 +360,16 @@
             </fieldset>
           }
           <button type="button" [disabled]="busy()" (click)="reviewProposal.emit(p.proposalId)">
+            <svg [appIcon]="icons.history" class="action-icon" aria-hidden="true" focusable="false"></svg>
             View existing claim history / audit
           </button>
         }
         <div class="navigation">
           <button type="button" [disabled]="busy() || atBoundary(-1)" (click)="navigate(-1)">
+            <svg [appIcon]="icons.previous" class="action-icon" aria-hidden="true" focusable="false"></svg>
             Previous</button
           ><button type="button" [disabled]="busy() || atBoundary(1)" (click)="navigate(1)">
+            <svg [appIcon]="icons.next" class="action-icon" aria-hidden="true" focusable="false"></svg>
             Next
           </button>
         </div>

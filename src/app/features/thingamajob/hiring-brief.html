@@ -20,6 +20,7 @@
   <div class="actions">
     @if (canDownload()) {
       <button type="button" class="primary" [disabled]="tailoring()" (click)="download.emit()">
+        <svg [appIcon]="tailoring() ? icons.loader : icons.download" class="action-icon" [class.action-icon--spin]="tailoring()" aria-hidden="true" focusable="false"></svg>
         {{ tailoring() ? 'Building the résumé…' : 'Download résumé for this job (PDF)' }}
       </button>
     } @else if (sampleDate()) {
@@ -29,6 +30,7 @@
     }
     @if (canShare()) {
       <button type="button" class="text" [attr.aria-disabled]="sharePending()" (click)="share.emit()">
+        <svg [appIcon]="icons.copyLink" class="action-icon" aria-hidden="true" focusable="false"></svg>
         Copy link to this brief
       </button>
     }
@@ -39,6 +41,7 @@
       <a routerLink="/thingamajob">Check a different job</a>
     } @else if (canRestart()) {
       <button type="button" class="text" (click)="restart.emit()">
+        <svg [appIcon]="icons.restart" class="action-icon" aria-hidden="true" focusable="false"></svg>
         {{ sampleDate() ? 'Try it with your own job' : 'Try another job' }}
       </button>
     }

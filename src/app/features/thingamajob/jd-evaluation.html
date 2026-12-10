@@ -18,6 +18,7 @@
         [attr.aria-pressed]="mode() === 'text'"
         (click)="choose('text')"
       >
+        <svg [appIcon]="icons.paste" class="action-icon" aria-hidden="true" focusable="false"></svg>
         Paste the posting
       </button>
       <button
@@ -26,6 +27,7 @@
         [attr.aria-pressed]="mode() === 'url'"
         (click)="choose('url')"
       >
+        <svg [appIcon]="icons.link" class="action-icon" aria-hidden="true" focusable="false"></svg>
         Link to it
       </button>
       <button
@@ -34,6 +36,7 @@
         [attr.aria-pressed]="mode() === 'file'"
         (click)="choose('file')"
       >
+        <svg [appIcon]="icons.upload" class="action-icon" aria-hidden="true" focusable="false"></svg>
         Upload it
       </button>
     </div>
@@ -100,6 +103,13 @@
       }
     }
     <button type="submit" class="primary">
+      <svg
+        [appIcon]="busy() ? icons.loader : icons.send"
+        class="action-icon"
+        [class.action-icon--spin]="busy()"
+        aria-hidden="true"
+        focusable="false"
+      ></svg>
       {{ busy() ? 'Working on your brief…' : 'Get the brief' }}
     </button>
     <p class="hint">
@@ -127,7 +137,7 @@
     <p class="out-of-credit">
       Every brief is written by a paid AI model. A tip buys the next round.
       <button type="button" aria-haspopup="dialog" (click)="coffee.open('page-content')">
-        <svg [appIcon]="coffeeIcon" class="action-icon" aria-hidden="true" focusable="false"></svg>
+        <svg [appIcon]="icons.coffee" class="action-icon" aria-hidden="true" focusable="false"></svg>
         Leave a tip
       </button>
     </p>
@@ -135,7 +145,7 @@
   <p class="timing" [class.pending]="busy()">This usually takes 30 to 45 seconds.</p>
 </div>
 @if (failed() && mode() !== 'text') {
-  <button type="button" class="link-button" (click)="useText()">Use pasted text instead</button>
+  <button type="button" class="link-button" (click)="useText()"><svg [appIcon]="icons.paste" class="action-icon" aria-hidden="true" focusable="false"></svg>Use pasted text instead</button>
 }
 @if (sample(); as example) {
   <app-hiring-brief
@@ -183,7 +193,7 @@
     <section class="answer" aria-labelledby="evaluation-heading">
       <h2 id="evaluation-heading" #resultHeading tabindex="-1">Here’s how James fits this job.</h2>
       <p>{{ evaluation.summary }}</p>
-      <button type="button" class="link-button" (click)="startOver()">Try another job</button>
+      <button type="button" class="link-button" (click)="startOver()"><svg [appIcon]="icons.restart" class="action-icon" aria-hidden="true" focusable="false"></svg>Try another job</button>
     </section>
   }
 }

@@ -14,14 +14,40 @@ import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import type { Workflow, Proposal, UnknownDetail } from './workflow.models';
 import { PORTFOLIO_WORKFLOW, WORKFLOW_API } from './portfolio-workflow';
+import { Icon } from '../../components/icon/icon';
+import { arrowRightIcon } from '../../components/icon/icons/arrow-right';
+import { arrowRightLeftIcon } from '../../components/icon/icons/arrow-right-left';
+import { checkIcon } from '../../components/icon/icons/check';
+import { gitCompareIcon } from '../../components/icon/icons/git-compare';
+import { historyIcon } from '../../components/icon/icons/history';
+import { pencilIcon } from '../../components/icon/icons/pencil';
+import { plusIcon } from '../../components/icon/icons/plus';
+import { refreshCwIcon } from '../../components/icon/icons/refresh-cw';
+import { saveIcon } from '../../components/icon/icons/save';
+import { undo2Icon } from '../../components/icon/icons/undo-2';
+import { xIcon } from '../../components/icon/icons/x';
 
 @Component({
   selector: 'app-thingamajob-workflow',
-  imports: [UtcTimestamp, NgTemplateOutlet],
+  imports: [Icon, UtcTimestamp, NgTemplateOutlet],
   templateUrl: './workflow.html',
   styleUrl: './workflow.scss',
 })
 export class ThingamajobWorkflow implements OnInit {
+  /** Icons for this view's buttons (SCRUM-366). */
+  protected readonly icons = {
+    compare: gitCompareIcon,
+    reset: undo2Icon,
+    refresh: refreshCwIcon,
+    save: saveIcon,
+    create: plusIcon,
+    supersede: arrowRightLeftIcon,
+    open: arrowRightIcon,
+    history: historyIcon,
+    accept: checkIcon,
+    reject: xIcon,
+    correct: pencilIcon,
+  };
   readonly portfolio = inject(PORTFOLIO_WORKFLOW, { optional: true });
   readonly api = this.portfolio ?? inject(WORKFLOW_API);
   readonly workspace = signal<Workflow | null>(null);

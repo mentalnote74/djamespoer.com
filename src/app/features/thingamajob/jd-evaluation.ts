@@ -14,6 +14,8 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { Icon } from '../../components/icon/icon';
 import { coffeeIcon } from '../../components/icon/icons/coffee';
+import { loaderCircleIcon } from '../../components/icon/icons/loader-circle';
+import { sendIcon } from '../../components/icon/icons/send';
 import { CoffeeDrawerService } from '../coffee/coffee-drawer.service';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -22,6 +24,10 @@ import { withoutPersonalData } from '../../services/public-event-parameters';
 import { PublicAnalytics } from '../../services/public-analytics';
 import { saveBriefResume } from './download-brief-resume';
 import { type EvaluationCard, type EvaluationStrength, HiringBrief } from './hiring-brief';
+import { clipboardIcon } from '../../components/icon/icons/clipboard';
+import { linkIcon } from '../../components/icon/icons/link';
+import { rotateCcwIcon } from '../../components/icon/icons/rotate-ccw';
+import { uploadIcon } from '../../components/icon/icons/upload';
 
 export interface JdResult {
   evaluationId: string;
@@ -85,6 +91,16 @@ export const JD_EVALUATION_API = new InjectionToken<{
   styleUrl: './jd-evaluation.scss',
 })
 export class JdEvaluation {
+  /** Icons for this view's buttons (SCRUM-366). */
+  protected readonly icons = {
+    send: sendIcon,
+    loader: loaderCircleIcon,
+    coffee: coffeeIcon,
+    paste: clipboardIcon,
+    link: linkIcon,
+    upload: uploadIcon,
+    restart: rotateCcwIcon,
+  };
   private readonly http = inject(HttpClient);
   private readonly api = inject(JD_EVALUATION_API);
   private readonly analytics = inject(PublicAnalytics);
@@ -117,7 +133,6 @@ export class JdEvaluation {
   /** The AI provider is out of credit: show the fallback and offer a tip. */
   readonly outOfCredit = signal(false);
   protected readonly coffee = inject(CoffeeDrawerService);
-  protected readonly coffeeIcon = coffeeIcon;
   private readonly brief = viewChild(HiringBrief);
   readonly resultHeading = viewChild<ElementRef<HTMLElement>>('resultHeading');
   readonly tailoring = signal(false);

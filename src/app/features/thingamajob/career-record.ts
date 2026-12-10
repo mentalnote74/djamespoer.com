@@ -6,6 +6,16 @@ import { WorkflowApi } from './workflow-api';
 import { ThingamajobWorkflow } from './workflow';
 import { assembleResume } from './resume-assembly';
 import { ActivatedRoute } from '@angular/router';
+import { Icon } from '../../components/icon/icon';
+import { arrowLeftIcon } from '../../components/icon/icons/arrow-left';
+import { fileTextIcon } from '../../components/icon/icons/file-text';
+import { listChecksIcon } from '../../components/icon/icons/list-checks';
+import { loaderCircleIcon } from '../../components/icon/icons/loader-circle';
+import { pencilIcon } from '../../components/icon/icons/pencil';
+import { refreshCwIcon } from '../../components/icon/icons/refresh-cw';
+import { saveIcon } from '../../components/icon/icons/save';
+import { searchIcon } from '../../components/icon/icons/search';
+import { wrenchIcon } from '../../components/icon/icons/wrench';
 type DraftEdit = { candidateId: string; statement: string; reject: boolean; editing: boolean };
 type Fact = {
   id: string;
@@ -42,11 +52,23 @@ export function careerGroup(text: string) {
 }
 @Component({
   selector: 'app-career-record',
-  imports: [ThingamajobWorkflow],
+  imports: [Icon, ThingamajobWorkflow],
   templateUrl: './career-record.html',
   styleUrl: './career-record.scss',
 })
 export class CareerRecord implements OnInit {
+  /** Icons for this view's buttons (SCRUM-366). */
+  protected readonly icons = {
+    back: arrowLeftIcon,
+    inspect: searchIcon,
+    reload: refreshCwIcon,
+    loader: loaderCircleIcon,
+    review: listChecksIcon,
+    resume: fileTextIcon,
+    correct: pencilIcon,
+    save: saveIcon,
+    advanced: wrenchIcon,
+  };
   readonly internal =
     inject(ActivatedRoute, { optional: true })?.snapshot.data['internal'] === true;
   readonly api = inject(WorkflowApi);

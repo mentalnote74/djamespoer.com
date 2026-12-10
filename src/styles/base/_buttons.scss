@@ -78,6 +78,21 @@ a:has(> .action-icon) {
   gap: 0.5rem;
 }
 
+// Busy buttons swap their icon for the loader in the same slot, so nothing shifts.
+// Reduced motion keeps the loader still; the label already says the work is running.
+.action-icon--spin {
+  animation: action-icon-spin 0.9s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes action-icon-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 // Interactive character art keeps native button/keyboard semantics without chrome.
 button.character-button {
   padding: 0;
