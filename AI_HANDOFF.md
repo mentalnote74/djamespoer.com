@@ -22,6 +22,16 @@ approved machine access and secret configuration. The live pilot requires
 Dottie's independent exact-JD/PDF comparison against its verified pinned
 snapshot before any employer release. Keep broader access disabled.
 
+### Dottie TEST tunnel runtime key renewal
+
+James selected a 365-day expiration for the OpenAI Platform key named
+Dottie TEST tunnel runtime on 2026-12-10. Expected expiry is 2027-12-10.
+Verify the exact date in Platform → Organization → API keys. If the tunnel
+stops polling near that date, check the key before debugging the MCP server.
+Replace it with a key scoped to Tunnels Use and enter the replacement through
+the local secure prompt. Restart the tunnel client and rerun the health check.
+The key value is not stored in this handoff.
+
 ## [Grok] 2026-12-09: Speedreader stays off the first load (SCRUM-299)
 
 The Reading Is Hard article's mobile Lighthouse run (2026-12-09, Performance 96) had a text LCP: the construction banner's message, simulated 2.7 s. The reader UI and engine were separate chunks, but the page prefetched both after idle, so they loaded during that run.
