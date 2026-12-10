@@ -93,3 +93,26 @@ test('a redirect, bad attachment and wrong artifact identity cannot pass as PDF'
     await assert.rejects(bad.call(tools[2], { evaluationId }, authorized), /Invalid TEST PDF/);
   }
 });
+
+test('private owner report and LoT proposal receipts stay on fixed TEST actions', async (t) => {
+  const report = { evaluationId, evaluation: { requirements: [{ outcome: 'NOT MET' }] } };
+  const proposalReceipts = [{ proposalId: 'fixture-proposal', disposition: 'proposed' }];
+  const { call, transport } = setup(t, (url) => url.endsWith('/owner-report')
+    ? Response.json(report)
+    : Response.json({ evaluationId, feedbackId, proposalReceipts }, { status: 201 }));
+  assert.deepEqual(await call('thingamajob_test_owner_report', { evaluationId }, authorized),
+    { status: 200, evaluationId, report });
+  const proposal = {
+    statement: 'Fictional work.', sourceId: 'test-source', locator: 'p. 1',
+    jamesContribution: 'Reviewed.', agentContribution: 'Implemented.', stage: 'prototype',
+  };
+  assert.deepEqual(await call('thingamajob_test_feedback', {
+    evaluationId, feedbackId, feedback: 'Fictional note', 'LoT proposals': [proposal],
+  }, authorized), { status: 201, evaluationId, feedbackId, proposalReceipts });
+  const [[reportUrl, reportRequest], [feedbackUrl, feedbackRequest]] = transport.mock.calls
+    .map(({ arguments: args }) => args);
+  assert.equal(reportUrl, testUrl + '/' + evaluationId + '/owner-report');
+  assert.equal(reportRequest.method, 'GET');
+  assert.equal(feedbackUrl, testUrl + '/' + evaluationId + '/feedback');
+  assert.deepEqual(JSON.parse(feedbackRequest.body)['LoT proposals'], [proposal]);
+});

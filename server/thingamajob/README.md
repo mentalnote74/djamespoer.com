@@ -95,9 +95,9 @@ protects the route. Leave public sharing and alternate worker hosts disabled.
   pinned and verified canonical snapshot. Hold employer release if the audit
   cannot match scope, dates, durations and supported required evidence.
 
-The endpoint stores PDF bytes and only the validated PDF content and campaign
-metadata needed for recovery. It does not publish a brief, store incoming
-postings or raw provider output, or expose diagnostic or source fact IDs.
+The private pilot bucket stores PDF bytes, validated content and campaign
+metadata for recovery. It also stores the matching owner report separately.
+There is no public brief, raw provider output, or public report route.
 
 ### Dottie feedback on a generated PDF
 
@@ -125,10 +125,66 @@ limited to 16 KB.
 
 A 201 confirms a new note. Retrying the same note with the same key returns 200.
 Using that key with different content returns 409. Send another note with a new
-key for follow-up corrections. The response contains only the evaluation and
-feedback IDs. Missing, expired and unfinished PDFs cannot accept feedback.
+key for follow-up corrections. The response contains the evaluation and feedback IDs, and proposal receipts
+when `LoT proposals` was supplied. Missing, expired and unfinished PDFs cannot accept feedback.
 
 For tuning review, an authorized operator can read the private TEST bucket under
 `dottie-resumes/v1/<evaluationId>/feedback/<feedbackId>.json`. Notes share the
-pilot's seven-day object lifecycle. They are collected for manual review and
-never enter GA, the Library of Truth, the model input or the generated PDF.
+pilot's seven-day object lifecycle. Résumé edit notes are collected for manual
+tuning and never enter GA, the model input or the generated PDF.
+
+### Private owner report and LoT proposals
+
+For a newly generated and committed PDF, Dottie can fetch
+`GET /api/thingamajob/test/v1/resumes/<evaluationId>/owner-report` behind the
+same TEST Access policy and bearer credential. The route checks the run's
+server-bound workspace and returns the normalized posting, canonical snapshot
+digest and validated evaluation with its original evidence and gap findings.
+It reads only the saved private report and PDF existence. It does not call
+the model, read D1 or refresh the LoT. Older PDFs without a saved report
+cannot reconstruct one. Report findings are not embedded in the PDF.
+Compare the digest to the pinned snapshot before the private audit.
+
+The optional JSON field **`LoT proposals`** on the feedback POST accepts up
+to four single-claim entries using a pre-registered evidence ID and locator:
+
+```json
+{
+  "feedback": "Fictional résumé editing note.",
+  "LoT proposals": [
+    {
+      "statement": "A fictional accessibility prototype exercised a form flow.",
+      "sourceId": "existing-test-evidence-id",
+      "locator": "Fictional evidence, page 1",
+      "jamesContribution": "Reviewed keyboard interaction.",
+      "agentContribution": "Implemented the prototype.",
+      "stage": "prototype"
+    }
+  ]
+}
+```
+
+The stage must be `planned`, `prototype` or `shipped`. It remains part of the
+proposed statement. Source evidence must already exist in the configured TEST
+workspace. Provision and bind a dedicated active non-owner member actor with
+issuer `thingamajob:dottie:test` as `DOTTIE_LOT_PROPOSER_ACTOR` using the
+existing operator-controlled TEST database. The route uses the fixed
+`TEST_REFERENCE_WORKSPACE`. A human owner or another workspace's evidence
+cannot be used to grant this pilot proposal authority.
+
+The existing owner review sees the proposed claim, its source/locator,
+James and agent attributions, and the linked evaluation ID. Only the existing
+owner decision can accept, correct or reject it. The feedback object retains
+the edit notes and a digest for idempotency. Original proposal content goes
+directly to the existing pending proposal model. A retry with the same
+feedback key and body reuses the same proposal IDs. If a batch stops partway,
+the response includes the completed receipts and retry resumes with the
+same key. Pending proposals do not alter canonical claims, trigger a snapshot
+refresh or appear in the employer PDF.
+
+The proposal shape is shared by agent adapters through
+`agent-lot-proposals.ts`. The adapter supplies trusted agent identity and an
+optional source-run reference. Only a résumé feedback adapter needs a résumé
+evaluation ID. Other agent feeds can submit to the same existing LoT proposal
+and owner-review model using their own scoped identity and source reference.
+Enabling a client requires configuring its authorization separately.

@@ -89,12 +89,20 @@ test('PDF renders and file name is safe', async () => {
 
 test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT reads', async (t) => {
   const { createWorker } = await import('./worker.ts');
-  const evaluate = t.mock.fn(async () => ({ requirements }));
+  const unmet = {
+    ...requirement('rust', 'Production Rust delivery', 'current', 'React'),
+    evidence: [{ truthId: 'rust-gap', quote: 'No production Rust delivery', relation: 'contradicts' }],
+    outcome: 'NOT MET', basis: 'explicit_incompatibility',
+    materialGaps: ['Production Rust delivery'], reasoning: 'The fictional record explicitly establishes the gap.',
+  };
+  const evaluate = t.mock.fn(async () => ({ requirements: [...requirements, unmet] }));
   const { fetch } = createWorker(undefined, { evaluate });
   const token = 'a'.repeat(43);
   const limits = { limit: async () => ({ success: true }) };
   const prepare = t.mock.fn(() => ({
-    bind: () => ({ first: async () => ({ truths: JSON.stringify(facts) }) }),
+    bind: () => ({ first: async () => ({ truths: JSON.stringify([...facts, {
+      truthId: 'rust-gap', statement: 'No production Rust delivery', state: 'accepted', qualifications: [],
+    }]) }) }),
   }));
   const objects = new Map();
   let failDelivery = true;
@@ -114,6 +122,7 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   };
   const env = {
     JD_HARNESS_ENABLED: 'true', THINGAMAJOB_DOTTIE_TOKEN: token, DOTTIE_RESUMES: bucket,
+    TEST_REFERENCE_WORKSPACE: 'workspace-one',
     JD_CLIENT_LIMIT: limits, JD_HARNESS_LIMIT: limits,
     OPENAI_API_KEY: 'fixture', JD_EVALUATION_MODEL: 'fixture', IDENTITY_DB: { prepare },
   };
@@ -127,7 +136,7 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
       type: 'message', content: [{ type: 'output_text', text: JSON.stringify(output) }],
     }],
   }));
-  const posting = 'Senior UX Engineer. Shipped React applications. Bachelor degree in Computer Science. Lead accessible UI work and collaborate with product and design teams.';
+  const posting = 'Senior UX Engineer. Shipped React applications. Bachelor degree in Computer Science. Production Rust delivery. Lead accessible UI work and collaborate with product and design teams.';
   const endpoint = 'https://api-test.djamespoer.com/api/thingamajob/test/v1/resumes';
   const id = crypto.randomUUID();
   const tag = crypto.randomUUID();
@@ -199,7 +208,22 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   const text = pdf.getPages().map(drawnText).join(' ');
   assert.match(text, /Bachelor of Science in Computer Science/);
   assert.match(text, /Smart Grid dashboard with React and TypeScript/);
-  assert.doesNotMatch(text, /Career Pause|private reason/);
+  assert.doesNotMatch(text, /Career Pause|private reason|Production Rust delivery/);
+  const reportRequest = (credential, origin = endpoint) => new Request(origin + '/' + id + '/owner-report', {
+    headers: credential ? { Authorization: 'Bearer ' + credential } : {},
+  });
+  assert.equal((await fetch(reportRequest(), env)).status, 401);
+  assert.equal((await fetch(reportRequest('x'.repeat(43)), env)).status, 401);
+  assert.equal((await fetch(reportRequest(token, endpoint.replace('api-test.', '')), env)).status, 404);
+  assert.equal((await fetch(reportRequest(token), { ...env, TEST_REFERENCE_WORKSPACE: 'workspace-two' })).status, 404);
+  const reportResponse = await fetch(reportRequest(token), env);
+  assert.equal(reportResponse.status, 200);
+  assert.equal(reportResponse.headers.get('Cache-Control'), 'no-store');
+  const report = await reportResponse.json();
+  assert.equal(report.evaluationId, response.headers.get('X-Thingamajob-Resume-Id'));
+  assert.match(report.truthDigest, /^[a-f0-9]{64}$/);
+  assert.equal(report.evaluation.requirements.find((row) => row.id === 'rust').outcome, 'NOT MET');
+  assert.match(report.jobDescription, /Production Rust delivery/);
 
   const checkpoint = JSON.parse(new TextDecoder().decode([...objects.entries()]
     .find(([key]) => key.endsWith('/resume.json'))[1]));
@@ -241,7 +265,7 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   assert.deepEqual(await (await fetch(download(), env)).arrayBuffer(), bytes);
 
   const requestPath = [...objects.keys()].find((key) => key.endsWith('/request.json'));
-  objects.set(requestPath, new TextEncoder().encode(JSON.stringify({ createdAt: Date.now() - 8 * 86_400_000 })));
+  objects.set(requestPath, new TextEncoder().encode(JSON.stringify({ workspaceId: 'workspace-one', createdAt: Date.now() - 8 * 86_400_000 })));
   assert.equal((await fetch(feedback({ feedbackId: crypto.randomUUID() }), env)).status, 410);
   assert.equal(prepare.mock.callCount(), 1);
   assert.equal(evaluate.mock.callCount(), 1);

@@ -29,10 +29,14 @@ OpenAI tunnel. On 2026-12-10, Dottie called the health tool in her foreground
 Dot chat and returned the exact challenge nonce. Local tunnel metrics show
 a successful tools/call. The plugin currently exposes only health.
 
-Dottie confirmed a one-off scheduled health check at 1 p.m. Eastern on
-2026-12-10 with a distinct nonce. Its result is pending. Recurring tasks
-were left in place. Resume generation, PDF retrieval, and feedback remain
-disabled on the plugin pending the scheduled proof and fictional PDF pilot.
+Dottie reported the one-off scheduled wake on 2026-12-10 matched its
+distinct nonce. Resume, report and feedback actions remain disabled in the
+plugin. The live API still requires a scoped Cloudflare Access service
+credential and a Worker bearer token held by the bridge. The newer report and
+proposal implementation is staged locally, including a distinct TEST actor
+binding for LoT intake. Fictional local tests verify report/PDF separation, a
+pending proposal reviewed through the existing owner flow, idempotent replay,
+and byte-identical retrieval. The fictional PDF fixture is not real traffic.
 
 ### Dottie TEST tunnel runtime key renewal
 

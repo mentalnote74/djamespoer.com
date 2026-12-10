@@ -7,6 +7,7 @@ export const tools = Object.freeze([
   'thingamajob_test_generate',
   'thingamajob_test_get_pdf',
   'thingamajob_test_feedback',
+  'thingamajob_test_owner_report',
 ]);
 
 /** Local action scaffold. A transport must supply verified authorization and private secrets. */
@@ -33,12 +34,13 @@ export function makeActions({ authorize, loadSecrets, transport }) {
       headers.set('Idempotency-Key', evaluationId);
       if (input.campaignTag !== undefined) headers.set('X-Thingamajob-Campaign-Tag', id(input.campaignTag));
       body = { method: 'text', text: input.posting };
-    } else if (name === 'thingamajob_test_get_pdf') {
+    } else if (name === 'thingamajob_test_get_pdf' || name === 'thingamajob_test_owner_report') {
       only(input, ['evaluationId']);
       url += '/' + id(input.evaluationId);
+      if (name === 'thingamajob_test_owner_report') url += '/owner-report';
       method = 'GET';
     } else {
-      only(input, ['evaluationId', 'feedbackId', 'feedback', 'corrections']);
+      only(input, ['evaluationId', 'feedbackId', 'feedback', 'corrections', 'LoT proposals']);
       url += '/' + id(input.evaluationId) + '/feedback';
       headers.set('Idempotency-Key', id(input.feedbackId));
       text(input.feedback, 4000);
@@ -55,6 +57,23 @@ export function makeActions({ authorize, loadSecrets, transport }) {
           if (entry.original.trim() === entry.corrected.trim())
             throw new Error('Invalid correction');
           return { original: entry.original, corrected: entry.corrected };
+        });
+      }
+      if (input['LoT proposals'] !== undefined) {
+        if (!Array.isArray(input['LoT proposals']) || input['LoT proposals'].length > 4)
+          throw new Error('Invalid LoT proposals');
+        body['LoT proposals'] = input['LoT proposals'].map((proposal) => {
+          if (!proposal || typeof proposal !== 'object' || Array.isArray(proposal))
+            throw new Error('Invalid LoT proposal');
+          only(proposal, ['statement', 'sourceId', 'locator', 'jamesContribution', 'agentContribution', 'stage']);
+          text(proposal.statement, 2000);
+          text(proposal.sourceId, 100);
+          text(proposal.locator, 1000);
+          text(proposal.jamesContribution, 300);
+          text(proposal.agentContribution, 300);
+          if (!['planned', 'prototype', 'shipped'].includes(proposal.stage))
+            throw new Error('Invalid LoT maturity');
+          return proposal;
         });
       }
       if (Buffer.byteLength(JSON.stringify(body)) > 16_384) throw new Error('Feedback is too large');
@@ -80,36 +99,60 @@ export function makeActions({ authorize, loadSecrets, transport }) {
         ...(name === 'thingamajob_test_feedback' && { feedbackId: id(input.feedbackId) }),
       };
     }
+    if (name === 'thingamajob_test_owner_report') {
+      const report = await jsonResult(response, maxPdfSize);
+      if (report.evaluationId !== evaluationId) throw new Error('Invalid TEST owner report identity');
+      return { status: response.status, evaluationId, report };
+    }
     if (name === 'thingamajob_test_feedback') {
-      await response.body?.cancel();
+      const feedbackId = id(input.feedbackId);
       if (![200, 201].includes(response.status)) throw new Error('Invalid TEST feedback response');
-      return { status: response.status, evaluationId, feedbackId: id(input.feedbackId) };
+      if (body['LoT proposals']?.length) {
+        const receipt = await jsonResult(response, 16_384);
+        if (receipt.evaluationId !== evaluationId || receipt.feedbackId !== feedbackId
+          || !Array.isArray(receipt.proposalReceipts))
+          throw new Error('Invalid TEST proposal receipt');
+        return { status: response.status, evaluationId, feedbackId, proposalReceipts: receipt.proposalReceipts };
+      }
+      await response.body?.cancel();
+      return { status: response.status, evaluationId, feedbackId };
     }
     if (response.headers.get('Content-Type')?.split(';', 1)[0] !== 'application/pdf'
       || response.headers.get('X-Thingamajob-Resume-Id') !== evaluationId)
       throw new Error('Invalid TEST PDF response');
-    const reader = response.body?.getReader();
-    if (!reader) throw new Error('Missing TEST PDF body');
-    const chunks = [];
-    let size = 0;
-    try {
-      while (true) {
-        const part = await reader.read();
-        if (part.done) break;
-        size += part.value.byteLength;
-        if (size > maxPdfSize) throw new Error('TEST PDF is too large');
-        chunks.push(part.value);
-      }
-    } catch (error) {
-      await reader.cancel().catch(() => {});
-      throw error;
-    } finally {
-      reader.releaseLock();
-    }
-    const bytes = Buffer.concat(chunks, size);
+    const bytes = await readBody(response, maxPdfSize);
     if (bytes.subarray(0, 5).toString('ascii') !== '%PDF-') throw new Error('Invalid TEST PDF bytes');
     return { status: response.status, evaluationId, bytes };
   };
+}
+
+async function jsonResult(response, limit) {
+  if (response.headers.get('Content-Type')?.split(';', 1)[0] !== 'application/json')
+    throw new Error('Invalid TEST JSON response');
+  const bytes = await readBody(response, limit);
+  return JSON.parse(bytes.toString('utf8'));
+}
+
+async function readBody(response, limit) {
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error('Missing TEST response body');
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      size += part.value.byteLength;
+      if (size > limit) throw new Error('TEST response is too large');
+      chunks.push(part.value);
+    }
+  } catch (error) {
+    await reader.cancel().catch(() => {});
+    throw error;
+  } finally {
+    reader.releaseLock();
+  }
+  return Buffer.concat(chunks, size);
 }
 
 function only(input, allowed) {

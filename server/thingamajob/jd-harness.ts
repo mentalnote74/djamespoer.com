@@ -1,3 +1,7 @@
+import { agentProposalInput, parseAgentLoTProposals } from './agent-lot-proposals.ts';
+import type { AgentLoTProposal } from './agent-lot-proposals.ts';
+import { createDottieProposal, AssertionInputError, ReviewConflict } from './assertion-service.ts';
+import { AccessDenied } from './access-identity.ts';
 import type { IdentityDatabase } from './workspace-access.ts';
 import { boundedBytes } from './evidence-validation.ts';
 import { intakeJd, normalizeJd, JdIntakeError } from './jd-intake.ts';
@@ -32,6 +36,7 @@ export interface JdHarnessEnvironment
   TEST_REFERENCE_WORKSPACE?: string;
   OPENAI_API_KEY?: string;
   THINGAMAJOB_DOTTIE_TOKEN?: string;
+  DOTTIE_LOT_PROPOSER_ACTOR?: string;
   DOTTIE_RESUMES?: OriginalBucket;
   JD_EVALUATION_MODEL?: string;
   JD_HARNESS_ENABLED?: string;
@@ -559,6 +564,7 @@ export function isDottieResume(request: Request) {
 }
 
 type DottieRequest = {
+  workspaceId?: string;
   campaignTag?: string;
   createdAt: number;
 };
@@ -577,7 +583,8 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
   const generation = pathname === dottiePath;
   const [resumeId, action, ...extra] = pathname.slice(dottiePath.length + 1).split('/');
   const feedback = action === 'feedback' && !extra.length;
-  if (!generation && action !== undefined && !feedback)
+  const ownerReport = action === 'owner-report' && !extra.length;
+  if (!generation && action !== undefined && !feedback && !ownerReport)
     return reply(404, { error: 'Not found' });
   const method = generation || feedback ? 'POST' : 'GET';
   if (request.method !== method) {
@@ -624,13 +631,22 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
     const previous = await DOTTIE_RESUMES.get(key + 'request.json');
     if (previous) {
       const claimed = decode(await previous.arrayBuffer()) as DottieRequest;
+      if (claimed.workspaceId !== env.TEST_REFERENCE_WORKSPACE || ((ownerReport || feedback) && !claimed.workspaceId))
+        return status(404, 'No result for this evaluation ID.', false);
       if (Date.now() - claimed.createdAt >= dottieRetentionMs)
         return status(410, 'This result expired.', false);
+      if (ownerReport) {
+        if (!(await DOTTIE_RESUMES.get(key + 'resume.pdf')))
+          return status(409, 'The private report requires a completed PDF.', true);
+        const report = await DOTTIE_RESUMES.get(key + 'owner-report.json');
+        if (!report) return status(404, 'No private report for this evaluation ID.', false);
+        return reply(200, decode(await report.arrayBuffer()));
+      }
       if (feedback) {
         if (!(await DOTTIE_RESUMES.get(key + 'resume.pdf')))
           return status(409, 'Feedback requires a completed PDF.', true);
         return await recordDottieFeedback(
-          request, DOTTIE_RESUMES, key, evaluationId, feedbackKey!.toLowerCase(),
+          request, DOTTIE_RESUMES, key, evaluationId, feedbackKey!.toLowerCase(), env,
         );
       }
       if (generation) {
@@ -660,7 +676,9 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
     if (!(await JD_HARNESS_LIMIT.limit({ key: 'temporary-jd-harness' })).success)
       return status(429, 'The résumé builder is busy. Wait a minute and try again.', true);
 
-    const requestRecord = { campaignTag: campaignTag?.toLowerCase(), createdAt: Date.now() };
+    const workspaceId = env.TEST_REFERENCE_WORKSPACE;
+    if (!workspaceId) return status(503, 'The résumé pilot has no configured workspace.', false);
+    const requestRecord = { workspaceId, campaignTag: campaignTag?.toLowerCase(), createdAt: Date.now() };
     if (!(await DOTTIE_RESUMES.put(key + 'request.json', encode(requestRecord), createOnly)))
       return status(409, 'The result is not ready. Poll the download path.', true);
 
@@ -675,6 +693,14 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
       const evaluation = validateEvaluation(rawEvaluation, jobDescription, truths, context);
       const rawResume = await composeResume(OPENAI_API_KEY, JD_EVALUATION_MODEL, jobDescription, truths);
       checkpoint = { ...requestRecord, resume: validateResume(rawResume, truths, evaluation.requirements) };
+      const report = {
+        evaluationId,
+        jobDescription,
+        truthDigest: await canonicalInventoryDigest(canonical),
+        evaluation,
+      };
+      if (!(await DOTTIE_RESUMES.put(key + 'owner-report.json', encode(report), createOnly)))
+        throw new EvaluationUnavailable('owner_report_storage');
     } catch {
       await DOTTIE_RESUMES.put(key + 'failed.json', encode({ failed: true }), createOnly);
       return status(422, 'The result could not be generated and verified.', false);
@@ -693,6 +719,7 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
 
 type DottieCorrection = { original: string; corrected: string };
 type DottieFeedback = { feedback: string; corrections: DottieCorrection[] };
+type DottieFeedbackInput = DottieFeedback & { 'LoT proposals': AgentLoTProposal[] };
 
 async function recordDottieFeedback(
   request: Request,
@@ -700,6 +727,7 @@ async function recordDottieFeedback(
   resumeKey: string,
   evaluationId: string,
   feedbackId: string,
+  env: JdHarnessEnvironment,
 ) {
   const mediaType = request.headers.get('Content-Type')?.split(';', 1)[0].trim().toLowerCase();
   if (mediaType !== 'application/json')
@@ -712,31 +740,59 @@ async function recordDottieFeedback(
     return reply(413, { error: 'Feedback must be at most 16 KB.' });
   }
 
-  let note: DottieFeedback;
+  let input: DottieFeedbackInput;
   try {
-    note = parseDottieFeedback(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
+    input = parseDottieFeedback(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
   } catch {
     return reply(400, { error: 'Send a feedback string and optional original/corrected entries.' });
   }
 
+  const { 'LoT proposals': proposals, ...note } = input;
+  const { DOTTIE_LOT_PROPOSER_ACTOR: actor, TEST_REFERENCE_WORKSPACE: workspaceId } = env;
+  if (proposals.length && (!actor || !workspaceId))
+    return reply(503, { error: 'LoT proposal intake is unavailable.' });
+  const proposalDigest = proposals.length
+    ? [...await tokenDigest(JSON.stringify(proposals))]
+        .map((byte) => byte.toString(16).padStart(2, '0')).join('')
+    : undefined;
   const key = resumeKey + 'feedback/' + feedbackId + '.json';
   const receipt = { evaluationId, feedbackId };
-  const saved = await bucket.put(key, encode({ ...receipt, createdAt: Date.now(), note }), createOnly);
-  if (saved) return reply(201, receipt);
+  const saved = await bucket.put(key, encode({ ...receipt, createdAt: Date.now(), note, proposalDigest }), createOnly);
+  if (!saved) {
+    const existing = await bucket.get(key);
+    if (!existing) throw new Error('Feedback receipt unavailable');
+    const stored = decode(await existing.arrayBuffer()) as { note: DottieFeedback; proposalDigest?: string };
+    if (JSON.stringify(stored.note) !== JSON.stringify(note) || stored.proposalDigest !== proposalDigest)
+      return reply(409, { ...receipt, error: 'This feedback ID already has different content.' });
+  }
 
-  // Conditional writes make retries safe even if the first response was lost.
-  const existing = await bucket.get(key);
-  if (!existing) throw new Error('Feedback receipt unavailable');
-  const stored = decode(await existing.arrayBuffer()) as { note: DottieFeedback };
-  if (JSON.stringify(stored.note) !== JSON.stringify(note))
-    return reply(409, { ...receipt, error: 'This feedback ID already has different content.' });
-  return reply(200, receipt);
+  const proposalReceipts = [];
+  try {
+    for (const [index, proposal] of proposals.entries()) {
+      const request = new Request('https://api-test.djamespoer.com/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': 'dottie-' + evaluationId + '-' + feedbackId + '-' + index,
+        },
+        body: JSON.stringify(agentProposalInput(proposal, 'Dottie TEST, evaluation ' + evaluationId)),
+      });
+      const result = await createDottieProposal(request, env.IDENTITY_DB, workspaceId!, actor!);
+      proposalReceipts.push({ proposalId: result.proposalId, disposition: result.reviewDisposition });
+    }
+  } catch (error) {
+    if (error instanceof ReviewConflict) return reply(409, { ...receipt, error: 'Proposal conflict.' });
+    if (error instanceof AccessDenied || error instanceof AssertionInputError)
+      return reply(422, { ...receipt, proposalReceipts, error: 'The proposal or its registered evidence could not be accepted for review.' });
+    return reply(503, { ...receipt, proposalReceipts, error: 'Retry this feedback ID and body to finish proposal intake.' });
+  }
+  return reply(saved ? 201 : 200, { ...receipt, ...(proposals.length ? { proposalReceipts } : {}) });
 }
 
-function parseDottieFeedback(body: unknown): DottieFeedback {
+function parseDottieFeedback(body: unknown): DottieFeedbackInput {
   const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
-  if (!isRecord(body) || Object.keys(body).some((key) => key !== 'feedback' && key !== 'corrections'))
+  if (!isRecord(body) || Object.keys(body).some((key) => key !== 'feedback' && key !== 'corrections' && key !== 'LoT proposals'))
     throw new Error('Invalid feedback object');
 
   const text = (value: unknown, max: number) => {
@@ -750,6 +806,7 @@ function parseDottieFeedback(body: unknown): DottieFeedback {
     throw new Error('Invalid corrections');
   return {
     feedback,
+    'LoT proposals': parseAgentLoTProposals(body['LoT proposals']),
     corrections: corrections.map((entry: unknown) => {
       if (!isRecord(entry) || Object.keys(entry).sort().join(',') !== 'corrected,original')
         throw new Error('Invalid correction');

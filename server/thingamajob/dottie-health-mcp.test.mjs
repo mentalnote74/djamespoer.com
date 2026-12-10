@@ -35,7 +35,7 @@ test('stdio MCP advertises only health, echoes the nonce, and rejects invalid or
       status: 'ok', service: 'thingamajob-test', nonce,
     });
     assert.equal((await request('tools/call', { name: health, arguments: { nonce: 'invalid' } })).isError, true);
-    for (const name of ['thingamajob_test_generate', 'thingamajob_test_get_pdf', 'thingamajob_test_feedback']) {
+    for (const name of ['thingamajob_test_generate', 'thingamajob_test_get_pdf', 'thingamajob_test_feedback', 'thingamajob_test_owner_report']) {
       assert.equal((await request('tools/call', { name, arguments: {} })).isError, true);
     }
   } finally {
