@@ -62,7 +62,7 @@ The private Dot plugin now serves a fixed fictional fixture via its supervised
 stdio child. The stdio implementation cannot call the real Worker in this mode.
 It rejects unrelated postings and returns the same PDF bytes, a separate
 fictional owner report, and a simulated feedback/proposal receipt. Local
-checks passed. Dottie's independent inspection from her runtime is pending.
+checks passed. Dottie independently opened the returned PDF, confirmed matching SHA-256 on GET retry, verified the fictional Rust gap appears only in the owner report, and got feedback 201 then 200 with the same pending proposal receipt.
 Real-generation tools and all application workflow changes remain disabled.
 
 ### Dottie TEST tunnel runtime key renewal
