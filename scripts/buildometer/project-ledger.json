@@ -19367,6 +19367,1763 @@
           "disposition": "open"
         }
       ]
+    },
+    {
+      "id": "235567d0-af6a-4258-9a37-87212a2a0680",
+      "observedAt": "2026-12-10T15:01:28.213Z",
+      "reason": "SCRUM-213 daily Jira recalculation: 783/1116 points (shipped +0, scope +10).",
+      "members": [
+        {
+          "key": "SCRUM-12",
+          "title": "Establish Angular portfolio repository and application scaffold — DTS",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-13",
+          "title": "Register and configure djamespoer.com domain — DTS",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-14",
+          "title": "Build semantic routed application shell and shared container",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-15",
+          "title": "Establish AI-assisted engineering workflow and handoff documentation",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-16",
+          "title": "Protect private Career Truth Archive from source control and client access",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-17",
+          "title": "Optimize construction hero production image",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-18",
+          "title": "Add build-time last-updated indicator",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-19",
+          "title": "Establish initial analytics and metadata baseline",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-20",
+          "title": "Build accessible primary navigation",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-21",
+          "title": "Scaffold six proof-of-value routes",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-22",
+          "title": "Build accessible six-slide carousel shell",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-23",
+          "title": "Place existing construction Hero into carousel — DTS",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-25",
+          "title": "Authenticate djamespoer.com email domain and validate DNS",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-26",
+          "title": "Add portfolio 404 and route fallback experience",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-27",
+          "title": "Publish recruiter-ready résumé download",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-28",
+          "title": "Build accessible recruiter contact path",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-29",
+          "title": "Run and document accessibility and Lighthouse quality baseline",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-30",
+          "title": "Create production favicon and application icon set",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-31",
+          "title": "Inventory and preserve historical career evidence corpus",
+          "points": 5,
+          "shipped": false,
+          "disposition": "partial"
+        },
+        {
+          "key": "SCRUM-32",
+          "title": "Build canonical Career Truth Cannon with provenance",
+          "points": 8,
+          "shipped": false,
+          "disposition": "partial"
+        },
+        {
+          "key": "SCRUM-33",
+          "title": "Build evidence-backed JD fit evaluator",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-34",
+          "title": "Add CI/CD quality gates for main",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-39",
+          "title": "Build reusable accessible paginated grid component",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-40",
+          "title": "Build deployment history from reusable grid component",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-41",
+          "title": "Capture screenshot and Lighthouse evidence after production deployments",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-42",
+          "title": "Design and publish accessible AI-generated music experiences",
+          "points": 5,
+          "shipped": false,
+          "disposition": "not"
+        },
+        {
+          "key": "SCRUM-43",
+          "title": "Establish Shady White Van as the AI-assisted music project",
+          "points": 5,
+          "shipped": false,
+          "disposition": "not"
+        },
+        {
+          "key": "SCRUM-44",
+          "title": "Produce Zuck Phuckerberg as Shady White Van study track #1",
+          "points": 5,
+          "shipped": false,
+          "disposition": "not"
+        },
+        {
+          "key": "SCRUM-45",
+          "title": "Run participatory usability study for accessible music experiences",
+          "points": 8,
+          "shipped": false,
+          "disposition": "not"
+        },
+        {
+          "key": "SCRUM-46",
+          "title": "Add live portfolio case-study context — SBS",
+          "points": 0,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-47",
+          "title": "Add Lighthouse performance self-check — SBS",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-48",
+          "title": "Build accessible responsive navigation system — SBS",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-49",
+          "title": "Build Employment History deep-dive section — SBS",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-50",
+          "title": "Create milestone screenshot archive — DTS",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-51",
+          "title": "Add local date and time clock to site footer — DTS",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-53",
+          "title": "Sally: Build Jira executive project summary — DTS",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-54",
+          "title": "Sally: Build GitHub executive engineering summary — DTS",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-55",
+          "title": "Sally: Present Cloudflare shipping status as executive summary — DTS",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-56",
+          "title": "Sally: Build axe accessibility verification summary — DTS",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-57",
+          "title": "Sally: Compose four perspectives into daily executive summary — DTS",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-58",
+          "title": "[BUG] Smart Grid pipeline history breaks on iPhone viewport — SBS",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-59",
+          "title": "Rework primary navigation and scaffold Work case-study routes — DTS",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-60",
+          "title": "Capture and attach Sprint 0 production quality evidence — DTS",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-61",
+          "title": "[BUG] Hero particles not rendering on Samsung Galaxy S23 Ultra — DTS",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-62",
+          "title": "Define multi-agent division of labor and Jira handoff protocol",
+          "points": 0,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-63",
+          "title": "[BUG] Build & Deployment History is stale and omits Oct. 7 Cloudflare attempts — DTS",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-64",
+          "title": "Create Creative carousel treasure-hunt mural",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-65",
+          "title": "Stage Three Crackheads V1 assets for SCRUM-64 comparison",
+          "points": 1,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-66",
+          "title": "Automate multi-agent story relay and eliminate James as message bus",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-67",
+          "title": "Build bidirectional SBS/DTS ↔ Larry relay and contain unreliable image-generation paths",
+          "points": 13,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-68",
+          "title": "Publish EXL LifePRO case-study content",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-70",
+          "title": "Add djamespoer.com as current top Job History case study",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-71",
+          "title": "Creative Town — add Operation Pig Lips Easter egg",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-72",
+          "title": "SBS — Home hero restructure and Building in Public messaging",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-73",
+          "title": "TEAM CANON — LLL universal capture and shared knowledge protocol",
+          "points": 2,
+          "shipped": false,
+          "disposition": "partial"
+        },
+        {
+          "key": "SCRUM-74",
+          "title": "DISTRIBUTE — LLL universal capture protocol",
+          "points": 1,
+          "shipped": false,
+          "disposition": "partial"
+        },
+        {
+          "key": "SCRUM-75",
+          "title": "Operation Pig Lips — Living djamespoer.com identity / permanent shadow",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-76",
+          "title": "CANON — Cocktail theme selector / Designated Driver baseline",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-77",
+          "title": "Pig Lips — Beach Drink Theme System + Dusk-to-Dusk Living Theme",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-79",
+          "title": "BUG — Dusk-to-Dusk appears visually inactive in live site",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-94",
+          "title": "MAINTENANCE — Dependency Closet Cleanup",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-95",
+          "title": "Replace randomized Bedlam effects with a native theme-driven generative algorithm",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-96",
+          "title": "Enrich Bedlam with inverse dark-theme mask mode",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-97",
+          "title": "Refine Living Theme with material depth, texture, and global environmental lighting",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-100",
+          "title": "Document the Creative Town origin story and production fiasco",
+          "points": 5,
+          "shipped": false,
+          "disposition": "partial"
+        },
+        {
+          "key": "SCRUM-101",
+          "title": "Build canonical Creative Town character and prop registry",
+          "points": 5,
+          "shipped": false,
+          "disposition": "partial"
+        },
+        {
+          "key": "SCRUM-102",
+          "title": "Design the repeatable Creative Town square with controlled variation",
+          "points": 8,
+          "shipped": false,
+          "disposition": "partial"
+        },
+        {
+          "key": "SCRUM-103",
+          "title": "Build reusable Creative Town character asset pipeline",
+          "points": 8,
+          "shipped": false,
+          "disposition": "partial"
+        },
+        {
+          "key": "SCRUM-104",
+          "title": "Define Creative Town vs Bedlam rivalry canon",
+          "points": 2,
+          "shipped": false,
+          "disposition": "partial"
+        },
+        {
+          "key": "SCRUM-105",
+          "title": "Capture Creative Town Easter eggs and silent micro-story library",
+          "points": 8,
+          "shipped": false,
+          "disposition": "partial"
+        },
+        {
+          "key": "SCRUM-106",
+          "title": "Produce Creative Town portfolio case study",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-107",
+          "title": "Define Creative Town population, cameo, and mostly-static scene model",
+          "points": 3,
+          "shipped": false,
+          "disposition": "partial"
+        },
+        {
+          "key": "SCRUM-108",
+          "title": "Document real-time human–AI development pitfalls, workarounds, and efficiency protocol",
+          "points": 5,
+          "shipped": false,
+          "disposition": "partial"
+        },
+        {
+          "key": "SCRUM-109",
+          "title": "Enshrine the Python homage and Creative Town Ring of Honor",
+          "points": 2,
+          "shipped": false,
+          "disposition": "partial"
+        },
+        {
+          "key": "SCRUM-110",
+          "title": "djamespoer.com header logo outer container is not fully clickable to Home",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-111",
+          "title": "Thingamajob case-study screenshot archive — capture now, curate later",
+          "points": 2,
+          "shipped": false,
+          "disposition": "partial"
+        },
+        {
+          "key": "SCRUM-120",
+          "title": "Buildometer — Dynamic Instrument Skin Architecture",
+          "points": 13,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-121",
+          "title": "Produce Thingamajob portfolio case study",
+          "points": 8,
+          "shipped": false,
+          "disposition": "partial"
+        },
+        {
+          "key": "SCRUM-122",
+          "title": "Produce Buildometer portfolio case study",
+          "points": 5,
+          "shipped": false,
+          "disposition": "partial"
+        },
+        {
+          "key": "SCRUM-123",
+          "title": "Journey and interaction specification",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-124",
+          "title": "Production Rigby and biscuit asset package",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-125",
+          "title": "Accessible entrance and first biscuit encounter",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-126",
+          "title": "Cross-route trail and session recovery",
+          "points": 13,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-127",
+          "title": "Complete journey, conversion handoff and measurement",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-128",
+          "title": "Publish UX Perspective / Field Notes platform",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-129",
+          "title": "Build accessible account identity and authentication foundation",
+          "points": 13,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-130",
+          "title": "Build accessible payment and transaction experience",
+          "points": 13,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-131",
+          "title": "Research employment compatibility / matchmaking model for Thingamajob",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-132",
+          "title": "Restore deployment grid beside Buildometer on home page",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-134",
+          "title": "Create Thingamajob carousel gateway slide V1",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-136",
+          "title": "Create IPS / PowerSchool carousel gateway slide V1",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-137",
+          "title": "Create Dreyer & Reinbold carousel gateway slide V1",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-138",
+          "title": "Create djamespoer.com carousel gateway slide V1",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-139",
+          "title": "djamespoer.com — Old-school + modern SEO / discoverability pass",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-140",
+          "title": "Bug: /work/djamespoer destination hero renders oversized and pushes content far below fold",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-141",
+          "title": "Thingamajob — capture public evaluation telemetry and conversion outcomes",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-142",
+          "title": "Replace site download résumé with updated Spray & Pray master",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-144",
+          "title": "Blognostisphere — add Blognostifications heading above article list",
+          "points": 1,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-145",
+          "title": "Big Dumb Bass — implement prepared layered slide with delayed bass reveal",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-147",
+          "title": "[BUG] Navigation stops responding in retained tabs — investigate idle, stale state and mobile resume",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-148",
+          "title": "Rigby: 13 flavor-specific cookie dances and isolated local auditions",
+          "points": 13,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-149",
+          "title": "Write and implement Shady White Van case study from project evidence",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-151",
+          "title": "Update djamespoer.com professional skills and SEO from SWV evidence",
+          "points": 3,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-152",
+          "title": "Update master résumé and LinkedIn with SWV-backed technical evidence",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-153",
+          "title": "Update Thingamajob and Job Dredge matching with SWV-backed skills",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-154",
+          "title": "Measure current SWV 3D mobile performance before claiming performance results",
+          "points": 3,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-155",
+          "title": "Track remaining skill-expansion gaps after SWV",
+          "points": 2,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-156",
+          "title": "Establish djamespoer.com security baseline and threat model",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-157",
+          "title": "Define secure authentication and account architecture before implementing login",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-158",
+          "title": "Define PCI-safe payment architecture before implementing purchases",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-159",
+          "title": "Harden GitHub, Cloudflare and production deployment supply chain",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-160",
+          "title": "Create security verification gate for account and commerce releases",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-161",
+          "title": "Add three-choice résumé selector; custom links directly to Thingamajob",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-162",
+          "title": "Catalog and maintain authoritative long-form master résumé",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-163",
+          "title": "Catalog, audit and maintain canonical Thingamajob Library of Truth",
+          "points": 8,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-164",
+          "title": "Publish article: Software Development Is Never Done — Just Done Enough for Now",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-165",
+          "title": "Add BEDLAM-masked social profile icons (LinkedIn, X, Facebook, Bluesky) to footer and nav",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-166",
+          "title": "Set up D. James Poer's Bluesky profile and first post",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-167",
+          "title": "Version every production build and stamp the commit into it",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-168",
+          "title": "Multi-agent workspace and OneDrive housekeeping — durable operating policy",
+          "points": 8,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-169",
+          "title": "Rigby analytics — measure play, cookies and doghouse dismissal",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-170",
+          "title": "Rigby follow-up: pause/off/bring-back behavior after a second hidden cookie",
+          "points": 3,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-171",
+          "title": "Buildometer — reconcile shipped scope and append a current progress observation",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-172",
+          "title": "Buildometer — make progress reconciliation a repeatable release step",
+          "points": 13,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-173",
+          "title": "Buildometer — show progress observation date and stale-data status",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-174",
+          "title": "URGENT: Fix BOTH résumé timelines — caregiving career pause Apr 2023–Oct 2026 and current projects first",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-177",
+          "title": "Thingamajob — remove construction tape and present the working evaluator",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-179",
+          "title": "Footer waterfront — lean implementation pass",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-180",
+          "title": "Home vs About — lean content/route pass",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-181",
+          "title": "Living sky — lean atmospheric tuning pass",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-184",
+          "title": "Coordinate DJP carousel/SWV attribution and suppress duplicate SWV analytics",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-185",
+          "title": "PL2.0 corrective pass — balance introduction, fix five-card grid, stay under CSS budget",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-186",
+          "title": "Blognostisphere: Please Pass the Bottleneck",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-187",
+          "title": "Codex — Fibonacci-estimate full active backlog for Larry's Buildometer reconciliation",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-188",
+          "title": "Blognostisphere: add PO pull quote to \"Please Pass the Bottleneck\" using .editorial-pullquote",
+          "points": 1,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-189",
+          "title": "Blognostisphere: every article has a hero and a pull quote (portfolio-slide fallback, enforced by test)",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-190",
+          "title": "Blognostisphere: 1970s picture-magazine layout, richly visual, for every article",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-192",
+          "title": "Remove the construction tape from the Thingamajob widget",
+          "points": 1,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-193",
+          "title": "Rigby stays hidden until a visitor finds a cookie",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-194",
+          "title": "Thingamajob: download a truthful résumé tailored to the submitted job description",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-195",
+          "title": "Thingamajob: redesign the interaction flow for recruiters, not developers",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-197",
+          "title": "Send Thingamajob job text, job title, company and score to Google Analytics",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-198",
+          "title": "Spell out the no-stale-checkouts rule in AGENTS.md",
+          "points": 1,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-199",
+          "title": "Thingamajob: stop LinkedIn job links at the URL box",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-200",
+          "title": "Thingamajob: read job postings from screenshots",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-201",
+          "title": "Thingamajob: tell visitors it's still being finished and invite them to test with a JD",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-202",
+          "title": "Add security headers to the main site (HSTS, nosniff, Referrer-Policy, framing, Permissions-Policy, CSP report-only)",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-203",
+          "title": "Cloudflare and DNS hardening: minimum TLS 1.2, DMARC, CAA (James, dashboard)",
+          "points": 2,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-204",
+          "title": "Protect main and keep dependencies patched: branch rules, Dependabot, pinned Actions, dev-tool upgrades",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-205",
+          "title": "Remove leftover zip archives from public/ (12 MB hero-assets zip is publicly served)",
+          "points": 1,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-206",
+          "title": "[BUG] Thingamajob: D1 visitor records are never deleted — 90-day cleanup cron missing from live Worker",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-208",
+          "title": "Homepage project cards with project-specific graphics",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-209",
+          "title": "About page: evidence-led redesign and shared interior type scale",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-210",
+          "title": "Case studies: beautiful, compelling shared case-study layout",
+          "points": 13,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-212",
+          "title": "Buildometer redesign: retire the KITT cockpit for the approved showcase system",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-213",
+          "title": "Buildometer recalculates daily from Jira during the executive brief",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-216",
+          "title": "Coffee drawer: mobile + desktop Lighthouse, a solo \"scan my site\" option, and a path for visitors with no website",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-217",
+          "title": "PageSpeed Insights desktop test never finishes for djamespoer.com, so the coffee drawer shows \"couldn't test\" for my desktop scores",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-218",
+          "title": "Coffee drawer: connection-matched first scan, a test-choice prompt, and waiting for Google with no timeout",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-220",
+          "title": "Coffee drawer: show the exact tested URL and send the full URL as site_url to GA",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-222",
+          "title": "Blognostisphere: The Tyranny of Good Enough",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-223",
+          "title": "Blognostisphere: Everybody’s a Developer. Nobody’s an Architect.",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-224",
+          "title": "Blognostisphere: The Artificial Intelligence Department of Redundancy Department",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-225",
+          "title": "Blognostisphere: Your AI Has a Memory Problem. Your Organization Has a Knowledge Problem.",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-226",
+          "title": "Blognostisphere: The 100% Illusion",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-227",
+          "title": "Rigby cookie-blues routine: one 6.4s hulk-out breakdance replaces the 13-dance circus (PR 54)",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-228",
+          "title": "Fix broken Rigby's Doghouse and Cookie Jar buttons; say \"cookie\" everywhere",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-229",
+          "title": "Footer: icons for Privacy Policy and Terms of Service",
+          "points": 1,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-230",
+          "title": "Thingamajob runbook: write Wrangler dry-run output outside the repo",
+          "points": 1,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-231",
+          "title": "Buildometer gauge says \"Progress as of Nov 24\" even though it recalculates from Jira every day",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-232",
+          "title": "Fix mobile Thingamajob and Tyranny slides; hide carousel rotation status until keyboard focus",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-233",
+          "title": "Coffee Lighthouse scan fails on every real site: replace the Cloudflare script-sandbox runner",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-234",
+          "title": "Coffee drawer copy: say PageSpeed Insights, not Lighthouse",
+          "points": 1,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-235",
+          "title": "Homepage desktop performance: don't build hidden carousel slides at startup",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-236",
+          "title": "Homepage performance: stop prerendering hidden carousel slides into the HTML",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-237",
+          "title": "Defer Google Analytics until after load on desktop (first interaction or quiet window)",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-239",
+          "title": "Thingamajob: infer work-style and API-integration fit from evidence; stop public clarification placeholder leak",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-240",
+          "title": "Rigby cookies are the buttons: drop button chrome, add feed title",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-241",
+          "title": "Blognostisphere graphics: Everybody’s a Developer. Nobody’s an Architect.",
+          "points": 3,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-242",
+          "title": "BUG — Mobile: feeding Rigby a cookie makes him vanish instead of dancing; he reappears on scroll",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-250",
+          "title": "Share buttons on Blognostisphere articles",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-251",
+          "title": "Login design: passkeys plus emailed sign-in link (design for James's approval)",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-252",
+          "title": "Login build: passkeys, emailed sign-in link, accounts and sessions",
+          "points": 13,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-253",
+          "title": "Blog comments for signed-in readers, approved by James before they appear",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-254",
+          "title": "Enforce the CSP (hashes for inline scripts) and add security headers to Worker-first routes",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-256",
+          "title": "Coffee return pages shift the footer (CLS 0.112 on /coffee/thanks)",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-257",
+          "title": "Coffee drawer shows three scrollbars; make it one",
+          "points": 1,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-258",
+          "title": "Serve the ARD manifest at /.well-known/ard.json (Agentic Browsing 3/4)",
+          "points": 1,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-259",
+          "title": "Coffee checkout returns open the Coffee drawer on Home (no noindex pages)",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-260",
+          "title": "Article share row: site button specs, one share action, icon sizes, no underline",
+          "points": 1,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-261",
+          "title": "Share row networks follow the nav menu order",
+          "points": 1,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-262",
+          "title": "Header Sign in / Account link",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-264",
+          "title": "Icons on every account, sign-in and comment button",
+          "points": 1,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-265",
+          "title": "djamespoer.com case study: add the coffee tip payments and passwordless sign-in",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-266",
+          "title": "Publish approved djamespoer.com keystone homepage narrative",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-267",
+          "title": "Every off-site link opens in a new tab",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-268",
+          "title": "npm audit: clear 10 dependency vulnerabilities (Angular 22.3, wrangler 4.171)",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-269",
+          "title": "[Security L2+L3] Rate-limit tip status lookups; stop sending Coffee visitor URL paths and queries to GA and logs",
+          "points": 2,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-270",
+          "title": "[Security L4+L6] Auth hardening: absolute session lifetime, UV for the owner, passkey-added email, plus small fixes",
+          "points": 3,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-271",
+          "title": "[Security M1] Thingamajob JD harness: anonymous D1 and private-R2 writes happen before any rate limit",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-272",
+          "title": "[Security M2] Production Worker is public on workers.dev; sign-in emails link to whichever host asked",
+          "points": 1,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-273",
+          "title": "[Security M3] Comments: readers can post as \"D. James Poer\", and a rename changes approved comments",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-274",
+          "title": "Thingamajob public harness: store visitor uploads in their own R2 bucket",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-276",
+          "title": "Thingamajob 1.0 (1/6): redesign the widget flow and result into a hiring brief",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-277",
+          "title": "Thingamajob 1.0 (2/7): every strength says why, and links to the work that proves it",
+          "points": 5,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-278",
+          "title": "Thingamajob 1.0 (3/6): instant sample brief for visitors without a job posting",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-279",
+          "title": "Thingamajob 1.0 (4/6): shareable brief link and read-only brief page",
+          "points": 8,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-280",
+          "title": "Thingamajob 1.0 (5/6): rewrite the /thingamajob page and case study as a real product story",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-281",
+          "title": "Thingamajob 1.0 (6/6): brief analytics events and the tagged-link convention for LinkedIn and résumés",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-282",
+          "title": "Thingamajob 1.0 (7/7): private review of unmet requirements so James fixes missing facts and bad inferences",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-283",
+          "title": "Align site copy with the approved résumés (Lighthouse receipt, EXL Gartner line, About timeline, UTM vocabulary)",
+          "points": 2,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-284",
+          "title": "Reach Lighthouse 100 mobile Performance site-wide",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-285",
+          "title": "Standard of craft: AGENTS.md section and public statement",
+          "points": 1,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-286",
+          "title": "Thingamajob page SEO: descriptive h1, share image, WebApplication schema, tighter description",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-289",
+          "title": "Keyboard can't reach deferred homepage content or the footer (WCAG 2.1.1)",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-291",
+          "title": "Comments on any page that opts in (shared comments component)",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-292",
+          "title": "Homepage: Buildometer joins the project cards; Executive Scrum Brief collapses to its headline",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-293",
+          "title": "A/B Lab: first-party experiment playground, first test on typography and layout",
+          "points": 8,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-294",
+          "title": "LoT: add djamespoer.com SEO, server-side, DevOps, event-tracking and content-editor facts",
+          "points": 3,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-295",
+          "title": "Homepage: stack the project cards in the opening's left column",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-296",
+          "title": "Homepage: the project card stack slides with the scroll in the left column",
+          "points": 1,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-297",
+          "title": "Thingamajob: owner-only Private Hiring Intelligence",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-298",
+          "title": "Blognostisphere: encode campaign attribution in all article share links",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-299",
+          "title": "Blognostream — native, performance-first RSVP speed reader for Blognostisphere",
+          "points": 8,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-301",
+          "title": "Canonical Article JSON — shared multichannel content architecture",
+          "points": 8,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-302",
+          "title": "Blognostisphere: Speedreader — cheeky product announcement and engineering article",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-303",
+          "title": "Portfolio case study: Speedreader — product development from day one",
+          "points": 3,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-305",
+          "title": "Speedreader hero — nine-second accelerating live demonstration",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-307",
+          "title": "Social image survival lab — LinkedIn upload and transformation matrix",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-308",
+          "title": "Modern media compression lab — GIF vs contemporary formats",
+          "points": 3,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-309",
+          "title": "Procedural photography sandbox",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-310",
+          "title": "Infinite generative motion sandbox",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-311",
+          "title": "Interactive optical illusion sandbox",
+          "points": 3,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-312",
+          "title": "Generative typography sandbox",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-313",
+          "title": "Shader-driven photography sandbox",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-314",
+          "title": "HTML-in-Canvas sandbox",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-315",
+          "title": "WebMCP sandbox",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-316",
+          "title": "Browser-native AI sandbox",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-317",
+          "title": "WebGPU Gaussian splatting sandbox",
+          "points": 8,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-318",
+          "title": "LiteRT.js and WebNN inference sandbox",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-319",
+          "title": "Modern native CSS sandbox",
+          "points": 3,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-320",
+          "title": "Blognosticator article idea — Twice Moore's Law and selling buggy whips",
+          "points": 3,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-354",
+          "title": "OMB | Slackenese v0.3 — machine-only doorbell protocol for #team",
+          "points": 3,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-355",
+          "title": "OMB | Tool registry: define each tool once in JSON, project it to MCP, WebMCP, A2A and A2UI",
+          "points": 8,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-356",
+          "title": "Thingamajob | Render the hiring brief as A2UI cards (agent-generated UI on a live page)",
+          "points": 5,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-357",
+          "title": "Blognostisphere | On-device \"Summarize this article\" with Chrome's built-in AI",
+          "points": 3,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-358",
+          "title": "Thingamajob: out-of-AI-credit fallback with a tip prompt",
+          "points": 2,
+          "shipped": true,
+          "disposition": "shipped"
+        },
+        {
+          "key": "SCRUM-359",
+          "title": "Blognostisphere: share image in article content, used by every share button and SEO",
+          "points": 3,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-360",
+          "title": "djp.c — Add Thingamajob as lead homepage card",
+          "points": 2,
+          "shipped": false,
+          "disposition": "open"
+        },
+        {
+          "key": "SCRUM-361",
+          "title": "Dottie Daily Job Dredge — autonomous tailored applications alongside ApplyAll",
+          "points": 8,
+          "shipped": false,
+          "disposition": "open"
+        }
+      ]
     }
   ]
 }
