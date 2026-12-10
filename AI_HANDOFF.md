@@ -32,9 +32,11 @@ a successful tools/call. The plugin currently exposes only health.
 Dottie reported the one-off scheduled wake on 2026-12-10 matched its
 distinct nonce. Resume, report and feedback actions remain disabled in the
 plugin. The live API still requires a scoped Cloudflare Access service
-credential and a Worker bearer token held by the bridge. The newer report and
-proposal implementation is staged locally, including a distinct TEST actor
-binding for LoT intake. Fictional local tests verify report/PDF separation, a
+credential and a Worker bearer token held by the bridge. TEST Worker version 27ddc356-809e-491b-9ec1-b822859bbdeb runs source
+5099d8b with the private report and existing-review proposal path. The
+dedicated TEST proposer actor binding and service credentials still need
+provisioning. The anonymous report redirects to Cloudflare Access. The
+public harness returned 200. Fictional local tests verify report/PDF separation, a
 pending proposal reviewed through the existing owner flow, idempotent replay,
 and byte-identical retrieval. The fictional PDF fixture is not real traffic.
 
