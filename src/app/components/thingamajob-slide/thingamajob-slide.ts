@@ -15,6 +15,9 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PublicTrack } from '../../services/public-track';
+import { Icon } from '../icon/icon';
+import { pauseIcon } from '../icon/icons/pause';
+import { playIcon } from '../icon/icons/play';
 
 // Existing case-study anchor. The artwork and carousel registration stay on this component.
 export const THINGAMAJOB_SLIDE_DESTINATION = {
@@ -43,7 +46,7 @@ function srcset(
 
 @Component({
   selector: 'app-thingamajob-slide',
-  imports: [RouterLink, PublicTrack],
+  imports: [Icon, RouterLink, PublicTrack],
   templateUrl: './thingamajob-slide.html',
   styleUrl: './thingamajob-slide.scss',
   host: {
@@ -54,6 +57,11 @@ function srcset(
   },
 })
 export class ThingamajobSlide implements OnInit, OnDestroy {
+  /** Icons for this view's buttons (SCRUM-366). */
+  protected readonly icons = {
+    play: playIcon,
+    pause: pauseIcon,
+  };
   readonly active = input(true);
   readonly pageHeading = input(false);
   readonly showExplore = input(true);

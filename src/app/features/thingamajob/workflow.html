@@ -18,7 +18,7 @@
           (input)="jobDescription.set(jobInput.value); jobComparison.set(null)"
         ></textarea>
       </label>
-      <button type="submit">Compare sample phrases</button>
+      <button type="submit"><svg [appIcon]="icons.compare" class="action-icon" aria-hidden="true" focusable="false"></svg>Compare sample phrases</button>
     </form>
     <h3>Career evidence</h3>
     <p>{{ portfolio.sourceText }}</p>
@@ -79,7 +79,7 @@
         </details>
       }
     </details>
-    <button type="button" [disabled]="busy()" (click)="resetSample()">Reset sample</button>
+    <button type="button" [disabled]="busy()" (click)="resetSample()"><svg [appIcon]="icons.reset" class="action-icon" aria-hidden="true" focusable="false"></svg>Reset sample</button>
     <p>Everything stays in this tab. Reset or reload restores the fictional sample.</p>
   </div>
 } @else {
@@ -89,7 +89,7 @@
     or automatic truth promotion.
   </p>
   <p #notice tabindex="-1" role="status" class="notice">{{ message() }}</p>
-  <button type="button" (click)="refresh()" [disabled]="busy()">Refresh workspace</button>
+  <button type="button" (click)="refresh()" [disabled]="busy()"><svg [appIcon]="icons.refresh" class="action-icon" aria-hidden="true" focusable="false"></svg>Refresh workspace</button>
   @if (workspace(); as w) {
     <p>
       Showing up to {{ w.limit }} records per list. All actions are checked by the protected server.
@@ -126,7 +126,7 @@
               ><input type="checkbox" required /> I authorize this source for my private TEST
               workspace.</label
             >
-            <button type="submit">Store evidence only</button>
+            <button type="submit"><svg [appIcon]="icons.save" class="action-icon" aria-hidden="true" focusable="false"></svg>Store evidence only</button>
           </fieldset>
         </form>
       </details>
@@ -229,7 +229,7 @@
                     required
                   ></textarea>
                 </label>
-                <button type="submit">Create linked correction proposal only</button>
+                <button type="submit"><svg [appIcon]="icons.create" class="action-icon" aria-hidden="true" focusable="false"></svg>Create linked correction proposal only</button>
                 <p>
                   The original stays active until you approve the correction. Approval replaces
                   current truth atomically and preserves history.
@@ -261,7 +261,7 @@
                   ><input name="confirmed" type="checkbox" required /> I confirm this approved claim
                   corrects the same fact and the selected original must leave the active LoT.</label
                 >
-                <button type="submit">Supersede this claim explicitly</button>
+                <button type="submit"><svg [appIcon]="icons.supersede" class="action-icon" aria-hidden="true" focusable="false"></svg>Supersede this claim explicitly</button>
                 <p>
                   Original proposal, review, claim and timestamps remain in audit history. UNKNOWN
                   history is not rewritten.
@@ -304,6 +304,7 @@
               [disabled]="busy()"
               (click)="selectProposal(transition.replacementProposalId, true)"
             >
+              <svg [appIcon]="icons.open" class="action-icon" aria-hidden="true" focusable="false"></svg>
               Open replacement proposal and review
             </button>
           }
@@ -323,6 +324,7 @@
             [disabled]="busy()"
             (click)="selectProposal(transition.obsoleteProposalId, true)"
           >
+            <svg [appIcon]="icons.history" class="action-icon" aria-hidden="true" focusable="false"></svg>
             Inspect original approval and supersession history
           </button>
         }
@@ -373,7 +375,7 @@
               </select></label
             >
             <label>Supporting locator (optional)<input name="locator" maxlength="2000" /></label>
-            <button type="submit">Create pending proposal only</button>
+            <button type="submit"><svg [appIcon]="icons.create" class="action-icon" aria-hidden="true" focusable="false"></svg>Create pending proposal only</button>
           </fieldset>
         </form>
       </details>
@@ -392,6 +394,7 @@
             <strong>{{ claim.reviewDisposition }}</strong
             >: {{ claim.statement }}
             <button type="button" [disabled]="busy()" (click)="viewClaimHistory(claim.claimId)">
+              <svg [appIcon]="icons.history" class="action-icon" aria-hidden="true" focusable="false"></svg>
               View history / audit
             </button>
           </li>
@@ -460,6 +463,7 @@
                 [disabled]="busy()"
                 (click)="selectProposal(p.proposalId, true)"
               >
+                <svg [appIcon]="icons.open" class="action-icon" aria-hidden="true" focusable="false"></svg>
                 Open linked proposal for review
               </button>
               <ol>
@@ -493,7 +497,7 @@
                   </select></label
                 >
                 <label>Supporting locator (optional)<input name="locator" maxlength="2000" /></label
-                ><button type="submit">Record answer; keep open</button>
+                ><button type="submit"><svg [appIcon]="icons.save" class="action-icon" aria-hidden="true" focusable="false"></svg>Record answer; keep open</button>
               </fieldset>
             </form>
           </details>
@@ -518,7 +522,7 @@
                   ></textarea></label
                 ><label
                   >Proposer attribution<input name="attribution" maxlength="1000" required /></label
-                ><button type="submit">Create linked pending proposal</button>
+                ><button type="submit"><svg [appIcon]="icons.create" class="action-icon" aria-hidden="true" focusable="false"></svg>Create linked pending proposal</button>
               </fieldset>
             </form>
           </details>
@@ -545,7 +549,7 @@
               <label class="confirm"
                 ><input type="checkbox" required /> I confirm this reviewed claim answers this
                 specific question.</label
-              ><button type="submit">Resolve this UNKNOWN explicitly</button>
+              ><button type="submit"><svg [appIcon]="icons.accept" class="action-icon" aria-hidden="true" focusable="false"></svg>Resolve this UNKNOWN explicitly</button>
             </fieldset>
           </form>
           @if (!qualifying().length) {
@@ -570,7 +574,7 @@
             <label>Question<textarea name="question" maxlength="3000" required></textarea></label
             ><label>Reason<input name="reason" maxlength="1000" required /></label
             ><label>Context (optional)<textarea name="context" maxlength="2000"></textarea></label
-            ><button type="submit">Open UNKNOWN</button>
+            ><button type="submit"><svg [appIcon]="icons.create" class="action-icon" aria-hidden="true" focusable="false"></svg>Open UNKNOWN</button>
           </fieldset>
         </form>
       </details>
@@ -591,10 +595,13 @@
     </label>
     <div class="actions">
       <button type="button" (click)="review('accepted')">
+        <svg [appIcon]="icons.accept" class="action-icon" aria-hidden="true" focusable="false"></svg>
         {{ portfolio ? 'Use this statement' : 'Accept proposal' }}</button
       ><button type="button" (click)="review('rejected')">
+        <svg [appIcon]="icons.reject" class="action-icon" aria-hidden="true" focusable="false"></svg>
         {{ portfolio ? 'Do not use' : 'Reject proposal' }}</button
       ><button type="button" (click)="review('corrected')">
+        <svg [appIcon]="icons.correct" class="action-icon" aria-hidden="true" focusable="false"></svg>
         {{ portfolio ? 'Use corrected wording' : 'Correct proposal' }}
       </button>
     </div>

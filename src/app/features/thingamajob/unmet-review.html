@@ -23,7 +23,7 @@
   }
   @case ('unavailable') {
     <p role="alert">Recent evaluations couldn't be loaded.</p>
-    <button class="action" type="button" (click)="load()">Try again</button>
+    <button class="action" type="button" (click)="load()"><svg [appIcon]="icons.retry" class="action-icon" aria-hidden="true" focusable="false"></svg>Try again</button>
   }
   @case ('ready') {
     @if (!review().evaluations.length) {

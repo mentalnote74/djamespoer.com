@@ -3,6 +3,11 @@ import { RouterLink } from '@angular/router';
 import { PublicTrack } from '../../services/public-track';
 import type { BriefSurface } from '../../services/public-analytics';
 import { Component, computed, ElementRef, input, output, viewChild } from '@angular/core';
+import { Icon } from '../../components/icon/icon';
+import { downloadIcon } from '../../components/icon/icons/download';
+import { linkIcon } from '../../components/icon/icons/link';
+import { loaderCircleIcon } from '../../components/icon/icons/loader-circle';
+import { rotateCcwIcon } from '../../components/icon/icons/rotate-ccw';
 
 export interface EvaluationStrength {
   text: string;
@@ -22,11 +27,18 @@ export interface EvaluationCard {
 
 @Component({
   selector: 'app-hiring-brief',
-  imports: [NgTemplateOutlet, RouterLink, PublicTrack],
+  imports: [Icon, NgTemplateOutlet, RouterLink, PublicTrack],
   templateUrl: './hiring-brief.html',
   styleUrl: './hiring-brief.scss',
 })
 export class HiringBrief {
+  /** Icons for this view's buttons (SCRUM-366). */
+  protected readonly icons = {
+    download: downloadIcon,
+    loader: loaderCircleIcon,
+    copyLink: linkIcon,
+    restart: rotateCcwIcon,
+  };
   readonly card = input.required<EvaluationCard>();
   readonly sampleDate = input<string>();
   readonly verdictLevel = input<2 | 3>(2);
