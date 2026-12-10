@@ -49,6 +49,22 @@ public harness returned 200. Fictional local tests verify report/PDF separation,
 pending proposal reviewed through the existing owner flow, idempotent replay,
 and byte-identical retrieval. The fictional PDF fixture is not real traffic.
 
+### Dottie TEST credential and fictional tool activation
+
+Cloudflare Access now has a separate Dottie service-auth application for
+the TEST résumé route and its children only. A request with both server-side
+credentials reached the Worker for an unused ID and returned the expected
+missing-result error. A request without credentials and a service-token
+request to the owner session endpoint were both denied. The dedicated
+TEST proposer is active and is not a workspace owner.
+
+The private Dot plugin now serves a fixed fictional fixture via its supervised
+stdio child. The stdio implementation cannot call the real Worker in this mode.
+It rejects unrelated postings and returns the same PDF bytes, a separate
+fictional owner report, and a simulated feedback/proposal receipt. Local
+checks passed. Dottie's independent inspection from her runtime is pending.
+Real-generation tools and all application workflow changes remain disabled.
+
 ### Dottie TEST tunnel runtime key renewal
 
 James selected a 365-day expiration for the OpenAI Platform key named

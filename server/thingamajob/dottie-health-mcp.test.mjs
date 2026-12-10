@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 test('stdio MCP advertises only health, echoes the nonce, and rejects invalid or disabled calls', { timeout: 8000 }, async () => {
-  const child = spawn(process.execPath, [fileURLToPath(new URL('./dottie-health-mcp.mjs', import.meta.url))], {
+  const child = spawn(process.execPath, [fileURLToPath(new URL('./dottie-health-mcp.mjs', import.meta.url)), '--health-only'], {
     stdio: ['pipe', 'pipe', 'pipe'],
     windowsHide: true,
   });
