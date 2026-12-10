@@ -56,3 +56,45 @@ First live check, once that setup exists: through an authenticated human session
 Local verification: 28/28 identity/entry tests and strict TypeScript check pass. Entry tests use real signed fictional JWTs and the actual identity SQL in SQLite, not deployed Access/D1. No live integration success is claimed. The accepted entry checkpoint installed no new packages.
 
 The next runtime setup slice adds pinned development-only Wrangler 4.150.0 and a separate test/live configuration template, with workers.dev/preview URLs disabled and no static assets. Its bundle-only dry run passes (39.15 KiB / 10.85 KiB gzip). Actual deployment/Access/D1/owner setup remains blocked on operator configuration; no Cloudflare resource or policy has been changed. See [runtime-setup.md](runtime-setup.md). R2, broader schemas, writes/retry/reconciliation and the rest of SCRUM-81 remain deferred.
+
+## Dottie résumé API pilot
+
+The pilot is restricted to the TEST Worker at `https://api-test.djamespoer.com`.
+Bind a dedicated, private TEST R2 bucket as `DOTTIE_RESUMES`, with an R2
+lifecycle rule expiring `dottie-resumes/v1/` objects after seven days. Use a
+random 32-byte base64url value for the `THINGAMAJOB_DOTTIE_TOKEN` Worker
+secret and inject it through Dottie's approved secret store. The client
+also needs the TEST host's approved machine access if Cloudflare Access
+protects the route. Leave public sharing and alternate worker hosts disabled.
+
+- `POST /api/thingamajob/test/v1/resumes` accepts a JSON posting
+  (`{"method":"text","text":"..."}`), a public HTTPS posting URL
+  (`{"method":"url","url":"..."}`), or a multipart document under `file`
+  (TXT, Markdown, HTML or DOCX, up to 1 MB).
+- Every request needs `Authorization: Bearer <secret>`. For POST, generate
+  and persist a v4 UUID as `Idempotency-Key` before sending. Use one key per
+  exact requisition input. It is the stable evaluation and download ID.
+- Optional `X-Thingamajob-Campaign-Tag` accepts an approved opaque v4 UUID for
+  the requisition. Keep its mapping private. The PDF carries the tag in
+  `utm_content=header-site.<tag>` and the evaluation ID in `utm_term`.
+  The fixed destination is `https://djamespoer.com/`, with
+  `utm_source=dottie`, `utm_medium=resume`, and `utm_campaign=job-search`.
+- Success is an actual PDF attachment with `X-Thingamajob-Resume-Id`.
+  If POST times out or returns a recoverable error, call
+  `GET /api/thingamajob/test/v1/resumes/<id>` with the same credential.
+  Recoverable JSON errors carry `evaluationId`, `downloadPath` and
+  `retryable`. GET can finalize an already validated PDF checkpoint after a
+  delivery failure and all successful GETs return the committed bytes. GET
+  never calls the evaluator, résumé model or Library of Truth. A pending
+  result returns 409. If GET returns 404 and POST reported a pre-generation
+  transient failure, retry POST with the same key, body and tag. A terminal
+  422 or 409 needs review. Never open a new evaluation automatically.
+- Use the fictional upload, mocked model and R2 adapter in
+  `jd-resume.test.mjs` for a local regression check. A live pilot must
+  independently compare the exact JD and actual PDF with Dottie's already
+  pinned and verified canonical snapshot. Hold employer release if the audit
+  cannot match scope, dates, durations and supported required evidence.
+
+The endpoint stores PDF bytes and only the validated PDF content and campaign
+metadata needed for recovery. It does not publish a brief, store incoming
+postings or raw provider output, or expose diagnostic or source fact IDs.

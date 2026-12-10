@@ -45,6 +45,8 @@
         },
       ],
       "r2_buckets": [
+        // Optional Dottie pilot binding. Keep private; expire dottie-resumes/v1/ after seven days.
+        // { "binding": "DOTTIE_RESUMES", "bucket_name": "REPLACE_WITH_DEDICATED_TEST_R2_NAME" },
         { "binding": "PRIVATE_ORIGINALS", "bucket_name": "REPLACE_WITH_PRIVATE_TEST_R2_NAME" },
         // SCRUM-274: anonymous harness content, kept out of the private originals bucket.
         { "binding": "PUBLIC_EVALUATIONS", "bucket_name": "REPLACE_WITH_PUBLIC_EVALUATIONS_R2_NAME" },

@@ -1,3 +1,22 @@
+## [Larry] 2026-12-10 — Thingamajob résumé export and Dottie TEST pilot (SCRUM-194, SCRUM-361)
+
+The default tailored PDF uses exact canonical excerpts, keeps employment dates
+with their cited role, omits career-pause explanations, and includes direct proof
+for supported required professional qualifications in the validated evaluation.
+Existing unsafe résumé caches are bypassed. The browser confirms PDF bytes
+before saving and retries use the existing evaluation.
+
+The Dottie-only TEST contract is in the Thingamajob Worker README. A caller-owned
+evaluation UUID preserves the private checkpoint, approved campaign tag and
+final PDF bytes. Download recovery uses R2 without a second evaluation or LoT
+read. The fixture exercises a simulated delivery failure, exact PDF replay,
+scope and evidence validation, and the portfolio annotation.
+
+The Worker and storage lifecycle are pending deployment. Dottie still needs
+approved machine access and secret configuration. The live pilot requires
+Dottie's independent exact-JD/PDF comparison against its verified pinned
+snapshot before any employer release. Keep broader access disabled.
+
 ## [Grok] 2026-12-09: Speedreader stays off the first load (SCRUM-299)
 
 The Reading Is Hard article's mobile Lighthouse run (2026-12-09, Performance 96) had a text LCP: the construction banner's message, simulated 2.7 s. The reader UI and engine were separate chunks, but the page prefetched both after idle, so they loaded during that run.
