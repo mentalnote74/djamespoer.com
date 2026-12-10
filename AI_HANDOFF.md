@@ -22,6 +22,18 @@ approved machine access and secret configuration. The live pilot requires
 Dottie's independent exact-JD/PDF comparison against its verified pinned
 snapshot before any employer release. Keep broader access disabled.
 
+### Dottie TEST connector foreground proof
+
+The personal Thingamajob Dottie TEST plugin is connected through the private
+OpenAI tunnel. On 2026-12-10, Dottie called the health tool in her foreground
+Dot chat and returned the exact challenge nonce. Local tunnel metrics show
+a successful tools/call. The plugin currently exposes only health.
+
+Dottie confirmed a one-off scheduled health check at 1 p.m. Eastern on
+2026-12-10 with a distinct nonce. Its result is pending. Recurring tasks
+were left in place. Resume generation, PDF retrieval, and feedback remain
+disabled on the plugin pending the scheduled proof and fictional PDF pilot.
+
 ### Dottie TEST tunnel runtime key renewal
 
 James selected a 365-day expiration for the OpenAI Platform key named
