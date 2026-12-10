@@ -1,3 +1,10 @@
+## [Larry] 2026-12-10 — Conservatory desktop image delivery (SCRUM-365)
+
+The supplied desktop run scored 99, with the opening Conservatory background as the LCP element at 772 ms. Desktop now uses up to 1440 px for the background, interior, and foreground. The desktop background AVIFs use a slower encode at quality 11. The preload still mirrors the opening picture.
+
+Local Chrome at 1086 CSS px and 2× DPR fetched 75.3 KiB of Conservatory images versus 135.3 KiB in the supplied trace by encoded asset size, with one background request. The background fell from 12,890 to 5,642 bytes. Verified rendering at 390, 768, 1086, and 1280 CSS px. At 390 CSS px and 3× DPR the existing mobile images loaded. Production build, slide geometry, and 10 prerender tests passed. Production Lighthouse verification is pending.
+
+
 ## [Grok] 2026-12-09: Speedreader stays off the first load (SCRUM-299)
 
 The Reading Is Hard article's mobile Lighthouse run (2026-12-09, Performance 96) had a text LCP: the construction banner's message, simulated 2.7 s. The reader UI and engine were separate chunks, but the page prefetched both after idle, so they loaded during that run.
