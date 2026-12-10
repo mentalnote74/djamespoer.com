@@ -575,7 +575,11 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
     return reply(404, { error: 'Not found' });
   }
   const generation = pathname === dottiePath;
-  const method = generation ? 'POST' : 'GET';
+  const [resumeId, action, ...extra] = pathname.slice(dottiePath.length + 1).split('/');
+  const feedback = action === 'feedback' && !extra.length;
+  if (!generation && action !== undefined && !feedback)
+    return reply(404, { error: 'Not found' });
+  const method = generation || feedback ? 'POST' : 'GET';
   if (request.method !== method) {
     const response = reply(405, { error: 'Use ' + method + '.' });
     response.headers.set('Allow', method);
@@ -595,11 +599,14 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
 
   const requestId = generation
     ? request.headers.get('Idempotency-Key')
-    : pathname.slice(dottiePath.length + 1);
+    : resumeId;
   if (!uuid(requestId))
     return reply(400, { error: 'Supply a version 4 UUID as the evaluation ID.' });
   const evaluationId = requestId.toLowerCase();
   const downloadPath = dottiePath + '/' + evaluationId;
+  const feedbackKey = request.headers.get('Idempotency-Key');
+  if (feedback && !uuid(feedbackKey))
+    return reply(400, { error: 'Supply a version 4 UUID as the feedback Idempotency-Key.' });
   const status = (code: number, error: string, retryable: boolean) => {
     const response = reply(code, { error, evaluationId, downloadPath, retryable });
     response.headers.set('X-Thingamajob-Resume-Id', evaluationId);
@@ -619,6 +626,13 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
       const claimed = decode(await previous.arrayBuffer()) as DottieRequest;
       if (Date.now() - claimed.createdAt >= dottieRetentionMs)
         return status(410, 'This result expired.', false);
+      if (feedback) {
+        if (!(await DOTTIE_RESUMES.get(key + 'resume.pdf')))
+          return status(409, 'Feedback requires a completed PDF.', true);
+        return await recordDottieFeedback(
+          request, DOTTIE_RESUMES, key, evaluationId, feedbackKey!.toLowerCase(),
+        );
+      }
       if (generation) {
         const tag = request.headers.get('X-Thingamajob-Campaign-Tag')?.toLowerCase();
         if (tag !== claimed.campaignTag)
@@ -671,8 +685,80 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
     return await storedDottiePdf(DOTTIE_RESUMES, key, evaluationId, checkpoint);
   } catch (error) {
     if (error instanceof JdIntakeError) return status(error.status, error.message, false);
-    return status(503, 'The résumé could not be delivered. Check the download path.', true);
+    return status(503, feedback
+      ? 'Feedback could not be saved. Retry with the same feedback Idempotency-Key.'
+      : 'The résumé could not be delivered. Check the download path.', true);
   }
+}
+
+type DottieCorrection = { original: string; corrected: string };
+type DottieFeedback = { feedback: string; corrections: DottieCorrection[] };
+
+async function recordDottieFeedback(
+  request: Request,
+  bucket: OriginalBucket,
+  resumeKey: string,
+  evaluationId: string,
+  feedbackId: string,
+) {
+  const mediaType = request.headers.get('Content-Type')?.split(';', 1)[0].trim().toLowerCase();
+  if (mediaType !== 'application/json')
+    return reply(415, { error: 'Send feedback as application/json.' });
+
+  let bytes: Uint8Array;
+  try {
+    bytes = await boundedBytes(request.body, 16_384);
+  } catch {
+    return reply(413, { error: 'Feedback must be at most 16 KB.' });
+  }
+
+  let note: DottieFeedback;
+  try {
+    note = parseDottieFeedback(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
+  } catch {
+    return reply(400, { error: 'Send a feedback string and optional original/corrected entries.' });
+  }
+
+  const key = resumeKey + 'feedback/' + feedbackId + '.json';
+  const receipt = { evaluationId, feedbackId };
+  const saved = await bucket.put(key, encode({ ...receipt, createdAt: Date.now(), note }), createOnly);
+  if (saved) return reply(201, receipt);
+
+  // Conditional writes make retries safe even if the first response was lost.
+  const existing = await bucket.get(key);
+  if (!existing) throw new Error('Feedback receipt unavailable');
+  const stored = decode(await existing.arrayBuffer()) as { note: DottieFeedback };
+  if (JSON.stringify(stored.note) !== JSON.stringify(note))
+    return reply(409, { ...receipt, error: 'This feedback ID already has different content.' });
+  return reply(200, receipt);
+}
+
+function parseDottieFeedback(body: unknown): DottieFeedback {
+  const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
+  if (!isRecord(body) || Object.keys(body).some((key) => key !== 'feedback' && key !== 'corrections'))
+    throw new Error('Invalid feedback object');
+
+  const text = (value: unknown, max: number) => {
+    if (typeof value !== 'string' || value.length > max) throw new Error('Invalid feedback text');
+    return value.trim();
+  };
+  const feedback = text(body['feedback'], 4000);
+  if (!feedback) throw new Error('Empty feedback');
+  const corrections = body['corrections'] === undefined ? [] : body['corrections'];
+  if (!Array.isArray(corrections) || corrections.length > 12)
+    throw new Error('Invalid corrections');
+  return {
+    feedback,
+    corrections: corrections.map((entry: unknown) => {
+      if (!isRecord(entry) || Object.keys(entry).sort().join(',') !== 'corrected,original')
+        throw new Error('Invalid correction');
+      const original = text(entry['original'], 1000);
+      const corrected = text(entry['corrected'], 1000);
+      if (original === corrected) throw new Error('Empty correction');
+      return { original, corrected };
+    }),
+  };
 }
 
 async function storedDottiePdf(

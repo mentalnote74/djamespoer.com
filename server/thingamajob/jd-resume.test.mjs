@@ -144,6 +144,22 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
     });
   };
   const download = () => new Request(endpoint + '/' + id, { headers: { Authorization: 'Bearer ' + token } });
+  const feedbackId = crypto.randomUUID();
+  const correction = {
+    feedback: 'Use the shipped implementation as the React proof.',
+    corrections: [{ original: 'Used React.', corrected: 'Shipped a fictional React dashboard.' }],
+  };
+  const feedback = (options = {}) => new Request(
+    (options.endpoint ?? endpoint) + '/' + (options.resumeId ?? id) + '/feedback', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + (options.token ?? token),
+        'Content-Type': options.type ?? 'application/json',
+        'Idempotency-Key': options.feedbackId ?? feedbackId,
+      },
+      body: JSON.stringify(options.body ?? correction),
+    },
+  );
   assert.equal((await fetch(request('b'.repeat(43)), env)).status, 401);
   assert.equal((await fetch(request(), { ...env, THINGAMAJOB_DOTTIE_TOKEN: undefined })).status, 404);
   assert.equal((await fetch(request(token, tag, endpoint.replace('api-test.', '')), env)).status, 404);
@@ -163,6 +179,7 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   assert.equal(recovery.evaluationId, id);
   assert.equal(new URL(recovery.downloadPath, endpoint).href, download().url);
   assert.equal(recovery.retryable, true);
+  assert.equal((await fetch(feedback(), env)).status, 409);
 
   const response = await fetch(download(), env);
   assert.equal(response.status, 200);
@@ -195,6 +212,37 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   assert.equal(replay.status, 409);
   assert.equal((await replay.json()).evaluationId, id);
   assert.deepEqual(await (await fetch(download(), env)).arrayBuffer(), bytes);
+  assert.equal((await fetch(feedback({ token: 'b'.repeat(43) }), env)).status, 401);
+  assert.equal((await fetch(feedback({ endpoint: endpoint.replace('api-test.', '') }), env)).status, 404);
+  assert.equal((await fetch(feedback({ resumeId: crypto.randomUUID() }), env)).status, 404);
+  assert.equal((await fetch(feedback({ feedbackId: '' }), env)).status, 400);
+  assert.equal((await fetch(feedback({ type: 'text/plain' }), env)).status, 415);
+  assert.equal((await fetch(feedback({ body: { feedback: ' '.repeat(17_000) } }), env)).status, 413);
+  assert.equal((await fetch(feedback({ body: { feedback: ' ', corrections: [] } }), env)).status, 400);
+  assert.equal((await fetch(feedback({
+    body: { ...correction, corrections: [{ original: 'Same', corrected: 'Same' }] },
+  }), env)).status, 400);
+
+  const concurrent = await Promise.all([fetch(feedback(), env), fetch(feedback(), env)]);
+  assert.deepEqual(concurrent.map(({ status }) => status).sort(), [200, 201]);
+  for (const result of concurrent) {
+    assert.equal(result.headers.get('Cache-Control'), 'no-store');
+    assert.deepEqual(await result.json(), { evaluationId: id, feedbackId });
+  }
+  assert.equal((await fetch(feedback({ body: { feedback: 'Different note' } }), env)).status, 409);
+  const nextFeedback = await fetch(feedback({
+    feedbackId: crypto.randomUUID(),
+    body: { feedback: 'Removed a redundant line.', corrections: [{ original: 'Duplicate.', corrected: '' }] },
+  }), env);
+  assert.equal(nextFeedback.status, 201);
+  const storedFeedback = [...objects.entries()].filter(([key]) => key.includes('/feedback/'));
+  assert.equal(storedFeedback.length, 2);
+  assert.deepEqual(JSON.parse(new TextDecoder().decode(storedFeedback[0][1])).note, correction);
+  assert.deepEqual(await (await fetch(download(), env)).arrayBuffer(), bytes);
+
+  const requestPath = [...objects.keys()].find((key) => key.endsWith('/request.json'));
+  objects.set(requestPath, new TextEncoder().encode(JSON.stringify({ createdAt: Date.now() - 8 * 86_400_000 })));
+  assert.equal((await fetch(feedback({ feedbackId: crypto.randomUUID() }), env)).status, 410);
   assert.equal(prepare.mock.callCount(), 1);
   assert.equal(evaluate.mock.callCount(), 1);
   assert.equal(provider.mock.callCount(), 1);

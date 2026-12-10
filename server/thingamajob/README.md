@@ -98,3 +98,37 @@ protects the route. Leave public sharing and alternate worker hosts disabled.
 The endpoint stores PDF bytes and only the validated PDF content and campaign
 metadata needed for recovery. It does not publish a brief, store incoming
 postings or raw provider output, or expose diagnostic or source fact IDs.
+
+### Dottie feedback on a generated PDF
+
+After inspecting a completed PDF, send
+`POST /api/thingamajob/test/v1/resumes/<evaluationId>/feedback` using Dottie's
+existing bearer credential, `Content-Type: application/json`, and a **new**
+v4 UUID as `Idempotency-Key` for this feedback note. Use the original PDF's
+`X-Thingamajob-Resume-Id` as `evaluationId`.
+
+```json
+{
+  "feedback": "The exported project bullet named the wrong employer. I corrected the employer before submitting.",
+  "corrections": [
+    {"original": "Built the dashboard at Cedar Studio.", "corrected": "Built the dashboard at Maple Works."}
+  ]
+}
+```
+
+`feedback` is required (1–4,000 characters). `corrections` is optional (up to
+12 entries of up to 1,000 characters per field). Use an empty `original` for
+an addition or an empty `corrected` for a removal. Send short changed excerpts
+and the reasoning needed to reproduce the issue. Keep contact details, full
+résumés and postings, and private source IDs out of feedback. Total JSON is
+limited to 16 KB.
+
+A 201 confirms a new note. Retrying the same note with the same key returns 200.
+Using that key with different content returns 409. Send another note with a new
+key for follow-up corrections. The response contains only the evaluation and
+feedback IDs. Missing, expired and unfinished PDFs cannot accept feedback.
+
+For tuning review, an authorized operator can read the private TEST bucket under
+`dottie-resumes/v1/<evaluationId>/feedback/<feedbackId>.json`. Notes share the
+pilot's seven-day object lifecycle. They are collected for manual review and
+never enter GA, the Library of Truth, the model input or the generated PDF.

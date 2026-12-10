@@ -12,6 +12,11 @@ final PDF bytes. Download recovery uses R2 without a second evaluation or LoT
 read. The fixture exercises a simulated delivery failure, exact PDF replay,
 scope and evidence validation, and the portfolio annotation.
 
+Dottie can now submit private feedback and before/after excerpts for the
+original completed PDF. Feedback IDs are safe to retry and tuning review is
+manual through the TEST bucket under the evaluation ID. Feedback uses the
+existing seven-day lifecycle and is independent of generation and GA.
+
 The Worker and storage lifecycle are pending deployment. Dottie still needs
 approved machine access and secret configuration. The live pilot requires
 Dottie's independent exact-JD/PDF comparison against its verified pinned
