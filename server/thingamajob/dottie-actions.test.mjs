@@ -1,11 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { PDFDocument } from 'pdf-lib';
 import { makeActions, tools } from './dottie-actions.mjs';
 
 const evaluationId = '8f390d5c-b422-4c23-b737-aeae6579f97a';
 const feedbackId = 'ad011758-c896-4a5a-894b-25938bbb7540';
 const credentials = { accessId: 'mock-id', accessSecret: 'mock-access', resumeToken: 'mock-worker' };
-const pdf = Buffer.from('%PDF-1.7\nfictional fixture bytes');
+const fixture = await PDFDocument.create();
+fixture.addPage().drawText('Fictional Thingamajob TEST fixture');
+const pdf = Buffer.from(await fixture.save());
 const testUrl = 'https://api-test.djamespoer.com/api/thingamajob/test/v1/resumes';
 const authorized = { verified: true };
 
@@ -36,6 +43,14 @@ test('only fixed actions reach TEST; generation and GET replay return the same P
   const next = await call(tools[2], { evaluationId }, authorized);
   assert.deepEqual(first.bytes, pdf);
   assert.deepEqual(next.bytes, first.bytes);
+  const artifactDir = await mkdtemp(join(tmpdir(), 'dottie-pdf-fixture-'));
+  t.after(() => rm(artifactDir, { recursive: true, force: true }));
+  const artifact = join(artifactDir, evaluationId + '.pdf');
+  await writeFile(artifact, next.bytes, { flag: 'wx' });
+  const offlineBytes = await readFile(artifact);
+  assert.equal((await PDFDocument.load(offlineBytes)).getPageCount(), 1);
+  const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
+  assert.equal(hash(offlineBytes), hash(first.bytes));
   const [[url, post], [getUrl, get]] = transport.mock.calls.map(({ arguments: args }) => args);
   assert.equal(url, testUrl);
   assert.equal(getUrl, testUrl + '/' + evaluationId);
