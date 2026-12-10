@@ -100,6 +100,13 @@
       }
     }
     <button type="submit" class="primary">
+      <svg
+        [appIcon]="busy() ? loaderCircleIcon : sendIcon"
+        class="action-icon"
+        [class.action-icon--spin]="busy()"
+        aria-hidden="true"
+        focusable="false"
+      ></svg>
       {{ busy() ? 'Working on your brief…' : 'Get the brief' }}
     </button>
     <p class="hint">

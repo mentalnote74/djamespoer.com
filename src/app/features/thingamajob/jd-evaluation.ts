@@ -14,6 +14,8 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { Icon } from '../../components/icon/icon';
 import { coffeeIcon } from '../../components/icon/icons/coffee';
+import { loaderCircleIcon } from '../../components/icon/icons/loader-circle';
+import { sendIcon } from '../../components/icon/icons/send';
 import { CoffeeDrawerService } from '../coffee/coffee-drawer.service';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -118,6 +120,8 @@ export class JdEvaluation {
   readonly outOfCredit = signal(false);
   protected readonly coffee = inject(CoffeeDrawerService);
   protected readonly coffeeIcon = coffeeIcon;
+  protected readonly sendIcon = sendIcon;
+  protected readonly loaderCircleIcon = loaderCircleIcon;
   private readonly brief = viewChild(HiringBrief);
   readonly resultHeading = viewChild<ElementRef<HTMLElement>>('resultHeading');
   readonly tailoring = signal(false);
