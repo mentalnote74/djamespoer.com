@@ -17,7 +17,7 @@ original completed PDF. Feedback IDs are safe to retry and tuning review is
 manual through the TEST bucket under the evaluation ID. Feedback uses the
 existing seven-day lifecycle and is independent of generation and GA.
 
-The Worker and storage lifecycle are pending deployment. Dottie still needs
+Cloudflare TEST Worker version 3ab1f509-a2ae-44a7-9ff1-80b7334ccbf2 is active at 100 percent from source commit feb4cfe. The dedicated R2 bucket has public access disabled and the seven-day lifecycle is active. The anonymous TEST probe still redirects to Access and the public harness returns 200. Dottie still needs
 approved machine access and secret configuration. The live pilot requires
 Dottie's independent exact-JD/PDF comparison against its verified pinned
 snapshot before any employer release. Keep broader access disabled.
