@@ -12,7 +12,7 @@ import type { EvaluatedRequirement, EvaluationTruth } from './jd-contract.ts';
 import { evaluationContext, canonicalInventoryDigest } from './jd-policy.ts';
 import type { CompletenessConfiguration } from './jd-policy.ts';
 import { evaluationCard, evaluationSummary } from './jd-summary.ts';
-import { composeResume, resumeEvidence, resumeWritingEvidence, validateResume, renderResumePdf, resumeFileName, RESUME_POLICY } from './jd-resume.ts';
+import { assembleResumeFromRefs, resumeEvidence, renderResumePdf, resumeFileName, RESUME_POLICY } from './jd-resume.ts';
 import type { ResumeSource, TailoredResume } from './jd-resume.ts';
 import type { OriginalBucket } from './original-storage.ts';
 import { PUBLIC_PREFIX } from './public-evaluation.ts';
@@ -617,7 +617,8 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
   if (!generation && action !== undefined && !feedback && !ownerReport)
     return reply(404, { error: 'Not found' });
   const method = generation || feedback ? 'POST' : 'GET';
-  if (request.method !== method) {
+  const downloadMetadata = prod && !generation && !feedback && !ownerReport && !health && request.method === 'HEAD';
+  if (request.method !== method && !downloadMetadata) {
     const response = reply(405, { error: 'Use ' + method + '.' });
     response.headers.set('Allow', method);
     return response;
@@ -683,6 +684,8 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
     const response = reply(code, { error, evaluationId, downloadPath, retryable });
     response.headers.set('X-Thingamajob-Resume-Id', evaluationId);
     response.headers.set('X-Thingamajob-Data-Mode', dataMode);
+    response.headers.set('X-Thingamajob-Retryable', String(retryable));
+    if (retryable && code === 409) response.headers.set('Retry-After', '15');
     return response;
   };
   const { OPENAI_API_KEY, JD_EVALUATION_MODEL, JD_CLIENT_LIMIT, JD_HARNESS_LIMIT, DOTTIE_RESUMES } = env;
@@ -703,8 +706,14 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
       if (Date.now() - claimed.createdAt >= dottieRetentionMs)
         return status(410, 'This result expired.', false);
       if (ownerReport) {
-        if (!(await DOTTIE_RESUMES.get(key + 'resume.pdf')))
+        if (!(await DOTTIE_RESUMES.get(key + 'resume.pdf'))) {
+          const failed = await DOTTIE_RESUMES.get(key + 'failed.json');
+          if (failed) {
+            const { usage } = decode(await failed.arrayBuffer());
+            return reply(409, { dataMode, evaluationId, status: 'failed', usage });
+          }
           return status(409, 'The private report requires a completed PDF.', true);
+        }
         const report = await DOTTIE_RESUMES.get(key + 'owner-report.json');
         if (!report) return status(404, 'No private report for this evaluation ID.', false);
         return reply(200, decode(await report.arrayBuffer()));
@@ -730,7 +739,7 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
           : status(409, 'The result is not ready. Poll the download path.', true);
       }
       return await storedDottiePdf(DOTTIE_RESUMES, key, evaluationId,
-        decode(await checkpoint.arrayBuffer()) as ResumeCheckpoint);
+        decode(await checkpoint.arrayBuffer()) as ResumeCheckpoint, downloadMetadata);
     }
     if (!generation) return status(404, 'No result for this evaluation ID.', false);
     if (!OPENAI_API_KEY || !JD_EVALUATION_MODEL || !JD_HARNESS_LIMIT)
@@ -756,43 +765,41 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
       return status(409, 'The result is not ready. Poll the download path.', true);
 
     let checkpoint: ResumeCheckpoint;
+    let evaluationUsage: ReturnType<typeof safeDetails> | undefined;
+    const localWriting = { model: 'local', inputTokens: 0, cachedInputTokens: 0, cacheWriteTokens: 0,
+      cacheWrite30mTokens: 0, cacheWrite12hTokens: 0, outputTokens: 0 };
     try {
       const canonical = pinnedCanonical ?? await snapshot(env);
       const truths = resumeEvidence(withOwnerPositioning(canonical));
       const context = await evaluationContext(env.TEST_REFERENCE_WORKSPACE!, canonical, env);
       const privateNotes = await privateEvaluatorNotes(env.IDENTITY_DB, env, workspaceId);
-      let evaluationUsage: ReturnType<typeof safeDetails> | undefined;
-      let writingUsage: ReturnType<typeof safeDetails> | undefined;
       const rawEvaluation = await (
         reasoner ?? openAiReasoner(OPENAI_API_KEY, JD_EVALUATION_MODEL)
       ).evaluate(jobDescription, truths, context, async (usage) => {
         evaluationUsage = safeDetails(usage);
       }, privateNotes.map(({ rule }) => rule));
       const evaluation = validateEvaluation(rawEvaluation, jobDescription, truths, context);
-      const writingTruths = resumeWritingEvidence(truths, evaluation.requirements, jobDescription);
-      const rawResume = await composeResume(OPENAI_API_KEY, JD_EVALUATION_MODEL, jobDescription, writingTruths, async (usage) => {
-        writingUsage = safeDetails(usage);
-      });
-      checkpoint = { ...requestRecord, resume: validateResume(rawResume, truths, evaluation.requirements) };
+      checkpoint = { ...requestRecord, resume: assembleResumeFromRefs(truths, evaluation.requirements) };
       const report = {
         evaluationId,
         dataMode,
         jobDescription,
         truthDigest: await canonicalInventoryDigest(canonical),
         evaluation,
-        usage: { evaluation: evaluationUsage, writing: writingUsage, writingFactCount: writingTruths.length },
+        usage: { evaluation: evaluationUsage, writing: localWriting },
         privateEvaluatorNotes: privateNotes,
       };
       if (!(await DOTTIE_RESUMES.put(key + 'owner-report.json', encode(report), createOnly)))
         throw new EvaluationUnavailable('owner_report_storage');
     } catch {
-      await DOTTIE_RESUMES.put(key + 'failed.json', encode({ failed: true }), createOnly);
+      await DOTTIE_RESUMES.put(key + 'failed.json', encode({ failed: true, usage: { evaluation: evaluationUsage, writing: localWriting } }), createOnly);
       return status(422, 'The result could not be generated and verified.', false);
     }
 
     const saved = await DOTTIE_RESUMES.put(key + 'resume.json', encode(checkpoint), createOnly);
     if (!saved) return status(409, 'The result is not ready. Poll the download path.', true);
-    return await storedDottiePdf(DOTTIE_RESUMES, key, evaluationId, checkpoint);
+    const pdf = await storedDottiePdf(DOTTIE_RESUMES, key, evaluationId, checkpoint, prod);
+    return prod ? reply(201, { dataMode, evaluationId, downloadPath }) : pdf;
   } catch (error) {
     if (error instanceof JdIntakeError) return status(error.status, error.message, false);
     return status(503, feedback
@@ -908,10 +915,11 @@ async function storedDottiePdf(
   key: string,
   evaluationId: string,
   checkpoint: ResumeCheckpoint,
+  metadataOnly = false,
 ) {
   const response = await storedResumePdf(bucket, key + 'resume.pdf', checkpoint.resume, {
     source: 'dottie', resumeId: evaluationId, campaignTag: checkpoint.campaignTag,
-  });
+  }, metadataOnly);
   response.headers.set('X-Thingamajob-Data-Mode', checkpoint.dataMode ?? 'TEST');
   return response;
 }
@@ -970,32 +978,19 @@ async function renderTailoredResume(
   };
   let resume = await readPublicContent<ReturnType<typeof validateResume>>(env, attemptId, 'resume-v2');
   if (!resume) {
-    if (!bucket.put || !env.OPENAI_API_KEY || !env.JD_EVALUATION_MODEL || !env.JD_HARNESS_LIMIT)
-      throw new EvaluationUnavailable('configuration');
-    if (!(await env.JD_HARNESS_LIMIT.limit({ key: 'temporary-jd-harness' })).success)
-      return reply(429, { error: 'The résumé builder is busy. Wait a minute and try again.' });
-    const evaluated = await readPublicContent<{ jobDescription: unknown }>(env, attemptId, 'evaluated');
-    if (typeof evaluated?.jobDescription !== 'string')
-      return reply(409, { error: 'Evaluate a job description first.' });
-    const evaluatedResult = await readPublicContent<{ requirements: EvaluatedRequirement[] }>(
+    if (!bucket.put) throw new EvaluationUnavailable('configuration');
+    const evaluatedResult = await readPublicContent<{ requirements: (EvaluatedRequirement & {
+      evidence: (EvaluatedRequirement['evidence'][number] & EvaluationTruth)[];
+    })[] }>(
       env, attemptId, 'result',
     );
     if (!Array.isArray(evaluatedResult?.requirements))
       return reply(409, { error: 'Evaluate a job description first.' });
-    const truths = resumeEvidence(withOwnerPositioning(await snapshot(env)));
-    const raw = await composeResume(
-      env.OPENAI_API_KEY,
-      env.JD_EVALUATION_MODEL,
-      evaluated.jobDescription,
-      resumeWritingEvidence(truths, evaluatedResult.requirements, evaluated.jobDescription),
-      async (metadata, body) => {
-        await updateAttempt(env, attemptId, 'complete', 'resume_provider', {
-          resume: safeDetails(metadata),
-        });
-        await store('resume-provider', { metadata, response: body });
-      },
-    );
-    const validated = validateResume(raw, truths, evaluatedResult.requirements);
+    // Result evidence contains the canonical statements captured at evaluation time.
+    const truths = [...new Map(evaluatedResult.requirements.flatMap(({ evidence }) => evidence)
+      .filter((fact) => typeof fact.statement === 'string')
+      .map((fact) => [fact.truthId, fact])).values()];
+    const validated = assembleResumeFromRefs(truths, evaluatedResult.requirements);
     await store('resume-v2', { policy: RESUME_POLICY, ...validated });
     resume = await readPublicContent<TailoredResume>(env, attemptId, 'resume-v2');
     if (!resume) throw new EvaluationUnavailable('resume_storage');
@@ -1014,6 +1009,7 @@ async function storedResumePdf(
   key: string,
   resume: TailoredResume,
   attribution: Parameters<typeof renderResumePdf>[1],
+  metadataOnly = false,
 ) {
   let object = await bucket.get?.(key);
   if (!object) {
@@ -1023,8 +1019,8 @@ async function storedResumePdf(
     object = await bucket.get?.(key);
     if (!object) throw new EvaluationUnavailable('resume_storage');
   }
-  const bytes = await object.arrayBuffer();
-  return new Response(new Blob([bytes], { type: 'application/pdf' }), {
+  const body = metadataOnly ? null : new Blob([await object.arrayBuffer()], { type: 'application/pdf' });
+  return new Response(body, {
     status: 200,
     headers: {
       'Content-Type': 'application/pdf',

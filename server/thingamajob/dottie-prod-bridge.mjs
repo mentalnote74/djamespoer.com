@@ -1,16 +1,15 @@
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { access, open } from 'node:fs/promises';
 import { isAbsolute } from 'node:path';
 import { promisify } from 'node:util';
-import { makeActions } from './dottie-actions.mjs';
+import { makeActions, privateResumeUriPrefix } from './dottie-actions.mjs';
 import { fixtureTools } from './dottie-fixture-bridge.mjs';
 
 const execute = promisify(execFile);
 const digest = { type: 'string', pattern: '^[a-f0-9]{64}$' };
 const description = {
   generate: 'Start one approved résumé evaluation using an exact job description and a pinned canonical revision. Poll PDF retrieval by evaluation ID.',
-  get_pdf: 'Retrieve the private PDF bytes by evaluation ID without regeneration.',
+  get_pdf: 'Check readiness and return only the private PDF download link for this evaluation. Open the link through the same authorized connector.',
   owner_report: 'Retrieve the separate private owner report and canonical revision for this evaluation.',
   feedback: 'Save private résumé feedback or send factual proposals to the existing pending owner review.',
   health: 'Verify production access and read the workspace canonical revision without generating a résumé.',
@@ -52,7 +51,7 @@ export function createProductionBridge(credentialReader, oneRunGate, dependencie
   });
   let pending;
   let latest;
-  return async (name, input) => {
+  const invoke = async (name, input) => {
     const action = name.replace('thingamajob_prod_', 'thingamajob_test_');
     let result;
     if (action === 'thingamajob_test_generate') {
@@ -96,16 +95,21 @@ export function createProductionBridge(credentialReader, oneRunGate, dependencie
     }
     return wrap(result);
   };
+  return Object.assign(invoke, {
+    async readResource(uri) {
+      if (typeof uri !== 'string' || !uri.startsWith(privateResumeUriPrefix)) throw new Error('Invalid private link');
+      const evaluationId = uri.slice(privateResumeUriPrefix.length);
+      const result = await call('thingamajob_prod_read_resource', { evaluationId }, context);
+      if (!result.bytes) throw new Error('The private PDF is not ready or is unavailable');
+      return { contents: [{ uri, mimeType: 'application/pdf', blob: result.bytes.toString('base64') }] };
+    },
+  });
 }
 
 function wrap(result) {
-  const { bytes, ...metadata } = result;
-  const structuredContent = { dataMode: 'PROD', ...metadata, ...(bytes && {
-    byteLength: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
-  }) };
-  const content = [{ type: 'text', text: JSON.stringify(structuredContent) }];
-  if (bytes) content.push({ type: 'resource', resource: {
-    uri: 'urn:thingamajob:prod:' + result.evaluationId, mimeType: 'application/pdf', blob: bytes.toString('base64'),
-  } });
+  const structuredContent = { dataMode: 'PROD', ...result };
+  const content = result.downloadUrl
+    ? [{ type: 'resource_link', uri: result.downloadUrl, name: 'Private résumé PDF', mimeType: 'application/pdf' }]
+    : [{ type: 'text', text: JSON.stringify(structuredContent) }];
   return { content, structuredContent };
 }

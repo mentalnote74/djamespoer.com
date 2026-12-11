@@ -275,7 +275,8 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   assert.doesNotMatch(text, /FICTIONAL OWNER ONLY NOTE/);
   assert.doesNotMatch(JSON.stringify(evaluate.mock.calls[0].arguments), /FICTIONAL OWNER ONLY NOTE/);
   assert.deepEqual(evaluate.mock.calls[0].arguments[4], ['shipped_evidence']);
-  assert.doesNotMatch(JSON.stringify(provider.mock.calls[0].arguments), /FICTIONAL OWNER ONLY NOTE|shipped_evidence/);
+  assert.equal(report.usage.writing.model, 'local');
+  assert.equal(report.usage.writing.outputTokens, 0);
 
   const checkpoint = JSON.parse(new TextDecoder().decode([...objects.entries()]
     .find(([key]) => key.endsWith('/resume.json'))[1]));
@@ -321,7 +322,27 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   assert.equal((await fetch(feedback({ feedbackId: crypto.randomUUID() }), env)).status, 410);
   assert.equal(prepare.mock.callCount(), 2);
   assert.equal(evaluate.mock.callCount(), 1);
-  assert.equal(provider.mock.callCount(), 1);
+  assert.equal(provider.mock.callCount(), 0);
+
+  const failedId = crypto.randomUUID();
+  const paidUsage = { model: 'fixture', inputTokens: 1200, outputTokens: 100 };
+  evaluate.mock.mockImplementationOnce(async (_jd, _truths, _context, audit) => {
+    await audit(paidUsage);
+    throw new Error('Fixture failure after a metered evaluation response');
+  });
+  const original = request();
+  const failedHeaders = new Headers(original.headers);
+  failedHeaders.set('Idempotency-Key', failedId);
+  assert.equal((await fetch(new Request(original, { headers: failedHeaders }), env)).status, 422);
+  const failedReport = await fetch(new Request(endpoint + '/' + failedId + '/owner-report', {
+    headers: { Authorization: 'Bearer ' + token },
+  }), env);
+  assert.equal(failedReport.status, 409);
+  const receipt = await failedReport.json();
+  assert.equal(receipt.status, 'failed');
+  assert.deepEqual(receipt.usage.evaluation, paidUsage);
+  assert.equal(receipt.usage.writing.inputTokens, 0);
+  assert.equal(provider.mock.callCount(), 0);
 });
 
 function drawnText(page) {
@@ -356,16 +377,19 @@ test('PDF keeps wrapped bullets and their role on the same page where possible',
 });
 
 
-test('résumé writing omits unrelated inventory and retains cited strengths, employment and degree facts', async () => {
-  const { resumeWritingEvidence } = await import('./jd-resume.ts');
+test('local résumé assembly resolves verified matches and omits uncited and private assertions', async () => {
+  const { assembleResumeFromRefs } = await import('./jd-resume.ts');
   const fact = (truthId, statement) => ({ truthId, statement, state: 'accepted', qualifications: [] });
-  const base = [fact('evidence', 'Shipped a customer dashboard.'),
-    fact('employment', 'Fictional Senior Engineer, 2018 to 2021.'),
-    fact('degree', 'Bachelor of Science in Computer Science.')];
-  const unrelated = Array.from({ length: 50 }, (_, i) => fact('other' + i, 'Unrelated inventory ' + i));
-  const selected = resumeWritingEvidence([...base, ...unrelated], [
-    { evidence: [{ truthId: 'evidence', relation: 'meets' }] },
-  ], 'Frontend Engineer working in React.');
-  assert.equal(selected.length, 15);
-  assert.deepEqual(selected.slice(0, 3), base);
+  const supplied = [fact('evidence', 'Shipped a customer dashboard.'),
+    fact('degree', 'Bachelor of Science in Computer Science.'),
+    fact('other', 'Unrelated inventory.'), fact('gap', 'Production Rust not met.')];
+  const resume = assembleResumeFromRefs(supplied, [
+    { kind: 'professional_qualification', importance: 'required', outcome: 'MET',
+      evidence: [{ truthId: 'evidence', relation: 'meets', quote: supplied[0].statement }] },
+    { kind: 'professional_qualification', importance: 'required', outcome: 'NOT MET',
+      evidence: [{ truthId: 'gap', relation: 'contradicts', quote: supplied[3].statement }] },
+  ]);
+  assert.deepEqual(resume.selectedEvidence, [supplied[0].statement]);
+  assert.deepEqual(resume.education, [supplied[1].statement]);
+  assert.doesNotMatch(JSON.stringify(resume), /Rust|Unrelated|truthId/);
 });

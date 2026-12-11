@@ -2,11 +2,9 @@ import { PDFDocument, PDFString, StandardFonts, rgb } from 'pdf-lib';
 import type { PDFFont, PDFPage } from 'pdf-lib';
 import { EvaluationUnavailable } from './jd-contract.ts';
 import type { EvaluatedRequirement, EvaluationTruth } from './jd-contract.ts';
-import { boundedBytes } from './evidence-validation.ts';
 
-/** SCRUM-194: a JD-tailored résumé composed ONLY from canonical truths. The model selects,
- * orders and words; the server keeps only what canonical statements support. */
-export const RESUME_POLICY = 'scrum-194-v2';
+/** SCRUM-194: assemble and render only the verified canonical evidence. */
+export const RESUME_POLICY = 'canonical-reference-assembly-v1';
 
 export const RESUME_CONTACT = {
   name: 'D. James Poer',
@@ -21,64 +19,6 @@ export interface TailoredResume {
   selectedEvidence?: string[];
   roles: { employer: string; title: string; dates: string; bullets: string[] }[];
 }
-
-const refs = { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 6 };
-export const resumeSchema = {
-  type: 'object',
-  additionalProperties: false,
-  required: ['headline', 'summary', 'summaryRefs', 'skills', 'education', 'roles'],
-  properties: {
-    headline: { type: 'string' },
-    summary: { type: 'string' },
-    summaryRefs: refs,
-    skills: { type: 'array', items: { type: 'string' }, maxItems: 24 },
-    education: {
-      type: 'array',
-      maxItems: 6,
-      items: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['text', 'refs'],
-        properties: { text: { type: 'string' }, refs },
-      },
-    },
-    roles: {
-      type: 'array',
-      maxItems: 8,
-      items: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['employer', 'title', 'dates', 'headingRefs', 'bullets'],
-        properties: {
-          employer: { type: 'string' },
-          title: { type: 'string' },
-          dates: { type: 'string' },
-          headingRefs: refs,
-          bullets: {
-            type: 'array',
-            maxItems: 6,
-            items: {
-              type: 'object',
-              additionalProperties: false,
-              required: ['text', 'refs'],
-              properties: { text: { type: 'string' }, refs: refs },
-            },
-          },
-        },
-      },
-    },
-  },
-};
-
-export const resumeInstructions = `You write a one-to-two page résumé for James that sells him for the supplied job description. Its purpose is to get James the interview.
-Present James as a senior practitioner, never as a junior or a slouch. Lead with his judgment across the whole development process (problem, people, architecture, implementation, delivery, maintenance); treat specific frameworks and tools as supporting evidence, not his identity. Where the job names technology he has not used, the summary may draw on his documented record of learning new technology to a professional level.
-Use ONLY the supplied canonical truths about James. Every fact must come from them. Select exact contiguous excerpts from canonical statements for each summary, bullet and education item. Copy a supported headline and skills verbatim. Cite the fact containing each excerpt.
-Never invent employers, titles, dates, durations, metrics, numbers, technologies, credentials or outcomes. Copy employer names, job titles and date ranges exactly as written in the truths you cite in headingRefs. Use exact durations only when the source directly states that duration for that work or technology. Never compute duration from employment dates. Keep bullets under the employer and period stated in the cited fact. Use a shipped example for a required technology when there is evidence, and include a verified degree when the posting requires one.
-Order roles reverse-chronologically with current work first. Omit career-pause explanations and preserve verified employment dates exactly.
-The résumé is employer-facing. Use positive, substantiated evidence and omit match scores, evaluation commentary, and lists of missing qualifications.
-headline: a short professional title that fits the target role and is supported by the truths. summary: one exact excerpt aimed at this role; cite it in summaryRefs.
-skills: up to 24 skills, most relevant to the job first; use only skills named in the truths.
-For each bullet, cite every truth it relies on in refs (tN references). Prefer accomplishments and concrete implementation over duties. Up to 6 bullets per role, most relevant first. Return only the strict schema.`;
 
 const norm = (s: string) =>
   s
@@ -102,28 +42,6 @@ const employmentRange = new RegExp(
   '\\b' + date + '(?:\\s*[-–—]\\s*|\\s+(?:to|through)\\s+)(?:' + date + '|present|current)\\b',
   'gi',
 );
-
-/** Keep the evaluator's source evidence, employment anchors and verified education. */
-export function resumeWritingEvidence(
-  truths: EvaluationTruth[],
-  requirements: EvaluatedRequirement[],
-  posting: string,
-) {
-  const cited = new Set(requirements.flatMap((requirement) => requirement.evidence
-    .filter(({ relation }) => relation === 'meets')
-    .map(({ truthId }) => truthId)));
-  const words = new Set(norm(posting).match(/[\p{L}\p{N}+#.]{4,}/gu) ?? []);
-  const range = new RegExp(employmentRange.source, 'i');
-  const available = resumeEvidence(truths);
-  const included = new Set(available.filter(({ truthId, statement }) =>
-    cited.has(truthId) || education.test(statement) || range.test(statement)).map(({ truthId }) => truthId));
-  const supplemental = available.filter(({ truthId }) => !included.has(truthId))
-    .map((fact) => ({ fact, rank: [...new Set(norm(fact.statement).match(/[\p{L}\p{N}+#.]{4,}/gu) ?? [])]
-      .filter((word) => words.has(word)).length }))
-    .sort((a, b) => b.rank - a.rank).slice(0, 12);
-  for (const { fact } of supplemental) included.add(fact.truthId);
-  return available.filter(({ truthId }) => included.has(truthId));
-}
 
 function containsExcerpt(source: string, excerpt: string) {
   const text = norm(source);
@@ -218,7 +136,7 @@ export function validateResume(
     (education.test(excerpt) ? degrees : selectedEvidence).push(excerpt);
     displayed.push(excerpt);
   }
-  if (!roles.length && !selectedEvidence.length) throw new EvaluationUnavailable('resume_unsupported');
+  if (!roles.length && !selectedEvidence.length && !degrees.length) throw new EvaluationUnavailable('resume_unsupported');
   return {
     headline, summary, skills, roles,
     education: [...new Set(degrees)],
@@ -226,94 +144,19 @@ export function validateResume(
   };
 }
 
-/** One structured call through the existing Responses API pattern. */
-export async function composeResume(
-  key: string,
-  model: string,
-  jd: string,
-  truths: EvaluationTruth[],
-  audit?: (metadata: Record<string, string | number | null>, body: unknown) => Promise<void>,
-  transport: typeof fetch = fetch,
-): Promise<unknown> {
-  const references = new Map(truths.map((t, i) => ['t' + (i + 1), t.truthId]));
-  const schema = structuredClone(resumeSchema) as typeof resumeSchema;
-  const constrained = { type: 'array', items: { type: 'string', enum: [...references.keys()] }, minItems: 1, maxItems: 6 };
-  Object.assign(schema.properties, { summaryRefs: constrained });
-  Object.assign(schema.properties.education.items.properties, { refs: constrained });
-  Object.assign(schema.properties.roles.items.properties, { headingRefs: constrained });
-  Object.assign(schema.properties.roles.items.properties.bullets.items.properties, { refs: constrained });
-  const response = await transport('https://api.openai.com/v1/responses', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(150000),
-    body: JSON.stringify({
-      model,
-      instructions: resumeInstructions,
-      input: JSON.stringify({
-        canonicalTruths: truths.map((t, i) => ({ ...t, truthId: 't' + (i + 1) })),
-        jobDescription: jd,
-      }),
-      store: false,
-      reasoning: { effort: 'low' },
-      max_output_tokens: 12000,
-      text: { format: { type: 'json_schema', name: 'tailored_resume', strict: true, schema } },
-    }),
-  });
-  const requestId = response.headers.get('x-request-id')?.slice(0, 100) ?? null;
-  if (!response.ok) {
-    const metadata = { httpStatus: response.status, requestId, model };
-    await audit?.(metadata, null);
-    throw new EvaluationUnavailable('provider_http', metadata);
-  }
-  const body = JSON.parse(new TextDecoder().decode(await boundedBytes(response.body, 2_000_000))) as {
-    id?: string;
-    status?: string;
-    model?: string;
-    usage?: { input_tokens?: number; output_tokens?: number; total_tokens?: number; input_tokens_details?: { cached_tokens?: number; cache_write_tokens?: number; cache_write_tokens_details?: { ttl_30m_tokens?: number; ttl_12h_tokens?: number } } };
-    output?: { type: string; content?: { type: string; text?: string }[] }[];
-  };
-  const metadata = {
-    requestId,
-    model: body.model ?? model,
-    responseId: body.id ?? null,
-    status: body.status ?? 'missing',
-    inputTokens: body.usage?.input_tokens ?? null,
-    outputTokens: body.usage?.output_tokens ?? null,
-    totalTokens: body.usage?.total_tokens ?? null,
-    cachedInputTokens: body.usage?.input_tokens_details?.cached_tokens ?? null,
-    cacheWriteTokens: body.usage?.input_tokens_details?.cache_write_tokens ?? null,
-    cacheWrite30mTokens: body.usage?.input_tokens_details?.cache_write_tokens_details?.ttl_30m_tokens ?? null,
-    cacheWrite12hTokens: body.usage?.input_tokens_details?.cache_write_tokens_details?.ttl_12h_tokens ?? null,
-  };
-  await audit?.(metadata, body);
-  if (body.status !== 'completed') throw new EvaluationUnavailable('provider_incomplete', metadata);
-  const text = (body.output ?? [])
-    .filter((o) => o.type === 'message')
-    .flatMap((o) => o.content ?? [])
-    .filter((c) => c.type === 'output_text')
-    .map((c) => c.text ?? '')
-    .join('');
-  let parsed: Record<string, unknown>;
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    throw new EvaluationUnavailable('provider_output', metadata);
-  }
-  // Map request-local tN references back to canonical truth IDs.
-  const map = (ids: unknown) => (Array.isArray(ids) ? ids.map((id) => references.get(String(id)) ?? '') : []);
-  parsed['summaryRefs'] = map(parsed['summaryRefs']);
-  for (const item of (parsed['education'] as Record<string, unknown>[]) ?? []) {
-    item['refs'] = map(item['refs']);
-  }
-  for (const role of (parsed['roles'] as Record<string, unknown>[]) ?? []) {
-    role['headingRefs'] = map(role['headingRefs']);
-    for (const bullet of (role['bullets'] as Record<string, unknown>[]) ?? [])
-      bullet['refs'] = map(bullet['refs']);
-  }
-  return parsed;
+/** Resolve the evaluator's verified IDs locally. Keep unscoped claims out of employer headings. */
+export function assembleResumeFromRefs(truths: EvaluationTruth[], requirements: EvaluatedRequirement[]) {
+  const supported = requirements.filter((requirement) => requirement.outcome === 'MET'
+    && requirement.kind === 'professional_qualification');
+  const required = supported.filter(({ importance }) => importance === 'required');
+  const selected = required.length ? required : supported.slice(0, 6).map((requirement) => ({
+    ...requirement, importance: 'required' as const,
+  }));
+  const degree = resumeEvidence(truths).find(({ statement }) => education.test(statement) && statement.length <= 400);
+  const facts = degree ? [{ text: degree.statement, refs: [degree.truthId] }] : [];
+  return validateResume({ education: facts }, truths, selected);
 }
 
-// WinAnsi-safe text for the standard PDF fonts.
 const ansi = (s: string) =>
   s
     .replace(/[‐-―]/g, (c) => (c === '—' ? '—' : c === '–' ? '–' : '-'))

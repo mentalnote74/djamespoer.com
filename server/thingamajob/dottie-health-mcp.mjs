@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createFixtureBridge, fixtureTools } from './dottie-fixture-bridge.mjs';
 import { Server } from '@modelcontextprotocol/server';
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
-import { makeActions } from './dottie-actions.mjs';
+import { makeActions, privateResumeUriPrefix } from './dottie-actions.mjs';
 
 const health = {
   name: 'thingamajob_test_health',
@@ -29,7 +29,7 @@ const local = !process.argv.includes('--health-only') && existsSync(settings)
   : {};
 const productionBridge = local.dataMode === 'PROD' ? createProductionBridge(local.credentialReader, local.oneRunGate) : undefined;
 const server = new Server({ name: 'thingamajob-dottie-' + (productionBridge ? 'prod' : 'test'), version: '0.1.0' }, {
-  capabilities: { tools: {} },
+  capabilities: { tools: {}, ...(productionBridge && { resources: {} }) },
 });
 const liveBridge = !productionBridge && local.live ? createLiveBridge(local.live) : undefined;
 const fixtureBridge = !productionBridge && !liveBridge && local.pdf ? await createFixtureBridge(local.pdf) : undefined;
@@ -61,4 +61,12 @@ server.setRequestHandler('tools/call', async ({ params }) => {
     return { isError: true, content: [{ type: 'text', text: 'Supply a random v4 UUID as nonce.' }] };
   }
 });
+if (productionBridge) {
+  server.setRequestHandler('resources/list', async () => ({ resources: [] }));
+  server.setRequestHandler('resources/templates/list', async () => ({ resourceTemplates: [{
+    uriTemplate: privateResumeUriPrefix + '{evaluationId}',
+    name: 'Private résumé PDF', mimeType: 'application/pdf',
+  }] }));
+  server.setRequestHandler('resources/read', async ({ params }) => productionBridge.readResource(params.uri));
+}
 await server.connect(new StdioServerTransport());
