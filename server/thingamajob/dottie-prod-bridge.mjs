@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { access, open } from 'node:fs/promises';
 import { isAbsolute } from 'node:path';
 import { promisify } from 'node:util';
 import { makeActions } from './dottie-actions.mjs';
@@ -33,19 +34,21 @@ export function productionTools(health) {
   });
 }
 
-export function createProductionBridge(credentialReader) {
+export function createProductionBridge(credentialReader, oneRunGate, dependencies = {}) {
   if (typeof credentialReader !== 'string' || !isAbsolute(credentialReader))
     throw new Error('A private production credential reader is required');
+  if (oneRunGate !== undefined && (typeof oneRunGate !== 'string' || !isAbsolute(oneRunGate)))
+    throw new Error('The one-run gate requires an absolute private path');
   const context = Symbol('private production caller');
   const call = makeActions({
     dataMode: 'PROD',
     authorize: (candidate) => candidate === context,
-    loadSecrets: async () => {
+    loadSecrets: dependencies.loadSecrets ?? (async () => {
       const { stdout } = await execute('pwsh', ['-NoLogo', '-NoProfile', '-NonInteractive', '-File', credentialReader],
         { windowsHide: true, timeout: 10_000, maxBuffer: 16_384 });
       return JSON.parse(stdout);
-    },
-    transport: fetch,
+    }),
+    transport: dependencies.transport ?? fetch,
   });
   let pending;
   let latest;
@@ -61,6 +64,26 @@ export function createProductionBridge(credentialReader) {
         throw new Error('Invalid production generation request');
       if (pending || latest?.evaluationId === evaluationId)
         return wrap({ status: 409, evaluationId, next: 'Use PDF retrieval only.' });
+      if (oneRunGate) {
+        try {
+          await access(oneRunGate + '.ready');
+        } catch (error) {
+          if (error?.code !== 'ENOENT') throw error;
+          return wrap({ status: 409, evaluationId, next: 'The cost test is on hold until James confirms API funding.' });
+        }
+        try {
+          // Persist before dispatch. A timeout, crash or retry cannot grant another generation.
+          const marker = await open(oneRunGate, 'wx');
+          try {
+            await marker.writeFile(evaluationId + '\n');
+          } finally {
+            await marker.close();
+          }
+        } catch (error) {
+          if (error?.code !== 'EEXIST') throw error;
+          return wrap({ status: 409, evaluationId, next: 'The cost-test generation allowance has been used. Wait for James to approve further generation.' });
+        }
+      }
       pending = call(action, { ...input, campaignTag }, context);
       void pending.then(({ status }) => { latest = { evaluationId, status }; })
         .catch(() => { latest = { evaluationId, status: 'unconfirmed' }; })
