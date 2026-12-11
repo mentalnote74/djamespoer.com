@@ -12,7 +12,7 @@ import type { EvaluatedRequirement, EvaluationTruth } from './jd-contract.ts';
 import { evaluationContext, canonicalInventoryDigest } from './jd-policy.ts';
 import type { CompletenessConfiguration } from './jd-policy.ts';
 import { evaluationCard, evaluationSummary } from './jd-summary.ts';
-import { composeResume, resumeEvidence, validateResume, renderResumePdf, resumeFileName, RESUME_POLICY } from './jd-resume.ts';
+import { composeResume, resumeEvidence, resumeWritingEvidence, validateResume, renderResumePdf, resumeFileName, RESUME_POLICY } from './jd-resume.ts';
 import type { ResumeSource, TailoredResume } from './jd-resume.ts';
 import type { OriginalBucket } from './original-storage.ts';
 import { PUBLIC_PREFIX } from './public-evaluation.ts';
@@ -637,7 +637,28 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
         || !env.JD_HARNESS_LIMIT || !env.OPENAI_API_KEY || !env.JD_EVALUATION_MODEL)
         return reply(503, { error: 'Production configuration is incomplete.' });
       const canonical = await snapshot(env);
-      return reply(200, { dataMode, truthDigest: await canonicalInventoryDigest(canonical) });
+      const truthDigest = await canonicalInventoryDigest(canonical);
+      const from = request.headers.get('X-Thingamajob-Sync-From');
+      if (from === null) return reply(200, { dataMode, truthDigest });
+      if (from !== 'initial' && !/^[a-f0-9]{64}$/.test(from))
+        return reply(400, { error: 'Supply the saved canonical digest or explicitly request initial sync.' });
+      const bucket = env.DOTTIE_RESUMES;
+      // Private R2's Dottie prefix expires old revisions without affecting the live LoT.
+      const prefix = dottiePrefix + 'prod/lot/' + encodeURIComponent(env.TEST_REFERENCE_WORKSPACE) + '/';
+      await bucket.put(prefix + truthDigest, encode(canonical), createOnly);
+      if (from === truthDigest) return reply(200, { dataMode, truthDigest, sync: { kind: 'unchanged' } });
+      if (from === 'initial') return reply(200, { dataMode, truthDigest, sync: { kind: 'snapshot', facts: canonical } });
+      const object = await bucket.get(prefix + from);
+      if (!object) return reply(409, { dataMode, truthDigest, sync: { kind: 'base-unavailable' } });
+      const known = decode(await object.arrayBuffer()) as EvaluationTruth[];
+      if (await canonicalInventoryDigest(known) !== from) throw new EvaluationUnavailable();
+      const previous = new Map(known.map((fact) => [fact.truthId, JSON.stringify(fact)]));
+      const current = new Set(canonical.map(({ truthId }) => truthId));
+      return reply(200, { dataMode, truthDigest, sync: {
+        kind: 'delta', baseTruthDigest: from,
+        upserts: canonical.filter((fact) => previous.get(fact.truthId) !== JSON.stringify(fact)),
+        removed: known.map(({ truthId }) => truthId).filter((id) => !current.has(id)),
+      } });
     } catch {
       return reply(503, { error: 'Production workspace is unavailable.' });
     }
@@ -737,12 +758,18 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
       const truths = resumeEvidence(withOwnerPositioning(canonical));
       const context = await evaluationContext(env.TEST_REFERENCE_WORKSPACE!, canonical, env);
       const privateNotes = await privateEvaluatorNotes(env.IDENTITY_DB, env, workspaceId);
+      let evaluationUsage: ReturnType<typeof safeDetails> | undefined;
+      let writingUsage: ReturnType<typeof safeDetails> | undefined;
       const rawEvaluation = await (
         reasoner ?? openAiReasoner(OPENAI_API_KEY, JD_EVALUATION_MODEL)
-      ).evaluate(jobDescription, truths, context, undefined,
-        privateNotes.map(({ rule }) => rule));
+      ).evaluate(jobDescription, truths, context, async (usage) => {
+        evaluationUsage = safeDetails(usage);
+      }, privateNotes.map(({ rule }) => rule));
       const evaluation = validateEvaluation(rawEvaluation, jobDescription, truths, context);
-      const rawResume = await composeResume(OPENAI_API_KEY, JD_EVALUATION_MODEL, jobDescription, truths);
+      const writingTruths = resumeWritingEvidence(truths, evaluation.requirements, jobDescription);
+      const rawResume = await composeResume(OPENAI_API_KEY, JD_EVALUATION_MODEL, jobDescription, writingTruths, async (usage) => {
+        writingUsage = safeDetails(usage);
+      });
       checkpoint = { ...requestRecord, resume: validateResume(rawResume, truths, evaluation.requirements) };
       const report = {
         evaluationId,
@@ -750,6 +777,7 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
         jobDescription,
         truthDigest: await canonicalInventoryDigest(canonical),
         evaluation,
+        usage: { evaluation: evaluationUsage, writing: writingUsage, writingFactCount: writingTruths.length },
         privateEvaluatorNotes: privateNotes,
       };
       if (!(await DOTTIE_RESUMES.put(key + 'owner-report.json', encode(report), createOnly)))
@@ -956,7 +984,7 @@ async function renderTailoredResume(
       env.OPENAI_API_KEY,
       env.JD_EVALUATION_MODEL,
       evaluated.jobDescription,
-      truths,
+      resumeWritingEvidence(truths, evaluatedResult.requirements, evaluated.jobDescription),
       async (metadata, body) => {
         await updateAttempt(env, attemptId, 'complete', 'resume_provider', {
           resume: safeDetails(metadata),

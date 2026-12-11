@@ -64,9 +64,9 @@ export function openAiReasoner(
             evaluationInstructions + guidanceInstructions(guidance) +
             '\nTransport binding: jobDescription is supplied as sourceLines. In jdQuote, select the jN source-line reference that contains the criterion. In evidence, select a tN truth reference and relation; do not reproduce a quote. The server resolves the chosen source line and canonical statement verbatim. These reference fields are constrained by the schema. Keep all substantive evaluation rules above.',
           input: JSON.stringify({
+            canonicalTruths: truths.map((t, i) => ({ ...t, truthId: 't' + (i + 1) })),
             evaluationContext: context,
             jobDescription: { sourceLines },
-            canonicalTruths: truths.map((t, i) => ({ ...t, truthId: 't' + (i + 1) })),
           }),
           store: false,
           reasoning: { effort: 'low' },

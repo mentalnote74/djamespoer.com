@@ -103,6 +103,28 @@ const employmentRange = new RegExp(
   'gi',
 );
 
+/** Keep the evaluator's source evidence, employment anchors and verified education. */
+export function resumeWritingEvidence(
+  truths: EvaluationTruth[],
+  requirements: EvaluatedRequirement[],
+  posting: string,
+) {
+  const cited = new Set(requirements.flatMap((requirement) => requirement.evidence
+    .filter(({ relation }) => relation === 'meets')
+    .map(({ truthId }) => truthId)));
+  const words = new Set(norm(posting).match(/[\p{L}\p{N}+#.]{4,}/gu) ?? []);
+  const range = new RegExp(employmentRange.source, 'i');
+  const available = resumeEvidence(truths);
+  const included = new Set(available.filter(({ truthId, statement }) =>
+    cited.has(truthId) || education.test(statement) || range.test(statement)).map(({ truthId }) => truthId));
+  const supplemental = available.filter(({ truthId }) => !included.has(truthId))
+    .map((fact) => ({ fact, rank: [...new Set(norm(fact.statement).match(/[\p{L}\p{N}+#.]{4,}/gu) ?? [])]
+      .filter((word) => words.has(word)).length }))
+    .sort((a, b) => b.rank - a.rank).slice(0, 12);
+  for (const { fact } of supplemental) included.add(fact.truthId);
+  return available.filter(({ truthId }) => included.has(truthId));
+}
+
 function containsExcerpt(source: string, excerpt: string) {
   const text = norm(source);
   const phrase = norm(excerpt);
@@ -228,8 +250,8 @@ export async function composeResume(
       model,
       instructions: resumeInstructions,
       input: JSON.stringify({
-        jobDescription: jd,
         canonicalTruths: truths.map((t, i) => ({ ...t, truthId: 't' + (i + 1) })),
+        jobDescription: jd,
       }),
       store: false,
       reasoning: { effort: 'low' },
@@ -246,7 +268,7 @@ export async function composeResume(
   const body = JSON.parse(new TextDecoder().decode(await boundedBytes(response.body, 2_000_000))) as {
     status?: string;
     model?: string;
-    usage?: { input_tokens?: number; output_tokens?: number; total_tokens?: number };
+    usage?: { input_tokens?: number; output_tokens?: number; total_tokens?: number; input_tokens_details?: { cached_tokens?: number } };
     output?: { type: string; content?: { type: string; text?: string }[] }[];
   };
   const metadata = {
@@ -256,6 +278,7 @@ export async function composeResume(
     inputTokens: body.usage?.input_tokens ?? null,
     outputTokens: body.usage?.output_tokens ?? null,
     totalTokens: body.usage?.total_tokens ?? null,
+    cachedInputTokens: body.usage?.input_tokens_details?.cached_tokens ?? null,
   };
   await audit?.(metadata, body);
   if (body.status !== 'completed') throw new EvaluationUnavailable('provider_incomplete', metadata);

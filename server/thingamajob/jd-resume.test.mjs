@@ -204,6 +204,30 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   assert.equal((await fetch(request(prodToken, tag, prodEndpoint), prodEnv)).status, 400);
   assert.equal(provider.mock.callCount(), 0);
 
+  const sync = (base, selectedEnv = prodEnv) => fetch(new Request(prodEndpoint + '/health', {
+    headers: { Authorization: 'Bearer ' + prodToken, 'X-Thingamajob-Sync-From': base },
+  }), selectedEnv);
+  const first = await (await sync('initial')).json();
+  const { canonicalInventoryDigest } = await import('./jd-policy.ts');
+  assert.equal(first.truthDigest, await canonicalInventoryDigest(first.sync.facts));
+  assert.deepEqual((await (await sync(first.truthDigest)).json()).sync, { kind: 'unchanged' });
+  assert.equal((await sync('f'.repeat(64))).status, 409);
+  const next = first.sync.facts.slice(1);
+  next[0] = { ...next[0], statement: next[0].statement + ' Updated.' };
+  const updatedEnv = { ...prodEnv, IDENTITY_DB: { prepare: () => ({
+    bind: () => ({ first: async () => ({ truths: JSON.stringify(next) }) }),
+  }) } };
+  const delta = await (await sync(first.truthDigest, updatedEnv)).json();
+  assert.equal(delta.sync.kind, 'delta');
+  assert.deepEqual(delta.sync.removed, [first.sync.facts[0].truthId]);
+  assert.deepEqual(delta.sync.upserts, [next[0]]);
+  const restored = new Map(first.sync.facts.map((fact) => [fact.truthId, fact]));
+  for (const id of delta.sync.removed) restored.delete(id);
+  for (const fact of delta.sync.upserts) restored.set(fact.truthId, fact);
+  assert.equal(await canonicalInventoryDigest([...restored.values()]), delta.truthDigest);
+  prepare.mock.resetCalls();
+  assert.equal(provider.mock.callCount(), 0);
+
   const failure = await fetch(request(), env);
   assert.equal(failure.status, 503);
   const recovery = await failure.json();
@@ -329,4 +353,19 @@ test('PDF keeps wrapped bullets and their role on the same page where possible',
       assert.match(page, new RegExp('START' + index + row + ' .* END' + index + row));
     }
   }
+});
+
+
+test('résumé writing omits unrelated inventory and retains cited strengths, employment and degree facts', async () => {
+  const { resumeWritingEvidence } = await import('./jd-resume.ts');
+  const fact = (truthId, statement) => ({ truthId, statement, state: 'accepted', qualifications: [] });
+  const base = [fact('evidence', 'Shipped a customer dashboard.'),
+    fact('employment', 'Fictional Senior Engineer, 2018 to 2021.'),
+    fact('degree', 'Bachelor of Science in Computer Science.')];
+  const unrelated = Array.from({ length: 50 }, (_, i) => fact('other' + i, 'Unrelated inventory ' + i));
+  const selected = resumeWritingEvidence([...base, ...unrelated], [
+    { evidence: [{ truthId: 'evidence', relation: 'meets' }] },
+  ], 'Frontend Engineer working in React.');
+  assert.equal(selected.length, 15);
+  assert.deepEqual(selected.slice(0, 3), base);
 });
