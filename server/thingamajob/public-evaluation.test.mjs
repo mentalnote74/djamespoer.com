@@ -239,7 +239,7 @@ test('public share GET returns only the card and allows cached PDF access withou
       jobTitle: 'Engineering Lead',
       company: 'Fixture Company',
     });
-    await f.bucket.put('public-evaluations/v1/' + id + '/resume.json',
+    await f.bucket.put('public-evaluations/v1/' + id + '/resume-v2.json',
       new TextEncoder().encode(JSON.stringify({
         headline: 'Engineering Lead', summary: 'Fictional summary', skills: [],
         roles: [],
@@ -290,7 +290,11 @@ test('public share GET returns only the card and allows cached PDF access withou
     const pdf = await jdHarness(get(token + '/resume'), f.env);
     assert.equal(pdf.status, 200);
     assert.equal(pdf.headers.get('Content-Type'), 'application/pdf');
-    assert.match(new TextDecoder().decode((await pdf.arrayBuffer()).slice(0, 8)), /^%PDF-/);
+    const bytes = await pdf.arrayBuffer();
+    assert.match(new TextDecoder().decode(bytes.slice(0, 8)), /^%PDF-/);
+    const redownload = await jdHarness(get(token + '/resume'), f.env);
+    assert.equal(redownload.headers.get('X-Thingamajob-Resume-Id'), pdf.headers.get('X-Thingamajob-Resume-Id'));
+    assert.deepEqual(await redownload.arrayBuffer(), bytes);
     f.db.prepare('UPDATE thingamajob_public_attempts SET expires_at=unixepoch()-1').run();
     const expired = await jdHarness(get(token), f.env);
     assert.equal(expired.status, 404);

@@ -2,6 +2,8 @@ import { evaluationInstructions, evaluationSchema, EvaluationUnavailable } from 
 import type { EvaluationTruth } from './jd-contract.ts';
 import { incompleteInventory } from './jd-policy.ts';
 import type { EvaluationContext } from './jd-policy.ts';
+import { guidanceInstructions } from './private-evaluator-guidance.ts';
+import type { PrivateGuidanceRule } from './private-evaluator-guidance.ts';
 import { boundedBytes } from './evidence-validation.ts';
 export interface JdReasoner {
   evaluate(
@@ -9,6 +11,7 @@ export interface JdReasoner {
     truths: EvaluationTruth[],
     context?: EvaluationContext,
     audit?: (metadata: Record<string, string | number | null>, response: unknown) => Promise<void>,
+    guidance?: readonly PrivateGuidanceRule[],
   ): Promise<unknown>;
 }
 const observations = new WeakMap<object, Record<string, string | number | null>>();
@@ -22,7 +25,7 @@ export function openAiReasoner(
   transport: typeof fetch = fetch,
 ): JdReasoner {
   return {
-    async evaluate(jd, truths, context = incompleteInventory, audit) {
+    async evaluate(jd, truths, context = incompleteInventory, audit, guidance = []) {
       // Request-local refs avoid copying UUIDs through model output. The provider
       // schema constrains the complete choice set; only the server maps to truth IDs.
       const references = new Map(truths.map((t, i) => ['t' + (i + 1), t.truthId]));
@@ -58,7 +61,7 @@ export function openAiReasoner(
         body: JSON.stringify({
           model,
           instructions:
-            evaluationInstructions +
+            evaluationInstructions + guidanceInstructions(guidance) +
             '\nTransport binding: jobDescription is supplied as sourceLines. In jdQuote, select the jN source-line reference that contains the criterion. In evidence, select a tN truth reference and relation; do not reproduce a quote. The server resolves the chosen source line and canonical statement verbatim. These reference fields are constrained by the schema. Keep all substantive evaluation rules above.',
           input: JSON.stringify({
             evaluationContext: context,

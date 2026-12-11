@@ -503,7 +503,7 @@ export class JdEvaluation {
           { headers: this.attemptHeaders, observe: 'response', responseType: 'blob' },
         ),
       );
-      const name = saveBriefResume(this.document, response);
+      const name = await saveBriefResume(this.document, response);
       this.resumeStatus.set('Your tailored résumé has downloaded: ' + name);
       this.analytics.track('resume_download', {
         location: 'page-content',

@@ -7,6 +7,8 @@ import { isQualificationRequirement } from './jd-policy.ts';
 import { PUBLIC_PREFIX, uuid, type PublicEvaluationEnvironment } from './public-evaluation.ts';
 import { mutationAuthorization, recheckWorkspace } from './workspace-access.ts';
 import type { WorkspaceAccess } from './workspace-access.ts';
+import { privateEvaluatorNotes } from './private-evaluator-guidance.ts';
+import type { PrivateGuidanceConfiguration } from './private-evaluator-guidance.ts';
 import { AccessDenied } from './access-identity.ts';
 
 export const REVIEW_LABELS = ['missing_fact', 'bad_inference'] as const;
@@ -14,10 +16,7 @@ export type ReviewLabel = (typeof REVIEW_LABELS)[number];
 /** Enough recent evaluations to spot repeated misses without an unbounded R2 fan-out. */
 const REVIEW_LIMIT = 50;
 
-export interface ReviewEnvironment extends PublicEvaluationEnvironment {
-  /** The workspace whose Library of Truth public evaluations run against. */
-  TEST_REFERENCE_WORKSPACE?: string;
-}
+export interface ReviewEnvironment extends PublicEvaluationEnvironment, PrivateGuidanceConfiguration {}
 export class ReviewInputError extends Error {}
 
 export interface UnmetRow {
@@ -161,7 +160,10 @@ export async function listUnmetReview(env: ReviewEnvironment, scope: WorkspaceAc
       group.attempts.push({ attemptId: evaluation.attemptId, requirementId: row.requirementId });
       groups.set(key, group);
     }
+  const notes = await privateEvaluatorNotes(env.IDENTITY_DB, env, scope.workspaceId);
+  if (notes.length) await recheckWorkspace(scope);
   return {
+    ...(notes.length ? { privateEvaluatorNotes: notes } : {}),
     evaluations,
     groups: [...groups.values()].sort(
       (a, b) => b.count - a.count || a.requirement.localeCompare(b.requirement),

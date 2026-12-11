@@ -38,7 +38,7 @@ import { EvaluationConflict, EvaluationInputError, EvaluationUnavailable } from 
 import { openAiReasoner } from './jd-provider.ts';
 import type { JdReasoner } from './jd-provider.ts';
 import { intakeJd, JdIntakeError } from './jd-intake.ts';
-import { isJdHarness, isProtectedQaHarness, jdHarness } from './jd-harness.ts';
+import { botResume, isDottieResume, isJdHarness, isProtectedQaHarness, jdHarness } from './jd-harness.ts';
 import type { JdHarnessEnvironment } from './jd-harness.ts';
 import { expirePublicEvaluations } from './public-evaluation.ts';
 import { listUnmetReview, setUnmetLabel, ReviewInputError } from './unmet-review.ts';
@@ -80,6 +80,7 @@ export function createWorker(keys?: JWTVerifyGetKey, jdReasoner?: JdReasoner) {
       await expirePublicEvaluations(env);
     },
     async fetch(request: Request, env: WorkerEnvironment): Promise<Response> {
+      if (isDottieResume(request)) return botResume(request, env, jdReasoner);
       if (isJdHarness(request, env)) return jdHarness(request, env, jdReasoner);
       const path = new URL(request.url).pathname;
       const testEnabled =

@@ -1,12 +1,12 @@
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { PDFDocument, PDFString, StandardFonts, rgb } from 'pdf-lib';
 import type { PDFFont, PDFPage } from 'pdf-lib';
 import { EvaluationUnavailable } from './jd-contract.ts';
-import type { EvaluationTruth } from './jd-contract.ts';
+import type { EvaluatedRequirement, EvaluationTruth } from './jd-contract.ts';
 import { boundedBytes } from './evidence-validation.ts';
 
 /** SCRUM-194: a JD-tailored résumé composed ONLY from canonical truths. The model selects,
  * orders and words; the server keeps only what canonical statements support. */
-export const RESUME_POLICY = 'scrum-194-v1';
+export const RESUME_POLICY = 'scrum-194-v2';
 
 export const RESUME_CONTACT = {
   name: 'D. James Poer',
@@ -17,6 +17,8 @@ export interface TailoredResume {
   headline: string;
   summary: string;
   skills: string[];
+  education?: string[];
+  selectedEvidence?: string[];
   roles: { employer: string; title: string; dates: string; bullets: string[] }[];
 }
 
@@ -24,12 +26,22 @@ const refs = { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 
 export const resumeSchema = {
   type: 'object',
   additionalProperties: false,
-  required: ['headline', 'summary', 'summaryRefs', 'skills', 'roles'],
+  required: ['headline', 'summary', 'summaryRefs', 'skills', 'education', 'roles'],
   properties: {
     headline: { type: 'string' },
     summary: { type: 'string' },
     summaryRefs: refs,
     skills: { type: 'array', items: { type: 'string' }, maxItems: 24 },
+    education: {
+      type: 'array',
+      maxItems: 6,
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['text', 'refs'],
+        properties: { text: { type: 'string' }, refs },
+      },
+    },
     roles: {
       type: 'array',
       maxItems: 8,
@@ -60,10 +72,11 @@ export const resumeSchema = {
 
 export const resumeInstructions = `You write a one-to-two page résumé for James that sells him for the supplied job description. Its purpose is to get James the interview.
 Present James as a senior practitioner, never as a junior or a slouch. Lead with his judgment across the whole development process (problem, people, architecture, implementation, delivery, maintenance); treat specific frameworks and tools as supporting evidence, not his identity. Where the job names technology he has not used, the summary may draw on his documented record of learning new technology to a professional level.
-Use ONLY the supplied canonical truths about James. Every fact must come from them. You may select, order, combine and reword truths in strong, concise résumé language that mirrors the job description's vocabulary where the truths support it.
-Never invent employers, titles, dates, durations, metrics, numbers, technologies, credentials or outcomes. Copy employer names, job titles and date ranges exactly as written in the truths you cite in headingRefs. Any number in a bullet or summary must appear in a cited truth.
-Order roles reverse-chronologically with current work first. Keep any documented career pause as its own dated entry exactly as the truths state it; never hide or invent gaps.
-headline: a short professional title that fits the target role and is supported by the truths. summary: two or three sentences aimed at this role; cite its truths in summaryRefs.
+Use ONLY the supplied canonical truths about James. Every fact must come from them. Select exact contiguous excerpts from canonical statements for each summary, bullet and education item. Copy a supported headline and skills verbatim. Cite the fact containing each excerpt.
+Never invent employers, titles, dates, durations, metrics, numbers, technologies, credentials or outcomes. Copy employer names, job titles and date ranges exactly as written in the truths you cite in headingRefs. Use exact durations only when the source directly states that duration for that work or technology. Never compute duration from employment dates. Keep bullets under the employer and period stated in the cited fact. Use a shipped example for a required technology when there is evidence, and include a verified degree when the posting requires one.
+Order roles reverse-chronologically with current work first. Omit career-pause explanations and preserve verified employment dates exactly.
+The résumé is employer-facing. Use positive, substantiated evidence and omit match scores, evaluation commentary, and lists of missing qualifications.
+headline: a short professional title that fits the target role and is supported by the truths. summary: one exact excerpt aimed at this role; cite it in summaryRefs.
 skills: up to 24 skills, most relevant to the job first; use only skills named in the truths.
 For each bullet, cite every truth it relies on in refs (tN references). Prefer accomplishments and concrete implementation over duties. Up to 6 bullets per role, most relevant first. Return only the strict schema.`;
 
@@ -75,84 +88,120 @@ const norm = (s: string) =>
     .replace(/[“”]/g, '"')
     .replace(/\s+/g, ' ')
     .trim();
-const numbers = (s: string) => s.match(/\d+(?:[.,]\d+)?/g) ?? [];
+const pause = /^\s*career pause\b/i;
+const education = /\b(?:bachelor|master(?:['’]s)? (?:degree|of)|doctorate|ph\.?d|associate degree|b\.[as]|bsc|mba|mfa)\b/i;
+const internalAssessment = /\b(?:career pause|not met|missing qualification|skills? gap|match score|lacks? experience)\b/i;
 
-/** Truth guard: drop anything the cited canonical statements do not literally support. */
-export function validateResume(raw: unknown, truths: EvaluationTruth[]): TailoredResume {
+export function resumeEvidence(truths: EvaluationTruth[]) {
+  return truths.filter(({ statement }) => !pause.test(statement) && !internalAssessment.test(statement));
+}
+
+const month = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
+const date = '(?:(?:' + month + ')\\.?\\s+|(?:0?[1-9]|1[0-2])/)?(?:19|20)\\d{2}';
+const employmentRange = new RegExp(
+  '\\b' + date + '(?:\\s*[-–—]\\s*|\\s+(?:to|through)\\s+)(?:' + date + '|present|current)\\b',
+  'gi',
+);
+
+function containsExcerpt(source: string, excerpt: string) {
+  const text = norm(source);
+  const phrase = norm(excerpt);
+  if (!phrase) return false;
+  const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('(?<![\\p{L}\\p{N}])' + escaped + '(?![\\p{L}\\p{N}])', 'u').test(text);
+}
+
+type Claim = { text?: unknown; refs?: unknown };
+
+/** Every exported phrase is anchored to canonical evidence before it reaches PDF layout. */
+export function validateResume(
+  raw: unknown,
+  truths: EvaluationTruth[],
+  requirements: EvaluatedRequirement[] = [],
+): TailoredResume {
   const value = raw as {
     headline?: unknown;
     summary?: unknown;
     summaryRefs?: unknown;
     skills?: unknown;
+    education?: Claim[];
     roles?: unknown;
   };
-  const byId = new Map(truths.map((t) => [t.truthId, t.statement]));
+  const available = resumeEvidence(truths);
+  const byId = new Map(available.map((fact) => [fact.truthId, fact.statement]));
   const cited = (ids: unknown) =>
     Array.isArray(ids) ? ids.map((id) => byId.get(String(id))).filter((s): s is string => !!s) : [];
-  const supported = (text: string, sources: string[]) => {
-    if (!sources.length) return false;
-    const available = new Set(numbers(sources.join(' ')));
-    return numbers(text).every((n) => available.has(n));
+  const line = (input: unknown, max = 400) => {
+    const text = typeof input === 'string' ? input.replace(/\s+/g, ' ').trim() : '';
+    return text.length <= max && !internalAssessment.test(text) ? text : '';
   };
-  const corpus = norm(truths.map((t) => t.statement).join(' '));
-  const line = (v: unknown, max = 400) =>
-    typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '';
+  const exact = (text: string, sources: string[]) =>
+    Boolean(text) && sources.some((statement) => containsExcerpt(statement, text));
+  const allFacts = [...byId.values()];
+  const claimText = (claim: Claim, sources: string[]) => {
+    const text = line(claim?.text);
+    return exact(text, sources) ? text : '';
+  };
 
+  const offeredHeadline = line(value.headline, 120);
+  const headline = exact(offeredHeadline, allFacts) ? offeredHeadline : '';
   const summaryText = line(value.summary, 900);
-  const summary = supported(summaryText, cited(value.summaryRefs)) ? summaryText : '';
+  const summary = exact(summaryText, cited(value.summaryRefs)) ? summaryText : '';
   const skills = (Array.isArray(value.skills) ? value.skills : [])
-    .map((s) => line(s, 60))
-    .filter((s, i, all) => s && corpus.includes(norm(s)) && all.indexOf(s) === i);
+    .map((skill) => line(skill, 60))
+    .filter((skill, index, list) => exact(skill, allFacts) && list.indexOf(skill) === index);
+  const degrees = (Array.isArray(value.education) ? value.education : [])
+    .map((claim) => claimText(claim, cited(claim?.refs)))
+    .filter((text) => education.test(text));
+
   const roles = (Array.isArray(value.roles) ? value.roles : [])
-    .map((r: Record<string, unknown>) => {
-      const heading = norm(cited(r?.['headingRefs']).join(' '));
-      const employer = line(r?.['employer'], 120);
-      const title = line(r?.['title'], 120);
-      const dates = line(r?.['dates'], 60);
-      if (!heading || !employer || !heading.includes(norm(employer))) return null;
-      const bullets = (Array.isArray(r['bullets']) ? r['bullets'] : [])
-        .map((b: Record<string, unknown>) => {
-          const text = line(b?.['text']);
-          return text && supported(text, cited(b?.['refs'])) ? text : '';
+    .map((role: Record<string, unknown>) => {
+      const employer = line(role?.['employer'], 120);
+      const title = line(role?.['title'], 120);
+      const dates = line(role?.['dates'], 60);
+      const scope = (source: string) => {
+        const ranges = source.replace(/\s+/g, ' ').match(employmentRange);
+        return ranges?.length === 1 && ranges[0] === dates
+          && containsExcerpt(source, employer) && containsExcerpt(source, title);
+      };
+      if (!employer || !title || !dates || !cited(role?.['headingRefs']).some(scope)) return null;
+      const bullets = (Array.isArray(role['bullets']) ? role['bullets'] : [])
+        .map((claim: Claim) => {
+          const clauses = cited(claim?.refs).flatMap((source) => source.split(/;\s*|[.!?]\s+(?=[A-Z])/));
+          return claimText(claim, clauses.filter(scope));
         })
         .filter(Boolean);
-      return {
-        employer,
-        title: title && heading.includes(norm(title)) ? title : '',
-        dates: dates && heading.includes(norm(dates)) ? dates : '',
-        bullets,
-      };
+      return bullets.length ? { employer, title, dates, bullets: [...new Set(bullets)] } : null;
     })
-    .filter((r): r is TailoredResume['roles'][number] => !!r && r.bullets.length > 0);
-  const headline = line(value.headline, 120);
-  if (!roles.length) throw new EvaluationUnavailable('resume_unsupported');
-  return { headline, summary, skills, roles: withCareerPause(roles, truths) };
-}
+    .filter((role): role is TailoredResume['roles'][number] => role !== null);
 
-const lastYear = (dates: string) => Number((dates.match(/\d{4}/g) ?? []).pop() ?? NaN);
-
-/** SCRUM-174/194: a documented career pause always appears, in chronological place, verbatim
- * from its canonical "Career Pause | dates | reason" statement. Never hidden, never invented. */
-export function withCareerPause(
-  roles: TailoredResume['roles'],
-  truths: EvaluationTruth[],
-): TailoredResume['roles'] {
-  const pause = truths
-    .map((t) => /^Career Pause\s*\|\s*([^|]+?)\s*\|\s*(.+)$/i.exec(t.statement.trim()))
-    .find(Boolean);
-  if (!pause || roles.some((r) => /career pause/i.test(r.title + ' ' + r.employer))) return roles;
-  const [, dates, reason] = pause;
-  const entry = {
-    employer: '',
-    title: 'Career Pause',
-    dates,
-    bullets: [reason.replace(/^I was\s+/i, '').replace(/^\w/, (c) => c.toUpperCase())],
+  const selectedEvidence: string[] = [];
+  const displayed = [summary, ...degrees, ...roles.flatMap((role) => role.bullets)];
+  for (const requirement of requirements) {
+    if (requirement.importance !== 'required' || requirement.outcome !== 'MET'
+      || requirement.kind !== 'professional_qualification') continue;
+    const proof = requirement.evidence
+      .filter((citation) => citation.relation === 'meets')
+      .map(({ truthId, quote }) => {
+        const fact = byId.get(truthId);
+        const excerpt = line(quote);
+        if (!fact || !exact(excerpt, [fact])) return '';
+        const completeFact = line(fact);
+        return completeFact || (/\s/.test(excerpt) ? excerpt : '');
+      })
+      .filter(Boolean);
+    if (!proof.length) throw new EvaluationUnavailable('resume_coverage');
+    if (proof.some((excerpt) => displayed.some((text) => containsExcerpt(text, excerpt)))) continue;
+    const excerpt = proof.find((text) => education.test(text)) ?? proof[0];
+    (education.test(excerpt) ? degrees : selectedEvidence).push(excerpt);
+    displayed.push(excerpt);
+  }
+  if (!roles.length && !selectedEvidence.length) throw new EvaluationUnavailable('resume_unsupported');
+  return {
+    headline, summary, skills, roles,
+    education: [...new Set(degrees)],
+    selectedEvidence: [...new Set(selectedEvidence)],
   };
-  const start = Number(dates.match(/\d{4}/)?.[0] ?? NaN);
-  const at = roles.findIndex((r) => !/present/i.test(r.dates) && lastYear(r.dates) <= start);
-  const result = [...roles];
-  result.splice(at === -1 ? result.length : at, 0, entry);
-  return result;
 }
 
 /** One structured call through the existing Responses API pattern. */
@@ -161,13 +210,14 @@ export async function composeResume(
   model: string,
   jd: string,
   truths: EvaluationTruth[],
-  audit: (metadata: Record<string, string | number | null>, body: unknown) => Promise<void>,
+  audit?: (metadata: Record<string, string | number | null>, body: unknown) => Promise<void>,
   transport: typeof fetch = fetch,
 ): Promise<unknown> {
   const references = new Map(truths.map((t, i) => ['t' + (i + 1), t.truthId]));
   const schema = structuredClone(resumeSchema) as typeof resumeSchema;
   const constrained = { type: 'array', items: { type: 'string', enum: [...references.keys()] }, minItems: 1, maxItems: 6 };
   Object.assign(schema.properties, { summaryRefs: constrained });
+  Object.assign(schema.properties.education.items.properties, { refs: constrained });
   Object.assign(schema.properties.roles.items.properties, { headingRefs: constrained });
   Object.assign(schema.properties.roles.items.properties.bullets.items.properties, { refs: constrained });
   const response = await transport('https://api.openai.com/v1/responses', {
@@ -190,7 +240,7 @@ export async function composeResume(
   const requestId = response.headers.get('x-request-id')?.slice(0, 100) ?? null;
   if (!response.ok) {
     const metadata = { httpStatus: response.status, requestId, model };
-    await audit(metadata, null);
+    await audit?.(metadata, null);
     throw new EvaluationUnavailable('provider_http', metadata);
   }
   const body = JSON.parse(new TextDecoder().decode(await boundedBytes(response.body, 2_000_000))) as {
@@ -207,7 +257,7 @@ export async function composeResume(
     outputTokens: body.usage?.output_tokens ?? null,
     totalTokens: body.usage?.total_tokens ?? null,
   };
-  await audit(metadata, body);
+  await audit?.(metadata, body);
   if (body.status !== 'completed') throw new EvaluationUnavailable('provider_incomplete', metadata);
   const text = (body.output ?? [])
     .filter((o) => o.type === 'message')
@@ -224,6 +274,9 @@ export async function composeResume(
   // Map request-local tN references back to canonical truth IDs.
   const map = (ids: unknown) => (Array.isArray(ids) ? ids.map((id) => references.get(String(id)) ?? '') : []);
   parsed['summaryRefs'] = map(parsed['summaryRefs']);
+  for (const item of (parsed['education'] as Record<string, unknown>[]) ?? []) {
+    item['refs'] = map(item['refs']);
+  }
   for (const role of (parsed['roles'] as Record<string, unknown>[]) ?? []) {
     role['headingRefs'] = map(role['headingRefs']);
     for (const bullet of (role['bullets'] as Record<string, unknown>[]) ?? [])
@@ -241,7 +294,12 @@ const ansi = (s: string) =>
     .replace(/[≥]/g, '>=')
     .replace(/[^\x20-\x7e -ÿ–—‘’“”•…€]/g, '');
 
-export async function renderResumePdf(resume: TailoredResume): Promise<Uint8Array> {
+export type ResumeSource = 'website' | 'shared-brief' | 'dottie';
+
+export async function renderResumePdf(
+  resume: TailoredResume,
+  attribution: { source: ResumeSource; resumeId: string; campaignTag?: string },
+): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(RESUME_CONTACT.name + ' — Résumé');
   pdf.setAuthor(RESUME_CONTACT.name);
@@ -260,7 +318,20 @@ export async function renderResumePdf(resume: TailoredResume): Promise<Uint8Arra
   const wrap = (text: string, font: PDFFont, size: number, max: number) => {
     const lines: string[] = [];
     let current = '';
-    for (const word of ansi(text).split(' ')) {
+    const words = ansi(text).split(' ');
+    for (const word of words) {
+      if (font.widthOfTextAtSize(word, size) > max) {
+        if (current) lines.push(current);
+        current = '';
+        for (const character of word) {
+          if (font.widthOfTextAtSize(current + character, size) > max) {
+            lines.push(current);
+            current = '';
+          }
+          current += character;
+        }
+        continue;
+      }
       const next = current ? current + ' ' + word : word;
       if (font.widthOfTextAtSize(next, size) > max && current) {
         lines.push(current);
@@ -289,7 +360,30 @@ export async function renderResumePdf(resume: TailoredResume): Promise<Uint8Arra
 
   write(RESUME_CONTACT.name, bold, 22, { gap: 2 });
   if (resume.headline) write(resume.headline, regular, 12.5, { color: accent, gap: 2 });
-  write(RESUME_CONTACT.line, regular, 9.5, { gap: 4 });
+  const contactSize = 9.5;
+  const siteText = 'djamespoer.com';
+  const contactPrefix = RESUME_CONTACT.line.slice(0, RESUME_CONTACT.line.indexOf('  |  ') + 5);
+  const siteLeft = margin + regular.widthOfTextAtSize(contactPrefix, contactSize);
+  const siteRight = siteLeft + regular.widthOfTextAtSize(siteText, contactSize);
+  const siteBottom = y - contactSize;
+  write(RESUME_CONTACT.line, regular, contactSize, { gap: 4 });
+
+  const site = new URL('https://djamespoer.com/');
+  site.search = new URLSearchParams({
+    utm_source: attribution.source,
+    utm_medium: attribution.source === 'website' ? 'resume_download' : 'resume',
+    utm_campaign: 'job-search',
+    utm_content: attribution.campaignTag ? 'header-site.' + attribution.campaignTag : 'header-site',
+    utm_term: attribution.resumeId,
+  }).toString();
+  const link = pdf.context.obj({
+    Type: 'Annot',
+    Subtype: 'Link',
+    Rect: [siteLeft, siteBottom - 2, siteRight, siteBottom + contactSize],
+    Border: [0, 0, 0],
+    A: { Type: 'Action', S: 'URI', URI: PDFString.of(site.href) },
+  });
+  page.node.addAnnot(pdf.context.register(link));
   if (resume.summary) {
     section('Summary');
     write(resume.summary, regular, 10.5, { gap: 2 });
@@ -298,31 +392,64 @@ export async function renderResumePdf(resume: TailoredResume): Promise<Uint8Arra
     section('Skills');
     write(resume.skills.join('  •  '), regular, 10, { gap: 2 });
   }
-  section('Experience');
-  for (const role of resume.roles) {
-    room(40);
+  const bulletLines = (bullet: string) => wrap(bullet, regular, 10, width - 2 * margin - 14);
+  const writeBullet = (lines: string[]) => {
+    room(lines.length * 13);
+    page.drawText('•', { x: margin + 2, y: y - 10, size: 10, font: regular, color: ink });
+    for (const line of lines) {
+      page.drawText(line, { x: margin + 14, y: y - 10, size: 10, font: regular, color: ink });
+      y -= 13;
+    }
+  };
+  const writeEvidence = (title: string, evidence: string[]) => {
+    if (!evidence.length) return;
+    room(30 + bulletLines(evidence[0]).length * 13);
+    section(title);
+    for (const item of evidence) writeBullet(bulletLines(item));
+  };
+
+  for (const [index, role] of resume.roles.entries()) {
     const heading = [role.title, role.employer].filter(Boolean).join(' — ');
     const dates = ansi(role.dates);
-    const dateWidth = dates ? regular.widthOfTextAtSize(dates, 10) : 0;
-    const headingLines = wrap(heading, bold, 11, width - 2 * margin - dateWidth - 12);
-    headingLines.forEach((l, i) => {
-      room(14);
-      page.drawText(l, { x: margin, y: y - 11, size: 11, font: bold, color: ink });
-      if (i === 0 && dates)
-        page.drawText(dates, { x: width - margin - dateWidth, y: y - 11, size: 10, font: regular, color: ink });
-      y -= 14;
-    });
-    for (const bullet of role.bullets) {
-      const lines = wrap(bullet, regular, 10, width - 2 * margin - 14);
-      lines.forEach((l, i) => {
-        room(13);
-        if (i === 0) page.drawText('•', { x: margin + 2, y: y - 10, size: 10, font: regular, color: ink });
-        page.drawText(l, { x: margin + 14, y: y - 10, size: 10, font: regular, color: ink });
-        y -= 13;
-      });
+    const fullWidth = width - 2 * margin;
+    const dateWidth = regular.widthOfTextAtSize(dates, 10);
+    const dateOnOwnLine = dateWidth > fullWidth / 3;
+    const headingLines = wrap(heading, bold, 11, dateOnOwnLine ? fullWidth : fullWidth - dateWidth - 12);
+    const dateLines = dateOnOwnLine ? wrap(dates, regular, 10, fullWidth) : [];
+    const bullets = role.bullets.map(bulletLines);
+    const headingHeight = (headingLines.length + dateLines.length) * 14;
+    const sectionHeight = index === 0 ? 30 : 0;
+    const roleHeight = sectionHeight + headingHeight + bullets.reduce((sum, lines) => sum + lines.length * 13, 0);
+    const firstBulletHeight = (bullets[0]?.length ?? 0) * 13;
+    room(roleHeight <= height - 2 * margin
+      ? roleHeight
+      : sectionHeight + headingHeight + firstBulletHeight);
+    if (index === 0) section('Experience');
+    const writeRoleHeading = () => {
+      for (const [lineIndex, line] of headingLines.entries()) {
+        page.drawText(line, { x: margin, y: y - 11, size: 11, font: bold, color: ink });
+        if (lineIndex === 0 && dates && !dateOnOwnLine) {
+          page.drawText(dates, { x: width - margin - dateWidth, y: y - 11, size: 10, font: regular, color: ink });
+        }
+        y -= 14;
+      }
+      for (const line of dateLines) {
+        page.drawText(line, { x: margin, y: y - 10, size: 10, font: regular, color: ink });
+        y -= 14;
+      }
+    };
+    writeRoleHeading();
+    for (const lines of bullets) {
+      if (y - lines.length * 13 < margin) {
+        room(headingHeight + lines.length * 13);
+        writeRoleHeading();
+      }
+      writeBullet(lines);
     }
     y -= 6;
   }
+  writeEvidence('Selected work', resume.selectedEvidence ?? []);
+  writeEvidence('Education', resume.education ?? []);
   return pdf.save();
 }
 

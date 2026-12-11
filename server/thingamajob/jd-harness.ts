@@ -1,15 +1,22 @@
+import { agentProposalInput, parseAgentLoTProposals } from './agent-lot-proposals.ts';
+import type { AgentLoTProposal } from './agent-lot-proposals.ts';
+import { createDottieProposal, AssertionInputError, ReviewConflict } from './assertion-service.ts';
+import { AccessDenied } from './access-identity.ts';
 import type { IdentityDatabase } from './workspace-access.ts';
 import { boundedBytes } from './evidence-validation.ts';
 import { intakeJd, normalizeJd, JdIntakeError } from './jd-intake.ts';
 import { openAiReasoner, openAiScreenshotReader, providerMetadata } from './jd-provider.ts';
 import type { JdReasoner } from './jd-provider.ts';
 import { validateEvaluation, EvaluationUnavailable, JD_POLICY } from './jd-contract.ts';
-import type { EvaluationTruth } from './jd-contract.ts';
+import type { EvaluatedRequirement, EvaluationTruth } from './jd-contract.ts';
 import { evaluationContext, canonicalInventoryDigest } from './jd-policy.ts';
 import type { CompletenessConfiguration } from './jd-policy.ts';
 import { evaluationCard, evaluationSummary } from './jd-summary.ts';
-import { composeResume, validateResume, renderResumePdf, resumeFileName, RESUME_POLICY } from './jd-resume.ts';
+import { composeResume, resumeEvidence, validateResume, renderResumePdf, resumeFileName, RESUME_POLICY } from './jd-resume.ts';
+import type { ResumeSource, TailoredResume } from './jd-resume.ts';
+import type { OriginalBucket } from './original-storage.ts';
 import { PUBLIC_PREFIX } from './public-evaluation.ts';
+import { evaluatorGuidance, privateEvaluatorNotes } from './private-evaluator-guidance.ts';
 import { withOwnerPositioning } from './owner-positioning.ts';
 import { createPublicShare, findPublicShare, readSharedCard } from './public-shares.ts';
 import {
@@ -29,6 +36,12 @@ export interface JdHarnessEnvironment
   IDENTITY_DB: IdentityDatabase;
   TEST_REFERENCE_WORKSPACE?: string;
   OPENAI_API_KEY?: string;
+  THINGAMAJOB_DOTTIE_TOKEN?: string;
+  THINGAMAJOB_DOTTIE_PROD_TOKEN?: string;
+  DOTTIE_DATA_MODE?: 'TEST' | 'PROD';
+  DOTTIE_PROD_ORIGIN?: string;
+  DOTTIE_LOT_PROPOSER_ACTOR?: string;
+  DOTTIE_RESUMES?: OriginalBucket;
   JD_EVALUATION_MODEL?: string;
   JD_HARNESS_ENABLED?: string;
   JD_HARNESS_LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> };
@@ -421,6 +434,7 @@ export async function jdHarness(
     stage = 'provider';
     await updateAttempt(env, identity.id, 'evaluating', stage, metadata);
     const evaluationTruths = withOwnerPositioning(truths);
+    const guidance = await evaluatorGuidance(env.IDENTITY_DB, env, env.TEST_REFERENCE_WORKSPACE!);
     const raw = await (
       reasoner ?? openAiReasoner(env.OPENAI_API_KEY!, env.JD_EVALUATION_MODEL!)
     ).evaluate(jd, evaluationTruths, context, async (usage, body) => {
@@ -438,7 +452,7 @@ export async function jdHarness(
         failed = true;
       }
       if (failed) throw new EvaluationUnavailable('audit_store', safeDetails(metadata));
-    });
+    }, guidance);
     metadata = { ...metadata, ...providerMetadata(raw) };
     stage = 'validation';
     await updateAttempt(env, identity.id, 'evaluating', stage, safeDetails(metadata));
@@ -536,14 +550,14 @@ async function sharedBrief(request: Request, env: JdHarnessEnvironment, suffix: 
       if (!env.JD_CLIENT_LIMIT) return reply(503, { error: 'The résumé builder is unavailable.' });
       if (!(await env.JD_CLIENT_LIMIT.limit({ key: visitor })).success)
         return reply(429, { error: 'Too many requests. Wait a minute and try again.' });
-      return await renderTailoredResume(env, share.attempt_id);
+      return await renderTailoredResume(env, share.attempt_id, 'shared-brief');
     }
 
     const brief = await readSharedCard(env, share.attempt_id);
     if (!brief) return reply(404, { error: 'Brief unavailable.' });
     const resumeAvailable = Boolean(
       (env.OPENAI_API_KEY && env.JD_EVALUATION_MODEL && env.JD_HARNESS_LIMIT && env.PUBLIC_EVALUATIONS?.put) ||
-      await env.PUBLIC_EVALUATIONS?.get?.(PUBLIC_PREFIX + share.attempt_id + '/resume.json'),
+      await env.PUBLIC_EVALUATIONS?.get?.(PUBLIC_PREFIX + share.attempt_id + '/resume-v2.json'),
     );
     return reply(200, {
       ...brief,
@@ -553,6 +567,332 @@ async function sharedBrief(request: Request, env: JdHarnessEnvironment, suffix: 
   } catch {
     return reply(503, { error: 'Brief unavailable.' });
   }
+}
+
+const dottieTestPath = '/api/thingamajob/test/v1/resumes';
+const dottieProdPath = '/api/thingamajob/prod/v1/resumes';
+type DottieDataMode = 'TEST' | 'PROD';
+const matchesDottiePath = (pathname: string, root: string) =>
+  pathname === root || pathname.startsWith(root + '/');
+const dottiePrefix = 'dottie-resumes/v1/';
+const dottieRetentionMs = 7 * 24 * 60 * 60 * 1000;
+const dottiePendingMs = 10 * 60 * 1000;
+
+export function isDottieResume(request: Request) {
+  const { pathname } = new URL(request.url);
+  return matchesDottiePath(pathname, dottieTestPath) || matchesDottiePath(pathname, dottieProdPath);
+}
+
+type DottieRequest = {
+  dataMode?: DottieDataMode;
+  workspaceId?: string;
+  campaignTag?: string;
+  createdAt: number;
+};
+type ResumeCheckpoint = DottieRequest & { resume: TailoredResume };
+const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
+const decode = (value: ArrayBuffer) => JSON.parse(new TextDecoder().decode(value));
+const createOnly = { onlyIf: { etagDoesNotMatch: '*' } };
+
+export async function botResume(request: Request, env: JdHarnessEnvironment, reasoner?: JdReasoner) {
+  const { origin, pathname } = new URL(request.url);
+  const prod = matchesDottiePath(pathname, dottieProdPath);
+  const dataMode: DottieDataMode = prod ? 'PROD' : 'TEST';
+  const dottiePath = prod ? dottieProdPath : dottieTestPath;
+  const token = prod ? env.THINGAMAJOB_DOTTIE_PROD_TOKEN : env.THINGAMAJOB_DOTTIE_TOKEN;
+  const productionEnabled = env.DOTTIE_DATA_MODE === 'PROD';
+  const allowedOrigin = prod ? env.DOTTIE_PROD_ORIGIN : 'https://api-test.djamespoer.com';
+  if (origin !== allowedOrigin || (prod ? !productionEnabled : env.JD_HARNESS_ENABLED !== 'true')
+    || !token || !/^[A-Za-z0-9_-]{43,128}$/.test(token)) {
+    return reply(404, { error: 'Not found' });
+  }
+  const generation = pathname === dottiePath;
+  const health = prod && pathname === dottiePath + '/health';
+  const [resumeId, action, ...extra] = pathname.slice(dottiePath.length + 1).split('/');
+  const feedback = action === 'feedback' && !extra.length;
+  const ownerReport = action === 'owner-report' && !extra.length;
+  if (!generation && action !== undefined && !feedback && !ownerReport)
+    return reply(404, { error: 'Not found' });
+  const method = generation || feedback ? 'POST' : 'GET';
+  if (request.method !== method) {
+    const response = reply(405, { error: 'Use ' + method + '.' });
+    response.headers.set('Allow', method);
+    return response;
+  }
+
+  const supplied = /^Bearer ([A-Za-z0-9_-]{43,128})$/i.exec(
+    request.headers.get('Authorization') ?? '',
+  )?.[1];
+  if (!supplied) return unauthorizedBot();
+  const [presented, expected] = await Promise.all([tokenDigest(supplied), tokenDigest(token)]);
+  let difference = 0;
+  for (let index = 0; index < expected.length; index++) {
+    difference |= expected[index] ^ presented[index];
+  }
+  if (difference !== 0) return unauthorizedBot();
+
+  if (health) {
+    try {
+      if (!env.TEST_REFERENCE_WORKSPACE || !env.DOTTIE_RESUMES || !env.JD_CLIENT_LIMIT
+        || !env.JD_HARNESS_LIMIT || !env.OPENAI_API_KEY || !env.JD_EVALUATION_MODEL)
+        return reply(503, { error: 'Production configuration is incomplete.' });
+      const canonical = await snapshot(env);
+      return reply(200, { dataMode, truthDigest: await canonicalInventoryDigest(canonical) });
+    } catch {
+      return reply(503, { error: 'Production workspace is unavailable.' });
+    }
+  }
+  if (!prod && productionEnabled && (generation || feedback))
+    return reply(404, { error: 'Not found' });
+
+  const requestId = generation
+    ? request.headers.get('Idempotency-Key')
+    : resumeId;
+  if (!uuid(requestId))
+    return reply(400, { error: 'Supply a version 4 UUID as the evaluation ID.' });
+  const evaluationId = requestId.toLowerCase();
+  const downloadPath = dottiePath + '/' + evaluationId;
+  const feedbackKey = request.headers.get('Idempotency-Key');
+  if (feedback && !uuid(feedbackKey))
+    return reply(400, { error: 'Supply a version 4 UUID as the feedback Idempotency-Key.' });
+  const status = (code: number, error: string, retryable: boolean) => {
+    const response = reply(code, { error, evaluationId, downloadPath, retryable });
+    response.headers.set('X-Thingamajob-Resume-Id', evaluationId);
+    response.headers.set('X-Thingamajob-Data-Mode', dataMode);
+    return response;
+  };
+  const { OPENAI_API_KEY, JD_EVALUATION_MODEL, JD_CLIENT_LIMIT, JD_HARNESS_LIMIT, DOTTIE_RESUMES } = env;
+  const key = dottiePrefix + (prod ? 'prod/' : '') + evaluationId + '/';
+
+  try {
+    if (!DOTTIE_RESUMES || !JD_CLIENT_LIMIT)
+      return status(503, 'The résumé pilot is unavailable.', true);
+    if (!(await JD_CLIENT_LIMIT.limit({ key: 'resume-api:dottie' })).success)
+      return status(429, 'Too many requests. Wait a minute and try again.', true);
+
+    const previous = await DOTTIE_RESUMES.get(key + 'request.json');
+    if (previous) {
+      const claimed = decode(await previous.arrayBuffer()) as DottieRequest;
+      if ((claimed.dataMode ?? 'TEST') !== dataMode || claimed.workspaceId !== env.TEST_REFERENCE_WORKSPACE
+        || ((ownerReport || feedback) && !claimed.workspaceId))
+        return status(404, 'No result for this evaluation ID.', false);
+      if (Date.now() - claimed.createdAt >= dottieRetentionMs)
+        return status(410, 'This result expired.', false);
+      if (ownerReport) {
+        if (!(await DOTTIE_RESUMES.get(key + 'resume.pdf')))
+          return status(409, 'The private report requires a completed PDF.', true);
+        const report = await DOTTIE_RESUMES.get(key + 'owner-report.json');
+        if (!report) return status(404, 'No private report for this evaluation ID.', false);
+        return reply(200, decode(await report.arrayBuffer()));
+      }
+      if (feedback) {
+        if (!(await DOTTIE_RESUMES.get(key + 'resume.pdf')))
+          return status(409, 'Feedback requires a completed PDF.', true);
+        return await recordDottieFeedback(
+          request, DOTTIE_RESUMES, key, evaluationId, feedbackKey!.toLowerCase(), env, dataMode,
+        );
+      }
+      if (generation) {
+        const tag = request.headers.get('X-Thingamajob-Campaign-Tag')?.toLowerCase();
+        if (tag !== claimed.campaignTag)
+          return status(409, 'This evaluation ID is already assigned to another campaign tag.', false);
+        return status(409, 'This evaluation ID was already submitted. Use the download path.', true);
+      }
+      const checkpoint = await DOTTIE_RESUMES.get(key + 'resume.json');
+      if (!checkpoint) {
+        const failed = await DOTTIE_RESUMES.get(key + 'failed.json');
+        return failed || Date.now() - claimed.createdAt >= dottiePendingMs
+          ? status(409, 'The result could not be recovered. Review before starting a new evaluation.', false)
+          : status(409, 'The result is not ready. Poll the download path.', true);
+      }
+      return await storedDottiePdf(DOTTIE_RESUMES, key, evaluationId,
+        decode(await checkpoint.arrayBuffer()) as ResumeCheckpoint);
+    }
+    if (!generation) return status(404, 'No result for this evaluation ID.', false);
+    if (!OPENAI_API_KEY || !JD_EVALUATION_MODEL || !JD_HARNESS_LIMIT)
+      return status(503, 'The résumé builder is unavailable.', true);
+
+    const campaignTag = request.headers.get('X-Thingamajob-Campaign-Tag');
+    if (campaignTag !== null && !uuid(campaignTag))
+      return status(400, 'The campaign tag must be an opaque version 4 UUID.', false);
+    const { jobDescription } = await intakeJd(request);
+    const pinnedDigest = prod ? request.headers.get('X-Thingamajob-Truth-Digest') : null;
+    if (prod && !/^[a-f0-9]{64}$/.test(pinnedDigest ?? ''))
+      return status(400, 'Supply the exact canonical revision from the production health check.', false);
+    const pinnedCanonical = prod ? await snapshot(env) : undefined;
+    if (pinnedCanonical && pinnedDigest !== await canonicalInventoryDigest(pinnedCanonical))
+      return status(412, 'The canonical revision changed. Verify the revision before submitting.', false);
+    if (!(await JD_HARNESS_LIMIT.limit({ key: 'temporary-jd-harness' })).success)
+      return status(429, 'The résumé builder is busy. Wait a minute and try again.', true);
+
+    const workspaceId = env.TEST_REFERENCE_WORKSPACE;
+    if (!workspaceId) return status(503, 'The résumé pilot has no configured workspace.', false);
+    const requestRecord = { workspaceId, dataMode, campaignTag: campaignTag?.toLowerCase(), createdAt: Date.now() };
+    if (!(await DOTTIE_RESUMES.put(key + 'request.json', encode(requestRecord), createOnly)))
+      return status(409, 'The result is not ready. Poll the download path.', true);
+
+    let checkpoint: ResumeCheckpoint;
+    try {
+      const canonical = pinnedCanonical ?? await snapshot(env);
+      const truths = resumeEvidence(withOwnerPositioning(canonical));
+      const context = await evaluationContext(env.TEST_REFERENCE_WORKSPACE!, canonical, env);
+      const privateNotes = await privateEvaluatorNotes(env.IDENTITY_DB, env, workspaceId);
+      const rawEvaluation = await (
+        reasoner ?? openAiReasoner(OPENAI_API_KEY, JD_EVALUATION_MODEL)
+      ).evaluate(jobDescription, truths, context, undefined,
+        privateNotes.map(({ rule }) => rule));
+      const evaluation = validateEvaluation(rawEvaluation, jobDescription, truths, context);
+      const rawResume = await composeResume(OPENAI_API_KEY, JD_EVALUATION_MODEL, jobDescription, truths);
+      checkpoint = { ...requestRecord, resume: validateResume(rawResume, truths, evaluation.requirements) };
+      const report = {
+        evaluationId,
+        dataMode,
+        jobDescription,
+        truthDigest: await canonicalInventoryDigest(canonical),
+        evaluation,
+        privateEvaluatorNotes: privateNotes,
+      };
+      if (!(await DOTTIE_RESUMES.put(key + 'owner-report.json', encode(report), createOnly)))
+        throw new EvaluationUnavailable('owner_report_storage');
+    } catch {
+      await DOTTIE_RESUMES.put(key + 'failed.json', encode({ failed: true }), createOnly);
+      return status(422, 'The result could not be generated and verified.', false);
+    }
+
+    const saved = await DOTTIE_RESUMES.put(key + 'resume.json', encode(checkpoint), createOnly);
+    if (!saved) return status(409, 'The result is not ready. Poll the download path.', true);
+    return await storedDottiePdf(DOTTIE_RESUMES, key, evaluationId, checkpoint);
+  } catch (error) {
+    if (error instanceof JdIntakeError) return status(error.status, error.message, false);
+    return status(503, feedback
+      ? 'Feedback could not be saved. Retry with the same feedback Idempotency-Key.'
+      : 'The résumé could not be delivered. Check the download path.', true);
+  }
+}
+
+type DottieCorrection = { original: string; corrected: string };
+type DottieFeedback = { feedback: string; corrections: DottieCorrection[] };
+type DottieFeedbackInput = DottieFeedback & { 'LoT proposals': AgentLoTProposal[] };
+
+async function recordDottieFeedback(
+  request: Request,
+  bucket: OriginalBucket,
+  resumeKey: string,
+  evaluationId: string,
+  feedbackId: string,
+  env: JdHarnessEnvironment,
+  dataMode: DottieDataMode,
+) {
+  const mediaType = request.headers.get('Content-Type')?.split(';', 1)[0].trim().toLowerCase();
+  if (mediaType !== 'application/json')
+    return reply(415, { error: 'Send feedback as application/json.' });
+
+  let bytes: Uint8Array;
+  try {
+    bytes = await boundedBytes(request.body, 16_384);
+  } catch {
+    return reply(413, { error: 'Feedback must be at most 16 KB.' });
+  }
+
+  let input: DottieFeedbackInput;
+  try {
+    input = parseDottieFeedback(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
+  } catch {
+    return reply(400, { error: 'Send a feedback string and optional original/corrected entries.' });
+  }
+
+  const { 'LoT proposals': proposals, ...note } = input;
+  const { DOTTIE_LOT_PROPOSER_ACTOR: actor, TEST_REFERENCE_WORKSPACE: workspaceId } = env;
+  if (proposals.length && (!actor || !workspaceId))
+    return reply(503, { error: 'LoT proposal intake is unavailable.' });
+  const proposalDigest = proposals.length
+    ? [...await tokenDigest(JSON.stringify(proposals))]
+        .map((byte) => byte.toString(16).padStart(2, '0')).join('')
+    : undefined;
+  const key = resumeKey + 'feedback/' + feedbackId + '.json';
+  const receipt = { evaluationId, feedbackId, dataMode };
+  const saved = await bucket.put(key, encode({ ...receipt, createdAt: Date.now(), note, proposalDigest }), createOnly);
+  if (!saved) {
+    const existing = await bucket.get(key);
+    if (!existing) throw new Error('Feedback receipt unavailable');
+    const stored = decode(await existing.arrayBuffer()) as { note: DottieFeedback; proposalDigest?: string };
+    if (JSON.stringify(stored.note) !== JSON.stringify(note) || stored.proposalDigest !== proposalDigest)
+      return reply(409, { ...receipt, error: 'This feedback ID already has different content.' });
+  }
+
+  const proposalReceipts = [];
+  try {
+    for (const [index, proposal] of proposals.entries()) {
+      const request = new Request('https://api-test.djamespoer.com/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': 'dottie-' + evaluationId + '-' + feedbackId + '-' + index,
+        },
+        body: JSON.stringify(agentProposalInput(proposal, 'Dottie ' + dataMode + ', evaluation ' + evaluationId)),
+      });
+      const result = await createDottieProposal(request, env.IDENTITY_DB, workspaceId!, actor!);
+      proposalReceipts.push({ proposalId: result.proposalId, disposition: result.reviewDisposition });
+    }
+  } catch (error) {
+    if (error instanceof ReviewConflict) return reply(409, { ...receipt, error: 'Proposal conflict.' });
+    if (error instanceof AccessDenied || error instanceof AssertionInputError)
+      return reply(422, { ...receipt, proposalReceipts, error: 'The proposal or its registered evidence could not be accepted for review.' });
+    return reply(503, { ...receipt, proposalReceipts, error: 'Retry this feedback ID and body to finish proposal intake.' });
+  }
+  return reply(saved ? 201 : 200, { ...receipt, ...(proposals.length ? { proposalReceipts } : {}) });
+}
+
+function parseDottieFeedback(body: unknown): DottieFeedbackInput {
+  const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
+  if (!isRecord(body) || Object.keys(body).some((key) => key !== 'feedback' && key !== 'corrections' && key !== 'LoT proposals'))
+    throw new Error('Invalid feedback object');
+
+  const text = (value: unknown, max: number) => {
+    if (typeof value !== 'string' || value.length > max) throw new Error('Invalid feedback text');
+    return value.trim();
+  };
+  const feedback = text(body['feedback'], 4000);
+  if (!feedback) throw new Error('Empty feedback');
+  const corrections = body['corrections'] === undefined ? [] : body['corrections'];
+  if (!Array.isArray(corrections) || corrections.length > 12)
+    throw new Error('Invalid corrections');
+  return {
+    feedback,
+    'LoT proposals': parseAgentLoTProposals(body['LoT proposals']),
+    corrections: corrections.map((entry: unknown) => {
+      if (!isRecord(entry) || Object.keys(entry).sort().join(',') !== 'corrected,original')
+        throw new Error('Invalid correction');
+      const original = text(entry['original'], 1000);
+      const corrected = text(entry['corrected'], 1000);
+      if (original === corrected) throw new Error('Empty correction');
+      return { original, corrected };
+    }),
+  };
+}
+
+async function storedDottiePdf(
+  bucket: OriginalBucket,
+  key: string,
+  evaluationId: string,
+  checkpoint: ResumeCheckpoint,
+) {
+  const response = await storedResumePdf(bucket, key + 'resume.pdf', checkpoint.resume, {
+    source: 'dottie', resumeId: evaluationId, campaignTag: checkpoint.campaignTag,
+  });
+  response.headers.set('X-Thingamajob-Data-Mode', checkpoint.dataMode ?? 'TEST');
+  return response;
+}
+
+async function tokenDigest(token: string) {
+  return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)));
+}
+
+function unauthorizedBot() {
+  const response = reply(401, { error: 'A valid integration token is required.' });
+  response.headers.set('WWW-Authenticate', 'Bearer');
+  return response;
 }
 
 /** SCRUM-194: tailored résumé PDF for a completed evaluation in the same session. */
@@ -569,12 +909,23 @@ async function tailoredResume(
     .bind(identity.id, identity.session)
     .first<{ status: string }>();
   if (row?.status !== 'complete') return reply(409, { error: 'Evaluate a job description first.' });
-  return renderTailoredResume(env, identity.id, identity);
+  try {
+    const response = await renderTailoredResume(env, identity.id, 'website', identity);
+    if (response.ok) return response;
+    const error = await response.json() as { error: string };
+    return reply(response.status, { ...error, evaluationId: identity.id });
+  } catch {
+    return reply(503, {
+      error: 'The résumé could not be delivered. Retry the download from this brief.',
+      evaluationId: identity.id,
+    });
+  }
 }
 
 async function renderTailoredResume(
   env: JdHarnessEnvironment,
   attemptId: string,
+  source: ResumeSource,
   identity?: ReturnType<typeof attemptIdentity>,
 ): Promise<Response> {
   const bucket = env.PUBLIC_EVALUATIONS;
@@ -583,10 +934,10 @@ async function renderTailoredResume(
     await bucket.put!(
       PUBLIC_PREFIX + attemptId + '/' + part + '.json',
       new TextEncoder().encode(JSON.stringify(value)),
-      { onlyIf: { etagDoesNotMatch: '*' } },
+      createOnly,
     );
   };
-  let resume = await readPublicContent<ReturnType<typeof validateResume>>(env, attemptId, 'resume');
+  let resume = await readPublicContent<ReturnType<typeof validateResume>>(env, attemptId, 'resume-v2');
   if (!resume) {
     if (!bucket.put || !env.OPENAI_API_KEY || !env.JD_EVALUATION_MODEL || !env.JD_HARNESS_LIMIT)
       throw new EvaluationUnavailable('configuration');
@@ -595,7 +946,12 @@ async function renderTailoredResume(
     const evaluated = await readPublicContent<{ jobDescription: unknown }>(env, attemptId, 'evaluated');
     if (typeof evaluated?.jobDescription !== 'string')
       return reply(409, { error: 'Evaluate a job description first.' });
-    const truths = withOwnerPositioning(await snapshot(env));
+    const evaluatedResult = await readPublicContent<{ requirements: EvaluatedRequirement[] }>(
+      env, attemptId, 'result',
+    );
+    if (!Array.isArray(evaluatedResult?.requirements))
+      return reply(409, { error: 'Evaluate a job description first.' });
+    const truths = resumeEvidence(withOwnerPositioning(await snapshot(env)));
     const raw = await composeResume(
       env.OPENAI_API_KEY,
       env.JD_EVALUATION_MODEL,
@@ -608,15 +964,40 @@ async function renderTailoredResume(
         await store('resume-provider', { metadata, response: body });
       },
     );
-    resume = validateResume(raw, truths);
-    await store('resume', { policy: RESUME_POLICY, ...resume });
+    const validated = validateResume(raw, truths, evaluatedResult.requirements);
+    await store('resume-v2', { policy: RESUME_POLICY, ...validated });
+    resume = await readPublicContent<TailoredResume>(env, attemptId, 'resume-v2');
+    if (!resume) throw new EvaluationUnavailable('resume_storage');
   }
   if (identity) await publicEvent(env, identity, 'resume_generated', 'pdf');
-  const pdf = await renderResumePdf(resume);
-  return new Response(new Blob([pdf as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), {
+  const digest = await tokenDigest(attemptId + '/' + source);
+  const id = [...digest.slice(0, 16)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  const fileId = id.slice(0, 8) + '-' + id.slice(8, 12) + '-4' + id.slice(13, 16)
+    + '-8' + id.slice(17, 20) + '-' + id.slice(20);
+  return storedResumePdf(bucket, PUBLIC_PREFIX + attemptId + '/resume-v2-' + source + '.pdf',
+    resume, { source, resumeId: fileId });
+}
+
+async function storedResumePdf(
+  bucket: Partial<OriginalBucket>,
+  key: string,
+  resume: TailoredResume,
+  attribution: Parameters<typeof renderResumePdf>[1],
+) {
+  let object = await bucket.get?.(key);
+  if (!object) {
+    const rendered = await renderResumePdf(resume, attribution);
+    if (!bucket.put) throw new EvaluationUnavailable('resume_storage');
+    await bucket.put(key, rendered, createOnly);
+    object = await bucket.get?.(key);
+    if (!object) throw new EvaluationUnavailable('resume_storage');
+  }
+  const bytes = await object.arrayBuffer();
+  return new Response(new Blob([bytes], { type: 'application/pdf' }), {
     status: 200,
     headers: {
       'Content-Type': 'application/pdf',
+      'X-Thingamajob-Resume-Id': attribution.resumeId,
       'Content-Disposition': 'attachment; filename="' + resumeFileName(resume.headline) + '"',
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',

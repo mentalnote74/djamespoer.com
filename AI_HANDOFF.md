@@ -1,3 +1,80 @@
+## [Larry] 2026-12-10 — Thingamajob résumé export and Dottie TEST pilot (SCRUM-194, SCRUM-361)
+
+The default tailored PDF uses exact canonical excerpts, keeps employment dates
+with their cited role, omits career-pause explanations, and includes direct proof
+for supported required professional qualifications in the validated evaluation.
+Existing unsafe résumé caches are bypassed. The browser confirms PDF bytes
+before saving and retries use the existing evaluation.
+
+The Dottie-only TEST contract is in the Thingamajob Worker README. A caller-owned
+evaluation UUID preserves the private checkpoint, approved campaign tag and
+final PDF bytes. Download recovery uses R2 without a second evaluation or LoT
+read. The fixture exercises a simulated delivery failure, exact PDF replay,
+scope and evidence validation, and the portfolio annotation.
+
+Dottie can now submit private feedback and before/after excerpts for the
+original completed PDF. Feedback IDs are safe to retry and tuning review is
+manual through the TEST bucket under the evaluation ID. Feedback uses the
+existing seven-day lifecycle and is independent of generation and GA.
+
+Cloudflare TEST Worker version 3ab1f509-a2ae-44a7-9ff1-80b7334ccbf2 is active at 100 percent from source commit feb4cfe. The dedicated R2 bucket has public access disabled and the seven-day lifecycle is active. The anonymous TEST probe still redirects to Access and the public harness returns 200. Dottie still needs
+approved machine access and secret configuration. The live pilot requires
+Dottie's independent exact-JD/PDF comparison against its verified pinned
+snapshot before any employer release. Keep broader access disabled.
+
+### Private LoT evaluator guidance
+
+Owner-approved `private_only` claims can be mapped to a fixed evaluator rule
+with `JD_PRIVATE_GUIDANCE`, scoped to the current usage revision and reference
+workspace. The model receives only the fixed instruction. The actual note
+appears in the private owner review and Dottie's matching authorized owner
+report, separated from cited facts. This is staged locally. No private record
+or mapping has been activated.
+
+### Dottie TEST connector foreground proof
+
+The personal Thingamajob Dottie TEST plugin is connected through the private
+OpenAI tunnel. On 2026-12-10, Dottie called the health tool in her foreground
+Dot chat and returned the exact challenge nonce. Local tunnel metrics show
+a successful tools/call. The plugin currently exposes only health.
+
+Dottie reported the one-off scheduled wake on 2026-12-10 matched its
+distinct nonce. Resume, report and feedback actions remain disabled in the
+plugin. The live API still requires a scoped Cloudflare Access service
+credential and a Worker bearer token held by the bridge. TEST Worker version 27ddc356-809e-491b-9ec1-b822859bbdeb runs source
+5099d8b with the private report and existing-review proposal path. The
+dedicated TEST proposer actor binding and service credentials still need
+provisioning. The anonymous report redirects to Cloudflare Access. The
+public harness returned 200. Fictional local tests verify report/PDF separation, a
+pending proposal reviewed through the existing owner flow, idempotent replay,
+and byte-identical retrieval. The fictional PDF fixture is not real traffic.
+
+### Dottie TEST credential and fictional tool activation
+
+Cloudflare Access now has a separate Dottie service-auth application for
+the TEST résumé route and its children only. A request with both server-side
+credentials reached the Worker for an unused ID and returned the expected
+missing-result error. A request without credentials and a service-token
+request to the owner session endpoint were both denied. The dedicated
+TEST proposer is active and is not a workspace owner.
+
+The private Dot plugin now serves a fixed fictional fixture via its supervised
+stdio child. The stdio implementation cannot call the real Worker in this mode.
+It rejects unrelated postings and returns the same PDF bytes, a separate
+fictional owner report, and a simulated feedback/proposal receipt. Local
+checks passed. Dottie independently opened the returned PDF, confirmed matching SHA-256 on GET retry, verified the fictional Rust gap appears only in the owner report, and got feedback 201 then 200 with the same pending proposal receipt.
+Real-generation tools and all application workflow changes remain disabled.
+
+### Dottie TEST tunnel runtime key renewal
+
+James selected a 365-day expiration for the OpenAI Platform key named
+Dottie TEST tunnel runtime on 2026-12-10. Expected expiry is 2027-12-10.
+Verify the exact date in Platform → Organization → API keys. If the tunnel
+stops polling near that date, check the key before debugging the MCP server.
+Replace it with a key scoped to Tunnels Use and enter the replacement through
+the local secure prompt. Restart the tunnel client and rerun the health check.
+The key value is not stored in this handoff.
+
 ## [Grok] 2026-12-09: Speedreader stays off the first load (SCRUM-299)
 
 The Reading Is Hard article's mobile Lighthouse run (2026-12-09, Performance 96) had a text LCP: the construction banner's message, simulated 2.7 s. The reader UI and engine were separate chunks, but the page prefetched both after idle, so they loaded during that run.

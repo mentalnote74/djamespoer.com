@@ -437,3 +437,75 @@ test('review page/list stay owner-scoped, CSRF protected and unavailable on LIVE
     f.db.close();
   }
 });
+
+
+test('Dottie feedback stages a scoped fictional LoT proposal in the owner review without promotion', async (t) => {
+  const f = await fixture();
+  t.after(() => f.db.close());
+  f.db.prepare('INSERT INTO thingamajob_actors VALUES (?,?,?,1)')
+    .run('actor-dottie', 'thingamajob:dottie:test', 'fictional-pilot');
+  f.db.prepare('INSERT INTO thingamajob_memberships VALUES (?,?,1)').run('actor-dottie', 'workspace-one');
+  const evaluationId = crypto.randomUUID();
+  const feedbackId = crypto.randomUUID();
+  const key = 'dottie-resumes/v1/' + evaluationId + '/';
+  const originalPdf = new TextEncoder().encode('%PDF-1.7\nFictional fixture.');
+  f.objects.set(key + 'resume.pdf', originalPdf);
+  f.objects.set(key + 'request.json', new TextEncoder().encode(JSON.stringify({
+    createdAt: Date.now(), workspaceId: 'workspace-one',
+  })));
+  const token = 's'.repeat(43);
+  const endpoint = 'https://api-test.djamespoer.com/api/thingamajob/test/v1/resumes/' + evaluationId;
+  const env = {
+    ...f.env, TEST_REFERENCE_WORKSPACE: 'workspace-one', JD_HARNESS_ENABLED: 'true',
+    THINGAMAJOB_DOTTIE_TOKEN: token, DOTTIE_RESUMES: f.bucket, DOTTIE_LOT_PROPOSER_ACTOR: 'actor-dottie',
+    JD_CLIENT_LIMIT: { limit: async () => ({ success: true }) },
+  };
+  const proposal = {
+    statement: 'Fictional accessibility prototype documented a form flow.',
+    sourceId: f.sources.one, locator: 'Fictional evidence, page 1',
+    jamesContribution: 'Reviewed keyboard use in the fictional prototype.',
+    agentContribution: 'Implemented the fictional prototype.',
+    stage: 'prototype',
+  };
+  const body = { feedback: 'Fictional résumé feedback stays separate.', 'LoT proposals': [proposal] };
+  const send = (input = body, settings = env, id = feedbackId) => f.worker.fetch(
+    new Request(endpoint + '/feedback', {
+      method: 'POST', headers: {
+        Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', 'Idempotency-Key': id,
+      }, body: JSON.stringify(input),
+    }), settings,
+  );
+  assert.equal((await send(body, { ...env, DOTTIE_LOT_PROPOSER_ACTOR: 'actor-one' }, crypto.randomUUID())).status, 422);
+  assert.equal((await send({
+    ...body, 'LoT proposals': [{ ...proposal, sourceId: f.sources.two }],
+  }, env, crypto.randomUUID())).status, 422);
+  assert.deepEqual(counts(f), [0, 0, 0, 0]);
+  const created = await send();
+  assert.equal(created.status, 201);
+  const receipt = await created.json();
+  assert.equal(receipt.proposalReceipts[0].disposition, 'proposed');
+  const retry = await send();
+  assert.equal(retry.status, 200);
+  assert.deepEqual(await retry.json(), receipt);
+  assert.equal((await send({ ...body, 'LoT proposals': [{ ...proposal, stage: 'shipped' }] })).status, 409);
+  assert.deepEqual(counts(f), [1, 0, 0, 1]);
+  assert.deepEqual(f.objects.get(key + 'resume.pdf'), originalPdf);
+
+  const proposalId = receipt.proposalReceipts[0].proposalId;
+  const ownerPath = root + '/' + proposalId;
+  const pending = await f.worker.fetch(await signedEvidenceRequest(ownerPath), env);
+  assert.equal(pending.status, 200);
+  const reviewItem = await pending.json();
+  assert.equal(reviewItem.reviewDisposition, 'proposed');
+  assert.equal(reviewItem.statement, '[prototype] ' + proposal.statement);
+  assert.match(reviewItem.proposerAttribution, /Work stage: prototype/);
+  assert.match(reviewItem.proposerAttribution, new RegExp(evaluationId));
+  assert.equal(reviewItem.proposerActorId, 'actor-dottie');
+  assert.equal((await f.worker.fetch(await signedEvidenceRequest(ownerPath, 'two'), env)).status, 403);
+
+  const decision = await review(f, { proposalId }, 'accepted', 'fictional-owner-approval');
+  assert.equal(decision.status, 200);
+  assert.deepEqual(counts(f), [1, 1, 1, 2]);
+  assert.equal(f.db.prepare('SELECT statement FROM thingamajob_claims').get().statement,
+    '[prototype] ' + proposal.statement);
+});
