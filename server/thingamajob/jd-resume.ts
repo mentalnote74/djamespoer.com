@@ -266,19 +266,24 @@ export async function composeResume(
     throw new EvaluationUnavailable('provider_http', metadata);
   }
   const body = JSON.parse(new TextDecoder().decode(await boundedBytes(response.body, 2_000_000))) as {
+    id?: string;
     status?: string;
     model?: string;
-    usage?: { input_tokens?: number; output_tokens?: number; total_tokens?: number; input_tokens_details?: { cached_tokens?: number } };
+    usage?: { input_tokens?: number; output_tokens?: number; total_tokens?: number; input_tokens_details?: { cached_tokens?: number; cache_write_tokens?: number; cache_write_tokens_details?: { ttl_30m_tokens?: number; ttl_12h_tokens?: number } } };
     output?: { type: string; content?: { type: string; text?: string }[] }[];
   };
   const metadata = {
     requestId,
     model: body.model ?? model,
+    responseId: body.id ?? null,
     status: body.status ?? 'missing',
     inputTokens: body.usage?.input_tokens ?? null,
     outputTokens: body.usage?.output_tokens ?? null,
     totalTokens: body.usage?.total_tokens ?? null,
     cachedInputTokens: body.usage?.input_tokens_details?.cached_tokens ?? null,
+    cacheWriteTokens: body.usage?.input_tokens_details?.cache_write_tokens ?? null,
+    cacheWrite30mTokens: body.usage?.input_tokens_details?.cache_write_tokens_details?.ttl_30m_tokens ?? null,
+    cacheWrite12hTokens: body.usage?.input_tokens_details?.cache_write_tokens_details?.ttl_12h_tokens ?? null,
   };
   await audit?.(metadata, body);
   if (body.status !== 'completed') throw new EvaluationUnavailable('provider_incomplete', metadata);

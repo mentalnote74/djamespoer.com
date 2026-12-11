@@ -65,6 +65,9 @@ function safeDetails(details: Record<string, string | number | null>) {
     'elapsedMs',
     'totalTokens',
     'cachedInputTokens',
+    'cacheWriteTokens',
+    'cacheWrite30mTokens',
+    'cacheWrite12hTokens',
     'reasoningTokens',
     'internal',
   ]) {

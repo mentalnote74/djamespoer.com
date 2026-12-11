@@ -117,7 +117,7 @@ export function openAiReasoner(
           input_tokens?: number;
           output_tokens?: number;
           total_tokens?: number;
-          input_tokens_details?: { cached_tokens?: number };
+          input_tokens_details?: { cached_tokens?: number; cache_write_tokens?: number; cache_write_tokens_details?: { ttl_30m_tokens?: number; ttl_12h_tokens?: number } };
           output_tokens_details?: { reasoning_tokens?: number };
         };
         output?: { type: string; content?: { type: string; text?: string }[] }[];
@@ -132,6 +132,9 @@ export function openAiReasoner(
         outputTokens: body.usage?.output_tokens ?? null,
         totalTokens: body.usage?.total_tokens ?? null,
         cachedInputTokens: body.usage?.input_tokens_details?.cached_tokens ?? null,
+        cacheWriteTokens: body.usage?.input_tokens_details?.cache_write_tokens ?? null,
+        cacheWrite30mTokens: body.usage?.input_tokens_details?.cache_write_tokens_details?.ttl_30m_tokens ?? null,
+        cacheWrite12hTokens: body.usage?.input_tokens_details?.cache_write_tokens_details?.ttl_12h_tokens ?? null,
         reasoningTokens: body.usage?.output_tokens_details?.reasoning_tokens ?? null,
       };
       // Capture the paid response/usage before reference mapping, parsing or app validation.

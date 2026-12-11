@@ -27,7 +27,7 @@ const settings = new URL('../../tmp/dottie-mcp-fixture.json', import.meta.url);
 const local = !process.argv.includes('--health-only') && existsSync(settings)
   ? JSON.parse(readFileSync(settings, 'utf8'))
   : {};
-const productionBridge = local.dataMode === 'PROD' ? createProductionBridge(local.credentialReader) : undefined;
+const productionBridge = local.dataMode === 'PROD' ? createProductionBridge(local.credentialReader, local.oneRunGate) : undefined;
 const server = new Server({ name: 'thingamajob-dottie-' + (productionBridge ? 'prod' : 'test'), version: '0.1.0' }, {
   capabilities: { tools: {} },
 });
