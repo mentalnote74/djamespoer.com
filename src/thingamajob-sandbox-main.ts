@@ -8,7 +8,11 @@ bootstrapApplication(JdSandbox, {
     provideHttpClient(),
     {
       provide: JD_EVALUATION_API,
-      useValue: { input: '/test/thingamajob/jd-input', evaluate: '/test/thingamajob/evaluate' },
+      useValue: {
+        input: '/test/thingamajob/jd-input',
+        evaluate: '/test/thingamajob/evaluate',
+        ...(location.hostname === 'api-test.djamespoer.com' && { share: '/test/thingamajob/share' }),
+      },
     },
   ],
 });

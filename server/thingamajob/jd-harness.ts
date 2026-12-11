@@ -39,6 +39,7 @@ export interface JdHarnessEnvironment
   TEST_UI?: { fetch(request: Request): Promise<Response> };
 }
 const root = '/test/thingamajob';
+const protectedQaOrigin = 'https://api-test.djamespoer.com';
 
 // Explicit allowlist: never serialize Error.message, request input or provider bodies.
 function safeDetails(details: Record<string, string | number | null>) {
@@ -149,6 +150,12 @@ export function isJdHarness(request: Request, env: JdHarnessEnvironment) {
     (url.pathname === root || url.pathname.startsWith(root + '/'))
   );
 }
+export function isProtectedQaHarness(request: Request, env: JdHarnessEnvironment) {
+  const url = new URL(request.url);
+  return env.JD_HARNESS_ENABLED === 'true' && url.origin === protectedQaOrigin &&
+    (url.pathname === root || url.pathname.startsWith(root + '/'));
+}
+
 function reply(status: number, body: string | object, type = 'application/json') {
   return new Response(typeof body === 'string' ? body : JSON.stringify(body), {
     status,
@@ -205,13 +212,16 @@ export async function jdHarness(
   request: Request,
   env: JdHarnessEnvironment,
   reasoner?: JdReasoner,
+  protectedQa = false,
 ) {
-  if (!isJdHarness(request, env)) return reply(404, { error: 'Not found' });
+  if (!(protectedQa ? isProtectedQaHarness(request, env) : isJdHarness(request, env))) return reply(404, { error: 'Not found' });
   const path = new URL(request.url).pathname;
   if (request.method === 'GET' && path.startsWith(root + '/brief/')) {
-    return sharedBrief(request, env, path.slice((root + '/brief/').length));
+    return sharedBrief(request, env, path.slice((root + '/brief/').length), protectedQa);
   }
   if (request.method === 'GET') {
+    if (protectedQa && path === root + '/version')
+      return reply(200, { policyVersion: JD_POLICY, workerVersion: env.CF_VERSION_METADATA?.id ?? null, internal: true });
     const asset = path === root || path === root + '/' ? 'index.html' : path.slice(root.length + 1);
     if (
       !/^[a-zA-Z0-9_-]+\.(?:html|js|css)$/.test(asset) ||
@@ -246,7 +256,7 @@ export async function jdHarness(
     return reply(404, { error: 'Not found' });
   if (request.method !== 'POST') return reply(405, { error: 'Use POST.' });
   if (
-    request.headers.get('Origin') !== 'https://djamespoer.com' ||
+    request.headers.get('Origin') !== (protectedQa ? protectedQaOrigin : 'https://djamespoer.com') ||
     (request.headers.has('Sec-Fetch-Site') &&
       request.headers.get('Sec-Fetch-Site') !== 'same-origin')
   )
@@ -268,7 +278,7 @@ export async function jdHarness(
     if (!uuid(request.headers.get('Idempotency-Key')) || !identity.session)
       return reply(404, { error: 'Brief unavailable.' });
     try {
-      const url = await createPublicShare(env, identity);
+      const url = await createPublicShare(env, identity, protectedQa);
       return url ? reply(200, { url }) : reply(404, { error: 'Brief unavailable.' });
     } catch {
       return reply(503, { error: 'Brief unavailable.' });
@@ -319,7 +329,7 @@ export async function jdHarness(
     metadata = safeDetails({
       workerVersion: env.CF_VERSION_METADATA?.id ?? null,
       // SCRUM-282: QA browsers carry the INTERNAL marker, so owner review can tag their runs.
-      internal: request.headers.get('X-TAMJ-Internal') === '1' ? 1 : 0,
+      internal: protectedQa || request.headers.get('X-TAMJ-Internal') === '1' ? 1 : 0,
     });
     await updateAttempt(env, identity.id, state, stage, metadata);
     await publicEvent(env, identity, 'evaluation_submitted', identity.method);
@@ -510,7 +520,7 @@ export async function jdHarness(
   }
 }
 
-async function sharedBrief(request: Request, env: JdHarnessEnvironment, suffix: string) {
+async function sharedBrief(request: Request, env: JdHarnessEnvironment, suffix: string, protectedQa: boolean) {
   const visitor = request.headers.get('CF-Connecting-IP') ?? 'unknown';
   try {
     if (!env.JD_TELEMETRY_LIMIT) return reply(503, { error: 'Brief unavailable.' });
@@ -519,7 +529,7 @@ async function sharedBrief(request: Request, env: JdHarnessEnvironment, suffix: 
     const [token, action, ...remaining] = suffix.split('/');
     if (remaining.length || (action !== undefined && action !== 'resume'))
       return reply(404, { error: 'Brief unavailable.' });
-    const share = await findPublicShare(env, token);
+    const share = await findPublicShare(env, token, protectedQa);
     if (!share) return reply(404, { error: 'Brief unavailable.' });
 
     if (action === 'resume') {

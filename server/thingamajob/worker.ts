@@ -38,7 +38,7 @@ import { EvaluationConflict, EvaluationInputError, EvaluationUnavailable } from 
 import { openAiReasoner } from './jd-provider.ts';
 import type { JdReasoner } from './jd-provider.ts';
 import { intakeJd, JdIntakeError } from './jd-intake.ts';
-import { isJdHarness, jdHarness } from './jd-harness.ts';
+import { isJdHarness, isProtectedQaHarness, jdHarness } from './jd-harness.ts';
 import type { JdHarnessEnvironment } from './jd-harness.ts';
 import { expirePublicEvaluations } from './public-evaluation.ts';
 import { listUnmetReview, setUnmetLabel, ReviewInputError } from './unmet-review.ts';
@@ -85,6 +85,7 @@ export function createWorker(keys?: JWTVerifyGetKey, jdReasoner?: JdReasoner) {
       const testEnabled =
         env.TEST_BOOTSTRAP_ENABLED === 'true' &&
         new URL(request.url).origin === 'https://api-test.djamespoer.com';
+      const protectedQa = testEnabled && isProtectedQaHarness(request, env);
       const start = path === '/api/thingamajob/test/start';
       const signIn = path === '/api/thingamajob/test/sign-in';
       const session = path === '/api/thingamajob/test/session';
@@ -163,6 +164,7 @@ export function createWorker(keys?: JWTVerifyGetKey, jdReasoner?: JdReasoner) {
             jdInput ||
             unmetReview ||
             unmetLabel ||
+            protectedQa ||
             ui)
         )
       )
@@ -180,6 +182,7 @@ export function createWorker(keys?: JWTVerifyGetKey, jdReasoner?: JdReasoner) {
           : 'GET';
       if (
         request.method !== expectedMethod &&
+        !protectedQa &&
         !(roundtrip && request.method === 'POST') &&
         !(verification && request.method === 'POST') &&
         !(extraction && request.method === 'POST') &&
@@ -229,6 +232,12 @@ export function createWorker(keys?: JWTVerifyGetKey, jdReasoner?: JdReasoner) {
         return reply(503, { error: 'Service unavailable' });
       }
       try {
+        if (protectedQa) {
+          if (!env.TEST_REFERENCE_WORKSPACE) return reply(503, { error: 'Service unavailable' });
+          const identity = await authenticate(request);
+          await authorizeWorkspace(env.IDENTITY_DB, identity, env.TEST_REFERENCE_WORKSPACE, 'owner');
+          return await jdHarness(request, env, jdReasoner, true);
+        }
         if (signIn) {
           // Fixed TEST destinations only. This public redirect grants no data or workspace access.
           // Matches Cloudflare's generateLoginURL contract; no logout of other Access applications.
