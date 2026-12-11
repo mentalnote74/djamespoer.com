@@ -1,6 +1,7 @@
 const root = 'https://api-test.djamespoer.com/api/thingamajob/test/v1/resumes';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const maxPdfSize = 2_000_000;
+export const privateResumeUriPrefix = 'thingamajob://private/resumes/';
 
 export const tools = Object.freeze([
   'thingamajob_test_health',
@@ -16,7 +17,7 @@ export function makeActions({ authorize, loadSecrets, transport, dataMode = 'TES
   const production = dataMode === 'PROD';
   const endpoint = production ? root.replace('/test/v1/', '/prod/v1/') : root;
   return async function call(name, input, requestContext) {
-    if (!tools.includes(name)) throw new Error('Unknown TEST tool');
+    if (!tools.includes(name) && !(production && name === 'thingamajob_prod_read_resource')) throw new Error('Unknown Thingamajob action');
     if (!(await authorize(requestContext, name))) throw new Error('Forbidden TEST tool');
     if (!input || typeof input !== 'object' || Array.isArray(input))
       throw new Error('Invalid TEST tool input');
@@ -53,11 +54,12 @@ export function makeActions({ authorize, loadSecrets, transport, dataMode = 'TES
       headers.set('Idempotency-Key', evaluationId);
       if (input.campaignTag !== undefined) headers.set('X-Thingamajob-Campaign-Tag', id(input.campaignTag));
       body = { method: 'text', text: input.posting };
-    } else if (name === 'thingamajob_test_get_pdf' || name === 'thingamajob_test_owner_report') {
+    } else if (name === 'thingamajob_test_get_pdf' || name === 'thingamajob_test_owner_report'
+      || name === 'thingamajob_prod_read_resource') {
       only(input, ['evaluationId']);
       url += '/' + id(input.evaluationId);
       if (name === 'thingamajob_test_owner_report') url += '/owner-report';
-      method = 'GET';
+      method = production && name === 'thingamajob_test_get_pdf' ? 'HEAD' : 'GET';
     } else {
       only(input, ['evaluationId', 'feedbackId', 'feedback', 'corrections', 'LoT proposals']);
       url += '/' + id(input.evaluationId) + '/feedback';
@@ -112,6 +114,14 @@ export function makeActions({ authorize, loadSecrets, transport, dataMode = 'TES
     });
     if (!response.ok) {
       if (name === 'thingamajob_test_health' && response.status === 409) return jsonResult(response, 4096);
+      if (production && name === 'thingamajob_test_owner_report' && response.status === 409) {
+        const failure = await jsonResult(response, 16_384);
+        return { status: 409, evaluationId, ...(failure.status === 'failed' &&
+          failure.dataMode === dataMode && failure.evaluationId === evaluationId && { failure }) };
+      }
+      if (method === 'HEAD') return { status: response.status, evaluationId,
+        retryable: response.headers.get('X-Thingamajob-Retryable') === 'true',
+        ...(response.headers.has('Retry-After') && { retryAfterSeconds: Number(response.headers.get('Retry-After')) }) };
       await response.body?.cancel();
       return {
         status: response.status,
@@ -124,6 +134,12 @@ export function makeActions({ authorize, loadSecrets, transport, dataMode = 'TES
       if (proof.dataMode !== 'PROD' || typeof proof.truthDigest !== 'string' || !/^[a-f0-9]{64}$/.test(proof.truthDigest))
         throw new Error('Invalid production workspace response');
       return { status: 'ok', dataMode, truthDigest: proof.truthDigest, nonce: input.nonce, ...(proof.sync && { sync: proof.sync }) };
+    }
+    if (production && name === 'thingamajob_test_generate') {
+      const receipt = await jsonResult(response, 4096);
+      if (receipt.dataMode !== dataMode || receipt.evaluationId !== evaluationId)
+        throw new Error('Invalid production generation receipt');
+      return { status: response.status, evaluationId };
     }
     if (name === 'thingamajob_test_owner_report') {
       const report = await jsonResult(response, maxPdfSize);
@@ -147,6 +163,7 @@ export function makeActions({ authorize, loadSecrets, transport, dataMode = 'TES
       || response.headers.get('X-Thingamajob-Resume-Id') !== evaluationId
       || (production && response.headers.get('X-Thingamajob-Data-Mode') !== dataMode))
       throw new Error('Invalid TEST PDF response');
+    if (method === 'HEAD') return { status: response.status, evaluationId, downloadUrl: privateResumeUriPrefix + evaluationId };
     const bytes = await readBody(response, maxPdfSize);
     if (bytes.subarray(0, 5).toString('ascii') !== '%PDF-') throw new Error('Invalid TEST PDF bytes');
     return { status: response.status, evaluationId, bytes };
