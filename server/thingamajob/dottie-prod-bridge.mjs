@@ -22,6 +22,12 @@ export function productionTools(health) {
       ...tool.inputSchema,
       required: [...tool.inputSchema.required, 'truthDigest'],
       properties: { ...tool.inputSchema.properties, truthDigest: digest },
+    } : action === 'health' ? {
+      ...tool.inputSchema,
+      properties: { ...tool.inputSchema.properties, fromTruthDigest: {
+        type: 'string', pattern: '^(initial|[a-f0-9]{64})$',
+        description: 'Private LoT sync cursor. Omit for health only. Use initial once if no saved base exists.',
+      } },
     } : tool.inputSchema;
     return { ...tool, name: 'thingamajob_prod_' + action, description: description[action], inputSchema };
   });

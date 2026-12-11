@@ -31,8 +31,14 @@ export function makeActions({ authorize, loadSecrets, transport, dataMode = 'TES
     let body;
     const headers = new Headers();
     if (name === 'thingamajob_test_health') {
-      only(input, ['nonce']);
+      only(input, ['nonce', 'fromTruthDigest']);
       id(input.nonce);
+      if (input.fromTruthDigest !== undefined) {
+        if (input.fromTruthDigest !== 'initial' &&
+          (typeof input.fromTruthDigest !== 'string' || !/^[a-f0-9]{64}$/.test(input.fromTruthDigest)))
+          throw new Error('Invalid saved LoT digest');
+        headers.set('X-Thingamajob-Sync-From', input.fromTruthDigest);
+      }
       url += '/health';
       method = 'GET';
     } else if (name === 'thingamajob_test_generate') {
@@ -105,6 +111,7 @@ export function makeActions({ authorize, loadSecrets, transport, dataMode = 'TES
       method, headers, body: body && JSON.stringify(body), redirect: 'manual',
     });
     if (!response.ok) {
+      if (name === 'thingamajob_test_health' && response.status === 409) return jsonResult(response, 4096);
       await response.body?.cancel();
       return {
         status: response.status,
@@ -113,10 +120,10 @@ export function makeActions({ authorize, loadSecrets, transport, dataMode = 'TES
       };
     }
     if (name === 'thingamajob_test_health') {
-      const proof = await jsonResult(response, 4096);
+      const proof = await jsonResult(response, input.fromTruthDigest === undefined ? 4096 : maxPdfSize);
       if (proof.dataMode !== 'PROD' || typeof proof.truthDigest !== 'string' || !/^[a-f0-9]{64}$/.test(proof.truthDigest))
         throw new Error('Invalid production workspace response');
-      return { status: 'ok', dataMode, truthDigest: proof.truthDigest, nonce: input.nonce };
+      return { status: 'ok', dataMode, truthDigest: proof.truthDigest, nonce: input.nonce, ...(proof.sync && { sync: proof.sync }) };
     }
     if (name === 'thingamajob_test_owner_report') {
       const report = await jsonResult(response, maxPdfSize);
