@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
-import { access, open } from 'node:fs/promises';
+import { open, readFile } from 'node:fs/promises';
 import { isAbsolute } from 'node:path';
 import { promisify } from 'node:util';
 import { makeActions, privateResumeUriPrefix } from './dottie-actions.mjs';
@@ -96,12 +96,16 @@ export function createProductionBridge(credentialReader, oneRunGate, dependencie
       if (pending || latest?.evaluationId === evaluationId)
         return wrap({ status: 409, evaluationId, next: 'Use PDF retrieval only.' });
       if (oneRunGate) {
+        let approvedDigest;
         try {
-          await access(oneRunGate + '.ready');
+          approvedDigest = (await readFile(oneRunGate + '.ready', 'utf8')).trim();
         } catch (error) {
           if (error?.code !== 'ENOENT') throw error;
-          return wrap({ status: 409, evaluationId, next: 'The cost test is on hold until James confirms API funding.' });
+          return wrap({ status: 409, evaluationId, next: 'The cost test is on hold pending authorization for one exact posting.' });
         }
+        const postingDigest = createHash('sha256').update(posting, 'utf8').digest('hex');
+        if (approvedDigest !== postingDigest)
+          return wrap({ status: 403, evaluationId, next: 'Only the approved exact posting can use this generation allowance.' });
         try {
           // Persist before dispatch. A timeout, crash or retry cannot grant another generation.
           const marker = await open(oneRunGate, 'wx');
