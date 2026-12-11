@@ -18,6 +18,7 @@ export interface EvaluationStrength {
 export interface EvaluationCard {
   verdict: string;
   met: number;
+  checked?: number;
   strengths: EvaluationStrength[];
   learnerNote: string;
   clarification?: string;

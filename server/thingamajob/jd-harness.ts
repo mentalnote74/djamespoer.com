@@ -447,6 +447,7 @@ export async function jdHarness(
       evaluatedAt: new Date().toISOString(),
       state: 'complete',
       policyVersion: JD_POLICY,
+      checked: result.checked,
       evaluationContext: context,
       canonicalTruthCount: truths.length,
       // SCRUM-282: owner review shows which posting each unmet row came from.

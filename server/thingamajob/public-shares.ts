@@ -9,6 +9,7 @@ import {
 
 interface RetainedEvaluation {
   evaluatedAt: string;
+  checked?: number;
   jobTitle?: string;
   company?: string;
   jobDescription: string;
@@ -71,7 +72,7 @@ export async function readSharedCard(env: PublicEvaluationEnvironment, attemptId
   const company =
     result.company ?? (original ? postingName(original, 'company', result.jobDescription) : '');
   const card = evaluationCard(
-    { requirements: result.requirements, jobTitle, company },
+    { requirements: result.requirements, checked: result.checked, jobTitle, company },
     result.requirements.flatMap(({ evidence }) => evidence),
   );
   return { card, jobTitle, company, createdAt: result.evaluatedAt };
