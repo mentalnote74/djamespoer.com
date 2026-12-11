@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { access, open } from 'node:fs/promises';
 import { isAbsolute } from 'node:path';
@@ -15,8 +16,18 @@ const description = {
   health: 'Verify production access and read the workspace canonical revision without generating a résumé.',
 };
 
+const openLinkTool = {
+  name: 'thingamajob_prod_open_pdf_link',
+  description: 'Open an existing private résumé link via the connector. Returns the saved PDF and hash without generating or evaluating anything.',
+  inputSchema: {
+    type: 'object', required: ['uri'], additionalProperties: false,
+    properties: { uri: { type: 'string', description: 'Exact private link returned by get_pdf.' } },
+  },
+  annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+};
+
 export function productionTools(health) {
-  return [health, ...fixtureTools].map((tool) => {
+  const tools = [health, ...fixtureTools].map((tool) => {
     const action = tool.name.replace('thingamajob_test_', '');
     const inputSchema = action === 'generate' ? {
       ...tool.inputSchema,
@@ -31,6 +42,7 @@ export function productionTools(health) {
     } : tool.inputSchema;
     return { ...tool, name: 'thingamajob_prod_' + action, description: description[action], inputSchema };
   });
+  return [...tools, openLinkTool];
 }
 
 export function createProductionBridge(credentialReader, oneRunGate, dependencies = {}) {
@@ -49,9 +61,29 @@ export function createProductionBridge(credentialReader, oneRunGate, dependencie
     }),
     transport: dependencies.transport ?? fetch,
   });
+  async function readResource(uri) {
+    if (typeof uri !== 'string' || !uri.startsWith(privateResumeUriPrefix)) throw new Error('Invalid private link');
+    const evaluationId = uri.slice(privateResumeUriPrefix.length);
+    const result = await call('thingamajob_prod_read_resource', { evaluationId }, context);
+    if (!result.bytes) throw new Error('The private PDF is not ready or is unavailable');
+    return { evaluationId, bytes: result.bytes };
+  }
+  const resourceContent = (uri, bytes) => ({ uri, mimeType: 'application/pdf', blob: bytes.toString('base64') });
   let pending;
   let latest;
   const invoke = async (name, input) => {
+    if (name === openLinkTool.name) {
+      if (!input || Object.keys(input).join(',') !== 'uri') throw new Error('Supply the private link only');
+      const { evaluationId, bytes } = await readResource(input.uri);
+      const structuredContent = {
+        dataMode: 'PROD', evaluationId, byteLength: bytes.length,
+        sha256: createHash('sha256').update(bytes).digest('hex'),
+      };
+      return { structuredContent, content: [
+        { type: 'text', text: JSON.stringify(structuredContent) },
+        { type: 'resource', resource: resourceContent(input.uri, bytes) },
+      ] };
+    }
     const action = name.replace('thingamajob_prod_', 'thingamajob_test_');
     let result;
     if (action === 'thingamajob_test_generate') {
@@ -97,11 +129,8 @@ export function createProductionBridge(credentialReader, oneRunGate, dependencie
   };
   return Object.assign(invoke, {
     async readResource(uri) {
-      if (typeof uri !== 'string' || !uri.startsWith(privateResumeUriPrefix)) throw new Error('Invalid private link');
-      const evaluationId = uri.slice(privateResumeUriPrefix.length);
-      const result = await call('thingamajob_prod_read_resource', { evaluationId }, context);
-      if (!result.bytes) throw new Error('The private PDF is not ready or is unavailable');
-      return { contents: [{ uri, mimeType: 'application/pdf', blob: result.bytes.toString('base64') }] };
+      const { bytes } = await readResource(uri);
+      return { contents: [resourceContent(uri, bytes)] };
     },
   });
 }
