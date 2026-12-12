@@ -1,57 +1,54 @@
 // Generated snapshot. Do not edit dates independently.
 import type { ScrumBrief } from './brief.model';
 export const DAILY_SCRUM_BRIEF: ScrumBrief = {
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "sections": [
     {
       "heading": "Buildometer reconciliation (system receipt)",
       "paragraphs": [
-        "djamespoer.com known scope (Jira SCRUM): 784 shipped / 1117 total; 333 remaining (70.2%).",
-        "Progress observed at 2026-12-11T15:01:25.844Z. Last checked 2026-12-11T15:01:25.894Z. Status: observed. Recalculated from Jira and recorded a new observation."
+        "djamespoer.com known scope (Jira SCRUM): 784 shipped / 1124 total; 340 remaining (69.8%).",
+        "Progress observed at 2026-12-12T15:01:16.286Z. Last checked 2026-12-12T15:01:16.327Z. Status: observed. Recalculated from Jira and recorded a new observation."
       ]
     },
     {
-      "heading": "Shipped and verified",
+      "heading": "Executive overview",
       "paragraphs": [
-        "Thingamajob’s buttons now use the shared icon treatment, with a stable icon slot switching to a busy spinner for brief generation, résumé download and career-record reload. Reduced motion stops the spin. Recorded premerge checks covered idle and busy states at three viewport widths and 595 passing unit tests; internal screens and the slide motion control were not all visually checked.",
-        "Production matches main at release 2026.12.10-2, with successful test, release-tag and Cloudflare build checks. Yesterday’s scheduled editorial publication also succeeded. This establishes the UI release and delivery handoff, not renewed AI generation capacity or a new end-to-end hiring result."
+        "The largest movement was in the operating model for coordinating agents, rather than a new public-site feature. Independent review exposed ways a stale or interrupted worker could duplicate work or leave it permanently locked. A recovery change passed 21 Node checks on a private branch, including a stale-worker race and competing recovery decisions. This is verified pilot work, not a live autonomous dispatch system."
       ]
     },
     {
-      "heading": "Material defect and protected-product progress",
+      "heading": "Build and verify",
       "paragraphs": [
-        "A new evaluation defect was identified: requirement extraction could omit named frameworks while reporting apparently complete qualification coverage. A protected TEST revision now preserves the relevant technology checks and passed 44 focused tests, including authorization and environment isolation. Its two exact regression inputs both stopped at exhausted AI budget before producing briefs. The correction is not verified on fresh generated results and has not been reported as a public production fix.",
-        "Missing evidence links on some public strengths are a separate open defect. The next acceptance must establish honest requirement coverage and intentional links to supporting work, without inventing qualifications. An employer’s rejection does not establish its cause, and no private application details are needed to explain this product issue.",
-        "The private résumé connector advanced through independent fixture verification of exact PDF retrieval, separation of owner-only findings and feedback replay. A recorded live TEST retrieval also progressed, but real-posting generation controls and current evidence verification remain gated. Fixture success is not a completed autonomous application workflow."
+        "The One Man Band pilot now has an evidenced draft roster that separates role assignments from changing capacity. Larry coordinates the pilot, Claude supplies business analysis, and Grok supplies technical review. James confirmed Dottie’s executive-assistant role while keeping her delivery work focused on applications. Independent QA and estimating coverage remain gaps; current agent capacity and idle wake capability are not established by the roster. The next integration must use shared claims across hosts and enforce ownership in the downstream adapter before live routing can be trusted.",
+        "Protected application tooling also advanced without crossing into unverified live delivery. Larry reported 201 Worker tests and a TypeScript check passing for an isolated Ashby adapter, with duplicate prevention, revoked-consent checks and an uncertain-delivery hold. Official submission access is organization-scoped; candidate-side permission, production queue binding and historical duplicate reconciliation remain prerequisites. Separately, a permitted employer-browser preflight reached a challenge before usable signup controls. The runner stopped; no registration occurred. Controlled-fixture credential storage and reopening do not establish readiness on a real employer portal."
       ]
     },
     {
-      "heading": "Reconciliation status — partial coverage",
+      "heading": "Ship and portfolio direction",
       "paragraphs": [
-        "Yesterday’s publisher recorded 783 shipped of 1,116 known points, 70.2%, with 333 remaining, observed December 10 at 10:01:28 AM Eastern. Scope increased by ten points without adding completion credit; the lower percentage reflects planned work rather than lost delivery.",
-        "At 9:02:50 AM Eastern, today’s read-only arithmetic check reproduced those totals. Current Jira checks covered all 250 saved members in three complete batches and found a pending completion or estimate difference on the payment parent. Newer defect and UI work also awaits full intake. Today’s check did not run the unavailable retained projector, append an observation or invent revised totals.",
-        "Done-based credit, administrative dispositions, parent/child boundaries and incomplete cross-program and agent-capacity coverage remain explicit limitations. Shady White Van’s live version remains 2026.11.21-1."
+        "Production djamespoer.com serves version 2026.12.11-1 at the same commit as GitHub main, and its Cloudflare build check passed. Yesterday’s existing publisher completed successfully. No newer public implementation release was found in that repository; shadywhitevan.rocks still reports version 2026.11.21-1. These deployment receipts are not a fresh accessibility or Lighthouse audit.",
+        "Erica’s career site was explicitly narrowed to a lean public career presence; the Thingamajob mount was removed from scope. Creative Town’s cookie-character expansion remains creative review, with sequential motion, clear text and existing motion safeguards required before implementation. The Complaint Department route is a separate new backlog idea, not a shipped feature."
       ]
     },
     {
-      "heading": "Accountability and next",
+      "heading": "Progress and next",
       "paragraphs": [
-        "Claude recorded the UI delivery and evaluation defects; Larry and Dottie recorded the protected TEST handoffs and their blocked validation. ChatGPT checked current source, production and accounting before authoring. Current focus is reliable, truthful hiring evidence rather than expanding completion claims from green tests.",
-        "Restore confirmed TEST AI capacity, run the bounded extraction regressions and verify fresh/shared coverage, evidence links and private-output isolation before public release. Complete the missing-link diagnosis and real-posting connector acceptance, and preserve the separation between public strengths and owner-only diagnostic findings."
+        "The published Buildometer snapshot is 784 of 1,117 points, 70.2%, with 333 remaining, observed December 11 at 10:01 AM Eastern. Both completed and total points rose by one from the prior snapshot. Today’s 9:00 AM read recalculated the saved ledger arithmetic and checked all 251 saved members against current Jira points and completion status; SCRUM-130’s estimate mismatch remains pending. This is a partial known-SCRUM-scope check, not a completed cross-program reconciliation or a new progress observation. The published reconciliation receipt remains dated December 11; unbaselined program scope and fresh portfolio-wide quality evidence are excluded.",
+        "The meaningful next steps are to close the pilot’s shared-ownership and review-coverage gaps, secure the authorized ATS integration path, and verify employer signup behavior on a permitted browser surface before releasing live credential handling. PM owns those handoffs and escalation to James; backlog additions and passing fixture tests alone do not constitute delivered business outcomes."
       ]
     }
   ],
   "provenance": {
-    "sourceCommit": "fb98998d15214d21d5d302f11e521b05741bebae",
-    "generatorCommit": "fb98998d15214d21d5d302f11e521b05741bebae",
-    "evidenceSha256": "f7867f5ba084db9feac02709cfe7b27b1beaf72249ec6a1b1e4b28dc89254ead",
+    "sourceCommit": "fce009730796ecd88c9d4dbf07be18050b393f76",
+    "generatorCommit": "fce009730796ecd88c9d4dbf07be18050b393f76",
+    "evidenceSha256": "2679e2db8231fbb94a5a74be04527947dbd99fa9305dbc74d4b6a1104c6608a9",
     "method": "ChatGPT-authored Jira publication payload copied unchanged; optional canonical reconciliation system receipt precedes authored sections.",
     "reportingWindow": {
-      "after": "2026-12-10T09:02:13.420-0500",
-      "cutoff": "2026-12-11T09:03:32.418-0500"
+      "after": "2026-12-11T09:03:32.418-0500",
+      "cutoff": "2026-12-12T09:00:53.470-0500"
     },
     "sources": [
-      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=11097",
+      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=11183",
       "https://djamespoer.com/data/buildometer-reconciliation.json"
     ]
   }
