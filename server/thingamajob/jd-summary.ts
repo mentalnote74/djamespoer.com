@@ -61,6 +61,7 @@ function evidenceLinks(row: EvaluatedRequirement, statements: ReadonlyMap<string
 export interface EvaluationCard {
   verdict: string;
   met: number;
+  checked?: number;
   strengths: EvaluationStrength[];
   learnerNote: string;
   clarification?: string;
@@ -94,6 +95,7 @@ export function evaluationCard(
   return {
     verdict: 'Yes, James can do this job.',
     met: strengths.length,
+    ...(result.checked === undefined ? {} : { checked: result.checked }),
     strengths,
     learnerNote: PUBLIC_LEARNER_NOTE,
     jobTitle: result.jobTitle ?? '',
@@ -156,7 +158,9 @@ export function evaluationSummary(
     );
   else if (pitch) {
     sentences.push('Yes, James can do this job.');
-    if (strengths.length === 1)
+    if (result.checked !== undefined && result.checked > 0) {
+      sentences.push(`Qualifications backed by his work: ${strengths.length} of ${result.checked} checked.`);
+    } else if (strengths.length === 1)
       sentences.push("1 of this role's qualifications is backed by his work.");
     else if (strengths.length > 1)
       sentences.push(`${strengths.length} of this role's qualifications are backed by his work.`);

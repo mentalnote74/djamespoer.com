@@ -9,6 +9,7 @@ import {
 
 interface RetainedEvaluation {
   evaluatedAt: string;
+  checked?: number;
   jobTitle?: string;
   company?: string;
   jobDescription: string;
@@ -19,14 +20,16 @@ interface RetainedEvaluation {
 
 export const isShareToken = (value: string): boolean => /^[\w-]{22}$/.test(value);
 
-async function tokenHash(token: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+async function tokenHash(token: string, protectedQa: boolean): Promise<string> {
+  const scopedToken = protectedQa ? 'protected-qa:' + token : token;
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(scopedToken));
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 export async function createPublicShare(
   env: PublicEvaluationEnvironment,
   identity: AttemptIdentity,
+  protectedQa = false,
 ): Promise<string | null> {
   if (!identity.session) return null;
   // A new token per share request avoids retaining a recoverable bearer credential.
@@ -41,12 +44,14 @@ export async function createPublicShare(
      WHERE attempt_id=? AND session_id=? AND status='complete' AND expires_at>unixepoch()
      RETURNING expires_at`,
   )
-    .bind(await tokenHash(token), identity.id, identity.session)
+    .bind(await tokenHash(token, protectedQa), identity.id, identity.session)
     .first();
-  return inserted ? 'https://djamespoer.com/thingamajob/brief/' + token : null;
+  if (!inserted) return null;
+  const base = protectedQa ? 'https://api-test.djamespoer.com/test/thingamajob/brief/' : 'https://djamespoer.com/thingamajob/brief/';
+  return base + token;
 }
 
-export async function findPublicShare(env: PublicEvaluationEnvironment, token: string) {
+export async function findPublicShare(env: PublicEvaluationEnvironment, token: string, protectedQa = false) {
   if (!isShareToken(token)) return null;
   return env.IDENTITY_DB.prepare(
     `SELECT s.attempt_id, s.expires_at FROM thingamajob_public_shares s
@@ -54,7 +59,7 @@ export async function findPublicShare(env: PublicEvaluationEnvironment, token: s
      WHERE s.token_hash=? AND s.expires_at>unixepoch()
        AND a.status='complete' AND a.expires_at>unixepoch()`,
   )
-    .bind(await tokenHash(token))
+    .bind(await tokenHash(token, protectedQa))
     .first<{ attempt_id: string; expires_at: number }>();
 }
 
@@ -71,7 +76,7 @@ export async function readSharedCard(env: PublicEvaluationEnvironment, attemptId
   const company =
     result.company ?? (original ? postingName(original, 'company', result.jobDescription) : '');
   const card = evaluationCard(
-    { requirements: result.requirements, jobTitle, company },
+    { requirements: result.requirements, checked: result.checked, jobTitle, company },
     result.requirements.flatMap(({ evidence }) => evidence),
   );
   return { card, jobTitle, company, createdAt: result.evaluatedAt };

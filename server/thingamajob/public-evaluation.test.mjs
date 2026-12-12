@@ -250,6 +250,19 @@ test('public share GET returns only the card and allows cached PDF access withou
     const get = (suffix) => new Request(root + '/brief/' + suffix, {
       headers: { 'CF-Connecting-IP': 'recipient-ip' },
     });
+    const qaRoot = root.replace('https://djamespoer.com', 'https://api-test.djamespoer.com');
+    const publicRequest = request('/share', {});
+    const headers = new Headers(publicRequest.headers);
+    headers.set('Origin', new URL(qaRoot).origin);
+    const qaRequest = new Request(qaRoot + '/share', { method: 'POST', headers, body: '{}' });
+    const qaCreated = await jdHarness(qaRequest, f.env, undefined, true);
+    assert.equal(qaCreated.status, 200);
+    const { url: qaUrl } = await qaCreated.json();
+    assert.ok(qaUrl.startsWith(qaRoot + '/brief/'));
+    assert.equal((await jdHarness(get(qaUrl.split('/').at(-1)), f.env)).status, 404);
+    assert.equal((await jdHarness(new Request(qaRoot + '/brief/' + token), f.env, undefined, true)).status, 404);
+    const qaRead = await jdHarness(new Request(qaUrl), f.env, undefined, true);
+    assert.equal(qaRead.status, 200);
     const unknown = await jdHarness(get('a'.repeat(22)), f.env);
     assert.equal(unknown.status, 404);
     const response = await jdHarness(get(token), f.env);
