@@ -27,7 +27,12 @@ export const sets = [
     mobileWidths: [384, 768, 1200, 1440, 2172],
     root: 'artwork/portfolio-conservatory/sources/',
     layers: [
-      { name: 'background', source: 'background-master.png', q: 13 },
+      {
+        name: 'background',
+        source: 'background-master.png',
+        q: 13,
+        desktopAvif: { quality: 11, speed: 2 },
+      },
       { name: 'foreground', source: 'foreground-master.png', q: 48 },
       { name: 'interior', source: 'approved-master.png', box: [1100, 40, 900, 520], q: 30 },
       { name: 'reflections', source: 'approved-master.png', box: [0, 454, 2172, 270], q: 10 },

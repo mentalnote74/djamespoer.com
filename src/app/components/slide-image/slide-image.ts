@@ -10,6 +10,7 @@ import { Component, computed, input, output } from '@angular/core';
 export class SlideImage {
   readonly layer = input.required<string>();
   readonly priority = input(false);
+  readonly desktopMax = input<1440 | 2172>(2172);
   readonly mobileMax = input(1200);
   readonly sizes = input(
     '(min-width: 1344px) 1280px, calc(100vw - clamp(1rem, 4vw, 2rem) * 2 - 2px)',
@@ -20,7 +21,7 @@ export class SlideImage {
   srcset(family: 'desktop' | 'mobile', format: 'avif' | 'webp'): string {
     const widths =
       family === 'desktop'
-        ? [768, 1440, 2172]
+        ? [768, 1440, 2172].filter((width) => width <= this.desktopMax())
         : [
             ...new Set([
               384,

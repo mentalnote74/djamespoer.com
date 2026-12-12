@@ -110,6 +110,10 @@ for (const set of sets.filter((s) => !process.argv[2] || s.id === process.argv[2
           );
         const height = width / 3;
         for (const format of ['avif', 'webp']) {
+          const desktopAvif =
+            family === 'desktop' && format === 'avif' ? layer.desktopAvif : undefined;
+          const quality =
+            format === 'avif' ? (desktopAvif?.quality ?? layer.q) : Math.min(84, layer.q + 22);
           const file = target + layer.name + '-' + width + '.' + format;
           // Explicit target canvas; never -trim or independent layer sizing.
           run(
@@ -118,9 +122,9 @@ for (const set of sets.filter((s) => !process.argv[2] || s.id === process.argv[2
             `${width}x${height}`,
             '-strip',
             '-quality',
-            String(format === 'avif' ? layer.q : Math.min(84, layer.q + 22)),
+            String(quality),
             ...(format === 'avif'
-              ? ['-define', 'heic:speed=6']
+              ? ['-define', `heic:speed=${desktopAvif?.speed ?? 6}`]
               : ['-define', 'webp:alpha-quality=100']),
             file,
           );
