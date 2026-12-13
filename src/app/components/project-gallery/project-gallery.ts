@@ -4,6 +4,7 @@ import { PublicTrack } from '../../services/public-track';
 import { ARTICLES } from '../../content/public-pages';
 import { Icon } from '../icon/icon';
 import { arrowUpRightIcon } from '../icon/icons/arrow-up-right';
+import { briefcaseBusinessIcon } from '../icon/icons/briefcase-business';
 import { COMPLETION_METRICS } from '../buildometer/completion-metric';
 @Component({
   selector: 'app-project-gallery',
@@ -12,7 +13,10 @@ import { COMPLETION_METRICS } from '../buildometer/completion-metric';
   styleUrl: './project-gallery.scss',
 })
 export class ProjectGallery {
-  protected readonly icons = { arrowUpRight: arrowUpRightIcon };
+  protected readonly icons = {
+    arrowUpRight: arrowUpRightIcon,
+    briefcaseBusiness: briefcaseBusinessIcon,
+  };
   readonly articles = ARTICLES.slice(0, 3);
   /** Live completion from the generated Buildometer summary; the full gauge lives on /buildometer. */
   readonly completion = COMPLETION_METRICS[0];
