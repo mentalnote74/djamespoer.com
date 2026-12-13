@@ -81,6 +81,22 @@ describe('Work routes', () => {
       ]),
     );
   });
+  it('uses homepage content for an unknown campaign code and keeps the browser URL', async () => {
+    const url = '/c-k7m2?utm_source=qa';
+    const harness = await RouterTestingHarness.create(url);
+    const root = harness.routeNativeElement!;
+    expect(TestBed.inject(Router).url).toBe(url);
+    expect(root.querySelector('h1')?.textContent).toBe('D. James Poer');
+    const toggle = root.querySelector<HTMLButtonElement>('.carousel-visibility')!;
+    toggle.click();
+    harness.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(root.querySelector('app-carousel')).toBeNull();
+    toggle.click();
+    harness.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(root.querySelector('app-carousel')).not.toBeNull();
+  });
   it.each(['/missing-page', '/work/missing/nested?source=test#details'])(
     'retains %s and offers real recovery links instead of redirecting Home',
     async (url) => {

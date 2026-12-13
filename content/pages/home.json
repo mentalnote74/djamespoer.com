@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "pageId": "home",
+  "locale": "en",
+  "dir": "ltr",
+  "intro": {
+    "title": "D. James Poer",
+    "subtitle": "Software architect and hands-on product engineer",
+    "children": [
+      "I take software products ",
+      {
+        "tag": "strong",
+        "children": ["from design through release"]
+      },
+      ", turning complex business rules into interfaces people can use. In Thingamajob, I built an ",
+      {
+        "tag": "strong",
+        "children": ["AI workflow"]
+      },
+      " that lets users ",
+      {
+        "tag": "strong",
+        "children": ["check the evidence"]
+      },
+      " behind its recommendations."
+    ],
+    "portrait": null,
+    "actions": [
+      {
+        "id": "work",
+        "label": "Work",
+        "href": "/work/djamespoer"
+      },
+      {
+        "id": "resume",
+        "label": "Résumé",
+        "href": "/resume"
+      },
+      {
+        "id": "contact",
+        "label": "Contact",
+        "href": "mailto:djamespoer@djamespoer.com"
+      }
+    ]
+  },
+  "workHeading": "Selected work",
+  "evidenceHeading": "How I build",
+  "blocks": [
+    {
+      "id": "home-block-1",
+      "tag": "h3",
+      "children": ["Make AI recommendations people can check"]
+    },
+    {
+      "id": "home-block-2",
+      "tag": "p",
+      "children": [
+        "I built Thingamajob around a practical question: before someone acts on a job match, what should they be able to verify? The hiring brief breaks a posting into requirements, shows where verified experience supports a match, and links to public work when an example is available. The résumé generator uses that same evidence to tailor the application. A reader can check a claim before it goes into a résumé. ",
+        {
+          "tag": "a",
+          "href": "/thingamajob",
+          "children": ["Explore Thingamajob"]
+        }
+      ]
+    },
+    {
+      "id": "home-block-3",
+      "tag": "h3",
+      "children": ["Build for the way people use the web"]
+    },
+    {
+      "id": "home-block-4",
+      "tag": "p",
+      "children": [
+        "This portfolio is a live Angular application. Its pages share components and navigation, Living Themes carry across sections, and sign-in works with a passkey or an emailed link. The case study walks through how those pieces fit together and how I maintain them as the site grows. ",
+        {
+          "tag": "a",
+          "href": "/work/djamespoer",
+          "children": ["See the portfolio architecture"]
+        }
+      ]
+    },
+    {
+      "id": "home-block-5",
+      "tag": "p",
+      "children": [
+        "One change shows how I work through a tradeoff. Deferring the content below the homepage’s first screen cut startup work, but the viewport trigger left keyboard users unable to tab to controls that hadn’t loaded. I added a second trigger for keyboard navigation so those sections could stay deferred and still be reachable. Performance and accessibility both shaped the implementation."
+      ]
+    },
+    {
+      "id": "home-block-6",
+      "tag": "h3",
+      "children": ["Give an ambitious idea room to work"]
+    },
+    {
+      "id": "home-block-7",
+      "tag": "p",
+      "children": [
+        "Shady White Van is a live React, TypeScript, and Three.js showroom. The vehicle, lighting, and procedural artwork respond together. I gave the showroom a dedicated embed for the Angular case study, with a layout that keeps the vehicle in view at different widths. Loading the 3D scene on demand keeps its cost with the page that uses it, and motion controls give visitors a way to pause the experience. ",
+        {
+          "tag": "a",
+          "href": "/case-studies/shady-white-van",
+          "children": ["Try the live showroom"]
+        }
+      ]
+    },
+    {
+      "id": "home-block-8",
+      "tag": "p",
+      "children": [
+        "Creative Town has a different problem. How do you make an illustrated town change between visits while keeping the characters and places recognizable? I broke the scene into reusable artwork, characters, and activities, then put the selection and placement rules in code. At one checkpoint I ran 1,000 simulated scenes. Every registered character appeared, and the tested rules held. That gave me a way to verify the behavior before judging the result by eye. ",
+        {
+          "tag": "a",
+          "href": "/case-studies/creative-town",
+          "children": ["See how Creative Town works"]
+        }
+      ]
+    },
+    {
+      "id": "home-block-9",
+      "tag": "h3",
+      "children": ["See the decisions behind the work"]
+    },
+    {
+      "id": "home-block-10",
+      "tag": "p",
+      "children": [
+        "I use written briefs and acceptance criteria to give collaborators clear scope, including when AI is part of the development team. I review the result against that brief and make the release decision. The Buildometer and daily project journal show what shipped and what remains open. In the Blognostisphere I write about the experiments, including the ones I abandoned, so you can see how I arrived at the version that went live. ",
+        {
+          "tag": "a",
+          "href": "/buildometer",
+          "children": ["Buildometer"]
+        },
+        " · ",
+        {
+          "tag": "a",
+          "href": "/product-journal",
+          "children": ["Product journal"]
+        },
+        " · ",
+        {
+          "tag": "a",
+          "href": "/blognostisphere",
+          "children": ["Blognostisphere"]
+        }
+      ]
+    },
+    {
+      "id": "home-block-11",
+      "tag": "p",
+      "children": [
+        "For professional work inside established teams, the EXL and TCC case studies show how I’ve handled accessibility in a mature insurance platform and used usability testing to shape public-sector software. ",
+        {
+          "tag": "a",
+          "href": "/case-studies/exl",
+          "children": ["EXL"]
+        },
+        " · ",
+        {
+          "tag": "a",
+          "href": "/case-studies/tcc",
+          "children": ["TCC"]
+        }
+      ]
+    }
+  ],
+  "footerLinks": [
+    {
+      "label": "Selected work",
+      "href": "/work/djamespoer"
+    },
+    {
+      "label": "Résumé",
+      "href": "/resume"
+    },
+    {
+      "label": "About James",
+      "href": "/about"
+    }
+  ]
+}

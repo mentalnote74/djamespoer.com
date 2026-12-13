@@ -1,3 +1,11 @@
+## [Larry] 2026-12-13: JSON-backed homepage pilot (SCRUM-381, SCRUM-379)
+
+The homepage renders its profile, actions, and evidence from `content/pages/home.json`. The existing gallery prerenders and hydrates on viewport or interaction. The portrait slot is ready for the approved LinkedIn original. The keyboard-operable carousel control stays visible when the slide area collapses.
+
+Homepage campaign IDs use `/c-<id>` under the page-first suffix convention. Published entries in `content/pages/home-campaigns.json` are validated and prerendered. Unknown valid IDs use the default homepage with canonical `/` and noindex. A local fixture was served through the Worker and then removed. The catalogue is empty until copy is approved. Interior routes are outside this pilot.
+
+Production build prerendered 113 routes and 21 focused tests passed. Fresh INTERNAL Chrome at 390, 768, and 1280 verified initial content, links, and keyboard hide/show with the generated CSP supplied to the test browser. Wrangler locally drops the 2,179-character CSP header under its 2,000-character limit; a clean build of f8bbfd0 reproduced the same header length. Hold deployment for release review. The homepage stylesheet exceeds the build warning budget.
+
 ## [Larry] 2026-12-13: Restore the homepage gallery on first render
 
 The Thingamajob release was checked after keyboard input, which triggered the gallery and hid the blank project column on a fresh load. The gallery now renders in the initial HTML. Its Angular code hydrates on viewport or interaction, and Thingamajob stays in slot two. Future homepage release checks start in a fresh INTERNAL browser profile before any input.

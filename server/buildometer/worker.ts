@@ -1,3 +1,4 @@
+import { homepageCampaignId } from '../../src/app/content/campaign-path';
 import { parseData } from '../../src/app/components/buildometer/data/parse.ts';
 import { acquireJira, type JiraConfig } from './jira.ts';
 import { applyDeployments, deriveJira, emptyData } from './derive.ts';
@@ -171,6 +172,14 @@ interface WaitUntil {
 }
 async function route(request: Request, env: Env, ctx?: WaitUntil): Promise<Response> {
   const url = new URL(request.url);
+  if ((request.method === 'GET' || request.method === 'HEAD') && homepageCampaignId(url.pathname)) {
+    const asset = await env.ASSETS.fetch(request);
+    if (asset.status !== 404) return asset;
+    const home = await env.ASSETS.fetch(new Request(new URL('/', url), { method: request.method }));
+    const headers = new Headers(home.headers);
+    headers.set('X-Robots-Tag', 'noindex, follow');
+    return new Response(home.body, { status: home.status, headers });
+  }
   if (/^\/thingamajob\/brief\/[^/]+\/?$/.test(url.pathname)) {
     if (request.method !== 'GET' && request.method !== 'HEAD')
       return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });

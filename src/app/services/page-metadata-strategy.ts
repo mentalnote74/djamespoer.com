@@ -56,7 +56,7 @@ export class PageMetadataStrategy extends TitleStrategy {
       (published && route.data['robots'] !== 'noindex, nofollow');
     this.meta.updateTag({
       name: 'robots',
-      content: indexable ? 'index, follow' : 'noindex, nofollow',
+      content: indexable ? 'index, follow' : route.data['robots'] ?? 'noindex, nofollow',
     });
     this.meta.updateTag({ property: 'og:url', content: canonicalUrl });
     this.meta.updateTag({ property: 'og:title', content: title ?? 'D. James Poer' });

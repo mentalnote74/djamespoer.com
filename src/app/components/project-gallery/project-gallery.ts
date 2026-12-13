@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PublicTrack } from '../../services/public-track';
 import { ARTICLES } from '../../content/public-pages';
@@ -13,6 +13,7 @@ import { COMPLETION_METRICS } from '../buildometer/completion-metric';
   styleUrl: './project-gallery.scss',
 })
 export class ProjectGallery {
+  readonly heading = input("What's happening here?");
   protected readonly icons = {
     arrowUpRight: arrowUpRightIcon,
     briefcaseBusiness: briefcaseBusinessIcon,

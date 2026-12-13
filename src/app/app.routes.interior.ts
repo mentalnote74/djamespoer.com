@@ -1,7 +1,9 @@
+import { isCampaignId } from './content/campaign-path';
+import { publishedHomepageCampaigns } from './content/home-content';
 import { inject } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ARTICLE_LOADERS } from './content/generated-articles/loaders';
-import { Route, Routes } from '@angular/router';
+import { Route, Routes, UrlSegment } from '@angular/router';
 import { PUBLIC_PAGES, SPEEDREADER_CASE_STUDY } from './content/public-pages';
 import { ARTICLES } from './content/articles';
 import { destinationSlides } from './content/portfolio-slides';
@@ -379,7 +381,24 @@ export const interiorRoutes: Routes = [
     data: { robots: 'index, follow', description: 'Your djamespoer.com account: display name, passkeys and sign-out.' },
     loadComponent: () => import('./features/auth/account/account').then(({ Account }) => Account),
   },
+  ...publishedHomepageCampaigns.map((campaignId): Route => ({
+    path: campaignId,
+    pathMatch: 'full',
+    data: homeCampaignData(campaignId),
+    title: PUBLIC_PAGES[0].title,
+    loadComponent: () => import('./components/home/home').then(({ Home }) => Home),
+  })),
   {
+    matcher: (segments: UrlSegment[]) =>
+      segments.length === 1 && isCampaignId(segments[0].path)
+        ? { consumed: segments, posParams: { campaignId: segments[0] } }
+        : null,
+    title: PUBLIC_PAGES[0].title,
+    data: homeCampaignData(),
+    loadComponent: () => import('./components/home/home').then(({ Home }) => Home),
+  },
+  {
+    // Existing routes take priority over the homepage campaign namespace.
     path: '**',
     title: NOT_FOUND.title,
     data: { description: NOT_FOUND.description, robots: 'noindex, nofollow' },
@@ -402,3 +421,13 @@ export const interiorRoutes: Routes = [
       }
     : route;
 });
+
+function homeCampaignData(campaignId?: string) {
+  return {
+    campaignId,
+    canonicalPath: '/',
+    layout: 'independent',
+    description: PUBLIC_PAGES[0].description,
+    robots: 'noindex, follow',
+  };
+}

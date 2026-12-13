@@ -1,0 +1,9 @@
+@for (node of nodes(); track $index) {
+  @if (typeof node === 'string') {
+    <ng-container>{{ node }}</ng-container>
+  } @else if (node.tag === 'strong') {
+    <strong>{{ node.children.join('') }}</strong>
+  } @else if (node.tag === 'a' && node.href) {
+    <a publicTrack [routerLink]="node.href">{{ node.children.join('') }}</a>
+  }
+}
