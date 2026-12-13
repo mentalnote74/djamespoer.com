@@ -1,3 +1,7 @@
+## [Larry] 2026-12-13: Restore the homepage gallery on first render
+
+The Thingamajob release was checked after keyboard input, which triggered the gallery and hid the blank project column on a fresh load. The gallery now renders in the initial HTML. Its Angular code hydrates on viewport or interaction, and Thingamajob stays in slot two. Future homepage release checks start in a fresh INTERNAL browser profile before any input.
+
 ## [Larry] 2026-12-13: Thingamajob homepage project card
 
 Thingamajob is second in the “What’s happening here?” gallery, between Angular, in production and Shady White Van. It links to the hiring-brief experience at `/thingamajob`. Its accent sits between the People + Process and Engineering hues and follows the active Living Theme. The gallery still loads through the existing defer block.

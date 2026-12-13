@@ -21,6 +21,7 @@ djamespoer.com is a master class in UX/UI, HTML, Sass (.scss), front-end enginee
 - Prerendered first paint must work without hydration. When changing startup order, verify early keyboard input, the generated Content Security Policy, and both desktop and mobile before release. Use the same Lighthouse configuration on the same page and keep a known-good baseline.
 - All code is human-readable and optimized for maximum performance, both at once: clear names, plain structure, small focused units, and comments where intent isn't obvious. No clever one-liners or unexplained tricks; don't trade readability for speed or speed for readability. Production builds handle minification; source is written for people.
 - Check every visual change at 390, 768, and 1280 before handoff.
+- Before deploying a homepage change, open the production build in a fresh INTERNAL browser profile and check the first render before any key press, click, or scroll. Confirm the hero, editorial layout, and project gallery appear, then check scrolling and the changed links. Repeat the fresh-load smoke check on production after activation.
 - Invent nothing. Copy comes from the Library of Truth.
 - Don't set up scheduled or automatic checks; James tests after each deploy.
 - If you can't meet the bar, stop and say so. Don't ship "close enough."
