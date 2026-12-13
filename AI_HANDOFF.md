@@ -1,3 +1,9 @@
+## [Larry] 2026-12-13: Desktop homepage hero paint (SCRUM-365)
+
+The supplied desktop Lighthouse report showed Performance 99, with LCP at 885 ms and Speed Index at 881 ms. On the desktop homepage, the existing startup script now waits for the prerendered Conservatory image's LCP entry before fetching Angular. Early input, an image error, or a 650 ms timeout can start Angular sooner. The existing mobile and article startup paths keep their behavior.
+
+All 12 public-render tests and the production build passed, with existing stylesheet budget warnings. INTERNAL Chrome with the generated CSP observed the hero before the main bundle request at 768, 1280, and 1566 px. Keyboard input started Angular at 390 px. The production Lighthouse score is pending deployment and James's DevTools run.
+
 ## [Grok] 2026-12-09: Speedreader stays off the first load (SCRUM-299)
 
 The Reading Is Hard article's mobile Lighthouse run (2026-12-09, Performance 96) had a text LCP: the construction banner's message, simulated 2.7 s. The reader UI and engine were separate chunks, but the page prefetched both after idle, so they loaded during that run.
