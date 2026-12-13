@@ -1,3 +1,9 @@
+## [Larry] 2026-12-13: Thingamajob homepage project card
+
+Thingamajob is second in the “What’s happening here?” gallery, between Angular, in production and Shady White Van. It links to the hiring-brief experience at `/thingamajob`. Its accent sits between the People + Process and Engineering hues and follows the active Living Theme. The gallery still loads through the existing defer block.
+
+The production build passed with existing stylesheet warnings. INTERNAL Chrome checks at 390, 768, and 1280 px confirmed card order, a distinct accent across the seven chromatic theme presets, visible keyboard focus, and keyboard navigation to Thingamajob. Local worktree only.
+
 ## [Larry] 2026-12-13: Desktop homepage hero paint (SCRUM-365)
 
 The supplied desktop Lighthouse report showed Performance 99, with LCP at 885 ms and Speed Index at 881 ms. On the desktop homepage, the existing startup script now waits for the prerendered Conservatory image's LCP entry before fetching Angular. Early input, an image error, or a 650 ms timeout can start Angular sooner. The existing mobile and article startup paths keep their behavior.
