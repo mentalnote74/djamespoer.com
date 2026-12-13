@@ -168,7 +168,7 @@ test('keeps critical CSS and does not inline the rest of the sheet', () => {
   assert.equal(releaseFullStylesheet('<link rel="stylesheet" href="styles-abc.css">'), null);
 });
 
-function bootHome({ matches, complete, hero = true } = {}) {
+function bootHome({ matches, complete, hero = true, desktopGate = false } = {}) {
   const links = [];
   const scripts = [];
   const listeners = {};
@@ -200,9 +200,25 @@ function bootHome({ matches, complete, hero = true } = {}) {
     },
   };
   let timeout;
+  let reportPaint;
+  let observedPaint;
+  class PerformanceObserver {
+    static supportedEntryTypes = ['largest-contentful-paint'];
+    constructor(callback) {
+      reportPaint = (element) => callback({ getEntries: () => [{ element }] });
+    }
+    observe(options) {
+      observedPaint = options;
+    }
+    disconnect() {
+      reportPaint = undefined;
+    }
+  }
   const sandbox = {
     document,
+    PerformanceObserver,
     window: {
+      PerformanceObserver,
       addEventListener(type, callback) {
         listeners[type] = callback;
       },
@@ -223,10 +239,10 @@ function bootHome({ matches, complete, hero = true } = {}) {
   };
   sandbox.window.window = sandbox.window;
   vm.runInNewContext(
-    `(${startHome.toString()})(${JSON.stringify('main-abc.js')},${JSON.stringify(['core-abc.js'])})`,
+    `(${startHome.toString()})('main-abc.js',['core-abc.js'],${desktopGate})`,
     sandbox,
   );
-  return { links, scripts, listeners, heroEl, timeout, document };
+  return { links, scripts, listeners, heroEl, timeout, document, reportPaint, observedPaint };
 }
 
 test('mobile home does not fetch the app in the parse turn when the hero already loaded', () => {
@@ -260,12 +276,32 @@ test('a carousel control used before hydration keeps autoplay paused', () => {
   assert.equal(page.scripts.length, 1);
 });
 
-test('desktop home and a page with no hero still start immediately', () => {
+test('desktop articles and pages with no hero still start immediately', () => {
   assert.equal(bootHome({ matches: false, complete: false }).scripts.length, 1);
   assert.equal(bootHome({ matches: true, hero: false }).scripts.length, 1);
 });
 
-test('the homepage build replaces main.js with the mobile hero gate', async () => {
+test('desktop home fetches Angular after the hero paints', () => {
+  const page = bootHome({ matches: false, complete: true, desktopGate: true });
+  assert.deepEqual({ ...page.observedPaint }, { type: 'largest-contentful-paint', buffered: true });
+  page.reportPaint({});
+  assert.equal(page.scripts.length, 0);
+  assert.equal(page.links.length, 0);
+  page.reportPaint(page.heroEl);
+  assert.equal(page.scripts[0].src, '/main-abc.js');
+  assert.equal(page.listeners.keydown, undefined);
+});
+
+test('desktop home can start on keyboard input before the hero paints', () => {
+  const page = bootHome({ matches: false, complete: false, desktopGate: true });
+  const control = { closest: (selector) => (selector === '.carousel__controls' ? {} : null) };
+  page.listeners.keydown({ target: control });
+  page.reportPaint(page.heroEl);
+  assert.equal(page.document.documentElement.dataset.carouselPaused, 'true');
+  assert.equal(page.scripts.length, 1);
+});
+
+test('the homepage build replaces main.js with the hero gate', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'public-render-home-'));
   try {
     await mkdir(join(dir, 'browser'));
@@ -308,6 +344,7 @@ test('the homepage build replaces main.js with the mobile hero gate', async () =
     assert.match(html, /fetchpriority="high"/);
     const startup = html.match(/<script data-home-hydration>([\s\S]*?)<\/script>/)[1];
     assert.match(startup, /8000/);
+    assert.match(startup, /\)\("main-abc\.js",\["core-abc\.js"\],true\);$/);
     assert.doesNotMatch(startup, /else start\(\)/);
   } finally {
     await rm(dir, { recursive: true, force: true });

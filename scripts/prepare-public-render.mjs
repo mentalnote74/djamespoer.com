@@ -139,16 +139,18 @@ export function releaseFullStylesheet(html) {
 // that turn is what requested main.js at ~320ms on the mobile trace. An image that
 // is still loading may start the app from its load event. An image that has already
 // finished waits for a key, a pointer, or the 8s fallback.
-export function startHome(entry, dependencies) {
+export function startHome(entry, dependencies, waitForDesktopHero = false) {
   let started = false;
   let fallback;
+  let observer;
+  const hero = document.querySelector('img[fetchpriority="high"]');
   const start = (event) => {
     if (started) return;
     started = true;
     clearTimeout(fallback);
+    observer?.disconnect();
     window.removeEventListener('pointerdown', start);
     window.removeEventListener('keydown', start);
-    const hero = document.querySelector('img[fetchpriority="high"]');
     hero?.removeEventListener('load', start);
     hero?.removeEventListener('error', start);
     const target = event && event.target;
@@ -172,18 +174,25 @@ export function startHome(entry, dependencies) {
     document.head.append(script);
   };
 
-  if (!matchMedia('(max-width: 700px)').matches) {
+  const desktop = !matchMedia('(max-width: 700px)').matches;
+  if (!hero || (desktop && (!waitForDesktopHero ||
+      !window.PerformanceObserver?.supportedEntryTypes?.includes('largest-contentful-paint')))) {
     start();
     return;
   }
   window.addEventListener('pointerdown', start, { once: true });
   window.addEventListener('keydown', start, { once: true });
-  fallback = setTimeout(start, 8000);
-  const hero = document.querySelector('img[fetchpriority="high"]');
-  if (!hero) {
-    start();
+  if (desktop) {
+    // The prerendered homepage can paint the hero before Angular requests its bundles.
+    fallback = setTimeout(start, 650);
+    observer = new PerformanceObserver((list) => {
+      if (list.getEntries().some((entry) => entry.element === hero)) start();
+    });
+    observer.observe({ type: 'largest-contentful-paint', buffered: true });
+    hero.addEventListener('error', start, { once: true });
     return;
   }
+  fallback = setTimeout(start, 8000);
   if (!hero.complete) {
     hero.addEventListener('load', start, { once: true });
     hero.addEventListener('error', start, { once: true });
@@ -250,7 +259,7 @@ function scheduleFlexHydration(html) {
 // Blognostisphere articles) gets the same mobile hold, so main.js is not requested
 // before that image becomes the LCP. Thingamajob and Flex were rewritten above, so
 // their entry script no longer matches here.
-function scheduleHomeHydration(html) {
+function scheduleHomeHydration(html, waitForDesktopHero) {
   const hasHero = html.includes('data-home-lcp') || /<img\b[^>]*\bfetchpriority="high"/.test(html);
   if (!hasHero) return html;
   const entry = html.match(/<script src="(main-[\w-]+\.js)" type="module" fetchpriority="low"><\/script>/);
@@ -259,7 +268,7 @@ function scheduleHomeHydration(html) {
   const dependencies = [...new Set(Array.from(html.matchAll(hints), (match) => match[1]))];
   const startup = startHome.toString().replace(/\r\n/g, '\n');
   const invocation = '(' + startup + ')(' +
-    JSON.stringify(entry[1]) + ',' + JSON.stringify(dependencies) + ');';
+    JSON.stringify(entry[1]) + ',' + JSON.stringify(dependencies) + ',' + waitForDesktopHero + ');';
   return html
     .replace(hints, '')
     .replace(entry[0], '<script data-home-hydration>' + invocation + '</script>');
@@ -376,7 +385,7 @@ export async function preparePublicRender(
     if (file === resolve(directory, 'browser', 'blognostisphere', 'flex', 'index.html')) {
       html = scheduleFlexHydration(html);
     }
-    html = scheduleHomeHydration(html);
+    html = scheduleHomeHydration(html, Boolean(imageHint));
     await writeFile(
       file,
       html
