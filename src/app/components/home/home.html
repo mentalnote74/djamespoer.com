@@ -200,9 +200,10 @@
     </div>
   </section>
   <!-- The rail is the cards' grid cell, so the sliding stack stays between the opening heading
-       and the end of the essay (SCRUM-296). -->
+       and the end of the essay (SCRUM-296). Prerender the cards so the rail is populated
+       on arrival, then hydrate them when they become visible or receive input. -->
   <div class="home-gallery-rail">
-    @defer (on viewport; when keyboard.active()) {
+    @defer (on viewport; when keyboard.active(); hydrate on viewport; hydrate on interaction) {
       <app-project-gallery />
     } @placeholder {
       <div class="fold-slot fold-slot--gallery" aria-hidden="true"></div>
