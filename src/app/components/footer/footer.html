@@ -22,33 +22,7 @@
       }
     </nav>
     <div class="site-footer__content">
-      <button
-        type="button"
-        class="site-footer__accessibility"
-        #accessibilityTrigger
-        (click)="toggleAccessibilityStatement()"
-        [attr.aria-expanded]="accessibilityStatementOpen()"
-        aria-controls="accessibility-statement"
-      >
-        <svg
-          [appIcon]="icons.accessibility"
-          class="action-icon"
-          aria-hidden="true"
-          focusable="false"
-        ></svg>
-        <span>Committed to Accessibility</span>
-      </button>
-
       <nav class="site-footer__cookies" aria-label="Site preferences and policies">
-        <button type="button" (click)="openCookieSettings($event)">
-          <svg
-            [appIcon]="icons.cookie"
-            class="action-icon"
-            aria-hidden="true"
-            focusable="false"
-          ></svg
-          >Cookie Jar
-        </button>
         <div
           #themePanel
           class="site-footer__theme"
@@ -104,6 +78,31 @@
             }
           </ul>
         </div>
+        <button type="button" (click)="openCookieSettings($event)">
+          <svg
+            [appIcon]="icons.cookie"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg
+          >Cookie Jar
+        </button>
+        <button
+          type="button"
+          class="site-footer__accessibility"
+          #accessibilityTrigger
+          (click)="toggleAccessibilityStatement()"
+          [attr.aria-expanded]="accessibilityStatementOpen()"
+          aria-controls="accessibility-statement"
+        >
+          <svg
+            [appIcon]="icons.accessibility"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg
+          >Accessibility
+        </button>
         <a class="button-link" href="/nda">
           <svg
             [appIcon]="icons.fileText"
