@@ -1,0 +1,113 @@
+@use '../../../styles/abstracts' as foundation;
+
+:host {
+  display: block;
+}
+
+.nda {
+  padding-block: 2rem;
+  row-gap: 1.25rem;
+
+  h1,
+  h2,
+  p,
+  ul {
+    margin: 0;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+  }
+
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+}
+
+.nda__downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.nda__form {
+  display: grid;
+  gap: 0.5rem;
+  max-inline-size: 36rem;
+
+  label {
+    font-weight: 700;
+  }
+}
+
+.nda__optional {
+  font-weight: 400;
+}
+
+.nda__field,
+.nda__file {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-block-size: foundation.$control-target;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid;
+  border-radius: 0.25rem;
+  font: inherit;
+
+  &[aria-invalid='true'] {
+    border-width: 2px;
+  }
+}
+
+.nda__hint,
+.nda__error {
+  font-size: 0.9375rem;
+}
+
+.nda__consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-block-start: 0.5rem;
+
+  input {
+    flex: 0 0 auto;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin-block-start: 0.15rem;
+  }
+
+  label {
+    font-weight: 400;
+  }
+}
+
+.nda__turnstile {
+  min-block-size: 4.5rem;
+  max-inline-size: 100%;
+  margin-block-start: 0.5rem;
+}
+
+.nda__hash {
+  overflow-wrap: anywhere;
+}
+
+.nda__status:empty {
+  display: none;
+}
+
+.nda__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: 0.5rem;
+}
+
+.nda__primary {
+  border-color: var(--control-border);
+  background: var(--control-active-background);
+  color: var(--control-active-foreground);
+}

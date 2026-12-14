@@ -119,6 +119,9 @@ describe('Footer', () => {
       'Cookie Jar',
     );
     expect(root.querySelector('.site-footer__cookies a[href="/cookie-policy"]')).toBeNull();
+    expect(root.querySelector('.site-footer__cookies a[href="/nda"]')?.textContent).toContain(
+      'Mutual NDA',
+    );
     // The app shell owns the immediate first-visit prompt independently of footer hydration.
     expect(root.querySelectorAll('app-cookie-preferences')).toHaveLength(0);
   });

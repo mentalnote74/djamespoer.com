@@ -7,7 +7,12 @@
   // SCRUM-272: serve production only on djamespoer.com, not on a second workers.dev origin.
   "workers_dev": false,
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
-  "r2_buckets": [{ "binding": "DAILY_REPORTS", "bucket_name": "djamespoer-daily-reports" }],
+  "r2_buckets": [
+    { "binding": "DAILY_REPORTS", "bucket_name": "djamespoer-daily-reports" },
+    // Signed NDAs. Private: no custom domain, no r2.dev public URL, no lifecycle deletion rule.
+    // retainUntil on each record is a review floor. Do not add an expiration rule to this bucket.
+    { "binding": "NDA_BUCKET", "bucket_name": "djamespoer-nda" },
+  ],
   // SCRUM-47: about 5 coffee scans per minute per visitor IP. namespace_id is an account-unique integer.
   "ratelimits": [
     { "name": "COFFEE_LIMITER", "namespace_id": "1047", "simple": { "limit": 5, "period": 60 } },
@@ -15,6 +20,8 @@
     { "name": "TIP_LIMITER", "namespace_id": "1048", "simple": { "limit": 5, "period": 60 } },
     // SCRUM-252: about 10 sign-in attempts per minute per visitor IP and route.
     { "name": "AUTH_LIMITER", "namespace_id": "1049", "simple": { "limit": 10, "period": 60 } },
+    // About 5 signed-NDA uploads per minute per visitor IP.
+    { "name": "NDA_LIMITER", "namespace_id": "1050", "simple": { "limit": 5, "period": 60 } },
   ],
   // SCRUM-252: accounts for passwordless sign-in. Schema: server/auth/migrations.
   "d1_databases": [
@@ -29,13 +36,16 @@
   "kv_namespaces": [{ "binding": "TIP_EVENTS", "id": "94fe51c7370d43d39ab37ef97912f92d" }],
   // SCRUM-247: tip emails to James through Cloudflare Email Routing. The recipient is the
   // TIP_EMAIL_TO Worker secret (a verified Email Routing destination), never a repo value.
-  "send_email": [{ "name": "TIP_EMAIL" }],
+  "send_email": [{ "name": "TIP_EMAIL" }, { "name": "NDA_EMAIL" }],
+  // Public Turnstile sitekey for /nda. Empty until the widget exists. The secret is
+  // `wrangler secret put TURNSTILE_SECRET`, never a value in this file.
+  "vars": { "TURNSTILE_SITEKEY": "" },
   "triggers": { "crons": ["0 * * * *"] },
   "observability": { "enabled": true },
   "assets": {
     "directory": "./dist/djamespoer/browser",
     "binding": "ASSETS",
-    "run_worker_first": ["/thingamajob/brief/*", "/api/coffee", "/api/coffee/results/*", "/api/tip/*", "/api/auth/*", "/api/comments/*", "/coffee/thanks", "/coffee/cancelled", "/api/buildometer", "/api/buildometer/reports", "/api/buildometer/reports/*"],
+    "run_worker_first": ["/thingamajob/brief/*", "/api/coffee", "/api/coffee/results/*", "/api/tip/*", "/api/auth/*", "/api/comments/*", "/api/nda", "/api/nda/*", "/coffee/thanks", "/coffee/cancelled", "/api/buildometer", "/api/buildometer/reports", "/api/buildometer/reports/*"],
     "not_found_handling": "404-page",
     "html_handling": "drop-trailing-slash",
   },
