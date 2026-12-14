@@ -1,3 +1,7 @@
+## [Grok] 2026-12-14: Footer control order and Accessibility label
+
+The footer preference row reads Theme, Cookie Jar, Accessibility, Mutual NDA, Privacy Policy, Terms of Service. DOM order matches that row. The Accessibility control’s visible label and accessible name are “Accessibility”. Copyright and the rest of the footer stay after that row. On wide screens the row stays in the center grid column and the copyright stays at the end. Footer unit tests passed. At 390px the row wraps inside the viewport with no horizontal overflow.
+
 ## [Grok] 2026-12-14: Mutual NDA page and private signed-PDF intake
 
 `/nda` offers the 2026-12-14 mutual NDA as PDF and Word, and a form that uploads a signed PDF. `/NDA` and `/non-disclosure-agreement` 301 to `/nda`. The footer links to it. `/nda/received` is the owner review page: the existing passkey or email-link session must have role `owner`. There is no public file URL.

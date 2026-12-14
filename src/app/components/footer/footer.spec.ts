@@ -100,9 +100,11 @@ describe('Footer', () => {
   });
   it('preserves the native Accessibility disclosure with shared button styling', () => {
     const root = fixture.nativeElement as HTMLElement;
-    const button = root.querySelector<HTMLButtonElement>('button')!;
+    const button = root.querySelector<HTMLButtonElement>('.site-footer__accessibility')!;
     expect(button.type).toBe('button');
-    expect(button.textContent).toContain('Committed to Accessibility');
+    expect(button.getAttribute('aria-label')).toBeNull();
+    expect(button.textContent?.replace(/\s+/g, ' ').trim()).toBe('Accessibility');
+    expect(button.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     expect(button.getAttribute('aria-expanded')).toBe('false');
     button.click();
     fixture.detectChanges();
@@ -115,9 +117,19 @@ describe('Footer', () => {
 
   it('keeps persistent cookie controls in the shared footer', () => {
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.querySelector('.site-footer__cookies button')?.textContent?.trim()).toBe(
+    const preferences = root.querySelector('.site-footer__cookies')!;
+    const labels = [...preferences.children].map((child) => {
+      const control = child.matches('button, a') ? child : child.querySelector('button');
+      return control?.textContent?.replace(/\s+/g, ' ').trim();
+    });
+    expect(labels).toEqual([
+      'Theme',
       'Cookie Jar',
-    );
+      'Accessibility',
+      'Mutual NDA',
+      'Privacy Policy',
+      'Terms of Service',
+    ]);
     expect(root.querySelector('.site-footer__cookies a[href="/cookie-policy"]')).toBeNull();
     const nda = root.querySelector<HTMLAnchorElement>('a[href="/nda"]');
     expect(nda?.textContent).toContain('Mutual NDA');
