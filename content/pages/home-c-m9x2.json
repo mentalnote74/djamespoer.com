@@ -5,8 +5,8 @@
   "dir": "ltr",
   "role": "Design Systems Engineer",
   "intro": {
-    "title": "D. James Poer",
-    "subtitle": "Change one theme, and every card follows.",
+    "title": "Change one theme, and every card follows.",
+    "subtitle": "D. James Poer",
     "children": [
       "I build design systems that carry decisions across pages, controls and states. Here's one decision traced from intent to ",
       { "tag": "strong", "children": ["token"] },

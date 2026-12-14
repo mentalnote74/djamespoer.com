@@ -5,8 +5,8 @@
   "dir": "ltr",
   "role": "Design Engineer",
   "intro": {
-    "title": "D. James Poer",
-    "subtitle": "Design decisions you can try.",
+    "title": "Design decisions you can try.",
+    "subtitle": "D. James Poer",
     "children": [
       "I take visual and interaction ideas into ",
       { "tag": "strong", "children": ["production code"] },

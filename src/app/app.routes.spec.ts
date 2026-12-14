@@ -24,6 +24,20 @@ const workPages = [
 const normalizedText = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 describe('Work routes', () => {
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    vi.stubGlobal('IntersectionObserver', class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [provideRouter(routes, withComponentInputBinding()), provideLocationMocks()],
@@ -82,16 +96,16 @@ describe('Work routes', () => {
     );
   });
   it.each([
-    ['c-k7m2', 'case-keyboard'],
-    ['c-r4v8', 'decision'],
-    ['c-t6q3', 'feature-themes'],
-    ['c-m9x2', 'trace'],
-    ['c-p3h7', 'task'],
-    ['c-w8n4', 'case-deferred'],
-  ])('resolves %s to its own homepage section tree', async (id, sectionId) => {
+    ['c-k7m2', 'case-keyboard', "Front-end work I ship, debug and measure."],
+    ['c-r4v8', 'decision', "The page you're reading is the architecture case."],
+    ['c-t6q3', 'feature-themes', "Design decisions you can try."],
+    ['c-m9x2', 'trace', "Change one theme, and every card follows."],
+    ['c-p3h7', 'task', "Start with the task. Design the controls second."],
+    ['c-w8n4', 'case-deferred', "Test it yourself."],
+  ])('resolves %s to its own homepage section tree', async (id, sectionId, headline) => {
     const harness = await RouterTestingHarness.create('/' + id + '?utm_source=qa');
     const root = harness.routeNativeElement!;
-    expect(root.querySelector('h1')?.textContent).toBe('D. James Poer');
+    expect(root.querySelector('h1')?.textContent).toBe(headline);
     expect(root.querySelector('#' + sectionId)).not.toBeNull();
     expect(root.querySelector('#home-essay')).toBeNull();
     expect(root.querySelector('.carousel-visibility')).not.toBeNull();
@@ -100,7 +114,7 @@ describe('Work routes', () => {
   });
 
   it('uses homepage content for an unknown campaign code and keeps the browser URL', async () => {
-    const url = '/c-k7m2?utm_source=qa';
+    const url = '/c-z9z9?utm_source=qa';
     const harness = await RouterTestingHarness.create(url);
     const root = harness.routeNativeElement!;
     expect(TestBed.inject(Router).url).toBe(url);

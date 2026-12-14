@@ -5,8 +5,8 @@
   "dir": "ltr",
   "role": "Senior Front-End Engineer",
   "intro": {
-    "title": "D. James Poer",
-    "subtitle": "Front-end work I ship, debug and measure.",
+    "title": "Front-end work I ship, debug and measure.",
+    "subtitle": "D. James Poer",
     "children": [
       "I'm James, a senior front-end engineer. Below are four production problems from this site: what broke, why, what I changed, and where you can see it working."
     ],

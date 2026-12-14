@@ -5,8 +5,8 @@
   "dir": "ltr",
   "role": "Front-End Architect",
   "intro": {
-    "title": "D. James Poer",
-    "subtitle": "The page you're reading is the architecture case.",
+    "title": "The page you're reading is the architecture case.",
+    "subtitle": "D. James Poer",
     "children": [
       "This view is assembled from ",
       { "tag": "strong", "children": ["JSON"] },

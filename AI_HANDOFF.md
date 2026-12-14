@@ -1,3 +1,7 @@
+## [Larry] 2026-12-14: Homepage campaign integration (SCRUM-381)
+
+Integrated the campaign branch with current main. The six campaign headlines from the seven-view handoff are the page h1s. Dottie has the path mapping and activation timing on SCRUM-384 c11219. Angular compiled and prerendered 122 routes. Postbuild stopped because the generated CSP header line is 2,325 characters against Cloudflare's 2,000-character limit. Resolve and verify the enforced policy before activation.
+
 ## [Larry] 2026-12-14: Seven campaign homepage views (SCRUM-381)
 
 Converted Claude’s c11217 copy to seven validated JSON documents. The default retains the SCRUM-266 essay. Each campaign lazily loads its own semantic element tree, classes, and IDs. The stylesheet and interactive controls are shared. The review scoped Lighthouse results to the dated Thingamajob run, distinguished historical accessibility evidence from present-day coverage, clarified build-time publication, and repaired homepage and footer anchors.
@@ -11,6 +15,16 @@ The homepage renders its profile, actions, and evidence from `content/pages/home
 Homepage campaign IDs use `/c-<id>` under the page-first suffix convention. Published entries in `content/pages/home-campaigns.json` are validated and prerendered. Unknown valid IDs use the default homepage with canonical `/` and noindex. A local fixture was served through the Worker and then removed. The catalogue is empty until copy is approved. Interior routes are outside this pilot.
 
 Production build prerendered 113 routes and 21 focused tests passed. Fresh INTERNAL Chrome at 390, 768, and 1280 verified initial content, links, and keyboard hide/show with the generated CSP supplied to the test browser. Wrangler locally drops the 2,179-character CSP header under its 2,000-character limit; a clean build of f8bbfd0 reproduced the same header length. Hold deployment for release review. The homepage stylesheet exceeds the build warning budget.
+
+## [Grok] 2026-12-14: Mutual NDA page and private signed-PDF intake
+
+`/nda` offers the 2026-12-14 mutual NDA as PDF and Word, and a form that uploads a signed PDF. `/NDA` and `/non-disclosure-agreement` 301 to `/nda`. The footer links to it. `/nda/received` is the owner review page: the existing passkey or email-link session must have role `owner`. There is no public file URL.
+
+Storage is the private R2 bucket `djamespoer-nda` (binding `NDA_BUCKET`). Each PDF is stored unchanged at `signed/<id>.pdf` with its SHA-256. The sidecar `records/<id>.json` holds signer name, email, optional company, upload time, IP country (not the IP), template version `2026-12-14`, template hash, file hash, `retainUntil` (upload date plus 11 years), and legal hold. Nothing deletes objects. Do not add an R2 lifecycle rule. Place or release a hold on `/nda/received`.
+
+Uploads are PDF-only (type and `%PDF-` magic bytes), capped at 10 MB, require the section 15.8 consent checkbox, Cloudflare Turnstile (`action` `nda-upload`), and about 5 posts per minute per IP. Notice goes out through the `NDA_EMAIL` binding, or the existing tip mailer when `NDA_EMAIL_TO` is unset. The uploader sees the hash and the date. Turnstile loads only after someone starts the form, not on other pages and not on first paint.
+
+The Turnstile widget `djamespoer.com mutual NDA` is on the account. `TURNSTILE_SITEKEY` is set. The secret already stored is `TURNSTILE_SECRET_KEY`; `TURNSTILE_SECRET` is accepted as well. Off-site backup of the bucket is not wired. Lighthouse after deploy is James's run.
 
 ## [Larry] 2026-12-13: Restore the homepage gallery on first render
 

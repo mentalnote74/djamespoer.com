@@ -5,8 +5,8 @@
   "dir": "ltr",
   "role": "Accessibility Engineer",
   "intro": {
-    "title": "D. James Poer",
-    "subtitle": "Test it yourself.",
+    "title": "Test it yourself.",
+    "subtitle": "D. James Poer",
     "children": [
       "Tab to the carousel's ",
       { "tag": "strong", "children": ["Hide"] },

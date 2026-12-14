@@ -5,8 +5,8 @@
   "dir": "ltr",
   "role": "Senior UX Engineer",
   "intro": {
-    "title": "D. James Poer",
-    "subtitle": "Start with the task. Design the controls second.",
+    "title": "Start with the task. Design the controls second.",
+    "subtitle": "D. James Poer",
     "children": [
       "I find the interaction problem, design a response and ",
       { "tag": "strong", "children": ["test it with real people"] },

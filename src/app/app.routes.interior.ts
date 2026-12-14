@@ -317,6 +317,35 @@ export const interiorRoutes: Routes = [
       ),
   },
   {
+    path: 'non-disclosure-agreement',
+    redirectTo: '/nda',
+    pathMatch: 'full' as const,
+  },
+  {
+    path: 'NDA',
+    redirectTo: '/nda',
+    pathMatch: 'full' as const,
+  },
+  {
+    path: 'nda/received',
+    title: 'Received agreements | D. James Poer',
+    data: {
+      robots: 'noindex, nofollow',
+      description: 'Review signed mutual NDAs. Only the site owner can open this page.',
+    },
+    loadComponent: () =>
+      import('./features/nda/nda-received').then(({ NdaReceived }) => NdaReceived),
+  },
+  {
+    path: 'nda',
+    title: 'Mutual NDA | D. James Poer',
+    data: {
+      description:
+        'Download the mutual non-disclosure agreement for djamespoer.com and related projects, and upload a signed PDF. Signed copies stay in private storage.',
+    },
+    loadComponent: () => import('./features/nda/nda').then(({ NdaPage }) => NdaPage),
+  },
+  {
     path: 'terms-of-service',
     title: 'Terms of Service | D. James Poer',
     data: { description: 'Terms for using djamespoer.com and its interactive tools.' },
@@ -328,7 +357,10 @@ export const interiorRoutes: Routes = [
   {
     path: 'privacy-policy',
     title: 'Privacy Policy | D. James Poer',
-    data: { description: 'How djamespoer.com handles website analytics, browser storage, evaluation inputs, and email.' },
+    data: {
+      description:
+        'How djamespoer.com handles website analytics, browser storage, evaluation inputs, email, and signed agreements.',
+    },
     loadComponent: () =>
       import('./features/privacy-policy/privacy-policy').then(({ PrivacyPolicy }) => PrivacyPolicy),
   },

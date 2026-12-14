@@ -1,0 +1,133 @@
+<article class="editorial-content nda">
+  <h1>Mutual non-disclosure agreement</h1>
+  <p>
+    This agreement covers djamespoer.com, Thingamajob, One Man Band, and the other projects named
+    in it. It works in both directions. Each side protects what the other shares.
+  </p>
+  <p>
+    Download the PDF or the Word file, fill in the blanks, and sign it. Then upload the signed
+    PDF. James keeps that file in private storage. It is not published.
+    The <a routerLink="/privacy-policy">Privacy Policy</a> says what is stored.
+  </p>
+  <p>Agreement version {{ version }}.</p>
+
+  <h2>Download the agreement</h2>
+  <ul class="nda__downloads">
+    <li>
+      <a class="button-link" [href]="pdfPath" download="djamespoer-mutual-nda.pdf">
+        <svg [appIcon]="icons.download" class="action-icon" aria-hidden="true" focusable="false"></svg>
+        Download PDF
+      </a>
+    </li>
+    <li>
+      <a class="button-link" [href]="docxPath" download="djamespoer-mutual-nda.docx">
+        <svg [appIcon]="icons.download" class="action-icon" aria-hidden="true" focusable="false"></svg>
+        Download Word
+      </a>
+    </li>
+  </ul>
+
+  @if (receipt(); as received) {
+    <h2 #doneHeading tabindex="-1">Signed agreement received</h2>
+    <p role="status">
+      Received {{ day(received.uploadedAt) }}. The SHA-256 of your file is
+      <code class="nda__hash">{{ received.sha256 }}</code>. James keeps it privately at least until
+      {{ day(received.retainUntil) }}. It is not deleted on a schedule.
+    </p>
+  } @else {
+    <h2>Upload the signed PDF</h2>
+    <form class="nda__form" action="/api/nda" method="post" enctype="multipart/form-data" novalidate>
+      <label for="nda-name">Your name</label>
+      <input
+        id="nda-name"
+        class="nda__field"
+        name="signerName"
+        type="text"
+        autocomplete="name"
+        required
+        [attr.maxlength]="nameMax"
+        [value]="signerName()"
+        [attr.aria-invalid]="invalid() === 'nda-name' ? 'true' : null"
+        [attr.aria-describedby]="invalid() === 'nda-name' ? 'nda-error' : null"
+      />
+
+      <label for="nda-email">Email</label>
+      <input
+        id="nda-email"
+        class="nda__field"
+        name="signerEmail"
+        type="email"
+        autocomplete="email"
+        inputmode="email"
+        spellcheck="false"
+        required
+        [value]="signerEmail()"
+        [attr.aria-invalid]="invalid() === 'nda-email' ? 'true' : null"
+        [attr.aria-describedby]="invalid() === 'nda-email' ? 'nda-error' : null"
+      />
+
+      <label for="nda-company">Company <span class="nda__optional">(optional)</span></label>
+      <input
+        id="nda-company"
+        class="nda__field"
+        name="company"
+        type="text"
+        autocomplete="organization"
+        [attr.maxlength]="companyMax"
+        [value]="company()"
+        [attr.aria-invalid]="invalid() === 'nda-company' ? 'true' : null"
+        [attr.aria-describedby]="invalid() === 'nda-company' ? 'nda-error' : null"
+      />
+
+      <label for="nda-file">Signed PDF</label>
+      <p id="nda-file-hint" class="nda__hint">PDF only, up to 10 MB.</p>
+      <input
+        id="nda-file"
+        class="nda__file"
+        name="file"
+        type="file"
+        accept="application/pdf,.pdf"
+        required
+        [attr.aria-invalid]="invalid() === 'nda-file' ? 'true' : null"
+        [attr.aria-describedby]="
+          invalid() === 'nda-file' ? 'nda-file-hint nda-error' : 'nda-file-hint'
+        "
+      />
+
+      <div class="nda__consent">
+        <input
+          id="nda-consent"
+          type="checkbox"
+          name="consent"
+          value="yes"
+          [checked]="consent()"
+          [attr.aria-invalid]="invalid() === 'nda-consent' ? 'true' : null"
+          [attr.aria-describedby]="invalid() === 'nda-consent' ? 'nda-error' : null"
+        />
+        <label for="nda-consent">
+          I agree that this signed agreement and the record of this upload may be stored
+          electronically by djamespoer.com for as long as any obligation under the agreement
+          continues and for at least six years afterward (section 15.8).
+        </label>
+      </div>
+
+      <div class="nda__turnstile" #widget>
+        <p class="nda__hint">Verification loads when you start this form.</p>
+      </div>
+
+      @if (error(); as message) {
+        <p id="nda-error" class="nda__error" role="alert">
+          <strong>{{ message }}</strong>
+        </p>
+      }
+      <p class="nda__status" role="status">{{ status() }}</p>
+
+      <div class="nda__actions">
+        <button type="submit" class="nda__primary" [disabled]="busy()">
+          <svg [appIcon]="icons.upload" class="action-icon" aria-hidden="true" focusable="false"></svg>
+          Upload
+        </button>
+      </div>
+    </form>
+  }
+</article>

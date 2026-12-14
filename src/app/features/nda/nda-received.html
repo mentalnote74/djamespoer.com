@@ -1,0 +1,82 @@
+<article class="editorial-content nda-received">
+  <h1>Received agreements</h1>
+
+  @switch (view()) {
+    @case ('gate') {
+      <p>Sign in with your passkey or emailed link to review signed agreements.</p>
+      <p class="nda-received__actions">
+        <a class="button-link" routerLink="/sign-in" [queryParams]="{ next: '/nda/received' }">
+          <svg [appIcon]="icons.logIn" class="action-icon" aria-hidden="true" focusable="false"></svg>
+          Sign in
+        </a>
+      </p>
+    }
+    @case ('forbidden') {
+      <p role="alert">Only James can review received agreements.</p>
+    }
+    @case ('unavailable') {
+      <p role="alert">Received agreements can't be loaded right now.</p>
+    }
+    @case ('list') {
+      <p>
+        {{ records().length }}
+        {{ records().length === 1 ? 'signed agreement' : 'signed agreements' }}.
+        These files stay in private storage. Nothing here deletes them.
+      </p>
+      @if (records().length === 0) {
+        <p>No signed agreements yet.</p>
+      } @else {
+        <ul class="nda-received__list">
+          @for (record of records(); track record.id) {
+            <li>
+              <h2>{{ record.signerName }}</h2>
+              <dl>
+                <dt>Email</dt>
+                <dd>{{ record.signerEmail }}</dd>
+                <dt>Company</dt>
+                <dd>{{ record.company || 'None given' }}</dd>
+                <dt>Uploaded</dt>
+                <dd><time [attr.datetime]="record.uploadedAt">{{ day(record.uploadedAt) }}</time></dd>
+                <dt>Country</dt>
+                <dd>{{ record.country || 'Unknown' }}</dd>
+                <dt>Template</dt>
+                <dd>{{ record.templateVersion }}</dd>
+                <dt>SHA-256</dt>
+                <dd><code>{{ record.sha256 }}</code></dd>
+                <dt>Keep at least until</dt>
+                <dd><time [attr.datetime]="record.retainUntil">{{ day(record.retainUntil) }}</time></dd>
+                <dt>Legal hold</dt>
+                <dd>{{ record.legalHold ? 'On hold' : 'Not on hold' }}</dd>
+                <dt>Notice emailed</dt>
+                <dd>{{ record.notified ? 'Yes' : 'Not sent' }}</dd>
+              </dl>
+              <div class="nda-received__actions">
+                <button type="button" (click)="hold(record)" [disabled]="busy() === record.id">
+                  <svg
+                    [appIcon]="record.legalHold ? icons.undo : icons.shield"
+                    class="action-icon"
+                    aria-hidden="true"
+                    focusable="false"
+                  ></svg>
+                  {{ record.legalHold ? 'Release hold' : 'Place hold' }}
+                </button>
+                <a
+                  class="button-link"
+                  [href]="fileHref(record.id)"
+                  [attr.download]="'signed-nda-' + record.id + '.pdf'"
+                >
+                  <svg [appIcon]="icons.download" class="action-icon" aria-hidden="true" focusable="false"></svg>
+                  Download
+                </a>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+      @if (error(); as message) {
+        <p role="alert"><strong>{{ message }}</strong></p>
+      }
+      <p class="nda-received__status" role="status">{{ status() }}</p>
+    }
+  }
+</article>

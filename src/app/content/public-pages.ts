@@ -219,10 +219,17 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     description: 'Terms for using djamespoer.com and its interactive tools.',
   },
   {
+    path: 'nda',
+    title: 'Mutual NDA | D. James Poer',
+    description:
+      'Download the mutual non-disclosure agreement for djamespoer.com and related projects, and upload a signed PDF. Signed copies stay in private storage.',
+    lastModified: '2026-12-14',
+  },
+  {
     path: 'privacy-policy',
     title: 'Privacy Policy | D. James Poer',
     description:
-      'How djamespoer.com handles website analytics, browser storage, evaluation inputs, and email.',
+      'How djamespoer.com handles website analytics, browser storage, evaluation inputs, email, and signed agreements.',
   },
   {
     path: 'cookie-policy',
