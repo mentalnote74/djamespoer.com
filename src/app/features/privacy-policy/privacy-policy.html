@@ -85,22 +85,23 @@
 
   <h2>Signed non-disclosure agreements</h2>
   <p>
-    The <a routerLink="/nda">mutual non-disclosure agreement</a> page lets you download the
-    agreement and upload a signed PDF. The upload includes your name, email address, an optional
-    company name, and the file you send.
+    The <a routerLink="/nda">mutual NDA</a> page offers the agreement as a PDF and a Word file.
+    If you upload a signed PDF, the site stores that file, your name, your email address, and
+    your company if you give one. It also stores when you uploaded it, the country of the
+    connection, a SHA-256 hash of the file, and the agreement version.
   </p>
   <p>
-    The file is stored unchanged in a private Cloudflare R2 bucket. That bucket has no public
-    address. A record kept with the file holds your name, email, company, the time of the upload,
-    the template date, a SHA-256 hash of the file, and the earliest date the file may be reviewed.
-    James keeps signed agreements indefinitely. The site does not delete them on a schedule.
-    Cloudflare Turnstile checks that a person sent the form. It receives the check token, not the
-    file. Google Analytics does not receive your name, email, company, or the file.
+    The file stays in private storage. It is not published and it has no public address.
+    James is the only person who can open it. Section 15.8 of the agreement covers how long
+    it is kept: for as long as any obligation continues and for at least six years afterward.
+    The site does not delete these files on a schedule.
   </p>
   <p>
-    James receives an email that a file arrived, with your name, email, company, the time, and the
-    hash. The email does not include the file. For a question about a signed agreement, email
-    <a href="mailto:djamespoer@djamespoer.com">djamespoer@djamespoer.com</a>.
+    The upload form uses Cloudflare Turnstile to check that a person is sending the file.
+    That check loads when you start the form.
+    <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>
+    covers the check. James receives an email that a file arrived, with your name, email,
+    company, the time, and the hash. The email does not include the file.
   </p>
 
   <h2>Email and privacy questions</h2>

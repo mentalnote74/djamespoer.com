@@ -174,7 +174,8 @@ async function route(request: Request, env: Env, ctx?: WaitUntil): Promise<Respo
   const url = new URL(request.url);
   const ndaAlias = ndaAliasRedirect(url);
   if (ndaAlias) return ndaAlias;
-  if (url.pathname === '/api/nda' || url.pathname === '/api/nda/') return handleNda(request, env);
+  if (url.pathname === '/api/nda' || url.pathname.startsWith('/api/nda/'))
+    return handleNda(request, env);
   if (/^\/thingamajob\/brief\/[^/]+\/?$/.test(url.pathname)) {
     if (request.method !== 'GET' && request.method !== 'HEAD')
       return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
@@ -193,6 +194,8 @@ async function route(request: Request, env: Env, ctx?: WaitUntil): Promise<Respo
     return handleCoffee(request, env);
   if (url.pathname.startsWith('/api/tip/')) return handleTip(request, env);
   if (url.pathname.startsWith('/api/auth/')) return handleAuth(request, env);
+  if (url.pathname === '/api/nda' || url.pathname.startsWith('/api/nda/'))
+    return handleNda(request, env);
   if (url.pathname.startsWith('/api/comments/'))
     return handleComments(request, env, undefined, (promise) => ctx?.waitUntil(promise));
   if (url.pathname === '/coffee/thanks' || url.pathname === '/coffee/cancelled')

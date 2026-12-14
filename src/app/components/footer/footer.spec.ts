@@ -119,11 +119,12 @@ describe('Footer', () => {
       'Cookie Jar',
     );
     expect(root.querySelector('.site-footer__cookies a[href="/cookie-policy"]')).toBeNull();
-    // The app shell owns the immediate first-visit prompt independently of footer hydration.
-    expect(root.querySelectorAll('app-cookie-preferences')).toHaveLength(0);
     const nda = root.querySelector<HTMLAnchorElement>('a[href="/nda"]');
     expect(nda?.textContent).toContain('Mutual NDA');
     expect(nda?.querySelector('svg')).not.toBeNull();
+    expect(root.querySelectorAll('a[href="/nda"]')).toHaveLength(1);
+    // The app shell owns the immediate first-visit prompt independently of footer hydration.
+    expect(root.querySelectorAll('app-cookie-preferences')).toHaveLength(0);
   });
   it('should create', () => {
     expect(component).toBeTruthy();

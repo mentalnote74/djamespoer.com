@@ -1,126 +1,55 @@
 import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NdaPage } from './nda';
-import { interiorRoutes } from '../../app.routes.interior';
+import { NDA_DOCX_PATH, NDA_PDF_PATH } from './nda-contract';
 
-describe('NDA page', () => {
+describe('NdaPage', () => {
   let fixture: ComponentFixture<NdaPage>;
 
   beforeEach(async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
-        const method = init?.method ?? 'GET';
-        const body =
-          method === 'POST'
-            ? {
-                sha256: 'abc123',
-                uploadedAt: '2026-12-14T15:04:00.000Z',
-                templateVersion: '2026-12-14',
-              }
-            : { siteKey: 'site-key', templateVersion: '2026-12-14', maxBytes: 10 * 1024 * 1024 };
-        return new Response(JSON.stringify(body), {
-          status: method === 'POST' ? 201 : 200,
-          headers: { 'Content-Type': 'application/json' },
-        });
-      }),
+      vi.fn(async () =>
+        Response.json({ sitekey: '', templateVersion: '2026-12-14', maxBytes: 10485760 }),
+      ),
     );
     await TestBed.configureTestingModule({
       imports: [NdaPage],
       providers: [provideRouter([])],
     }).compileComponents();
     fixture = TestBed.createComponent(NdaPage);
-    fixture.detectChanges();
     await fixture.whenStable();
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    delete window.turnstile;
-  });
+  afterEach(() => vi.unstubAllGlobals());
 
-  it('offers the agreement downloads and the section 15.8 consent', () => {
+  it('offers both agreement files and explains section 15.8 storage', () => {
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.querySelector('h1')?.textContent).toBe('Mutual Non-Disclosure Agreement');
-    expect(
-      root.querySelector('a[href="/documents/djamespoer-mutual-nda.pdf"]')?.textContent,
-    ).toContain('Download PDF');
-    expect(
-      root.querySelector('a[href="/documents/djamespoer-mutual-nda.docx"]')?.textContent,
-    ).toContain('Download Word');
-    expect(root.textContent).toContain('Section 15.8');
-    expect(root.querySelector('#nda-consent')).not.toBeNull();
+    expect(root.querySelector('h1')?.textContent).toContain('Mutual non-disclosure agreement');
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('.nda__downloads a')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([NDA_PDF_PATH, NDA_DOCX_PATH]);
+    expect(links.map((link) => link.getAttribute('download'))).toEqual([
+      'djamespoer-mutual-nda.pdf',
+      'djamespoer-mutual-nda.docx',
+    ]);
+    expect(links.every((link) => link.querySelector('svg')?.getAttribute('aria-hidden') === 'true')).toBe(
+      true,
+    );
+    expect(root.querySelector('label[for="nda-name"]')?.textContent).toContain('Your name');
+    expect(root.querySelector('label[for="nda-email"]')?.textContent).toContain('Email');
+    expect(root.querySelector('#nda-file')?.getAttribute('accept')).toContain('application/pdf');
+    expect(root.querySelector('label[for="nda-consent"]')?.textContent).toContain('section 15.8');
     expect(root.querySelector('button[type="submit"] svg')).not.toBeNull();
   });
 
-  it('names the canonical route and permanently redirects the aliases inside the app', () => {
-    const page = interiorRoutes.find((route) => route.path === 'nda');
-    expect(page?.title).toContain('Mutual Non-Disclosure Agreement');
-    expect(
-      interiorRoutes.find((route) => route.path === 'non-disclosure-agreement')?.redirectTo,
-    ).toBe('/nda');
-    expect(interiorRoutes.find((route) => route.path === 'NDA')?.redirectTo).toBe('/nda');
-  });
-
-  it('announces a missing name and rejects a file that is not a PDF', async () => {
+  it('announces a missing name and does not show a receipt', () => {
     const root = fixture.nativeElement as HTMLElement;
-    root
-      .querySelector('form')!
-      .dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    root.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
     fixture.detectChanges();
-    expect(root.querySelector('#nda-error')?.textContent).toContain('name');
+    const alert = root.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain('Enter your name.');
     expect(root.querySelector('#nda-name')?.getAttribute('aria-invalid')).toBe('true');
-
-    const name = root.querySelector<HTMLInputElement>('#nda-name')!;
-    name.value = 'Ada Lovelace';
-    name.dispatchEvent(new Event('input'));
-    const email = root.querySelector<HTMLInputElement>('#nda-email')!;
-    email.value = 'ada@example.test';
-    email.dispatchEvent(new Event('input'));
-    const fileInput = root.querySelector<HTMLInputElement>('#nda-file')!;
-    const bad = new File(['hello'], 'notes.txt', { type: 'text/plain' });
-    Object.defineProperty(fileInput, 'files', { value: [bad] });
-    fileInput.dispatchEvent(new Event('change'));
-    root
-      .querySelector('form')!
-      .dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(root.querySelector('#nda-error')?.textContent).toContain('PDF');
-    expect(root.querySelector('#nda-file')?.getAttribute('aria-invalid')).toBe('true');
-  });
-
-  it('shows the hash and the received time after a signed PDF is accepted', async () => {
-    window.turnstile = {
-      render(_element, options) {
-        options.callback('token');
-        return 'widget';
-      },
-    };
-    const root = fixture.nativeElement as HTMLElement;
-    const name = root.querySelector<HTMLInputElement>('#nda-name')!;
-    name.value = 'Ada Lovelace';
-    name.dispatchEvent(new Event('input'));
-    const email = root.querySelector<HTMLInputElement>('#nda-email')!;
-    email.value = 'ada@example.test';
-    email.dispatchEvent(new Event('input'));
-    const consent = root.querySelector<HTMLInputElement>('#nda-consent')!;
-    consent.checked = true;
-    consent.dispatchEvent(new Event('change'));
-    const fileInput = root.querySelector<HTMLInputElement>('#nda-file')!;
-    const file = new File([new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d])], 'signed.pdf', {
-      type: 'application/pdf',
-    });
-    Object.defineProperty(fileInput, 'files', { value: [file] });
-    fileInput.dispatchEvent(new Event('change'));
-    root
-      .querySelector('form')!
-      .dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(root.querySelector('#nda-received')?.textContent).toBe('Signed copy received');
-    expect(root.textContent).toContain('abc123');
-    expect(root.querySelector('time')?.getAttribute('datetime')).toBe('2026-12-14T15:04:00.000Z');
-    expect(root.querySelector('form')?.hasAttribute('hidden')).toBe(true);
+    expect(root.querySelector('#nda-name')?.getAttribute('aria-describedby')).toBe('nda-error');
+    expect(root.textContent).not.toContain('Signed agreement received');
   });
 });

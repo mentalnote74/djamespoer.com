@@ -1,39 +1,46 @@
-import { Component, ElementRef, afterNextRender, inject, signal, viewChild } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../components/icon/icon';
-import { checkIcon } from '../../components/icon/icons/check';
 import { downloadIcon } from '../../components/icon/icons/download';
-import { fileTextIcon } from '../../components/icon/icons/file-text';
-import { loaderCircleIcon } from '../../components/icon/icons/loader-circle';
 import { uploadIcon } from '../../components/icon/icons/upload';
+import { cleanLabel, normalEmail } from '../auth/auth-contract';
+import { NdaApi } from './nda-api';
 import {
   NDA_COMPANY_MAX,
-  NDA_EMAIL_MAX,
+  NDA_DOCX_PATH,
   NDA_MAX_BYTES,
   NDA_NAME_MAX,
-  NDA_TEMPLATE_DATE_LABEL,
+  NDA_PDF_PATH,
   NDA_TEMPLATE_VERSION,
-  acceptedPdfType,
-  cleanCompany,
-  cleanEmail,
-  cleanLine,
-  pdfMagicOffset,
+  NDA_TURNSTILE_ACTION,
+  formatNdaDay,
+  pdfMagicAt,
   type NdaErrorCode,
   type NdaReceipt,
 } from './nda-contract';
 
-const ERROR_COPY: Record<NdaErrorCode, string> = {
-  rate_limited: 'Too many uploads from this network. Wait a minute and try again.',
-  invalid_file: 'Choose a PDF file. Other file types are not accepted.',
-  too_large: 'That PDF is larger than 10 MB.',
-  invalid_name: 'Enter the name of the person who signed.',
+const COPY: Record<NdaErrorCode, string> = {
+  invalid_request: "That upload didn't go through. Check the form and try again.",
+  invalid_name: 'Enter your name.',
   invalid_email: 'Enter a valid email address.',
-  invalid_company: 'Company names can be at most 160 characters.',
-  consent_required: 'Agree to electronic storage, as Section 15.8 describes, before uploading.',
-  turnstile_failed: 'Complete the person check, then submit again.',
-  unavailable:
-    'Uploading is unavailable right now. Email the signed PDF to djamespoer@djamespoer.com.',
-  invalid_request: 'The upload could not be read. Try again.',
+  invalid_company: 'Company is too long. Shorten it and try again.',
+  invalid_pdf: 'Choose a PDF of 10 MB or less.',
+  too_large: 'That PDF is over 10 MB. Send a smaller file.',
+  consent_required:
+    'Confirm that the signed agreement may be stored as section 15.8 describes.',
+  verification_failed: 'Complete the verification check, then try again.',
+  rate_limited: 'Too many uploads from this network. Wait a minute and try again.',
+  unavailable: "Uploads aren't available right now. Your file was not stored.",
 };
 
 interface TurnstileApi {
@@ -41,273 +48,217 @@ interface TurnstileApi {
     element: HTMLElement,
     options: {
       sitekey: string;
+      action: string;
+      size: 'flexible';
+      theme: 'auto';
       callback: (token: string) => void;
-      'error-callback'?: () => void;
-      'expired-callback'?: () => void;
+      'expired-callback': () => void;
+      'error-callback': () => void;
     },
   ): string;
-  reset?: (widgetId?: string) => void;
+  remove(widgetId: string): void;
 }
 
-interface UploadConfig {
-  templateVersion: string;
-  maxBytes: number;
-  siteKey: string | null;
-}
+let turnstileLoad: Promise<TurnstileApi> | null = null;
 
-interface ReceiptView extends NdaReceipt {
-  receivedLabel: string;
-}
-
-function loadTurnstileScript(): Promise<void> {
-  if (window.turnstile) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const prior = document.querySelector<HTMLScriptElement>('script[data-turnstile]');
-    if (prior) {
-      prior.addEventListener('load', () => resolve(), { once: true });
-      prior.addEventListener('error', () => reject(new Error('turnstile')), { once: true });
-      return;
-    }
-    const script = document.createElement('script');
+/** The widget script loads once, and only after someone starts the form. */
+function loadTurnstile(doc: Document): Promise<TurnstileApi> {
+  const view = doc.defaultView as (Window & { turnstile?: TurnstileApi }) | null;
+  if (view?.turnstile) return Promise.resolve(view.turnstile);
+  if (turnstileLoad) return turnstileLoad;
+  turnstileLoad = new Promise((resolve, reject) => {
+    const script = doc.createElement('script');
     script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
     script.async = true;
-    script.dataset['turnstile'] = 'explicit';
-    script.onload = () => resolve();
+    script.fetchPriority = 'low';
+    script.onload = () =>
+      view?.turnstile ? resolve(view.turnstile) : reject(new Error('turnstile'));
     script.onerror = () => reject(new Error('turnstile'));
-    document.head.appendChild(script);
+    doc.head.appendChild(script);
   });
+  turnstileLoad.catch(() => {
+    turnstileLoad = null;
+  });
+  return turnstileLoad;
 }
 
-function formatReceived(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  const formatted = new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'long',
-    timeStyle: 'short',
-    timeZone: 'America/New_York',
-  }).format(date);
-  return `${formatted} ET`;
-}
-
-declare global {
-  interface Window {
-    turnstile?: TurnstileApi;
-  }
-}
-
-/**
- * /nda. Downloads are static files. The Turnstile script loads only after the
- * visitor uses the form, so it stays off the first paint of this page and off
- * every other page.
- */
 @Component({
+  selector: 'app-nda',
   imports: [Icon, RouterLink],
   templateUrl: './nda.html',
   styleUrl: './nda.scss',
 })
 export class NdaPage {
-  protected readonly icons = {
-    download: downloadIcon,
-    fileText: fileTextIcon,
-    upload: uploadIcon,
-    loader: loaderCircleIcon,
-    check: checkIcon,
-  };
-  protected readonly templateDate = NDA_TEMPLATE_DATE_LABEL;
-  protected readonly templateVersion = NDA_TEMPLATE_VERSION;
+  protected readonly icons = { download: downloadIcon, upload: uploadIcon };
+  protected readonly version = NDA_TEMPLATE_VERSION;
+  protected readonly pdfPath = NDA_PDF_PATH;
+  protected readonly docxPath = NDA_DOCX_PATH;
   protected readonly nameMax = NDA_NAME_MAX;
-  protected readonly emailMax = NDA_EMAIL_MAX;
   protected readonly companyMax = NDA_COMPANY_MAX;
+  protected readonly day = formatNdaDay;
 
-  protected readonly error = signal<string | null>(null);
-  protected readonly invalidField = signal<
-    'name' | 'email' | 'company' | 'file' | 'consent' | null
-  >(null);
-  protected readonly busy = signal(false);
-  protected readonly checkMessage = signal('');
-  /** null until the config request finishes. False means upload is not offered. */
-  protected readonly uploadReady = signal<boolean | null>(null);
-  protected readonly receipt = signal<ReceiptView | null>(null);
-  private readonly turnstileToken = signal('');
-  private readonly turnstileHost = viewChild<ElementRef<HTMLElement>>('turnstileHost');
-  private readonly receivedHeading = viewChild<ElementRef<HTMLElement>>('receivedHeading');
+  private readonly document = inject(DOCUMENT);
   private readonly host = inject(ElementRef<HTMLElement>);
-  private siteKey: string | null = null;
+  private readonly api = inject(NdaApi);
+  private readonly injector = inject(Injector);
+  private readonly widget = viewChild<ElementRef<HTMLElement>>('widget');
+  private readonly doneHeading = viewChild<ElementRef<HTMLElement>>('doneHeading');
   private widgetId = '';
-  private checkPending = false;
+  private verificationStarted = false;
+
+  readonly signerName = signal('');
+  readonly signerEmail = signal('');
+  readonly company = signal('');
+  readonly consent = signal(false);
+  readonly file = signal<File | null>(null);
+  readonly token = signal('');
+  readonly busy = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly invalid = signal<string | null>(null);
+  readonly status = signal('');
+  readonly receipt = signal<NdaReceipt | null>(null);
+  /** Set when the sitekey is missing, so a field error is not replaced by a config failure. */
+  private readonly verification = signal<'pending' | 'ready' | 'unavailable'>('pending');
 
   constructor() {
+    // Listeners stay out of the prerendered event list so this page does not add
+    // another inline-script hash. The Content Security Policy line is already at
+    // Cloudflare's 2000-character limit.
     afterNextRender(() => {
-      void this.loadConfig();
-      // Listeners stay out of the prerendered event list, so this page does not
-      // add another inline-script hash to the Content Security Policy.
       const form = this.host.nativeElement.querySelector('form');
-      form?.addEventListener('focusin', () => this.prepareCheck());
+      form?.addEventListener('focusin', () => this.startVerification());
       form?.addEventListener('submit', (event: Event) => void this.submit(event));
+      form?.querySelector('#nda-name')?.addEventListener('input', (event: Event) => {
+        this.signerName.set(this.text(event));
+      });
+      form?.querySelector('#nda-email')?.addEventListener('input', (event: Event) => {
+        this.signerEmail.set(this.text(event));
+      });
+      form?.querySelector('#nda-company')?.addEventListener('input', (event: Event) => {
+        this.company.set(this.text(event));
+      });
+      form?.querySelector('#nda-file')?.addEventListener('change', (event: Event) => {
+        this.chooseFile(event);
+      });
+      form?.querySelector('#nda-consent')?.addEventListener('change', (event: Event) => {
+        this.consent.set(this.checked(event));
+      });
+    });
+    inject(DestroyRef).onDestroy(() => {
+      const api = (this.document.defaultView as (Window & { turnstile?: TurnstileApi }) | null)
+        ?.turnstile;
+      if (this.widgetId && api) api.remove(this.widgetId);
     });
   }
 
-  /** Loads the person check the first time the form is used. */
-  protected prepareCheck(): void {
-    if (!this.siteKey || this.widgetId || this.checkPending) return;
-    this.checkPending = true;
-    void this.mountTurnstile()
-      .catch(() => {
-        this.checkMessage.set(
-          'The person check could not load. Try again, or email the signed PDF.',
-        );
-      })
-      .finally(() => {
-        this.checkPending = false;
-      });
+  protected text(event: Event): string {
+    return event.target instanceof HTMLInputElement ? event.target.value : '';
+  }
+  protected checked(event: Event): boolean {
+    return event.target instanceof HTMLInputElement && event.target.checked;
+  }
+  protected chooseFile(event: Event): void {
+    const input = event.target instanceof HTMLInputElement ? event.target : null;
+    this.file.set(input?.files?.[0] ?? null);
   }
 
-  protected async submit(event: Event): Promise<void> {
+  /** First focus in the form fetches the sitekey and renders Turnstile. Idle visits do not. */
+  startVerification(): void {
+    if (this.verificationStarted || this.receipt()) return;
+    this.verificationStarted = true;
+    void this.loadVerification();
+  }
+
+  private async loadVerification(): Promise<void> {
+    this.status.set('Loading verification.');
+    const config = await this.api.config();
+    const host = this.widget()?.nativeElement;
+    if (!config.ok || !config.value.sitekey || !host) {
+      this.status.set('');
+      this.verification.set('unavailable');
+      return;
+    }
+    try {
+      const turnstile = await loadTurnstile(this.document);
+      host.replaceChildren();
+      this.widgetId = turnstile.render(host, {
+        sitekey: config.value.sitekey,
+        action: NDA_TURNSTILE_ACTION,
+        size: 'flexible',
+        theme: 'auto',
+        callback: (token) => this.token.set(token),
+        'expired-callback': () => this.token.set(''),
+        'error-callback': () => {
+          this.token.set('');
+          this.error.set(COPY.verification_failed);
+        },
+      });
+      this.verification.set('ready');
+      this.status.set('Verification is ready.');
+    } catch {
+      this.status.set('');
+      this.verification.set('unavailable');
+    }
+  }
+
+  async submit(event: Event): Promise<void> {
     event.preventDefault();
     if (this.busy()) return;
-    if (this.uploadReady() === null) await this.loadConfig();
     this.error.set(null);
-    this.invalidField.set(null);
-
-    const form = event.currentTarget;
-    if (!(form instanceof HTMLFormElement)) return;
-    const data = new FormData(form);
-    const name = cleanLine(data.get('name'), NDA_NAME_MAX);
-    if (!name) return this.fail('name', 'invalid_name');
-    const email = cleanEmail(data.get('email'));
-    if (!email) return this.fail('email', 'invalid_email');
-    const company = cleanCompany(data.get('company'));
-    if (company === 'invalid') return this.fail('company', 'invalid_company');
-    const fileInput = form.querySelector('#nda-file');
-    const file = fileInput instanceof HTMLInputElement ? fileInput.files?.[0] : undefined;
-    if (!file || file.size === 0) return this.fail('file', 'invalid_file');
-    if (file.size > NDA_MAX_BYTES) return this.fail('file', 'too_large');
-    if (!acceptedPdfType(file.type, file.name)) return this.fail('file', 'invalid_file');
-    const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
-    if (pdfMagicOffset(head) < 0) return this.fail('file', 'invalid_file');
-    if (data.get('consent') !== 'yes') return this.fail('consent', 'consent_required');
-    if (!this.siteKey || this.uploadReady() === false) return this.fail(null, 'unavailable');
-
-    if (!this.turnstileToken()) {
-      await this.mountTurnstile().catch(() => undefined);
-      if (!this.turnstileToken()) return this.fail(null, 'turnstile_failed');
+    this.invalid.set(null);
+    const name = cleanLabel(this.signerName(), NDA_NAME_MAX);
+    if (!name) return this.reject('nda-name', COPY.invalid_name);
+    const email = normalEmail(this.signerEmail());
+    if (!email) return this.reject('nda-email', COPY.invalid_email);
+    const companyRaw = this.company().trim();
+    const company = companyRaw ? cleanLabel(companyRaw, NDA_COMPANY_MAX) : null;
+    if (companyRaw && !company) return this.reject('nda-company', COPY.invalid_company);
+    const file = this.file();
+    if (!file || file.size < 5 || file.size > NDA_MAX_BYTES || !(await fileIsPdf(file)))
+      return this.reject('nda-file', file && file.size > NDA_MAX_BYTES ? COPY.too_large : COPY.invalid_pdf);
+    if (!this.consent()) return this.reject('nda-consent', COPY.consent_required);
+    if (this.verification() === 'unavailable') return this.reject(null, COPY.unavailable);
+    if (!this.token()) {
+      this.startVerification();
+      return this.reject(null, COPY.verification_failed);
     }
 
     const body = new FormData();
-    body.set('name', name);
-    body.set('email', email);
-    if (company) body.set('company', company);
+    body.set('signerName', name);
+    body.set('signerEmail', email);
+    body.set('company', company ?? '');
     body.set('consent', 'yes');
-    body.set('turnstile', this.turnstileToken());
-    body.set('file', file, file.name);
-
+    body.set('cf-turnstile-response', this.token());
+    body.set(
+      'file',
+      file.type === 'application/pdf' ? file : new File([file], 'signed-nda.pdf', { type: 'application/pdf' }),
+    );
     this.busy.set(true);
-    try {
-      const response = await fetch('/api/nda', {
-        method: 'POST',
-        body,
-        headers: { Accept: 'application/json' },
-      });
-      const raw = await response.text();
-      let payload: (NdaReceipt & { error?: NdaErrorCode }) | null = null;
-      if (raw) {
-        try {
-          payload = JSON.parse(raw) as NdaReceipt & { error?: NdaErrorCode };
-        } catch {
-          payload = null;
-        }
-      }
-      if (!response.ok || !payload?.sha256 || !payload.uploadedAt) {
-        const code =
-          payload && typeof payload.error === 'string' && payload.error in ERROR_COPY
-            ? payload.error
-            : 'unavailable';
-        const field =
-          code === 'invalid_name'
-            ? 'name'
-            : code === 'invalid_email'
-              ? 'email'
-              : code === 'invalid_company'
-                ? 'company'
-                : code === 'invalid_file' || code === 'too_large'
-                  ? 'file'
-                  : code === 'consent_required'
-                    ? 'consent'
-                    : null;
-        this.fail(field, code);
-        this.turnstileToken.set('');
-        if (this.widgetId) window.turnstile?.reset?.(this.widgetId);
-        return;
-      }
-      this.receipt.set({
-        sha256: payload.sha256,
-        uploadedAt: payload.uploadedAt,
-        templateVersion: payload.templateVersion || this.templateVersion,
-        receivedLabel: formatReceived(payload.uploadedAt),
-      });
-      setTimeout(() => this.receivedHeading()?.nativeElement.focus());
-    } catch {
-      this.fail(null, 'unavailable');
-    } finally {
-      this.busy.set(false);
+    this.status.set('Uploading your signed agreement.');
+    const result = await this.api.upload(body);
+    this.busy.set(false);
+    if (!result.ok) {
+      this.status.set('');
+      this.token.set('');
+      this.error.set(COPY[result.error]);
+      return;
     }
+    this.status.set('');
+    this.receipt.set(result.value);
+    afterNextRender(() => this.doneHeading()?.nativeElement.focus(), { injector: this.injector });
   }
 
-  protected uploadAnother(): void {
-    this.receipt.set(null);
-    this.error.set(null);
-    this.invalidField.set(null);
-    this.turnstileToken.set('');
-    this.host.nativeElement.querySelector('form')?.reset();
-    if (this.widgetId) window.turnstile?.reset?.(this.widgetId);
+  private reject(field: string | null, message: string): void {
+    this.invalid.set(field);
+    this.error.set(message);
+    this.status.set('');
+    if (field) this.document.getElementById(field)?.focus();
   }
+}
 
-  private async loadConfig(): Promise<void> {
-    try {
-      const response = await fetch('/api/nda', { headers: { Accept: 'application/json' } });
-      if (!response.ok) throw new Error('config');
-      const config = JSON.parse(await response.text()) as UploadConfig;
-      this.siteKey = typeof config.siteKey === 'string' && config.siteKey ? config.siteKey : null;
-      this.uploadReady.set(!!this.siteKey);
-    } catch {
-      this.siteKey = null;
-      this.uploadReady.set(false);
-    }
-  }
-
-  private async mountTurnstile(): Promise<void> {
-    if (!this.siteKey || this.widgetId) return;
-    await loadTurnstileScript();
-    const host = this.turnstileHost()?.nativeElement;
-    const api = window.turnstile;
-    if (!host || !api) throw new Error('turnstile');
-    this.widgetId = api.render(host, {
-      sitekey: this.siteKey,
-      callback: (token) => {
-        this.turnstileToken.set(token);
-        this.checkMessage.set('');
-      },
-      'error-callback': () => {
-        this.turnstileToken.set('');
-        this.checkMessage.set('The person check failed. Try it again.');
-      },
-      'expired-callback': () => {
-        this.turnstileToken.set('');
-        this.checkMessage.set('The person check expired. Complete it again.');
-      },
-    });
-  }
-
-  private fail(
-    field: 'name' | 'email' | 'company' | 'file' | 'consent' | null,
-    code: NdaErrorCode,
-  ): void {
-    this.invalidField.set(field);
-    this.error.set(ERROR_COPY[code]);
-    setTimeout(() => {
-      const root = this.host.nativeElement as HTMLElement;
-      const target = root.querySelector(field ? `#nda-${field}` : '#nda-error');
-      if (target instanceof HTMLElement) target.focus();
-    });
-  }
+async function fileIsPdf(file: File): Promise<boolean> {
+  if (file.type && file.type !== 'application/pdf' && file.type !== 'application/octet-stream')
+    return false;
+  const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+  return pdfMagicAt(head);
 }

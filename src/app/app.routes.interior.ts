@@ -325,11 +325,21 @@ export const interiorRoutes: Routes = [
     pathMatch: 'full' as const,
   },
   {
+    path: 'nda/received',
+    title: 'Received agreements | D. James Poer',
+    data: {
+      robots: 'noindex, nofollow',
+      description: 'Review signed mutual NDAs. Only the site owner can open this page.',
+    },
+    loadComponent: () =>
+      import('./features/nda/nda-received').then(({ NdaReceived }) => NdaReceived),
+  },
+  {
     path: 'nda',
-    title: 'Mutual Non-Disclosure Agreement | D. James Poer',
+    title: 'Mutual NDA | D. James Poer',
     data: {
       description:
-        'Download the mutual non-disclosure agreement for djamespoer.com and related projects, then upload your signed PDF.',
+        'Download the mutual non-disclosure agreement for djamespoer.com and related projects, and upload a signed PDF. Signed copies stay in private storage.',
     },
     loadComponent: () => import('./features/nda/nda').then(({ NdaPage }) => NdaPage),
   },

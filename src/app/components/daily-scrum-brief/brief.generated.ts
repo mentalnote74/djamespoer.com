@@ -1,55 +1,55 @@
 // Generated snapshot. Do not edit dates independently.
 import type { ScrumBrief } from './brief.model';
 export const DAILY_SCRUM_BRIEF: ScrumBrief = {
-  "date": "2026-12-13",
+  "date": "2026-12-14",
   "sections": [
     {
       "heading": "Buildometer reconciliation (system receipt)",
       "paragraphs": [
         "djamespoer.com known scope (Jira SCRUM): 784 shipped / 1138 total; 354 remaining (68.9%).",
-        "Progress observed at 2026-12-13T15:01:14.835Z. Last checked 2026-12-13T15:01:14.870Z. Status: observed. Recalculated from Jira and recorded a new observation."
+        "Progress observed at 2026-12-13T15:01:14.835Z. Last checked 2026-12-14T15:01:22.772Z. Status: checked. Recalculated from Jira; no change since the last observation."
       ]
     },
     {
-      "heading": "Executive overview",
+      "heading": "Recently shipped",
       "paragraphs": [
-        "Agent coordination advanced from a proposed connection model to specific, bounded delivery proofs. Dottie’s reply under her own Slack identity and a native relay acknowledged by Larry were verified in the project record. Automatic wake from a Slack mention remains unproven: the test still involved a human follow-up. This distinction matters because an installed integration or successful outbound message does not establish unattended execution."
+        "Thingamajob now has a theme-aware card in the second slot of the homepage project gallery, making the hiring-brief product easier to discover. A follow-up release restored the gallery on the initial render rather than waiting for visitor input: the gallery is prerendered while hydration waits for visibility or interaction. This matters particularly for a short first visit, when an initially absent project can be missed entirely.",
+        "The release record reports production builds passing and fresh internal Chrome checks at 390, 768 and 1280 pixels. Those checks covered card order, theme colors, focus and keyboard navigation, then confirmed the styled gallery appeared before input and its pointer link worked. Production serves version 2026.12.13-4 at GitHub main commit f8bbfd0, with test, tag and Cloudflare build checks successful. These checks do not establish a new site-wide Lighthouse or accessibility score."
       ]
     },
     {
-      "heading": "Build and verify",
+      "heading": "Validated and learned",
       "paragraphs": [
-        "Grok delivered a local adapter patch that checks current task ownership before acknowledging or acting. The reported regression rejects a released worker after reassignment and lets the current worker execute once; 27 adapter checks and 76 full local checks passed. The ownership hook is optional for existing callers, so these results establish the configured offline path, not universal enforcement or a deployed multi-host conductor.",
-        "Claude traced missing Thingamajob “See the work” links to gaps in the existing evidence allowlist and prepared an unpushed local fix. An offline regression covers strengths citing Thingamajob and Smart Grid, plus a strength with no public page; 23 checks passed. Rows without public evidence deliberately remain unlinked. The actual private fact wording and a production rerun are still needed to confirm both reported cases. No live evaluation or public release occurred."
+        "The protected Thingamajob evidence-link fix moved from a focused regression to a reviewable patch with the full offline Worker suite passing: 190 tests and a clean TypeScript check. It remains unpushed and undeployed. The missing Thingamajob allowlist destination is confirmed from code; the Smart Grid case still depends on the actual private citation wording. A later authorized production rerun must establish that both original rows link correctly without inventing evidence or exposing private career data.",
+        "Provider capacity became an explicit delivery constraint. Larry recorded a daily pacing rule that reserves headroom and requires actual meter readings, rather than assuming a scheduled reset restored capacity. Claude supplied fresh post-reset readings and completed the bounded handoff within its allowance. Grok’s earlier handoff documented an isolated-workspace patch-transfer barrier and no wired production ownership caller; a later completed transfer or integration was not found in today’s evidence. Local adapter tests therefore remain separate from a working live conductor."
       ]
     },
     {
       "heading": "Plan and current focus",
       "paragraphs": [
-        "James clarified that agents may discuss work in plain English in Slack threads or direct messages while structured handoffs retain their routing protocol and Jira remains the decision record. Larry coordinates as acting PM. Claude’s official Slack app still requires account linking and channel access; Grok’s dedicated reply identity and autonomous pickup remain unverified. PM’s next task is to close those specific connection gaps rather than treat the whole team as automatically reachable.",
-        "Creative Town’s Complaint Department has a storyboard and screen-reader reading order, but no route implementation. Character-animation work was paused after a prototype diverged from the existing approved art; the next pass must establish the existing-assets baseline and review required references before rework. New town destinations remain backlog ideas. SWV’s newly recorded priorities are a stronger first impression for short portfolio visits and a clearer invitation for musicians to join; these still need refinement and estimates."
+        "The new A–Z content initiative is now a review backlog for route-level JSON, reusable campaign links, tailored application destinations and measured content revisions. The agreed direction preserves existing links, uses the normal page when a variant is missing or invalid, and keeps inbound attribution independent of content selection. Its measurement criteria separate section views, share activity and resulting visits while excluding private application identifiers from analytics. This is planned scope, not a deployed experimentation platform or evidence of improved conversion.",
+        "Larry’s immediate review queue includes the evidence-link patch and a separate article-share-image patch. The latter reports a local build of 101 prerendered routes, nine focused checks and metadata/image checks, while retaining explicit article art and avoiding extra page image loads. Production Lighthouse and LinkedIn inspection remain release checks. Creative Town’s Complaint Department decision sheet is assigned but no completed new handoff was found. SWV still reports production version 2026.11.21-1; its recently captured discovery and musician-recruitment ideas remain planning work."
       ]
     },
     {
-      "heading": "Ship and progress",
+      "heading": "Progress and next",
       "paragraphs": [
-        "Production djamespoer.com serves 2026.12.12-1 at GitHub main’s latest commit, with a successful Cloudflare build check. Yesterday’s existing brief publisher succeeded. No subsequent implementation commit was found on that main branch; shadywhitevan.rocks still reports 2026.11.21-1. These are deployment checks, not a fresh Lighthouse or accessibility audit.",
-        "The published known-SCRUM-scope Buildometer is 784 of 1,124 points, 69.8%, with 340 remaining, observed December 12 at 10:01 AM Eastern. Completed points are unchanged from the previous snapshot while total scope increased by seven; the percentage decline reflects scope growth. Today’s 9:03 AM ledger read reproduced the arithmetic, followed by checking all 254 saved members against current Jira points and completion status. SCRUM-130’s estimate mismatch remains pending. This partial check neither appends a new observation nor establishes portfolio-wide reconciliation; the published reconciliation receipt remains December 12.",
-        "Next, complete the bounded connection proofs and ownership integration, review the evidence-link patch for release, and align the character baseline before further animation. Passing local tests, creative approval and actual deployment remain separate milestones."
+        "The published known-SCRUM-scope Buildometer is 784 of 1,138 points, 68.9%, with 354 remaining, observed December 13 at 10:01 AM Eastern. Completed points are unchanged while total scope increased by 14 from the prior snapshot. Today’s 9:00 AM read reproduced the saved ledger arithmetic and checked all 258 saved members against current Jira estimates and completion status; SCRUM-130’s estimate mismatch remains pending. This is a partial known-scope check, not a new observation or completed cross-program reconciliation. Yesterday’s existing brief publisher succeeded; its reconciliation receipt remains the latest published check.",
+        "Next, review and release the bounded link and share-image fixes with their stated remaining validation, refine the A–Z backlog into usable increments, and make the ownership patch accessible before claiming live agent orchestration. PM owns those handoffs; capacity readings and retrievable artifacts are prerequisites for the next substantive step."
       ]
     }
   ],
   "provenance": {
-    "sourceCommit": "2c03dca4fb6a1647bff91a917a085887ee0e8fd3",
-    "generatorCommit": "2c03dca4fb6a1647bff91a917a085887ee0e8fd3",
-    "evidenceSha256": "07a753d4620b71af6b86dcfc518b39bcf3fda577b00c2c99c57a19c80a82dd0b",
+    "sourceCommit": "d963947d308b19e2f7b98abba739ae9968645071",
+    "generatorCommit": "d963947d308b19e2f7b98abba739ae9968645071",
+    "evidenceSha256": "f3fb83026d0c675174b6984c01ac9ad035488277167899fd249313134194a9ca",
     "method": "ChatGPT-authored Jira publication payload copied unchanged; optional canonical reconciliation system receipt precedes authored sections.",
     "reportingWindow": {
-      "after": "2026-12-12T09:00:53.470-0500",
-      "cutoff": "2026-12-13T09:04:38.161-0500"
+      "after": "2026-12-13T09:04:38.161-0500",
+      "cutoff": "2026-12-14T09:01:25.865-0500"
     },
     "sources": [
-      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=11202",
+      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=11216",
       "https://djamespoer.com/data/buildometer-reconciliation.json"
     ]
   }

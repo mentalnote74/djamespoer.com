@@ -1,10 +1,12 @@
-## [Grok] 2026-12-14: Mutual NDA page and private signed-copy archive
+## [Grok] 2026-12-14: Mutual NDA page and private signed-PDF intake
 
-`/nda` serves the December 14, 2026 mutual NDA (PDF and Word) and an upload form for the signed PDF. `/NDA` and `/non-disclosure-agreement` 301 to `/nda`. The footer links to it. Uploads go to `POST /api/nda`: PDF type and `%PDF-` magic, 10 MB cap, name, email, optional company, Section 15.8 consent, Turnstile, and 5 requests a minute per IP.
+`/nda` offers the 2026-12-14 mutual NDA as PDF and Word, and a form that uploads a signed PDF. `/NDA` and `/non-disclosure-agreement` 301 to `/nda`. The footer links to it. `/nda/received` is the owner review page: the existing passkey or email-link session must have role `owner`. There is no public file URL.
 
-Signed files stay in private R2 bucket `djamespoer-nda` (r2.dev off, no object-removal rule). Each object is the original bytes plus a JSON record: signer, timestamp, template `2026-12-14`, SHA-256, `retainUntil` (upload + 11 years), `retention: indefinite`, and `legalHold` (default false). Nothing deletes them. There is no admin page; visitor accounts are not an owner gate. James reads the bucket in the Cloudflare dashboard. A notice goes out through the existing Email Routing binding (`NDA_EMAIL`, falling back to `TIP_EMAIL` / `TIP_EMAIL_TO`) and does not attach the file. The uploader sees the hash and the received time.
+Storage is the private R2 bucket `djamespoer-nda` (binding `NDA_BUCKET`). Each PDF is stored unchanged at `signed/<id>.pdf` with its SHA-256. The sidecar `records/<id>.json` holds signer name, email, optional company, upload time, IP country (not the IP), template version `2026-12-14`, template hash, file hash, `retainUntil` (upload date plus 11 years), and legal hold. Nothing deletes objects. Do not add an R2 lifecycle rule. Place or release a hold on `/nda/received`.
 
-Turnstile widget `djamespoer.com mutual NDA` is on the account. Its site key is the `TURNSTILE_SITE_KEY` var. `TURNSTILE_SECRET_KEY` is already a Worker secret. The script loads only after the form is used, not on first paint and not on other pages. No off-site backup of the bucket was added.
+Uploads are PDF-only (type and `%PDF-` magic bytes), capped at 10 MB, require the section 15.8 consent checkbox, Cloudflare Turnstile (`action` `nda-upload`), and about 5 posts per minute per IP. Notice goes out through the `NDA_EMAIL` binding, or the existing tip mailer when `NDA_EMAIL_TO` is unset. The uploader sees the hash and the date. Turnstile loads only after someone starts the form, not on other pages and not on first paint.
+
+The Turnstile widget `djamespoer.com mutual NDA` is on the account. `TURNSTILE_SITEKEY` is set. The secret already stored is `TURNSTILE_SECRET_KEY`; `TURNSTILE_SECRET` is accepted as well. Off-site backup of the bucket is not wired. Lighthouse after deploy is James's run.
 
 ## [Larry] 2026-12-13: Restore the homepage gallery on first render
 

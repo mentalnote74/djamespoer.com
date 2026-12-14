@@ -1,8 +1,10 @@
+// Signed-NDA intake: PDF magic bytes, Turnstile, private storage, retention, and owner-only hold.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { build } from 'esbuild';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
 
 await mkdir('tmp/unit', { recursive: true });
 await build({
@@ -11,275 +13,318 @@ await build({
   bundle: true,
   format: 'esm',
   platform: 'node',
+  logLevel: 'error',
 });
-const nda = await import('../../tmp/unit/nda.mjs');
+const { handleNda, ndaAliasRedirect, NDA_TEMPLATE_SHA256, retainUntilDate } = await import(
+  '../../tmp/unit/nda.mjs'
+);
 
 const origin = 'https://djamespoer.com';
-const pdf = (...chunks) => {
-  const parts = chunks.length ? chunks : [Buffer.from('%PDF-1.7\n')];
-  return Buffer.concat(parts.map((part) => (Buffer.isBuffer(part) ? part : Buffer.from(part))));
-};
+const NOW = new Date(Date.UTC(2026, 11, 14, 15, 0, 0));
+const ID = '11111111-1111-4111-8111-111111111111';
+const schema = await readFile('server/auth/migrations/0001_accounts.sql', 'utf8');
+
+function d1() {
+  const db = new DatabaseSync(':memory:');
+  db.exec(schema);
+  const statement = (sql, values = []) => ({
+    bind: (...next) => statement(sql, next),
+    first: async () => db.prepare(sql).get(...values) ?? null,
+    all: async () => ({ results: db.prepare(sql).all(...values) }),
+    run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...values).changes) } }),
+  });
+  return { raw: db, prepare: (sql) => statement(sql), batch: async (list) => list.map((s) => s.run()) };
+}
+
+async function sha256(value) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)));
+  return [...digest].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
 
 function memoryBucket() {
   const objects = new Map();
+  const writes = [];
   return {
+    writes,
     objects,
     async put(key, value, options) {
-      const bytes = typeof value === 'string' ? Buffer.from(value) : Buffer.from(value);
-      objects.set(key, { bytes, options });
+      writes.push(key);
+      const bytes = typeof value === 'string' ? new TextEncoder().encode(value) : new Uint8Array(value);
+      objects.set(key, { bytes: Uint8Array.from(bytes), options });
     },
-    async delete() {
-      throw new Error('signed NDAs are not deleted');
+    async get(key) {
+      const stored = objects.get(key);
+      if (!stored) return null;
+      return {
+        size: stored.bytes.byteLength,
+        customMetadata: stored.options?.customMetadata,
+        text: async () => new TextDecoder().decode(stored.bytes),
+        arrayBuffer: async () =>
+          stored.bytes.buffer.slice(stored.bytes.byteOffset, stored.bytes.byteOffset + stored.bytes.byteLength),
+      };
+    },
+    async list({ prefix = '' }) {
+      const keys = [...objects.keys()].filter((key) => key.startsWith(prefix)).sort();
+      return { objects: keys.map((key) => ({ key })), truncated: false };
     },
   };
 }
 
 function setup(overrides = {}) {
-  const bucket = memoryBucket();
   const mail = [];
-  const fetches = [];
+  const verified = [];
+  const bucket = memoryBucket();
+  const db = d1();
   const env = {
-    NDA_FILES: bucket,
+    ACCOUNTS: db,
+    NDA_BUCKET: bucket,
     NDA_LIMITER: { limit: async () => ({ success: true }) },
-    TURNSTILE_SECRET_KEY: 'turnstile-secret',
-    TURNSTILE_SITE_KEY: 'site-key',
     NDA_EMAIL: { send: async (message) => void mail.push(message) },
-    NDA_EMAIL_TO: 'james@example.test',
-    ...overrides,
+    NDA_EMAIL_TO: 'owner@example.test',
+    TURNSTILE_SECRET: 'test-secret',
+    TURNSTILE_SITEKEY: 'test-sitekey',
+    ...overrides.env,
   };
   const deps = {
-    now: () => new Date('2026-12-14T15:04:00.000Z'),
-    randomId: () => 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
-    fetch: async (url, init) => {
-      fetches.push({ url: String(url), body: String(init?.body ?? '') });
-      const ok = !String(init?.body ?? '').includes('response=bad-token');
-      return new Response(JSON.stringify({ success: ok }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
+    now: () => NOW,
+    randomId: () => ID,
+    country: () => 'US',
+    verifyTurnstile: async (_env, token, ip, hostname) => {
+      verified.push({ token, ip, hostname });
+      return token === 'good-token';
     },
+    ...overrides.deps,
   };
-  return { env, deps, bucket, mail, fetches };
+  return { mail, verified, bucket, db, env, deps };
 }
 
-function upload(fields, bytes, { type = 'application/pdf', filename = 'signed.pdf', originHeader = origin } = {}) {
-  const form = new FormData();
-  for (const [key, value] of Object.entries(fields)) form.set(key, value);
-  form.set('file', new File([bytes], filename, { type }));
-  return new Request(origin + '/api/nda', {
-    method: 'POST',
-    headers: { Origin: originHeader },
-    body: form,
+const pdf = new TextEncoder().encode('%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF\n');
+
+function uploadRequest({
+  file = pdf,
+  type = 'application/pdf',
+  fields = {},
+  origin: requestOrigin = origin,
+  token = 'good-token',
+} = {}) {
+  const body = new FormData();
+  body.set('signerName', fields.signerName ?? ' Ada  Lovelace ');
+  body.set('signerEmail', fields.signerEmail ?? 'Ada@Example.test');
+  body.set('company', fields.company ?? 'Analytical Engines');
+  body.set('consent', fields.consent ?? 'yes');
+  body.set('cf-turnstile-response', token);
+  body.set('file', new File([file], 'signed.pdf', { type }));
+  for (const [key, value] of Object.entries(fields)) if (!(key in body)) body.set(key, value);
+  return new Request(origin + '/api/nda', { method: 'POST', headers: { Origin: requestOrigin }, body });
+}
+
+async function seed(db, role, token) {
+  const now = NOW.getTime();
+  db.raw
+    .prepare('INSERT INTO users (id, email, display_name, role, created_at) VALUES (?, ?, ?, ?, ?)')
+    .run(role, role + '@example.test', role, role, now);
+  db.raw
+    .prepare(
+      'INSERT INTO sessions (token_hash, user_id, created_at, expires_at, last_seen_at) VALUES (?, ?, ?, ?, ?)',
+    )
+    .run(await sha256(token), role, now, now + 86_400_000, now);
+}
+
+test('the published PDF hash matches the template version recorded on each upload', async () => {
+  const file = await readFile('public/assets/nda/djamespoer-mutual-nda.pdf');
+  assert.equal(createHash('sha256').update(file).digest('hex'), NDA_TEMPLATE_SHA256);
+  assert.equal(file.subarray(0, 5).toString(), '%PDF-');
+  assert.equal(retainUntilDate(new Date(Date.UTC(2024, 1, 29))), '2035-03-01');
+});
+
+test('stores the PDF unchanged, hashes it, and tells James', async () => {
+  const t = setup();
+  const response = await handleNda(uploadRequest(), t.env, t.deps);
+  assert.equal(response.status, 200);
+  const receipt = await response.json();
+  const expected = createHash('sha256').update(pdf).digest('hex');
+  assert.deepEqual(receipt, {
+    sha256: expected,
+    uploadedAt: '2026-12-14T15:00:00.000Z',
+    retainUntil: '2037-12-14',
   });
-}
+  assert.equal(receipt.id, undefined);
+  const stored = t.bucket.objects.get(`signed/${ID}.pdf`);
+  assert.deepEqual(stored.bytes, pdf);
+  assert.equal(stored.options.customMetadata.sha256, expected);
+  const record = JSON.parse(new TextDecoder().decode(t.bucket.objects.get(`records/${ID}.json`).bytes));
+  assert.equal(record.signerName, 'Ada Lovelace');
+  assert.equal(record.signerEmail, 'ada@example.test');
+  assert.equal(record.company, 'Analytical Engines');
+  assert.equal(record.country, 'US');
+  assert.equal(record.templateVersion, '2026-12-14');
+  assert.equal(record.templateSha256, NDA_TEMPLATE_SHA256);
+  assert.equal(record.retainUntil, '2037-12-14');
+  assert.equal(record.legalHold, false);
+  assert.equal(record.notified, true);
+  assert.equal(t.mail.length, 1);
+  assert.match(t.mail[0].text, /Ada Lovelace/);
+  assert.match(t.mail[0].text, new RegExp(expected));
+  assert.doesNotMatch(t.mail[0].text, /r2\.dev|r2\.cloudflarestorage/);
+  assert.equal(t.verified[0].hostname, 'djamespoer.com');
+  assert.equal(t.bucket.writes.filter((key) => key.endsWith('.pdf')).length, 1);
+});
 
-const validFields = {
-  name: 'Ada Lovelace',
-  email: 'ada@example.test',
-  company: 'Analytical Engines',
-  consent: 'yes',
-  turnstile: 'token',
-};
+test('uses the existing tip mailer when no NDA destination is set', async () => {
+  const mail = [];
+  const t = setup({
+    env: {
+      NDA_EMAIL: undefined,
+      NDA_EMAIL_TO: undefined,
+      TIP_EMAIL: { send: async (message) => void mail.push(message) },
+      TIP_EMAIL_TO: 'james@example.test',
+    },
+  });
+  assert.equal((await handleNda(uploadRequest(), t.env, t.deps)).status, 200);
+  assert.equal(mail[0].to, 'james@example.test');
+  assert.equal(mail[0].from, 'nda@djamespoer.com');
+});
+
+test('keeps the file when email is not configured', async () => {
+  const t = setup({ env: { NDA_EMAIL: undefined, NDA_EMAIL_TO: undefined, TIP_EMAIL: undefined, TIP_EMAIL_TO: undefined } });
+  assert.equal((await handleNda(uploadRequest(), t.env, t.deps)).status, 200);
+  const record = JSON.parse(new TextDecoder().decode(t.bucket.objects.get(`records/${ID}.json`).bytes));
+  assert.equal(record.notified, false);
+  assert.equal(t.bucket.objects.has(`signed/${ID}.pdf`), true);
+});
+
+test('rejects anything that is not a PDF before storing it', async () => {
+  const cases = [
+    { file: new TextEncoder().encode('<html>%PDF-1.7</html>'), type: 'application/pdf' },
+    { file: new TextEncoder().encode('PK\u0003\u0004%PDF-'), type: 'application/pdf' },
+    { file: pdf, type: 'application/zip' },
+    { file: new TextEncoder().encode('%PDF'), type: 'application/pdf' },
+  ];
+  for (const item of cases) {
+    const t = setup();
+    const response = await handleNda(uploadRequest(item), t.env, t.deps);
+    assert.notEqual(response.status, 200);
+    assert.equal(t.bucket.objects.size, 0);
+  }
+  const spaced = setup();
+  const ok = await handleNda(uploadRequest({ file: new TextEncoder().encode('\n%PDF-1.7\n') }), spaced.env, spaced.deps);
+  assert.equal(ok.status, 200);
+});
+
+test('rejects a missing consent, a bad email, a failed check, and a cross-site post', async () => {
+  for (const request of [
+    uploadRequest({ fields: { consent: '' } }),
+    uploadRequest({ fields: { signerEmail: 'not-an-email' } }),
+    uploadRequest({ token: 'bad-token' }),
+    uploadRequest({ origin: 'https://evil.example' }),
+  ]) {
+    const t = setup();
+    const response = await handleNda(request, t.env, t.deps);
+    assert.notEqual(response.status, 200);
+    assert.equal(t.bucket.objects.size, 0);
+  }
+});
+
+test('rate limit and missing configuration store nothing', async () => {
+  const limited = setup({ env: { NDA_LIMITER: { limit: async () => ({ success: false }) } } });
+  assert.equal((await handleNda(uploadRequest(), limited.env, limited.deps)).status, 429);
+  assert.equal(limited.bucket.objects.size, 0);
+  const bare = setup({ env: { TURNSTILE_SECRET: undefined } });
+  assert.equal((await handleNda(uploadRequest(), bare.env, bare.deps)).status, 503);
+  assert.equal(bare.verified.length, 0);
+  assert.equal(bare.bucket.objects.size, 0);
+});
+
+test('rejects a PDF over 10 MB', async () => {
+  const big = new Uint8Array(10 * 1024 * 1024 + 1);
+  big.set(pdf);
+  const t = setup();
+  const response = await handleNda(uploadRequest({ file: big }), t.env, t.deps);
+  assert.equal(response.status, 413);
+  assert.equal(t.bucket.objects.size, 0);
+});
+
+test('an owner can list, hold, and download; a member cannot; the PDF is not rewritten', async () => {
+  const t = setup();
+  await handleNda(uploadRequest(), t.env, t.deps);
+  await seed(t.db, 'owner', 'owner-token');
+  await seed(t.db, 'member', 'member-token');
+  const owner = { cookie: '__Host-djp_session=owner-token' };
+  const member = { cookie: '__Host-djp_session=member-token' };
+  const list = await handleNda(
+    new Request(origin + '/api/nda/records', { headers: owner }),
+    t.env,
+    t.deps,
+  );
+  assert.equal(list.status, 200);
+  const body = await list.json();
+  assert.equal(body.records.length, 1);
+  assert.equal(body.records[0].signerEmail, 'ada@example.test');
+  assert.equal(
+    (await handleNda(new Request(origin + '/api/nda/records', { headers: member }), t.env, t.deps)).status,
+    403,
+  );
+  assert.equal((await handleNda(new Request(origin + '/api/nda/records'), t.env, t.deps)).status, 401);
+
+  const pdfWrites = () => t.bucket.writes.filter((key) => key.endsWith('.pdf')).length;
+  assert.equal(pdfWrites(), 1);
+  const hold = await handleNda(
+    new Request(origin + `/api/nda/records/${ID}/hold`, {
+      method: 'POST',
+      headers: { ...owner, Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hold: true }),
+    }),
+    t.env,
+    t.deps,
+  );
+  assert.equal(hold.status, 200);
+  assert.equal((await hold.json()).legalHold, true);
+  assert.equal(pdfWrites(), 1);
+  const held = JSON.parse(new TextDecoder().decode(t.bucket.objects.get(`records/${ID}.json`).bytes));
+  assert.equal(held.legalHold, true);
+  assert.equal(held.legalHoldAt, NOW.toISOString());
+  assert.deepEqual(t.bucket.objects.get(`signed/${ID}.pdf`).bytes, pdf);
+
+  const file = await handleNda(
+    new Request(origin + `/api/nda/records/${ID}/file`, { headers: owner }),
+    t.env,
+    t.deps,
+  );
+  assert.equal(file.status, 200);
+  assert.match(file.headers.get('content-disposition'), /attachment/);
+  assert.equal(file.headers.get('cache-control'), 'private, no-store');
+  assert.deepEqual(new Uint8Array(await file.arrayBuffer()), pdf);
+  assert.equal(
+    (await handleNda(new Request(origin + `/api/nda/records/${ID}/file`, { headers: member }), t.env, t.deps)).status,
+    403,
+  );
+
+  held.sha256 = '0'.repeat(64);
+  t.bucket.objects.get(`records/${ID}.json`).bytes = new TextEncoder().encode(JSON.stringify(held));
+  assert.equal(
+    (await handleNda(new Request(origin + `/api/nda/records/${ID}/file`, { headers: owner }), t.env, t.deps)).status,
+    503,
+  );
+});
+
+test('config is public and carries no secret', async () => {
+  const t = setup();
+  const response = await handleNda(new Request(origin + '/api/nda/config'), t.env, t.deps);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    sitekey: 'test-sitekey',
+    templateVersion: '2026-12-14',
+    maxBytes: 10 * 1024 * 1024,
+  });
+  assert.equal((await handleNda(new Request(origin + '/api/nda?x=1'), t.env, t.deps)).status, 400);
+});
 
 test('alias paths permanently redirect to /nda and the canonical path does not', () => {
   for (const path of ['/NDA', '/NDA/', '/non-disclosure-agreement', '/Non-Disclosure-Agreement/']) {
-    const response = nda.ndaAliasRedirect(new URL(path, origin));
+    const response = ndaAliasRedirect(new URL(path, origin));
     assert.equal(response.status, 301);
     assert.equal(response.headers.get('Location'), '/nda');
   }
-  assert.equal(nda.ndaAliasRedirect(new URL('/nda', origin)), null);
-  assert.equal(nda.ndaAliasRedirect(new URL('/nda/', origin)), null);
-  assert.equal(nda.ndaAliasRedirect(new URL('/engineering', origin)), null);
-});
-
-test('GET /api/nda returns the public site key and not the secret', async () => {
-  const { env, deps } = setup();
-  const response = await nda.handleNda(new Request(origin + '/api/nda'), env, deps);
-  const body = await response.json();
-  assert.equal(response.status, 200);
-  assert.equal(body.siteKey, 'site-key');
-  assert.equal(body.templateVersion, nda.NDA_TEMPLATE_VERSION);
-  assert.equal(body.maxBytes, nda.NDA_MAX_BYTES);
-  assert.equal(JSON.stringify(body).includes('turnstile-secret'), false);
-});
-
-test('a valid PDF is stored unchanged, with an 11-year review date and no legal hold', async () => {
-  const { env, deps, bucket, mail, fetches } = setup();
-  const bytes = pdf('%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF\n');
-  const response = await nda.handleNda(upload(validFields, bytes), env, deps);
-  const receipt = await response.json();
-  assert.equal(response.status, 201);
-  assert.equal(receipt.templateVersion, '2026-12-14');
-  assert.equal(receipt.uploadedAt, '2026-12-14T15:04:00.000Z');
-  assert.match(receipt.sha256, /^[0-9a-f]{64}$/);
-  assert.equal(JSON.stringify(receipt).includes('objectKey'), false);
-  assert.equal(fetches.length, 1);
-  assert.equal(fetches[0].body.includes('remoteip='), false);
-
-  const pdfObject = bucket.objects.get('signed/2026-12-14/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee.pdf');
-  assert.ok(pdfObject);
-  assert.deepEqual(pdfObject.bytes, bytes);
-  assert.equal(pdfObject.options.customMetadata.sha256, receipt.sha256);
-  assert.equal(pdfObject.options.customMetadata.legalHold, 'false');
-
-  const record = JSON.parse(
-    bucket.objects.get('records/2026-12-14/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee.json').bytes.toString(),
-  );
-  assert.equal(record.retention, 'indefinite');
-  assert.equal(record.legalHold, false);
-  assert.equal(record.retainUntil, '2037-12-14T15:04:00.000Z');
-  assert.equal(record.signer.company, 'Analytical Engines');
-  assert.equal(record.sha256, receipt.sha256);
-  assert.equal(record.byteLength, bytes.length);
-  assert.equal('ip' in record, false);
-  assert.deepEqual(mail.map((message) => message.to), ['james@example.test']);
-  assert.match(mail[0].text, new RegExp(receipt.sha256));
-  assert.match(mail[0].text, /Ada Lovelace/);
-  assert.equal(mail[0].text.includes('%PDF'), false);
-  assert.equal(nda.retentionReviewWindowOpen(record, new Date('2037-12-14T15:03:59.000Z')), false);
-  assert.equal(nda.retentionReviewWindowOpen(record, new Date('2037-12-14T15:04:00.000Z')), true);
-  assert.equal(nda.retentionReviewWindowOpen({ ...record, legalHold: true }, new Date('2040-01-01T00:00:00.000Z')), false);
-});
-
-test('a preamble before %PDF- is accepted and a header past the first 1024 bytes is not', async () => {
-  const { env, deps, bucket } = setup();
-  const early = await nda.handleNda(upload(validFields, pdf('XXXXX', '%PDF-1.4\n')), env, deps);
-  assert.equal(early.status, 201);
-  assert.equal(bucket.objects.size, 2);
-
-  const late = Buffer.alloc(1030, 0x20);
-  late.set(Buffer.from('%PDF-'), 1024);
-  const rejected = await nda.handleNda(upload(validFields, late), env, deps);
-  assert.equal(rejected.status, 415);
-  assert.equal((await rejected.json()).error, 'invalid_file');
-});
-
-test('type and magic must both say PDF', async () => {
-  const { env, deps, bucket } = setup();
-  const html = await nda.handleNda(
-    upload(validFields, Buffer.from('<html></html>'), { type: 'application/pdf' }),
-    env,
-    deps,
-  );
-  assert.equal((await html.json()).error, 'invalid_file');
-  const renamed = await nda.handleNda(
-    upload(validFields, pdf(), { type: 'image/png', filename: 'signed.pdf' }),
-    env,
-    deps,
-  );
-  assert.equal((await renamed.json()).error, 'invalid_file');
-  const generic = await nda.handleNda(
-    upload(validFields, pdf(), { type: 'application/octet-stream', filename: 'signed.PDF' }),
-    env,
-    deps,
-  );
-  assert.equal(generic.status, 201);
-  assert.equal(bucket.objects.size, 2);
-});
-
-test('name, email, company, and the section 15.8 consent are required', async () => {
-  const { env, deps, bucket } = setup();
-  const cases = [
-    [{ ...validFields, name: '  ' }, 'invalid_name'],
-    [{ ...validFields, email: 'not-an-email' }, 'invalid_email'],
-    [{ ...validFields, company: 'x'.repeat(161) }, 'invalid_company'],
-    [{ ...validFields, consent: 'true' }, 'consent_required'],
-  ];
-  for (const [fields, error] of cases) {
-    const response = await nda.handleNda(upload(fields, pdf()), env, deps);
-    assert.equal((await response.json()).error, error);
-  }
-  const omitted = { ...validFields };
-  delete omitted.company;
-  const response = await nda.handleNda(upload(omitted, pdf()), env, deps);
-  assert.equal(response.status, 201);
-  const record = [...bucket.objects.values()].map((entry) => entry.bytes.toString()).find((text) => text.includes('schemaVersion'));
-  assert.equal(JSON.parse(record).signer.company, null);
-});
-
-test('oversized uploads and failed person checks store nothing', async () => {
-  const { env, deps, bucket, fetches } = setup();
-  const huge = Buffer.concat([Buffer.from('%PDF-'), Buffer.alloc(nda.NDA_MAX_BYTES)]);
-  const tooBig = await nda.handleNda(upload(validFields, huge), env, deps);
-  assert.equal(tooBig.status, 413);
-  assert.equal(bucket.objects.size, 0);
-
-  const bad = await nda.handleNda(upload({ ...validFields, turnstile: 'bad-token' }, pdf()), env, deps);
-  assert.equal((await bad.json()).error, 'turnstile_failed');
-  assert.equal(bucket.objects.size, 0);
-  assert.equal(fetches.length, 1);
-});
-
-test('rate limits, other origins, and a missing archive refuse the upload before storage', async () => {
-  const limited = setup({ NDA_LIMITER: { limit: async () => ({ success: false }) } });
-  const rate = await nda.handleNda(upload(validFields, pdf()), limited.env, limited.deps);
-  assert.equal(rate.status, 429);
-  assert.equal(limited.bucket.objects.size, 0);
-  assert.equal(limited.fetches.length, 0);
-
-  const cross = setup();
-  const foreign = await nda.handleNda(
-    upload(validFields, pdf(), { originHeader: 'https://example.test' }),
-    cross.env,
-    cross.deps,
-  );
-  assert.equal(foreign.status, 403);
-  assert.equal(cross.bucket.objects.size, 0);
-
-  const unready = setup({ NDA_FILES: undefined, TURNSTILE_SECRET_KEY: undefined });
-  const down = await nda.handleNda(upload(validFields, pdf()), unready.env, unready.deps);
-  assert.equal(down.status, 503);
-  assert.equal(unready.fetches.length, 0);
-});
-
-test('a failed notice still confirms the upload, and the tip mailer is the fallback', async () => {
-  const failed = setup({
-    NDA_EMAIL: {
-      send: async () => {
-        throw new Error('mail down');
-      },
-    },
-  });
-  const response = await nda.handleNda(upload(validFields, pdf()), failed.env, failed.deps);
-  assert.equal(response.status, 201);
-  assert.equal(failed.bucket.objects.size, 2);
-
-  const tip = [];
-  const fallback = setup({
-    NDA_EMAIL: undefined,
-    NDA_EMAIL_TO: undefined,
-    TIP_EMAIL: { send: async (message) => void tip.push(message) },
-    TIP_EMAIL_TO: 'james@example.test',
-    TIP_EMAIL_FROM: 'tips@djamespoer.com',
-  });
-  const sent = await nda.handleNda(upload(validFields, pdf()), fallback.env, fallback.deps);
-  assert.equal(sent.status, 201);
-  assert.equal(tip[0].from, 'tips@djamespoer.com');
-  assert.match(tip[0].subject, /Ada Lovelace/);
-});
-
-test('Feb 29 rolls forward and a review stays closed during a legal hold', () => {
-  assert.equal(nda.earliestRetainUntil(new Date('2024-02-29T12:00:00.000Z')), '2035-03-01T12:00:00.000Z');
-  assert.equal(nda.declaredBodyTooLarge(null), false);
-  assert.equal(nda.declaredBodyTooLarge(String(nda.NDA_MAX_BYTES + nda.NDA_MULTIPART_OVERHEAD)), false);
-  assert.equal(nda.declaredBodyTooLarge(String(nda.NDA_MAX_BYTES + nda.NDA_MULTIPART_OVERHEAD + 1)), true);
-  assert.equal(nda.pdfMagicOffset(Buffer.from('%PDF-')), 0);
-  assert.equal(nda.acceptedPdfType('application/pdf', 'notes.txt'), true);
-  assert.equal(nda.acceptedPdfType('application/octet-stream', 'notes.exe'), false);
-});
-
-test('the worker, the redirects, and the bucket config keep the archive private', async () => {
-  const worker = await readFile('server/buildometer/worker.ts', 'utf8');
-  const handler = await readFile('server/nda/nda.ts', 'utf8');
-  const wrangler = await readFile('wrangler.jsonc', 'utf8');
-  const redirects = await readFile('public/_redirects', 'utf8');
-  assert.match(worker, /ndaAliasRedirect/);
-  assert.match(worker, /handleNda/);
-  assert.equal(handler.includes('.delete('), false);
-  assert.match(wrangler, /djamespoer-nda/);
-  assert.match(wrangler, /NDA_LIMITER/);
-  assert.match(wrangler, /NDA_EMAIL/);
-  assert.doesNotMatch(wrangler, /expiration|deleteObjects/i);
-  assert.match(redirects, /\/NDA\s+\/nda\s+301/);
-  assert.match(redirects, /\/non-disclosure-agreement\s+\/nda\s+301/);
+  assert.equal(ndaAliasRedirect(new URL('/nda', origin)), null);
+  assert.equal(ndaAliasRedirect(new URL('/engineering', origin)), null);
 });
