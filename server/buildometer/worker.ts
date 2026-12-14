@@ -9,7 +9,8 @@ import { handleCoffee, type CoffeeEnv } from '../coffee/coffee';
 import { handleTip, type TipEnv } from '../tip/tip';
 import { handleAuth, type AuthEnv } from '../auth/auth';
 import { handleComments } from '../comments/comments';
-export interface Env extends ScrumDispatchEnv, CoffeeEnv, TipEnv, AuthEnv {
+import { handleNda, ndaAliasRedirect, type NdaEnv } from '../nda/nda';
+export interface Env extends ScrumDispatchEnv, CoffeeEnv, TipEnv, AuthEnv, NdaEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
 export function createHandler(acquire = acquireJira) {
@@ -171,12 +172,17 @@ interface WaitUntil {
 }
 async function route(request: Request, env: Env, ctx?: WaitUntil): Promise<Response> {
   const url = new URL(request.url);
+  const ndaAlias = ndaAliasRedirect(url);
+  if (ndaAlias) return ndaAlias;
+  if (url.pathname === '/api/nda' || url.pathname === '/api/nda/') return handleNda(request, env);
   if (/^\/thingamajob\/brief\/[^/]+\/?$/.test(url.pathname)) {
     if (request.method !== 'GET' && request.method !== 'HEAD')
       return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
-    const shell = await env.ASSETS.fetch(new Request(new URL('/index.csr', url), {
-      method: request.method,
-    }));
+    const shell = await env.ASSETS.fetch(
+      new Request(new URL('/index.csr', url), {
+        method: request.method,
+      }),
+    );
     const headers = new Headers(shell.headers);
     headers.set('Cache-Control', 'no-store');
     headers.set('X-Robots-Tag', 'noindex, nofollow');

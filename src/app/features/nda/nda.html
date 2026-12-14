@@ -1,0 +1,215 @@
+<article class="editorial-content nda">
+  <h1>Mutual Non-Disclosure Agreement</h1>
+  <p>
+    This is the mutual non-disclosure agreement for djamespoer.com and the related projects it
+    names. It protects confidential information shared in either direction. Download it, fill in the
+    blanks, sign it, and upload the signed PDF.
+  </p>
+  <p>
+    This copy is dated {{ templateDate }}. Electronic signatures are covered in Section 15.7.
+    Storing the signed agreement is covered in Section 15.8.
+  </p>
+
+  <h2>Download</h2>
+  <p>The PDF and the Word file are the same agreement. The Word file has the blanks shaded.</p>
+  <div class="nda__actions">
+    <a
+      class="button-link"
+      href="/documents/djamespoer-mutual-nda.pdf"
+      download="djamespoer-mutual-nda.pdf"
+    >
+      <svg
+        [appIcon]="icons.download"
+        class="action-icon"
+        aria-hidden="true"
+        focusable="false"
+      ></svg>
+      Download PDF
+    </a>
+    <a
+      class="button-link"
+      href="/documents/djamespoer-mutual-nda.docx"
+      download="djamespoer-mutual-nda.docx"
+    >
+      <svg
+        [appIcon]="icons.fileText"
+        class="action-icon"
+        aria-hidden="true"
+        focusable="false"
+      ></svg>
+      Download Word
+    </a>
+  </div>
+
+  <h2>Upload your signed PDF</h2>
+  <p>
+    Send the signed PDF only, up to 10 MB. James keeps that file unchanged in private storage. The
+    confirmation shows the file's SHA-256 hash and the time it was received. The
+    <a routerLink="/privacy-policy">Privacy Policy</a> says what is stored. This form is not sent to
+    analytics.
+  </p>
+
+  @if (receipt(); as received) {
+    <section class="nda__receipt" aria-labelledby="nda-received">
+      <h2 id="nda-received" #receivedHeading tabindex="-1">Signed copy received</h2>
+      <p role="status">
+        James has the file. Keep this confirmation with your copy of the agreement.
+      </p>
+      <dl>
+        <div>
+          <dt>SHA-256</dt>
+          <dd>
+            <code class="nda__hash">{{ received.sha256 }}</code>
+          </dd>
+        </div>
+        <div>
+          <dt>Received</dt>
+          <dd>
+            <time [attr.datetime]="received.uploadedAt">{{ received.receivedLabel }}</time>
+            <span class="nda__instant">{{ received.uploadedAt }}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Template</dt>
+          <dd>{{ received.templateVersion }}</dd>
+        </div>
+      </dl>
+      <button type="button" (click)="uploadAnother()">
+        <svg
+          [appIcon]="icons.upload"
+          class="action-icon"
+          aria-hidden="true"
+          focusable="false"
+        ></svg>
+        Upload another
+      </button>
+    </section>
+  }
+  @if (uploadReady() === false && !receipt()) {
+      <p class="nda__hint" role="status">
+        Uploading from this page isn't available yet. Email the signed PDF to
+        <a href="mailto:djamespoer@djamespoer.com">djamespoer@djamespoer.com</a>.
+      </p>
+    }
+    <form
+      class="nda__form"
+      action="/api/nda"
+      method="post"
+      enctype="multipart/form-data"
+      novalidate
+      [hidden]="receipt() !== null"
+    >
+      @if (error(); as message) {
+        <p id="nda-error" class="nda__error" tabindex="-1">
+          <strong>{{ message }}</strong>
+        </p>
+      }
+
+      <label for="nda-name">Your name</label>
+      <input
+        id="nda-name"
+        class="nda__field"
+        type="text"
+        name="name"
+        autocomplete="name"
+        required
+        [attr.maxlength]="nameMax"
+        [disabled]="busy()"
+        [attr.aria-invalid]="invalidField() === 'name' ? 'true' : null"
+        [attr.aria-describedby]="invalidField() === 'name' ? 'nda-error' : null"
+      />
+
+      <label for="nda-email">Email</label>
+      <input
+        id="nda-email"
+        class="nda__field"
+        type="email"
+        name="email"
+        autocomplete="email"
+        inputmode="email"
+        spellcheck="false"
+        required
+        [attr.maxlength]="emailMax"
+        [disabled]="busy()"
+        [attr.aria-invalid]="invalidField() === 'email' ? 'true' : null"
+        [attr.aria-describedby]="invalidField() === 'email' ? 'nda-error' : null"
+      />
+
+      <label for="nda-company">Company <span class="nda__optional">(optional)</span></label>
+      <input
+        id="nda-company"
+        class="nda__field"
+        type="text"
+        name="company"
+        autocomplete="organization"
+        [attr.maxlength]="companyMax"
+        [disabled]="busy()"
+        [attr.aria-invalid]="invalidField() === 'company' ? 'true' : null"
+        [attr.aria-describedby]="invalidField() === 'company' ? 'nda-error' : null"
+      />
+
+      <label for="nda-file">Signed PDF</label>
+      <p id="nda-file-hint" class="nda__hint">PDF only, 10 MB or smaller.</p>
+      <input
+        id="nda-file"
+        class="nda__field"
+        type="file"
+        name="file"
+        accept="application/pdf,.pdf"
+        required
+        [disabled]="busy()"
+        [attr.aria-invalid]="invalidField() === 'file' ? 'true' : null"
+        [attr.aria-describedby]="
+          invalidField() === 'file' ? 'nda-file-hint nda-error' : 'nda-file-hint'
+        "
+      />
+
+      <label class="nda__consent">
+        <input
+          id="nda-consent"
+          type="checkbox"
+          name="consent"
+          value="yes"
+          required
+          [disabled]="busy()"
+          [attr.aria-invalid]="invalidField() === 'consent' ? 'true' : null"
+          [attr.aria-describedby]="
+            invalidField() === 'consent' ? 'nda-consent-text nda-error' : 'nda-consent-text'
+          "
+        />
+        <span id="nda-consent-text">
+          I agree that James may store this signed agreement and the record of this upload
+          electronically, as Section 15.8 describes, for as long as any obligation under it
+          continues and for at least six years afterward.
+        </span>
+      </label>
+
+      <div class="nda__check">
+        <p id="nda-turnstile-label" class="nda__hint">
+          Person check. It loads when you use this form.
+        </p>
+        <div #turnstileHost aria-labelledby="nda-turnstile-label"></div>
+        @if (checkMessage(); as check) {
+          <p class="nda__hint" role="status">{{ check }}</p>
+        }
+      </div>
+
+      <div class="nda__actions">
+        <button type="submit" class="nda__primary" [disabled]="busy() || uploadReady() === false">
+          <svg
+            [appIcon]="busy() ? icons.loader : icons.upload"
+            class="action-icon"
+            [class.action-icon--spin]="busy()"
+            aria-hidden="true"
+            focusable="false"
+          ></svg>
+          {{ busy() ? 'Uploading' : 'Upload PDF' }}
+        </button>
+      </div>
+    </form>
+    <p class="nda__noscript">
+      The upload form needs JavaScript for the person check. The downloads above work without it.
+      You can also email the signed PDF to
+      <a href="mailto:djamespoer@djamespoer.com">djamespoer@djamespoer.com</a>.
+    </p>
+</article>

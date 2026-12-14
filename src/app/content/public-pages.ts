@@ -222,13 +222,20 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     path: 'privacy-policy',
     title: 'Privacy Policy | D. James Poer',
     description:
-      'How djamespoer.com handles website analytics, browser storage, evaluation inputs, and email.',
+      'How djamespoer.com handles website analytics, browser storage, evaluation inputs, email, and signed agreements.',
   },
   {
     path: 'cookie-policy',
     title: 'Cookie Policy | D. James Poer',
     description:
       'How djamespoer.com stores playful cookie preferences, how long they last, how to change them and how they remain separate from Google Analytics.',
+  },
+  {
+    path: 'nda',
+    title: 'Mutual Non-Disclosure Agreement | D. James Poer',
+    description:
+      'Download the mutual non-disclosure agreement for djamespoer.com and related projects, then upload your signed PDF.',
+    lastModified: '2026-12-14',
   },
   {
     path: 'blognostisphere',

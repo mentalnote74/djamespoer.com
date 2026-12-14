@@ -1,3 +1,11 @@
+## [Grok] 2026-12-14: Mutual NDA page and private signed-copy archive
+
+`/nda` serves the December 14, 2026 mutual NDA (PDF and Word) and an upload form for the signed PDF. `/NDA` and `/non-disclosure-agreement` 301 to `/nda`. The footer links to it. Uploads go to `POST /api/nda`: PDF type and `%PDF-` magic, 10 MB cap, name, email, optional company, Section 15.8 consent, Turnstile, and 5 requests a minute per IP.
+
+Signed files stay in private R2 bucket `djamespoer-nda` (r2.dev off, no object-removal rule). Each object is the original bytes plus a JSON record: signer, timestamp, template `2026-12-14`, SHA-256, `retainUntil` (upload + 11 years), `retention: indefinite`, and `legalHold` (default false). Nothing deletes them. There is no admin page; visitor accounts are not an owner gate. James reads the bucket in the Cloudflare dashboard. A notice goes out through the existing Email Routing binding (`NDA_EMAIL`, falling back to `TIP_EMAIL` / `TIP_EMAIL_TO`) and does not attach the file. The uploader sees the hash and the received time.
+
+Turnstile widget `djamespoer.com mutual NDA` is on the account. Its site key is the `TURNSTILE_SITE_KEY` var. `TURNSTILE_SECRET_KEY` is already a Worker secret. The script loads only after the form is used, not on first paint and not on other pages. No off-site backup of the bucket was added.
+
 ## [Larry] 2026-12-13: Restore the homepage gallery on first render
 
 The Thingamajob release was checked after keyboard input, which triggered the gallery and hid the blank project column on a fresh load. The gallery now renders in the initial HTML. Its Angular code hydrates on viewport or interaction, and Thingamajob stays in slot two. Future homepage release checks start in a fresh INTERNAL browser profile before any input.

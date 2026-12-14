@@ -315,6 +315,25 @@ export const interiorRoutes: Routes = [
       ),
   },
   {
+    path: 'non-disclosure-agreement',
+    redirectTo: '/nda',
+    pathMatch: 'full' as const,
+  },
+  {
+    path: 'NDA',
+    redirectTo: '/nda',
+    pathMatch: 'full' as const,
+  },
+  {
+    path: 'nda',
+    title: 'Mutual Non-Disclosure Agreement | D. James Poer',
+    data: {
+      description:
+        'Download the mutual non-disclosure agreement for djamespoer.com and related projects, then upload your signed PDF.',
+    },
+    loadComponent: () => import('./features/nda/nda').then(({ NdaPage }) => NdaPage),
+  },
+  {
     path: 'terms-of-service',
     title: 'Terms of Service | D. James Poer',
     data: { description: 'Terms for using djamespoer.com and its interactive tools.' },
@@ -326,7 +345,10 @@ export const interiorRoutes: Routes = [
   {
     path: 'privacy-policy',
     title: 'Privacy Policy | D. James Poer',
-    data: { description: 'How djamespoer.com handles website analytics, browser storage, evaluation inputs, and email.' },
+    data: {
+      description:
+        'How djamespoer.com handles website analytics, browser storage, evaluation inputs, email, and signed agreements.',
+    },
     loadComponent: () =>
       import('./features/privacy-policy/privacy-policy').then(({ PrivacyPolicy }) => PrivacyPolicy),
   },

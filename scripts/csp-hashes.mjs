@@ -45,6 +45,17 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   for (const page of await pages(root))
     for (const hash of inlineScriptHashes(await readFile(page, 'utf8'))) hashes.add(hash);
   const headersPath = join(root, '_headers');
-  await writeFile(headersPath, applyHashes(await readFile(headersPath, 'utf8'), hashes));
+  const headers = applyHashes(await readFile(headersPath, 'utf8'), hashes);
+  // Cloudflare drops a _headers line longer than 2000 characters, which would
+  // drop this CSP entirely.
+  const maxLine = 2000;
+  headers.split('\n').forEach((line, index) => {
+    if (line.length > maxLine) {
+      throw new Error(
+        `_headers line ${index + 1} is ${line.length} characters. Cloudflare ignores lines over ${maxLine}.`,
+      );
+    }
+  });
+  await writeFile(headersPath, headers);
   console.log(`CSP: ${hashes.size} inline script hashes written to _headers.`);
 }
