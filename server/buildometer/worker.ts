@@ -9,7 +9,8 @@ import { handleCoffee, type CoffeeEnv } from '../coffee/coffee';
 import { handleTip, type TipEnv } from '../tip/tip';
 import { handleAuth, type AuthEnv } from '../auth/auth';
 import { handleComments } from '../comments/comments';
-export interface Env extends ScrumDispatchEnv, CoffeeEnv, TipEnv, AuthEnv {
+import { handleNda, type NdaEnv } from '../nda/nda';
+export interface Env extends ScrumDispatchEnv, CoffeeEnv, TipEnv, AuthEnv, NdaEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
 export function createHandler(acquire = acquireJira) {
@@ -187,6 +188,8 @@ async function route(request: Request, env: Env, ctx?: WaitUntil): Promise<Respo
     return handleCoffee(request, env);
   if (url.pathname.startsWith('/api/tip/')) return handleTip(request, env);
   if (url.pathname.startsWith('/api/auth/')) return handleAuth(request, env);
+  if (url.pathname === '/api/nda' || url.pathname.startsWith('/api/nda/'))
+    return handleNda(request, env);
   if (url.pathname.startsWith('/api/comments/'))
     return handleComments(request, env, undefined, (promise) => ctx?.waitUntil(promise));
   if (url.pathname === '/coffee/thanks' || url.pathname === '/coffee/cancelled')

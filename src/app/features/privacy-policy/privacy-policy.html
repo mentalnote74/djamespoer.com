@@ -83,6 +83,26 @@
     email address, display name, passkeys, sessions and comments.
   </p>
 
+  <h2>Signed non-disclosure agreements</h2>
+  <p>
+    The <a routerLink="/nda">mutual NDA</a> page offers the agreement as a PDF and a Word file.
+    If you upload a signed PDF, the site stores that file, your name, your email address, and
+    your company if you give one. It also stores when you uploaded it, the country of the
+    connection, a SHA-256 hash of the file, and the agreement version.
+  </p>
+  <p>
+    The file stays in private storage. It is not published and it has no public address.
+    James is the only person who can open it. Section 15.8 of the agreement covers how long
+    it is kept: for as long as any obligation continues and for at least six years afterward.
+    The site does not delete these files on a schedule.
+  </p>
+  <p>
+    The upload form uses Cloudflare Turnstile to check that a person is sending the file.
+    That check loads when you start the form.
+    <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>
+    covers the check.
+  </p>
+
   <h2>Email and privacy questions</h2>
   <p>
     If you email me, I receive your email address and the information you choose to send.

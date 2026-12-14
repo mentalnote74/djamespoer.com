@@ -15,7 +15,7 @@ const config = mergeApplicationConfig(appConfig, {
       withRoutes([
         ...PUBLIC_PAGES.map(({ path }) => ({ path, renderMode: RenderMode.Prerender as const })),
         // SCRUM-252: sign-in pages ship their signed-out state in the HTML; no footer jump.
-        ...['sign-in', 'sign-in/link', 'account'].map((path) => ({
+        ...['sign-in', 'sign-in/link', 'account', 'nda/received'].map((path) => ({
           path,
           renderMode: RenderMode.Prerender as const,
         })),
