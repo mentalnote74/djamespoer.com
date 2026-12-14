@@ -15,7 +15,9 @@ await build({
   platform: 'node',
   logLevel: 'error',
 });
-const { handleNda, NDA_TEMPLATE_SHA256, retainUntilDate } = await import('../../tmp/unit/nda.mjs');
+const { handleNda, ndaAliasRedirect, NDA_TEMPLATE_SHA256, retainUntilDate } = await import(
+  '../../tmp/unit/nda.mjs'
+);
 
 const origin = 'https://djamespoer.com';
 const NOW = new Date(Date.UTC(2026, 11, 14, 15, 0, 0));
@@ -315,4 +317,14 @@ test('config is public and carries no secret', async () => {
     maxBytes: 10 * 1024 * 1024,
   });
   assert.equal((await handleNda(new Request(origin + '/api/nda?x=1'), t.env, t.deps)).status, 400);
+});
+
+test('alias paths permanently redirect to /nda and the canonical path does not', () => {
+  for (const path of ['/NDA', '/NDA/', '/non-disclosure-agreement', '/Non-Disclosure-Agreement/']) {
+    const response = ndaAliasRedirect(new URL(path, origin));
+    assert.equal(response.status, 301);
+    assert.equal(response.headers.get('Location'), '/nda');
+  }
+  assert.equal(ndaAliasRedirect(new URL('/nda', origin)), null);
+  assert.equal(ndaAliasRedirect(new URL('/engineering', origin)), null);
 });

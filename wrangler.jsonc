@@ -37,15 +37,16 @@
   // SCRUM-247: tip emails to James through Cloudflare Email Routing. The recipient is the
   // TIP_EMAIL_TO Worker secret (a verified Email Routing destination), never a repo value.
   "send_email": [{ "name": "TIP_EMAIL" }, { "name": "NDA_EMAIL" }],
-  // Public Turnstile sitekey for /nda. Empty until the widget exists. The secret is
-  // `wrangler secret put TURNSTILE_SECRET`, never a value in this file.
-  "vars": { "TURNSTILE_SITEKEY": "" },
+  // Public Turnstile sitekey for /nda. The secret is TURNSTILE_SECRET
+  // (`wrangler secret put TURNSTILE_SECRET`). TURNSTILE_SECRET_KEY is accepted too,
+  // because that is the name already stored for this widget.
+  "vars": { "TURNSTILE_SITEKEY": "0x4AAAAAAGvOlEsrv3ZumYHr" },
   "triggers": { "crons": ["0 * * * *"] },
   "observability": { "enabled": true },
   "assets": {
     "directory": "./dist/djamespoer/browser",
     "binding": "ASSETS",
-    "run_worker_first": ["/thingamajob/brief/*", "/api/coffee", "/api/coffee/results/*", "/api/tip/*", "/api/auth/*", "/api/comments/*", "/api/nda", "/api/nda/*", "/coffee/thanks", "/coffee/cancelled", "/api/buildometer", "/api/buildometer/reports", "/api/buildometer/reports/*"],
+    "run_worker_first": ["/thingamajob/brief/*", "/api/coffee", "/api/coffee/results/*", "/api/tip/*", "/api/auth/*", "/api/comments/*", "/api/nda", "/api/nda/*", "/non-disclosure-agreement", "/non-disclosure-agreement/", "/NDA", "/NDA/", "/coffee/thanks", "/coffee/cancelled", "/api/buildometer", "/api/buildometer/reports", "/api/buildometer/reports/*"],
     "not_found_handling": "404-page",
     "html_handling": "drop-trailing-slash",
   },

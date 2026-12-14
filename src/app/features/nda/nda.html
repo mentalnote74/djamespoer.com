@@ -36,7 +36,7 @@
     </p>
   } @else {
     <h2>Upload the signed PDF</h2>
-    <form class="nda__form" (submit)="submit($event)" (focusin)="startVerification()" novalidate>
+    <form class="nda__form" action="/api/nda" method="post" enctype="multipart/form-data" novalidate>
       <label for="nda-name">Your name</label>
       <input
         id="nda-name"
@@ -47,7 +47,6 @@
         required
         [attr.maxlength]="nameMax"
         [value]="signerName()"
-        (input)="signerName.set(text($event))"
         [attr.aria-invalid]="invalid() === 'nda-name' ? 'true' : null"
         [attr.aria-describedby]="invalid() === 'nda-name' ? 'nda-error' : null"
       />
@@ -63,7 +62,6 @@
         spellcheck="false"
         required
         [value]="signerEmail()"
-        (input)="signerEmail.set(text($event))"
         [attr.aria-invalid]="invalid() === 'nda-email' ? 'true' : null"
         [attr.aria-describedby]="invalid() === 'nda-email' ? 'nda-error' : null"
       />
@@ -77,7 +75,6 @@
         autocomplete="organization"
         [attr.maxlength]="companyMax"
         [value]="company()"
-        (input)="company.set(text($event))"
         [attr.aria-invalid]="invalid() === 'nda-company' ? 'true' : null"
         [attr.aria-describedby]="invalid() === 'nda-company' ? 'nda-error' : null"
       />
@@ -91,7 +88,6 @@
         type="file"
         accept="application/pdf,.pdf"
         required
-        (change)="chooseFile($event)"
         [attr.aria-invalid]="invalid() === 'nda-file' ? 'true' : null"
         [attr.aria-describedby]="
           invalid() === 'nda-file' ? 'nda-file-hint nda-error' : 'nda-file-hint'
@@ -105,7 +101,6 @@
           name="consent"
           value="yes"
           [checked]="consent()"
-          (change)="consent.set(checked($event))"
           [attr.aria-invalid]="invalid() === 'nda-consent' ? 'true' : null"
           [attr.aria-describedby]="invalid() === 'nda-consent' ? 'nda-error' : null"
         />

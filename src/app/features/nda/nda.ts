@@ -98,6 +98,7 @@ export class NdaPage {
   protected readonly day = formatNdaDay;
 
   private readonly document = inject(DOCUMENT);
+  private readonly host = inject(ElementRef<HTMLElement>);
   private readonly api = inject(NdaApi);
   private readonly injector = inject(Injector);
   private readonly widget = viewChild<ElementRef<HTMLElement>>('widget');
@@ -120,6 +121,29 @@ export class NdaPage {
   private readonly verification = signal<'pending' | 'ready' | 'unavailable'>('pending');
 
   constructor() {
+    // Listeners stay out of the prerendered event list so this page does not add
+    // another inline-script hash. The Content Security Policy line is already at
+    // Cloudflare's 2000-character limit.
+    afterNextRender(() => {
+      const form = this.host.nativeElement.querySelector('form');
+      form?.addEventListener('focusin', () => this.startVerification());
+      form?.addEventListener('submit', (event: Event) => void this.submit(event));
+      form?.querySelector('#nda-name')?.addEventListener('input', (event: Event) => {
+        this.signerName.set(this.text(event));
+      });
+      form?.querySelector('#nda-email')?.addEventListener('input', (event: Event) => {
+        this.signerEmail.set(this.text(event));
+      });
+      form?.querySelector('#nda-company')?.addEventListener('input', (event: Event) => {
+        this.company.set(this.text(event));
+      });
+      form?.querySelector('#nda-file')?.addEventListener('change', (event: Event) => {
+        this.chooseFile(event);
+      });
+      form?.querySelector('#nda-consent')?.addEventListener('change', (event: Event) => {
+        this.consent.set(this.checked(event));
+      });
+    });
     inject(DestroyRef).onDestroy(() => {
       const api = (this.document.defaultView as (Window & { turnstile?: TurnstileApi }) | null)
         ?.turnstile;

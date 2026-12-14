@@ -60,6 +60,8 @@ export interface NdaEnv extends AuthEnv {
   NDA_EMAIL_FROM?: string;
   /** Worker secret from the Turnstile widget. Never a sitekey. */
   TURNSTILE_SECRET?: string;
+  /** Same secret under the name already stored on the Worker. */
+  TURNSTILE_SECRET_KEY?: string;
   /** Public sitekey. Empty until the widget exists. */
   TURNSTILE_SITEKEY?: string;
   /** Existing coffee-tip mailer, used when NDA_EMAIL is not configured. */
@@ -121,10 +123,11 @@ export async function verifyTurnstile(
   remoteIp: string | null,
   hostname: string,
 ): Promise<boolean> {
-  if (!env.TURNSTILE_SECRET || token.length === 0 || token.length > 2048) return false;
+  const secret = env.TURNSTILE_SECRET || env.TURNSTILE_SECRET_KEY;
+  if (!secret || token.length === 0 || token.length > 2048) return false;
   let result: { success?: unknown; action?: unknown; hostname?: unknown };
   try {
-    const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token });
+    const body = new URLSearchParams({ secret, response: token });
     if (remoteIp) body.set('remoteip', remoteIp);
     const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
@@ -204,7 +207,7 @@ async function upload(request: Request, env: NdaEnv, deps: NdaDeps): Promise<Res
     !(request.headers.get('Content-Type') ?? '').toLowerCase().startsWith('multipart/form-data')
   )
     return fail('invalid_request', 403);
-  if (!env.NDA_BUCKET || !env.TURNSTILE_SECRET || !env.NDA_LIMITER) {
+  if (!env.NDA_BUCKET || !(env.TURNSTILE_SECRET || env.TURNSTILE_SECRET_KEY) || !env.NDA_LIMITER) {
     log('unconfigured');
     return fail('unavailable', 503);
   }
@@ -439,4 +442,20 @@ export async function handleNda(
     return download(request, env, deps, file[1]);
   }
   return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+}
+
+/** Canonical path is /nda. These spellings permanently redirect there. */
+const NDA_ALIAS = new Set(['/nda', '/non-disclosure-agreement']);
+
+export function ndaAliasRedirect(url: URL): Response | null {
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+  if (path === '/nda') return null;
+  if (!NDA_ALIAS.has(path.toLowerCase())) return null;
+  return new Response(null, {
+    status: 301,
+    headers: {
+      Location: '/nda',
+      'Cache-Control': 'public, max-age=31536000',
+    },
+  });
 }

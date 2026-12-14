@@ -315,6 +315,16 @@ export const interiorRoutes: Routes = [
       ),
   },
   {
+    path: 'non-disclosure-agreement',
+    redirectTo: '/nda',
+    pathMatch: 'full' as const,
+  },
+  {
+    path: 'NDA',
+    redirectTo: '/nda',
+    pathMatch: 'full' as const,
+  },
+  {
     path: 'nda/received',
     title: 'Received agreements | D. James Poer',
     data: {
@@ -345,7 +355,10 @@ export const interiorRoutes: Routes = [
   {
     path: 'privacy-policy',
     title: 'Privacy Policy | D. James Poer',
-    data: { description: 'How djamespoer.com handles website analytics, browser storage, evaluation inputs, and email.' },
+    data: {
+      description:
+        'How djamespoer.com handles website analytics, browser storage, evaluation inputs, email, and signed agreements.',
+    },
     loadComponent: () =>
       import('./features/privacy-policy/privacy-policy').then(({ PrivacyPolicy }) => PrivacyPolicy),
   },

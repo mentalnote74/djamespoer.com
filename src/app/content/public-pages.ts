@@ -229,7 +229,7 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     path: 'privacy-policy',
     title: 'Privacy Policy | D. James Poer',
     description:
-      'How djamespoer.com handles website analytics, browser storage, evaluation inputs, and email.',
+      'How djamespoer.com handles website analytics, browser storage, evaluation inputs, email, and signed agreements.',
   },
   {
     path: 'cookie-policy',

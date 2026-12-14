@@ -1,12 +1,12 @@
 ## [Grok] 2026-12-14: Mutual NDA page and private signed-PDF intake
 
-`/nda` offers the 2026-12-14 mutual NDA as PDF and Word, and a form that uploads a signed PDF. The footer links to it. `/nda/received` is the owner review page: the existing passkey or email-link session must have role `owner`. There is no public file URL.
+`/nda` offers the 2026-12-14 mutual NDA as PDF and Word, and a form that uploads a signed PDF. `/NDA` and `/non-disclosure-agreement` 301 to `/nda`. The footer links to it. `/nda/received` is the owner review page: the existing passkey or email-link session must have role `owner`. There is no public file URL.
 
 Storage is the private R2 bucket `djamespoer-nda` (binding `NDA_BUCKET`). Each PDF is stored unchanged at `signed/<id>.pdf` with its SHA-256. The sidecar `records/<id>.json` holds signer name, email, optional company, upload time, IP country (not the IP), template version `2026-12-14`, template hash, file hash, `retainUntil` (upload date plus 11 years), and legal hold. Nothing deletes objects. Do not add an R2 lifecycle rule. Place or release a hold on `/nda/received`.
 
 Uploads are PDF-only (type and `%PDF-` magic bytes), capped at 10 MB, require the section 15.8 consent checkbox, Cloudflare Turnstile (`action` `nda-upload`), and about 5 posts per minute per IP. Notice goes out through the `NDA_EMAIL` binding, or the existing tip mailer when `NDA_EMAIL_TO` is unset. The uploader sees the hash and the date. Turnstile loads only after someone starts the form, not on other pages and not on first paint.
 
-Still for James before a signed copy can be stored: create the private R2 bucket `djamespoer-nda` with no public access and no lifecycle expiration; create a managed Turnstile widget for `djamespoer.com` and `www.djamespoer.com`, set the public sitekey in `TURNSTILE_SITEKEY`, and `wrangler secret put TURNSTILE_SECRET`. Optional: `wrangler secret put NDA_EMAIL_TO` if tip mail should not be reused. Off-site backup of the bucket is not wired. Lighthouse after deploy is James's run.
+The Turnstile widget `djamespoer.com mutual NDA` is on the account. `TURNSTILE_SITEKEY` is set. The secret already stored is `TURNSTILE_SECRET_KEY`; `TURNSTILE_SECRET` is accepted as well. Off-site backup of the bucket is not wired. Lighthouse after deploy is James's run.
 
 ## [Larry] 2026-12-13: Restore the homepage gallery on first render
 
