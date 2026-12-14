@@ -81,6 +81,24 @@ describe('Work routes', () => {
       ]),
     );
   });
+  it.each([
+    ['c-k7m2', 'case-keyboard'],
+    ['c-r4v8', 'decision'],
+    ['c-t6q3', 'feature-themes'],
+    ['c-m9x2', 'trace'],
+    ['c-p3h7', 'task'],
+    ['c-w8n4', 'case-deferred'],
+  ])('resolves %s to its own homepage section tree', async (id, sectionId) => {
+    const harness = await RouterTestingHarness.create('/' + id + '?utm_source=qa');
+    const root = harness.routeNativeElement!;
+    expect(root.querySelector('h1')?.textContent).toBe('D. James Poer');
+    expect(root.querySelector('#' + sectionId)).not.toBeNull();
+    expect(root.querySelector('#home-essay')).toBeNull();
+    expect(root.querySelector('.carousel-visibility')).not.toBeNull();
+    await harness.navigateByUrl('/');
+    expect(harness.routeNativeElement?.querySelector('#home-essay')).not.toBeNull();
+  });
+
   it('uses homepage content for an unknown campaign code and keeps the browser URL', async () => {
     const url = '/c-k7m2?utm_source=qa';
     const harness = await RouterTestingHarness.create(url);

@@ -272,6 +272,16 @@ describe('public route journeys', () => {
     });
     TestBed.inject(PublicAnalytics);
   });
+  it('counts a published homepage campaign, preserves permitted UTMs and drops unknown codes', () => {
+    location.search = '?utm_source=qa&utm_campaign=job-search&secret=hidden';
+    route(1, '/c-k7m2?utm_source=qa&utm_campaign=job-search&secret=hidden');
+    route(2, '/c-private');
+    const views = gtag.mock.calls.filter(([command, name]) => command === 'event' && name === 'page_view');
+    expect(views.map(([, , data]) => data.page_location)).toEqual([
+      'https://djamespoer.com/c-k7m2?utm_source=qa&utm_campaign=job-search',
+      'https://djamespoer.com/',
+    ]);
+  });
   it('covers public articles/journal, counts initial/completed/history once, and excludes query-only or unknown routes', () => {
     route(1, '/blognostisphere');
     route(2, '/about');

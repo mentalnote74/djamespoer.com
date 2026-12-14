@@ -5,7 +5,7 @@ import { App } from './app/app';
 import journal from '../public/data/product-journal.json';
 import { PRERENDER_JOURNAL } from './app/components/daily-scrum-brief/journal.model';
 import { appConfig } from './app/app.config';
-import { publishedHomepageCampaigns } from './app/content/home-content';
+import { publishedHomepageCampaigns } from './app/content/campaign-path';
 import { PUBLIC_PAGES } from './app/content/public-pages';
 import { JOURNAL_DATES } from './app/generated/journal-routes';
 

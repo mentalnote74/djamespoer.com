@@ -29,13 +29,6 @@ app-carousel {
   --carousel-slide-ratio: 3;
 }
 
-.home-editorial {
-  display: grid;
-  gap: clamp(1rem, 3vw, 2rem);
-  align-items: start;
-  padding-block: clamp(2rem, 5vw, 4rem);
-}
-
 [data-rigby-anchor] {
   scroll-margin-block-start: 16rem;
 }
@@ -58,69 +51,9 @@ app-carousel {
   }
 }
 
-.home-opening {
-  line-height: 1.6;
-  display: grid;
-  gap: 0.75rem;
-  h2 {
-    margin: 0;
-    font: 700 clamp(2rem, 3.8vw, 3.5rem)/1.12 var(--font-display);
-    letter-spacing: -0.025em;
-  }
-  p {
-    margin: 0;
-  }
-  nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    a {
-      display: inline-flex;
-      min-block-size: 2.75rem;
-    }
-  }
+.fold-slot--brief {
+  min-block-size: 5rem;
 }
-.home-opening__rest {
-  display: grid;
-  gap: 0.75rem;
-}
-
-@media (min-width: 800px) {
-  .home-editorial {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    column-gap: 2rem;
-  }
-  .home-gallery-rail {
-    align-self: stretch;
-  }
-  app-project-gallery {
-    display: block;
-    position: sticky;
-    inset-block-end: 2rem;
-  }
-  .home-editorial > :last-child {
-    grid-column: 1 / -1;
-  }
-}
-// Fixed stand-in for sections that are not in the first paint. The slot is below
-// the fold, so swapping in the real section does not move the opening screen.
-.fold-slot {
-  min-block-size: 12rem;
-
-  &--essay {
-    min-block-size: 28rem;
-  }
-
-  &--gallery {
-    min-block-size: 36rem;
-  }
-
-  // The brief arrives collapsed to its headline.
-  &--brief {
-    min-block-size: 5rem;
-  }
-}
-
 .home-profile {
   display: flow-root;
   margin-block: clamp(0.75rem, 2vw, 1.5rem);
@@ -182,13 +115,13 @@ app-carousel {
     block-size: 1rem;
   }
   // Keep the theme hue and use bounded lightness for legibility against the dark card.
-  .work {
+  .arrow {
     --action-accent: oklch(from var(--reading-focal) 0.85 0.08 h);
   }
-  .resume {
+  .file {
     --action-accent: oklch(from var(--reading-focal) 0.85 0.08 calc(h + 90));
   }
-  .contact {
+  .mail {
     --action-accent: oklch(from var(--reading-focal) 0.85 0.08 calc(h + 190));
   }
 }

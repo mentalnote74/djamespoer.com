@@ -1,55 +1,89 @@
-import { readFile, access } from 'node:fs/promises';
-import { isCampaignId } from '../../src/app/content/campaign-path.ts';
+import { access, readFile, readdir } from 'node:fs/promises';
+import { isCampaignId, publishedHomepageCampaigns } from '../../src/app/content/campaign-path.ts';
 
-const read = async (file) => JSON.parse(await readFile(new URL(file, import.meta.url), 'utf8'));
+const root = new URL('../../content/pages/', import.meta.url);
+const read = async (file) => JSON.parse(await readFile(new URL(file, root), 'utf8'));
 const text = (value) => typeof value === 'string' && value.trim() !== '';
-const pageLink = (value) => text(value) && /^\/(?![\/\\])[^\\\s]*$/.test(value);
-const labelAndLink = (link, validHref = pageLink) =>
-  link && text(link.label) && validHref(link.href);
-const inline = (node) =>
-  typeof node === 'string' ||
-  (node &&
-    Array.isArray(node.children) &&
-    node.children.length > 0 &&
-    node.children.every(text) &&
-    (node.tag === 'strong' || (node.tag === 'a' && pageLink(node.href))));
-const inlines = (children) =>
-  Array.isArray(children) && children.length > 0 && children.every(inline);
+const slug = /^[a-z][a-z0-9-]*$/;
+const allowedTags = new Set(
+  'section div article h2 h3 p strong em code ul ol li table thead tbody tr th td nav a'.split(' '),
+);
+const icons = ['arrow', 'file', 'mail'];
+const safeLink = (value) =>
+  text(value) &&
+  /^(?:\/(?![\/\\])[^\\\s]*|#[a-z][a-z0-9-]*|mailto:[^\s@]+@[^\s@]+|https:\/\/(?:www\.linkedin\.com\/in\/|github\.com\/)[a-zA-Z0-9-]+)$/.test(
+    value,
+  );
 
-async function validate(page, name) {
-  const reject = (field) => {
-    throw new Error(name + ': invalid ' + field);
+async function validate(page, file) {
+  const fail = (detail) => {
+    throw new Error(file + ': ' + detail);
   };
   if (
-    page?.schemaVersion !== 1 ||
+    page?.schemaVersion !== 2 ||
     page.pageId !== 'home' ||
     page.locale !== 'en' ||
     page.dir !== 'ltr'
   ) {
-    reject('page identity');
+    fail('invalid page identity');
   }
-  const { intro, blocks, footerLinks } = page;
+  const ids = new Set(['site-footer', 'home-profile-name', 'home-carousel-slides']);
+  const references = [];
+  function visit(node, isInline = false) {
+    if (typeof node === 'string') return;
+    if (
+      !node ||
+      !allowedTags.has(node.tag) ||
+      !Array.isArray(node.children) ||
+      !node.children.length
+    ) {
+      fail('invalid element: ' + node?.tag);
+    }
+    if (isInline && !['strong', 'em', 'code'].includes(node.tag)) fail('invalid intro markup');
+    for (const [key, value] of Object.entries(node.attrs ?? {})) {
+      if (!text(value)) fail('empty attribute: ' + key);
+      if (key === 'id' && slug.test(value) && !ids.has(value)) ids.add(value);
+      else if (key === 'class' && value.split(' ').every((part) => slug.test(part))) continue;
+      else if (key === 'href' && node.tag === 'a' && safeLink(value)) {
+        if (value.startsWith('#')) references.push(value.slice(1));
+      } else if (key === 'icon' && node.tag === 'a' && icons.includes(value)) continue;
+      else if (key === 'scope' && node.tag === 'th' && value === 'col') continue;
+      else if (key === 'aria-label' && node.tag === 'nav') continue;
+      else if (key === 'aria-labelledby' && node.tag === 'section' && slug.test(value))
+        references.push(value);
+      else fail('unsupported attribute: ' + key + ' on ' + node.tag);
+    }
+    if (node.tag === 'a' && !node.attrs?.href) fail('link missing destination');
+    for (const child of node.children) visit(child, isInline);
+  }
+
+  const { intro, body } = page;
   if (
     !intro ||
-    ![intro.title, intro.subtitle, page.workHeading, page.evidenceHeading].every(text) ||
-    !inlines(intro.children)
+    ![page.role, intro.title, intro.subtitle].every(text) ||
+    !Array.isArray(intro.children) ||
+    !intro.children.length ||
+    !Array.isArray(body) ||
+    !body.length
   )
-    reject('intro or headings');
-
+    fail('missing intro or body');
+  for (const node of intro.children) visit(node, true);
+  for (const node of body) visit(node);
   if (
     !Array.isArray(intro.actions) ||
     intro.actions.length !== 3 ||
-    !intro.actions.every(
-      (action, index) =>
-        action?.id === ['work', 'resume', 'contact'][index] &&
-        labelAndLink(
-          action,
-          index === 2 ? (href) => /^mailto:[^\s@]+@[^\s@]+$/.test(href) : pageLink,
-        ),
+    intro.actions.some(
+      (action) => !text(action.label) || !safeLink(action.href) || !icons.includes(action.icon),
     )
-  )
-    reject('intro actions');
-
+  ) {
+    fail('invalid intro actions');
+  }
+  for (const action of intro.actions) {
+    if (action.href.startsWith('#')) references.push(action.href.slice(1));
+  }
+  for (const id of references) {
+    if (!ids.has(id)) fail('missing target: ' + id);
+  }
   if (intro.portrait !== null) {
     const { src, width, height, alt } = intro.portrait ?? {};
     if (
@@ -59,34 +93,28 @@ async function validate(page, name) {
       ![width, height].every((size) => Number.isSafeInteger(size) && size > 0) ||
       !text(alt)
     )
-      reject('portrait');
+      fail('invalid portrait');
     await access(new URL('../../public' + src, import.meta.url));
-  }
-  if (
-    !Array.isArray(blocks) ||
-    !blocks.length ||
-    !blocks.every(
-      (block) =>
-        block &&
-        /^[a-z][a-z0-9-]*$/.test(block.id) &&
-        ['h3', 'p'].includes(block.tag) &&
-        inlines(block.children),
-    ) ||
-    new Set(blocks.map(({ id }) => id)).size !== blocks.length
-  )
-    reject('evidence blocks');
-  if (!Array.isArray(footerLinks) || !footerLinks.every((link) => labelAndLink(link))) {
-    reject('footer links');
   }
 }
 
-await validate(await read('../../content/pages/home.json'), 'home.json');
-const campaigns = await read('../../content/pages/home-campaigns.json');
-if (!campaigns || typeof campaigns !== 'object' || Array.isArray(campaigns)) {
-  throw new Error('Expected an object keyed by published homepage campaign ID.');
+const campaigns = (await readdir(root)).filter(
+  (file) => file.startsWith('home-c-') && file.endsWith('.json'),
+);
+const registry = await readFile(
+  new URL('../../src/app/content/home-campaign-content.ts', import.meta.url),
+  'utf8',
+);
+if (
+  campaigns.length !== publishedHomepageCampaigns.length ||
+  !publishedHomepageCampaigns.every((code) => campaigns.includes('home-' + code + '.json'))
+) {
+  throw new Error('Published campaign codes and homepage JSON files differ.');
 }
-for (const [id, page] of Object.entries(campaigns)) {
-  if (!isCampaignId(id)) throw new Error('Invalid published homepage campaign ID: ' + id);
-  await validate(page, id);
+for (const file of campaigns) {
+  if (!isCampaignId(file.slice(5, -5)) || !registry.includes('/content/pages/' + file + "'")) {
+    throw new Error('Unregistered or invalid homepage campaign: ' + file);
+  }
 }
-console.log('Homepage JSON and published campaign catalogue validated.');
+for (const file of ['home.json', ...campaigns]) await validate(await read(file), file);
+console.log('Validated the default homepage and ' + campaigns.length + ' campaign views.');

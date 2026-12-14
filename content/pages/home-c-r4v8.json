@@ -1,0 +1,347 @@
+{
+  "schemaVersion": 2,
+  "pageId": "home",
+  "locale": "en",
+  "dir": "ltr",
+  "role": "Front-End Architect",
+  "intro": {
+    "title": "D. James Poer",
+    "subtitle": "The page you're reading is the architecture case.",
+    "children": [
+      "This view is assembled from ",
+      { "tag": "strong", "children": ["JSON"] },
+      ", and the shared application does the rest. Here's where I drew that boundary, why, and what it costs."
+    ],
+    "portrait": null,
+    "actions": [
+      { "label": "Read the decision", "href": "#decision", "icon": "arrow" },
+      { "label": "Résumé", "href": "/resume", "icon": "file" },
+      { "label": "Email me", "href": "mailto:djamespoer@djamespoer.com", "icon": "mail" }
+    ]
+  },
+  "body": [
+    {
+      "tag": "section",
+      "attrs": {
+        "id": "decision",
+        "class": "campaign-section",
+        "aria-labelledby": "decision-heading"
+      },
+      "children": [
+        { "tag": "h2", "attrs": { "id": "decision-heading" }, "children": ["The decision"] },
+        {
+          "tag": "article",
+          "attrs": { "class": "campaign-card campaign-feature" },
+          "children": [
+            {
+              "tag": "p",
+              "children": [
+                "Each role-specific view keeps its ",
+                { "tag": "strong", "children": ["content and page structure in JSON"] },
+                ": sections, order, IDs and classes. A new view can reuse the renderer without adding a component. This release publishes the content with the site build. Each audience also gets the shape it needs. A visual feature, an architecture walkthrough and a keyboard demo shouldn't be forced into one layout."
+              ]
+            },
+            {
+              "tag": "table",
+              "children": [
+                {
+                  "tag": "thead",
+                  "children": [
+                    {
+                      "tag": "tr",
+                      "children": [
+                        { "tag": "th", "attrs": { "scope": "col" }, "children": ["In the JSON"] },
+                        {
+                          "tag": "th",
+                          "attrs": { "scope": "col" },
+                          "children": ["In the shared application"]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "tbody",
+                  "children": [
+                    {
+                      "tag": "tr",
+                      "children": [
+                        { "tag": "td", "children": ["---"] },
+                        { "tag": "td", "children": ["---"] }
+                      ]
+                    },
+                    {
+                      "tag": "tr",
+                      "children": [
+                        { "tag": "td", "children": ["Sections, order, headings and copy"] },
+                        { "tag": "td", "children": ["Routing and lazy loading"] }
+                      ]
+                    },
+                    {
+                      "tag": "tr",
+                      "children": [
+                        { "tag": "td", "children": ["Element types, classes and IDs"] },
+                        { "tag": "td", "children": ["The carousel and its controls"] }
+                      ]
+                    },
+                    {
+                      "tag": "tr",
+                      "children": [
+                        { "tag": "td", "children": ["Links to proof and the CTA"] },
+                        {
+                          "tag": "td",
+                          "children": ["Living Themes, components, focus and keyboard reach"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "section",
+      "attrs": {
+        "id": "tradeoffs",
+        "class": "campaign-section",
+        "aria-labelledby": "tradeoffs-heading"
+      },
+      "children": [
+        {
+          "tag": "h2",
+          "attrs": { "id": "tradeoffs-heading" },
+          "children": ["Boundaries and tradeoffs"]
+        },
+        {
+          "tag": "div",
+          "attrs": { "class": "campaign-grid campaign-cols-3" },
+          "children": [
+            {
+              "tag": "article",
+              "attrs": { "class": "campaign-card campaign-standard" },
+              "children": [
+                { "tag": "p", "attrs": { "class": "campaign-kicker" }, "children": ["BOUNDARY"] },
+                { "tag": "h3", "children": ["Content can't change behavior"] },
+                {
+                  "tag": "p",
+                  "children": [
+                    "A JSON file describes a page but can't change how the application behaves. Focus handling, reduced motion and keyboard reach live in ",
+                    { "tag": "strong", "children": ["shared components"] },
+                    ", while editors remain responsible for meaningful headings, reading order, and link text."
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "article",
+              "attrs": { "class": "campaign-card campaign-standard" },
+              "children": [
+                { "tag": "p", "attrs": { "class": "campaign-kicker" }, "children": ["TRADEOFF"] },
+                { "tag": "h3", "children": ["Flexibility costs consistency"] },
+                {
+                  "tag": "p",
+                  "children": [
+                    "Letting each view define its own structure means two views can drift in heading order or styling. A layout the renderer can't support gets a ",
+                    { "tag": "strong", "children": ["new shared component"] },
+                    " first: slower for the first unusual layout, cheaper for every one after."
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "article",
+              "attrs": { "class": "campaign-card campaign-standard" },
+              "children": [
+                {
+                  "tag": "p",
+                  "attrs": { "class": "campaign-kicker" },
+                  "children": ["DEFAULT ROUTE"]
+                },
+                { "tag": "h3", "children": ["Every existing link still works"] },
+                {
+                  "tag": "p",
+                  "children": [
+                    { "tag": "code", "children": ["/"] },
+                    " stays the ",
+                    { "tag": "strong", "children": ["canonical homepage"] },
+                    " and serves the default view. A campaign is only another way in. Every case study, résumé and product URL is unchanged, so links already shared keep working and every view points at the same evidence."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "section",
+      "attrs": {
+        "id": "precedent",
+        "class": "campaign-section",
+        "aria-labelledby": "precedent-heading"
+      },
+      "children": [
+        {
+          "tag": "h2",
+          "attrs": { "id": "precedent-heading" },
+          "children": ["The same pattern already runs in production"]
+        },
+        {
+          "tag": "div",
+          "attrs": { "class": "campaign-grid campaign-cols-2" },
+          "children": [
+            {
+              "tag": "article",
+              "attrs": { "class": "campaign-card campaign-standard" },
+              "children": [
+                { "tag": "p", "attrs": { "class": "campaign-kicker" }, "children": ["CONTENT"] },
+                { "tag": "h3", "children": ["One source, many outputs"] },
+                {
+                  "tag": "p",
+                  "children": [
+                    "I moved the Blognostisphere articles to ",
+                    { "tag": "strong", "children": ["canonical JSON"] },
+                    ", and parity checks confirmed all eight article bodies, metadata and routes survived the move. The web page and the Speedreader view both derive from that single source."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": { "href": "/case-studies/speedreader" },
+                  "children": ["Speedreader case study"]
+                }
+              ]
+            },
+            {
+              "tag": "article",
+              "attrs": { "class": "campaign-card campaign-standard" },
+              "children": [
+                {
+                  "tag": "p",
+                  "attrs": { "class": "campaign-kicker" },
+                  "children": ["FIRST PAINT"]
+                },
+                { "tag": "h3", "children": ["First paint ships only the first screen"] },
+                {
+                  "tag": "p",
+                  "children": [
+                    "Deferred interactive sections render on scroll or on the first key press. An earlier idle-render workaround cost ",
+                    { "tag": "strong", "children": ["10 Performance points site-wide"] },
+                    ". The ",
+                    { "tag": "strong", "children": ["Lighthouse 100"] },
+                    " benchmark was measured on Thingamajob on mobile and desktop on December 7, 2026."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": { "href": "/work/djamespoer" },
+                  "children": ["How this site is built"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "section",
+      "attrs": {
+        "id": "career-history",
+        "class": "campaign-section",
+        "aria-labelledby": "career-history-heading"
+      },
+      "children": [
+        {
+          "tag": "h2",
+          "attrs": { "id": "career-history-heading" },
+          "children": ["Career history"]
+        },
+        {
+          "tag": "div",
+          "attrs": { "class": "campaign-grid campaign-cols-2" },
+          "children": [
+            {
+              "tag": "article",
+              "attrs": { "class": "campaign-card campaign-compact" },
+              "children": [
+                { "tag": "h3", "children": ["TCC"] },
+                {
+                  "tag": "p",
+                  "children": [
+                    "As lead developer at Vertex, I advanced the Angular application from ",
+                    { "tag": "strong", "children": ["Angular 5 to 8"] },
+                    ", and took part in the research that shaped Ascend."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": { "href": "/case-studies/tcc" },
+                  "children": ["TCC case study"]
+                }
+              ]
+            },
+            {
+              "tag": "article",
+              "attrs": { "class": "campaign-card campaign-compact" },
+              "children": [
+                { "tag": "h3", "children": ["EXL"] },
+                {
+                  "tag": "p",
+                  "children": [
+                    "I implemented a Section 508 fix in about ",
+                    { "tag": "strong", "children": ["150 lines of Sass"] },
+                    ". The proposed HTML approach would have touched roughly 1.5 million generated lines."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": { "href": "/case-studies/exl" },
+                  "children": ["EXL case study"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "section",
+      "attrs": { "id": "contact-james", "class": "campaign-section" },
+      "children": [
+        { "tag": "h2", "children": ["Let's talk about your front-end system."] },
+        {
+          "tag": "p",
+          "children": [
+            "I'm looking for a ",
+            { "tag": "strong", "children": ["senior remote role"] },
+            " in the U.S."
+          ]
+        },
+        {
+          "tag": "nav",
+          "attrs": { "class": "campaign-actions", "aria-label": "Contact and profiles" },
+          "children": [
+            {
+              "tag": "a",
+              "attrs": { "href": "mailto:djamespoer@djamespoer.com", "icon": "mail" },
+              "children": ["Email me"]
+            },
+            { "tag": "a", "attrs": { "href": "/resume", "icon": "file" }, "children": ["Résumé"] },
+            {
+              "tag": "a",
+              "attrs": { "href": "https://www.linkedin.com/in/djamespoer", "icon": "arrow" },
+              "children": ["LinkedIn"]
+            },
+            {
+              "tag": "a",
+              "attrs": { "href": "https://github.com/mentalnote74", "icon": "arrow" },
+              "children": ["GitHub"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

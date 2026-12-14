@@ -1,5 +1,5 @@
-import { isCampaignId } from './content/campaign-path';
-import { publishedHomepageCampaigns } from './content/home-content';
+import { isCampaignId, publishedHomepageCampaigns } from './content/campaign-path';
+import { loadHomepageCampaign } from './content/home-campaign-content';
 import { inject } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ARTICLE_LOADERS } from './content/generated-articles/loaders';
@@ -384,7 +384,8 @@ export const interiorRoutes: Routes = [
   ...publishedHomepageCampaigns.map((campaignId): Route => ({
     path: campaignId,
     pathMatch: 'full',
-    data: homeCampaignData(campaignId),
+    data: homeCampaignData(),
+    resolve: { homeCampaign: () => loadHomepageCampaign(campaignId) },
     title: PUBLIC_PAGES[0].title,
     loadComponent: () => import('./components/home/home').then(({ Home }) => Home),
   })),
@@ -422,9 +423,8 @@ export const interiorRoutes: Routes = [
     : route;
 });
 
-function homeCampaignData(campaignId?: string) {
+function homeCampaignData() {
   return {
-    campaignId,
     canonicalPath: '/',
     layout: 'independent',
     description: PUBLIC_PAGES[0].description,

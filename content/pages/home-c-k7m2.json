@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 2,
+  "pageId": "home",
+  "locale": "en",
+  "dir": "ltr",
+  "role": "Senior Front-End Engineer",
+  "intro": {
+    "title": "D. James Poer",
+    "subtitle": "Front-end work I ship, debug and measure.",
+    "children": [
+      "I'm James, a senior front-end engineer. Below are four production problems from this site: what broke, why, what I changed, and where you can see it working."
+    ],
+    "portrait": null,
+    "actions": [
+      { "label": "Read the first fix", "href": "#case-keyboard", "icon": "arrow" },
+      { "label": "Résumé", "href": "/resume", "icon": "file" },
+      { "label": "Email me", "href": "mailto:djamespoer@djamespoer.com", "icon": "mail" }
+    ]
+  },
+  "body": [
+    {
+      "tag": "section",
+      "attrs": {
+        "id": "case-keyboard",
+        "class": "campaign-section",
+        "aria-labelledby": "case-keyboard-heading"
+      },
+      "children": [
+        {
+          "tag": "h2",
+          "attrs": { "id": "case-keyboard-heading" },
+          "children": ["The keyboard bug Lighthouse couldn't see"]
+        },
+        {
+          "tag": "article",
+          "attrs": { "class": "campaign-card campaign-feature" },
+          "children": [
+            {
+              "tag": "p",
+              "children": [
+                "An ",
+                { "tag": "strong", "children": ["NVDA"] },
+                " audit of production found that Tab stopped after the Daily Scrum Brief and never reached the rest of the homepage or the footer. That's a ",
+                { "tag": "strong", "children": ["WCAG 2.1.1 Keyboard"] },
+                " failure, and Lighthouse can't detect it. The fix had to keep keyboard users moving without slowing the page for everyone else."
+              ]
+            },
+            { "tag": "a", "attrs": { "href": "/" }, "children": ["Press Tab on the homepage"] }
+          ]
+        },
+        {
+          "tag": "ol",
+          "attrs": { "class": "campaign-grid campaign-steps" },
+          "children": [
+            {
+              "tag": "li",
+              "attrs": { "class": "campaign-card campaign-step" },
+              "children": [
+                {
+                  "tag": "p",
+                  "children": [
+                    { "tag": "strong", "children": ["Cause:"] },
+                    " Everything below the fold waited until it scrolled into view. Tab can't scroll an empty placeholder into view, so keyboard users never reached it."
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "li",
+              "attrs": { "class": "campaign-card campaign-step" },
+              "children": [
+                {
+                  "tag": "p",
+                  "children": [
+                    { "tag": "strong", "children": ["First fix:"] },
+                    " I rendered those blocks on idle. Tab reached all ",
+                    { "tag": "strong", "children": ["44 stops"] },
+                    ", but every page then ran a ",
+                    { "tag": "strong", "children": ["406 ms"] },
+                    " render task, and Performance fell from 100 to 90 site-wide."
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "li",
+              "attrs": { "class": "campaign-card campaign-step" },
+              "children": [
+                {
+                  "tag": "p",
+                  "children": [
+                    { "tag": "strong", "children": ["Second fix:"] },
+                    " A small ",
+                    { "tag": "strong", "children": ["KeyboardIntent"] },
+                    " service turns true on the first key press. Deferred blocks now render ",
+                    { "tag": "code", "children": ["on viewport; when keyboard.active()"] },
+                    ", so nothing extra renders during load."
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "li",
+              "attrs": { "class": "campaign-card campaign-step" },
+              "children": [
+                {
+                  "tag": "p",
+                  "children": [
+                    { "tag": "strong", "children": ["Rule:"] },
+                    " It's now written into the repo: below-the-fold content never renders on idle. Any deferred content a keyboard must reach reuses the same service."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "section",
+      "attrs": {
+        "id": "more-fixes",
+        "class": "campaign-section",
+        "aria-labelledby": "more-fixes-heading"
+      },
+      "children": [
+        {
+          "tag": "h2",
+          "attrs": { "id": "more-fixes-heading" },
+          "children": ["Three more from production"]
+        },
+        {
+          "tag": "div",
+          "attrs": { "class": "campaign-grid campaign-cols-3" },
+          "children": [
+            {
+              "tag": "article",
+              "attrs": { "class": "campaign-card campaign-standard" },
+              "children": [
+                {
+                  "tag": "p",
+                  "attrs": { "class": "campaign-kicker" },
+                  "children": ["LAYOUT SHIFT"]
+                },
+                { "tag": "h3", "children": ["Measure, find the cause, keep the architecture"] },
+                {
+                  "tag": "p",
+                  "children": [
+                    "Production scored ",
+                    { "tag": "strong", "children": ["Performance 92"] },
+                    " with a layout shift of ",
+                    { "tag": "strong", "children": ["0.17"] },
+                    ". A trace showed the app shell painting before the lazy Home route arrived. I kept lazy routes and made the shell wait for the first route. Production acceptance scored ",
+                    { "tag": "strong", "children": ["99"] },
+                    "."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": { "href": "/work/djamespoer" },
+                  "children": ["Read the case"]
+                }
+              ]
+            },
+            {
+              "tag": "article",
+              "attrs": { "class": "campaign-card campaign-standard" },
+              "children": [
+                {
+                  "tag": "p",
+                  "attrs": { "class": "campaign-kicker" },
+                  "children": ["RELEASE CHECK"]
+                },
+                { "tag": "h3", "children": ["A blank gallery nobody saw"] },
+                {
+                  "tag": "p",
+                  "children": [
+                    "A fresh homepage load showed an empty project column. My release check had run after a key press, and the press rendered the gallery. The gallery now ships in the ",
+                    { "tag": "strong", "children": ["initial HTML"] },
+                    ", and every release check starts in a ",
+                    { "tag": "strong", "children": ["fresh browser profile"] },
+                    "."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": { "href": "/#current-work" },
+                  "children": ["See the gallery"]
+                }
+              ]
+            },
+            {
+              "tag": "article",
+              "attrs": { "class": "campaign-card campaign-standard" },
+              "children": [
+                { "tag": "p", "attrs": { "class": "campaign-kicker" }, "children": ["3D EMBED"] },
+                { "tag": "h3", "children": ["Three.js only where it's used"] },
+                {
+                  "tag": "p",
+                  "children": [
+                    "Shady White Van is ",
+                    { "tag": "strong", "children": ["React 19"] },
+                    ", ",
+                    { "tag": "strong", "children": ["Vite 8"] },
+                    " and ",
+                    { "tag": "strong", "children": ["Three.js"] },
+                    ". A dedicated ",
+                    { "tag": "strong", "children": ["3:1 embed"] },
+                    " shows the live showroom in my Angular site, cross-origin, so its 3D code stays out of this site's bundle. Tested at 750 × 250 and 420 × 140."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": { "href": "/case-studies/shady-white-van" },
+                  "children": ["See it run"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "section",
+      "attrs": { "id": "stack", "class": "campaign-section", "aria-labelledby": "stack-heading" },
+      "children": [
+        { "tag": "h2", "attrs": { "id": "stack-heading" }, "children": ["Tools and experience"] },
+        {
+          "tag": "div",
+          "attrs": { "class": "campaign-grid campaign-cols-2" },
+          "children": [
+            {
+              "tag": "article",
+              "attrs": { "class": "campaign-card campaign-compact" },
+              "children": [
+                { "tag": "h3", "children": ["Stack"] },
+                {
+                  "tag": "p",
+                  "children": [
+                    { "tag": "strong", "children": ["Angular"] },
+                    ", ",
+                    { "tag": "strong", "children": ["TypeScript"] },
+                    ", Sass, semantic HTML, React, Vite, Three.js and Cloudflare Workers."
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "article",
+              "attrs": { "class": "campaign-card campaign-compact" },
+              "children": [
+                { "tag": "h3", "children": ["EXL"] },
+                {
+                  "tag": "p",
+                  "children": [
+                    "At EXL I shaped about 40% of the LifePRO v20 and v21 screens, and upgraded my own fork of the app to ",
+                    { "tag": "strong", "children": ["Angular 10"] },
+                    " while production stayed on 7."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": { "href": "/case-studies/exl" },
+                  "children": ["EXL case study"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "section",
+      "attrs": { "id": "contact-james", "class": "campaign-section" },
+      "children": [
+        { "tag": "h2", "children": ["Need someone who still ships code?"] },
+        {
+          "tag": "p",
+          "children": [
+            "I'm looking for a ",
+            { "tag": "strong", "children": ["senior remote role"] },
+            " in the U.S."
+          ]
+        },
+        {
+          "tag": "nav",
+          "attrs": { "class": "campaign-actions", "aria-label": "Contact and profiles" },
+          "children": [
+            {
+              "tag": "a",
+              "attrs": { "href": "mailto:djamespoer@djamespoer.com", "icon": "mail" },
+              "children": ["Email me"]
+            },
+            { "tag": "a", "attrs": { "href": "/resume", "icon": "file" }, "children": ["Résumé"] },
+            {
+              "tag": "a",
+              "attrs": { "href": "https://www.linkedin.com/in/djamespoer", "icon": "arrow" },
+              "children": ["LinkedIn"]
+            },
+            {
+              "tag": "a",
+              "attrs": { "href": "https://github.com/mentalnote74", "icon": "arrow" },
+              "children": ["GitHub"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

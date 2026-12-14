@@ -1,6 +1,7 @@
 import { publicEventParameters } from './public-event-parameters';
 import { analyticsConsent, INTERNAL_BROWSER_KEY } from './analytics-preferences';
 import { DOCUMENT } from '@angular/common';
+import { homepageCampaignId, publishedHomepageCampaigns } from '../content/campaign-path';
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -182,6 +183,7 @@ export interface EventParameters {
 export function publicPath(path: string): PublicPath | '/other' {
   // Shared-link tokens are bearer credentials. Attribute events to the public product page.
   if (path.startsWith('/thingamajob/brief/')) return '/thingamajob';
+  if (homepageCampaignId(path.split(/[?#]/, 1)[0])) return '/';
   const page = publicPageForPath(path);
   if (
     !page ||
@@ -205,6 +207,7 @@ export function campaignQuery(search: string): string {
 export class PublicAnalytics {
   private readonly document = inject(DOCUMENT);
   private previousPage: string | null = null;
+  private previousView: string | null = null;
   private pageMethod: NavigationMethod = 'initial';
   private pendingLink: LinkContext | null = null;
   private activeLink: LinkContext | null = null;
@@ -327,13 +330,17 @@ export class PublicAnalytics {
     if (!window) return false;
     if (path === '/other') {
       this.previousPage = '/other';
+      this.previousView = '/other';
       return false;
     }
-    if (path === this.previousPage) return false;
+    const code = homepageCampaignId(url.split(/[?#]/, 1)[0]);
+    const view = code && publishedHomepageCampaigns.includes(code) ? '/' + code : path;
+    if (view === this.previousView) return false;
     const source = this.previousPage;
     this.previousPage = path;
+    this.previousView = view;
     const title = publicPageForPath(path)!.title;
-    const pageLocation = SITE_ORIGIN + path;
+    const pageLocation = SITE_ORIGIN + view;
     // Angular owns page views. Keep the GA stream history option off; verify live collection.
     try {
       if (!this.enabled()) return true;
@@ -347,7 +354,7 @@ export class PublicAnalytics {
           : '';
       gtag?.('set', { page_location: pageLocation, page_title: title, page_referrer: referrer });
       gtag?.('event', 'page_view', {
-        page_path: path,
+        page_path: view,
         page_location: pageLocation + campaign,
         page_title: title,
         page_referrer: referrer,

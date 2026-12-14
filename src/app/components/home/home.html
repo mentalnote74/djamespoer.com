@@ -19,24 +19,26 @@
     }
     <h1 id="home-profile-name">{{ intro.title }}</h1>
     <h2>{{ intro.subtitle }}</h2>
-    <p [appHomeInline]="intro.children"></p>
+    @if (content().intro.subtitle !== content().role) {
+      <p class="home-profile__role">{{ content().role }}</p>
+    }
+    <p [appHomeContent]="intro.children"></p>
     <nav class="profile-actions" aria-label="Portfolio actions">
-      @for (action of intro.actions; track action.id) {
-        @if (action.id === 'contact') {
-          <a class="contact" publicTrack [href]="action.href">
-            <svg [appIcon]="icons.contact" aria-hidden="true" focusable="false"></svg>
-            {{ action.label }}
-          </a>
-        } @else {
-          <a [class]="action.id" publicTrack [routerLink]="action.href">
-            <svg
-              [appIcon]="action.id === 'work' ? icons.work : icons.resume"
-              aria-hidden="true"
-              focusable="false"
-            ></svg>
-            {{ action.label }}
-          </a>
-        }
+      @for (action of intro.actions; track action.href) {
+        <a [class]="action.icon" publicTrack [href]="action.href">
+          <svg
+            [appIcon]="
+              action.icon === 'mail'
+                ? icons.contact
+                : action.icon === 'file'
+                  ? icons.resume
+                  : icons.work
+            "
+            aria-hidden="true"
+            focusable="false"
+          ></svg>
+          {{ action.label }}
+        </a>
       }
     </nav>
   </section>
@@ -90,50 +92,12 @@
   </div>
 </div>
 
-<div class="home-editorial layout-container">
-  <div class="home-gallery-rail">
-    @defer (on viewport; when keyboard.active(); hydrate on viewport; hydrate on interaction) {
-      <app-project-gallery [heading]="content().workHeading" />
-    } @placeholder {
-      <div class="fold-slot fold-slot--gallery" aria-hidden="true"></div>
-    }
-  </div>
-  <section class="home-opening" aria-labelledby="home-evidence-heading">
-    <h2 id="home-evidence-heading">{{ content().evidenceHeading }}</h2>
-    <ng-container
-      [ngTemplateOutlet]="evidence"
-      [ngTemplateOutletContext]="{ $implicit: content().blocks.slice(0, 5) }"
-    />
-    @defer (on viewport; when keyboard.active()) {
-      <div class="home-opening__rest">
-        <ng-container
-          [ngTemplateOutlet]="evidence"
-          [ngTemplateOutletContext]="{ $implicit: content().blocks.slice(5) }"
-        />
-        <nav aria-label="More about James">
-          @for (link of content().footerLinks; track link.href) {
-            <a publicTrack [routerLink]="link.href">{{ link.label }}</a>
-          }
-        </nav>
-        <app-hidden-cookie />
-      </div>
-    } @placeholder {
-      <div class="fold-slot fold-slot--essay" aria-hidden="true"></div>
-    }
-  </section>
-  @defer (on viewport; when keyboard.active()) {
+<div class="home-view layout-container" [appHomeContent]="content().body"></div>
+<div class="layout-container">
+  @defer (on viewport; when keyboard.active(); hydrate on interaction) {
+    <app-hidden-cookie />
     <app-daily-scrum-brief [collapsible]="true" data-rigby-anchor="journal" />
   } @placeholder {
     <div class="fold-slot fold-slot--brief" aria-hidden="true"></div>
   }
 </div>
-
-<ng-template #evidence let-blocks>
-  @for (block of blocks; track block.id) {
-    @if (block.tag === 'h3') {
-      <h3 [id]="block.id" [appHomeInline]="block.children"></h3>
-    } @else {
-      <p [id]="block.id" [appHomeInline]="block.children"></p>
-    }
-  }
-</ng-template>

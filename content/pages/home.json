@@ -1,181 +1,838 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "pageId": "home",
   "locale": "en",
   "dir": "ltr",
+  "role": "Senior UX Engineer · Front-End Architect",
   "intro": {
     "title": "D. James Poer",
-    "subtitle": "Software architect and hands-on product engineer",
+    "subtitle": "Senior UX Engineer · Front-End Architect",
     "children": [
-      "I take software products ",
+      "I make complicated software ",
       {
         "tag": "strong",
-        "children": ["from design through release"]
+        "children": ["easier to use"]
       },
-      ", turning complex business rules into interfaces people can use. In Thingamajob, I built an ",
+      " and ",
       {
         "tag": "strong",
-        "children": ["AI workflow"]
+        "children": ["easier to change"]
       },
-      " that lets users ",
+      ". I design and build accessible web applications with ",
       {
         "tag": "strong",
-        "children": ["check the evidence"]
+        "children": ["Angular"]
       },
-      " behind its recommendations."
+      " and ",
+      {
+        "tag": "strong",
+        "children": ["TypeScript"]
+      },
+      ", and this site is where you can see it working."
     ],
     "portrait": null,
     "actions": [
       {
-        "id": "work",
-        "label": "Work",
-        "href": "/work/djamespoer"
+        "label": "See the work",
+        "href": "#current-work",
+        "icon": "arrow"
       },
       {
-        "id": "resume",
         "label": "Résumé",
-        "href": "/resume"
+        "href": "/resume",
+        "icon": "file"
       },
       {
-        "id": "contact",
-        "label": "Contact",
-        "href": "mailto:djamespoer@djamespoer.com"
+        "label": "Email me",
+        "href": "mailto:djamespoer@djamespoer.com",
+        "icon": "mail"
       }
     ]
   },
-  "workHeading": "Selected work",
-  "evidenceHeading": "How I build",
-  "blocks": [
+  "body": [
     {
-      "id": "home-block-1",
-      "tag": "h3",
-      "children": ["Make AI recommendations people can check"]
-    },
-    {
-      "id": "home-block-2",
-      "tag": "p",
+      "tag": "section",
+      "attrs": {
+        "id": "current-work",
+        "class": "campaign-section",
+        "aria-labelledby": "current-work-heading"
+      },
       "children": [
-        "I built Thingamajob around a practical question: before someone acts on a job match, what should they be able to verify? The hiring brief breaks a posting into requirements, shows where verified experience supports a match, and links to public work when an example is available. The résumé generator uses that same evidence to tailor the application. A reader can check a claim before it goes into a résumé. ",
         {
-          "tag": "a",
-          "href": "/thingamajob",
-          "children": ["Explore Thingamajob"]
-        }
-      ]
-    },
-    {
-      "id": "home-block-3",
-      "tag": "h3",
-      "children": ["Build for the way people use the web"]
-    },
-    {
-      "id": "home-block-4",
-      "tag": "p",
-      "children": [
-        "This portfolio is a live Angular application. Its pages share components and navigation, Living Themes carry across sections, and sign-in works with a passkey or an emailed link. The case study walks through how those pieces fit together and how I maintain them as the site grows. ",
-        {
-          "tag": "a",
-          "href": "/work/djamespoer",
-          "children": ["See the portfolio architecture"]
-        }
-      ]
-    },
-    {
-      "id": "home-block-5",
-      "tag": "p",
-      "children": [
-        "One change shows how I work through a tradeoff. Deferring the content below the homepage’s first screen cut startup work, but the viewport trigger left keyboard users unable to tab to controls that hadn’t loaded. I added a second trigger for keyboard navigation so those sections could stay deferred and still be reachable. Performance and accessibility both shaped the implementation."
-      ]
-    },
-    {
-      "id": "home-block-6",
-      "tag": "h3",
-      "children": ["Give an ambitious idea room to work"]
-    },
-    {
-      "id": "home-block-7",
-      "tag": "p",
-      "children": [
-        "Shady White Van is a live React, TypeScript, and Three.js showroom. The vehicle, lighting, and procedural artwork respond together. I gave the showroom a dedicated embed for the Angular case study, with a layout that keeps the vehicle in view at different widths. Loading the 3D scene on demand keeps its cost with the page that uses it, and motion controls give visitors a way to pause the experience. ",
-        {
-          "tag": "a",
-          "href": "/case-studies/shady-white-van",
-          "children": ["Try the live showroom"]
-        }
-      ]
-    },
-    {
-      "id": "home-block-8",
-      "tag": "p",
-      "children": [
-        "Creative Town has a different problem. How do you make an illustrated town change between visits while keeping the characters and places recognizable? I broke the scene into reusable artwork, characters, and activities, then put the selection and placement rules in code. At one checkpoint I ran 1,000 simulated scenes. Every registered character appeared, and the tested rules held. That gave me a way to verify the behavior before judging the result by eye. ",
-        {
-          "tag": "a",
-          "href": "/case-studies/creative-town",
-          "children": ["See how Creative Town works"]
-        }
-      ]
-    },
-    {
-      "id": "home-block-9",
-      "tag": "h3",
-      "children": ["See the decisions behind the work"]
-    },
-    {
-      "id": "home-block-10",
-      "tag": "p",
-      "children": [
-        "I use written briefs and acceptance criteria to give collaborators clear scope, including when AI is part of the development team. I review the result against that brief and make the release decision. The Buildometer and daily project journal show what shipped and what remains open. In the Blognostisphere I write about the experiments, including the ones I abandoned, so you can see how I arrived at the version that went live. ",
-        {
-          "tag": "a",
-          "href": "/buildometer",
-          "children": ["Buildometer"]
+          "tag": "h2",
+          "attrs": {
+            "id": "current-work-heading"
+          },
+          "children": ["What I've built lately"]
         },
-        " · ",
         {
-          "tag": "a",
-          "href": "/product-journal",
-          "children": ["Product journal"]
-        },
-        " · ",
-        {
-          "tag": "a",
-          "href": "/blognostisphere",
-          "children": ["Blognostisphere"]
+          "tag": "div",
+          "attrs": {
+            "class": "campaign-grid campaign-cols-3"
+          },
+          "children": [
+            {
+              "tag": "article",
+              "attrs": {
+                "class": "campaign-card campaign-standard campaign-angular"
+              },
+              "children": [
+                {
+                  "tag": "p",
+                  "attrs": {
+                    "class": "campaign-kicker"
+                  },
+                  "children": ["ENGINEERING"]
+                },
+                {
+                  "tag": "h3",
+                  "children": ["This site is a production Angular app"]
+                },
+                {
+                  "tag": "p",
+                  "children": [
+                    "I own the design, UX, front-end architecture, accessibility and delivery. The site targets ",
+                    {
+                      "tag": "strong",
+                      "children": ["WCAG 2.2 AA"]
+                    },
+                    ", with ",
+                    {
+                      "tag": "strong",
+                      "children": ["Living Themes"]
+                    },
+                    ", shared components and a public release history. Thingamajob reached ",
+                    {
+                      "tag": "strong",
+                      "children": ["Lighthouse 100"]
+                    },
+                    " in all four categories on mobile and desktop on December 7, 2026."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": {
+                    "href": "/work/djamespoer"
+                  },
+                  "children": ["See how it's built"]
+                }
+              ]
+            },
+            {
+              "tag": "article",
+              "attrs": {
+                "class": "campaign-card campaign-standard campaign-thingamajob"
+              },
+              "children": [
+                {
+                  "tag": "p",
+                  "attrs": {
+                    "class": "campaign-kicker"
+                  },
+                  "children": ["AI PRODUCT"]
+                },
+                {
+                  "tag": "h3",
+                  "children": ["Thingamajob"]
+                },
+                {
+                  "tag": "p",
+                  "children": [
+                    "An ",
+                    {
+                      "tag": "strong",
+                      "children": ["AI-powered career intelligence platform"]
+                    },
+                    " that uses verified professional experience to evaluate fit and generate tailored résumés. Its public hiring brief is a specific experience within that work: paste a job posting and see where I fit, the ",
+                    {
+                      "tag": "strong",
+                      "children": ["evidence"]
+                    },
+                    " behind it, and a résumé for the role."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": {
+                    "href": "/thingamajob"
+                  },
+                  "children": ["Try the hiring brief"]
+                }
+              ]
+            },
+            {
+              "tag": "article",
+              "attrs": {
+                "class": "campaign-card campaign-standard campaign-van"
+              },
+              "children": [
+                {
+                  "tag": "p",
+                  "attrs": {
+                    "class": "campaign-kicker"
+                  },
+                  "children": ["3D / REACT"]
+                },
+                {
+                  "tag": "h3",
+                  "children": ["Shady White Van"]
+                },
+                {
+                  "tag": "p",
+                  "children": [
+                    "A live ",
+                    {
+                      "tag": "strong",
+                      "children": ["React 19"]
+                    },
+                    ", ",
+                    {
+                      "tag": "strong",
+                      "children": ["TypeScript"]
+                    },
+                    " and ",
+                    {
+                      "tag": "strong",
+                      "children": ["Three.js"]
+                    },
+                    " showroom built around one Blender-made van that cycles through 26 visual treatments. I built a dedicated 3:1 embed, so the van runs live inside my Angular case study instead of appearing as a screenshot."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": {
+                    "href": "/case-studies/shady-white-van"
+                  },
+                  "children": ["See the van run"]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     {
-      "id": "home-block-11",
-      "tag": "p",
+      "tag": "section",
+      "attrs": {
+        "id": "more-work",
+        "class": "campaign-section",
+        "aria-labelledby": "more-work-heading"
+      },
       "children": [
-        "For professional work inside established teams, the EXL and TCC case studies show how I’ve handled accessibility in a mature insurance platform and used usability testing to shape public-sector software. ",
         {
-          "tag": "a",
-          "href": "/case-studies/exl",
-          "children": ["EXL"]
+          "tag": "h2",
+          "attrs": {
+            "id": "more-work-heading"
+          },
+          "children": ["More current work"]
         },
-        " · ",
         {
-          "tag": "a",
-          "href": "/case-studies/tcc",
-          "children": ["TCC"]
+          "tag": "div",
+          "attrs": {
+            "class": "campaign-grid campaign-cols-3"
+          },
+          "children": [
+            {
+              "tag": "article",
+              "attrs": {
+                "class": "campaign-card campaign-standard campaign-reading"
+              },
+              "children": [
+                {
+                  "tag": "p",
+                  "attrs": {
+                    "class": "campaign-kicker"
+                  },
+                  "children": ["READING"]
+                },
+                {
+                  "tag": "h3",
+                  "children": ["Speedreader"]
+                },
+                {
+                  "tag": "p",
+                  "children": [
+                    "An optional word-at-a-time ",
+                    {
+                      "tag": "strong",
+                      "children": ["reading mode"]
+                    },
+                    " for my long-form articles, with pace, pause and sentence-by-sentence controls. The full article stays intact, and the reader opens on demand. Its ",
+                    {
+                      "tag": "strong",
+                      "children": ["case study"]
+                    },
+                    " was published while the work was still underway."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": {
+                    "href": "/case-studies/speedreader"
+                  },
+                  "children": ["Read the case study"]
+                }
+              ]
+            },
+            {
+              "tag": "article",
+              "attrs": {
+                "class": "campaign-card campaign-standard campaign-town"
+              },
+              "children": [
+                {
+                  "tag": "p",
+                  "attrs": {
+                    "class": "campaign-kicker"
+                  },
+                  "children": ["CREATIVE TOWN"]
+                },
+                {
+                  "tag": "h3",
+                  "children": ["Creative Town"]
+                },
+                {
+                  "tag": "p",
+                  "children": [
+                    "Where I try ideas in animation and accessible storytelling. At one checkpoint I ran ",
+                    {
+                      "tag": "strong",
+                      "children": ["1,000 simulated scenes"]
+                    },
+                    ": every available cast entry appeared, and ",
+                    {
+                      "tag": "strong",
+                      "children": ["0 tested rule violations"]
+                    },
+                    " turned up. If you see a donkey, that's Jack."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": {
+                    "href": "/case-studies/creative-town"
+                  },
+                  "children": ["Visit Creative Town"]
+                }
+              ]
+            },
+            {
+              "tag": "article",
+              "attrs": {
+                "class": "campaign-card campaign-standard campaign-progress"
+              },
+              "children": [
+                {
+                  "tag": "p",
+                  "attrs": {
+                    "class": "campaign-kicker"
+                  },
+                  "children": ["BUILT IN PUBLIC"]
+                },
+                {
+                  "tag": "h3",
+                  "children": ["Buildometer and product journal"]
+                },
+                {
+                  "tag": "p",
+                  "children": [
+                    "What shipped, what's still open, and how far the project has come, in public. The ",
+                    {
+                      "tag": "strong",
+                      "children": ["Buildometer"]
+                    },
+                    " measures progress, and the ",
+                    {
+                      "tag": "strong",
+                      "children": ["product journal"]
+                    },
+                    " keeps dated entries on the work."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": {
+                    "href": "/buildometer"
+                  },
+                  "children": ["See the progress"]
+                }
+              ]
+            }
+          ]
         }
       ]
-    }
-  ],
-  "footerLinks": [
-    {
-      "label": "Selected work",
-      "href": "/work/djamespoer"
     },
     {
-      "label": "Résumé",
-      "href": "/resume"
+      "tag": "section",
+      "attrs": {
+        "id": "career-history",
+        "class": "campaign-section",
+        "aria-labelledby": "career-history-heading"
+      },
+      "children": [
+        {
+          "tag": "h2",
+          "attrs": {
+            "id": "career-history-heading"
+          },
+          "children": ["Career history"]
+        },
+        {
+          "tag": "div",
+          "attrs": {
+            "class": "campaign-grid campaign-cols-2"
+          },
+          "children": [
+            {
+              "tag": "article",
+              "attrs": {
+                "class": "campaign-card campaign-compact"
+              },
+              "children": [
+                {
+                  "tag": "h3",
+                  "children": ["EXL · Senior Web Designer, Oct 2019 – Apr 2023"]
+                },
+                {
+                  "tag": "p",
+                  "children": [
+                    "I shaped about ",
+                    {
+                      "tag": "strong",
+                      "children": ["40% of the LifePRO v20 and v21 screens"]
+                    },
+                    ". I implemented a Section 508 fix in about ",
+                    {
+                      "tag": "strong",
+                      "children": ["150 lines of Sass"]
+                    },
+                    ". The proposed HTML approach would have touched roughly 1.5 million generated lines."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": {
+                    "href": "/case-studies/exl"
+                  },
+                  "children": ["EXL case study"]
+                }
+              ]
+            },
+            {
+              "tag": "article",
+              "attrs": {
+                "class": "campaign-card campaign-compact"
+              },
+              "children": [
+                {
+                  "tag": "h3",
+                  "children": ["TCC"]
+                },
+                {
+                  "tag": "p",
+                  "children": [
+                    "I designed and led ",
+                    {
+                      "tag": "strong",
+                      "children": ["usability testing"]
+                    },
+                    " of New Jersey's childcare-licensing software, and about ",
+                    {
+                      "tag": "strong",
+                      "children": ["30 moderated A/B sessions"]
+                    },
+                    " with Oregon users shaped Ascend."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": {
+                    "href": "/case-studies/tcc"
+                  },
+                  "children": ["TCC case study"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
-      "label": "About James",
-      "href": "/about"
+      "tag": "section",
+      "attrs": {
+        "id": "home-essay",
+        "class": "campaign-section campaign-essay"
+      },
+      "children": [
+        {
+          "tag": "h2",
+          "children": ["Curiosity. Creativity. A dangerous amount of competence."]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Some people collect stamps. Some people restore classic cars. I apparently build interconnected digital ecosystems."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": ["Everybody needs a hobby."]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I'm James, a UX engineer, front-end architect, designer, musician, and lifelong maker of things. I've spent my career working where creativity meets technology, largely because nobody has successfully convinced me that the two should live in separate departments."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Over the past four-plus years, the technological landscape has changed dramatically. Artificial intelligence has rewritten the rules, application architecture has evolved, and the industry has managed to invent approximately seventeen new job titles for things I've been doing for years."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Through it all, one increasingly ambitious idea has taken shape: what could I build if I brought everything I've learned, everything I'm learning, and everything I've ever wanted to explore together under one roof?"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            {
+              "tag": "strong",
+              "children": ["You're standing in it."]
+            }
+          ]
+        },
+        {
+          "tag": "h3",
+          "children": ["The magnificent consequences of asking “What if?”"]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "djamespoer.com is the keystone of a much larger creative and technological undertaking. It's where decades of professional experience meet several years of evolving ideas, research, experimentation, and an almost pathological unwillingness to stop learning."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "What if a professional portfolio were itself a production-grade application?"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "What if an AI-assisted development team operated with the accountability of a real engineering organization?"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "What if the intersection of music, art, storytelling, and technology produced something nobody had specifically asked for but thoroughly enjoyed discovering?"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "What if we stopped making people choose between beautiful software and well-engineered software?"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "And, perhaps most controversially, what if the internet were actually fun again?"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "These questions deserve better answers than a PowerPoint presentation featuring six overlapping circles."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": ["So I'm building the answers."]
+        },
+        {
+          "tag": "h3",
+          "children": ["Please touch the exhibits."]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "This isn't a museum of things I used to do. It's an interconnected collection of things I'm doing, things I'm discovering, and things I'm determined to figure out."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Explore <a publicTrack routerLink=\"/case-studies/shady-white-van\" >",
+            {
+              "tag": "strong",
+              "children": ["Shady White Van"]
+            },
+            "</a >, where music, visual storytelling, and immersive web technology share the stage."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Discover <a publicTrack routerLink=\"/thingamajob\">",
+            {
+              "tag": "strong",
+              "children": ["Thingamajob"]
+            },
+            "</a >, an exploration of artificial intelligence, professional identity, and the spectacularly convoluted experience we call finding employment."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Venture into <a publicTrack routerLink=\"/case-studies/creative-town\">",
+            {
+              "tag": "strong",
+              "children": ["Creative Town"]
+            },
+            "</a >, where imagination gets considerable latitude and conventional thinking is politely shown the door."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Visit the <a publicTrack routerLink=\"/blognostisphere\">",
+            {
+              "tag": "strong",
+              "children": ["Blognostisphere"]
+            },
+            "</a >, where design, engineering, artificial intelligence, and the peculiarities of our industry are examined with curiosity, conviction, and occasionally questionable levels of restraint."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Change your surroundings with the ",
+            {
+              "tag": "strong",
+              "children": ["Living Themes"]
+            },
+            ". Follow the development of the entire ecosystem through the ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/buildometer"
+              },
+              "children": [
+                {
+                  "tag": "strong",
+                  "children": ["Buildometer"]
+                }
+              ]
+            },
+            " and <a publicTrack routerLink=\"/product-journal\">",
+            {
+              "tag": "strong",
+              "children": ["Daily Scrum Brief"]
+            },
+            "</a >. The successes, challenges, decisions, and progress are part of the experience."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "You can now sign in using a passkey or an emailed link, participate in conversations, leave comments, share articles, and even buy me a coffee through Stripe."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "No password to remember. No password to forget. No password containing an uppercase letter, three hieroglyphs, and the maiden name of your childhood orthodontist."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": ["You're here to participate, not complete an obstacle course."]
+        },
+        {
+          "tag": "h3",
+          "children": ["There's considerably more going on under the hood."]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Every experience here is an opportunity to explore the relationship between design, engineering, accessibility, security, performance, infrastructure, and human behavior."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "The architecture is real. The payments are real. The authentication is real. The development pipeline is real. The engineering decisions have real consequences."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Artificial intelligence is both a subject of exploration and an active participant in the development process. Managing it has introduced an entirely new appreciation for the phrase “trust, but verify.”"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "The objective isn't merely to demonstrate that these technologies work. It's to discover how well they can work together without sacrificing the experience of the person on the other side of the screen."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Because nobody has ever abandoned a terrible website thinking, ",
+            {
+              "tag": "em",
+              "children": ["Well, at least their dependency injection was elegant."]
+            }
+          ]
+        },
+        {
+          "tag": "h3",
+          "children": ["Imagine what we could build together."]
+        },
+        {
+          "tag": "p",
+          "children": ["I'm looking for my next professional adventure."]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I bring the perspective of a designer, the discipline of an engineer, the curiosity of a researcher, the imagination of an artist, and the practical experience of someone who understands that eventually somebody has to ship the damned thing."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I want to work with people who enjoy difficult questions, appreciate thoughtful craftsmanship, challenge assumptions, and still get excited when an idea becomes something real."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "If you're looking for someone who can bridge design and engineering, understand the bigger picture without losing sight of the details, and bring a little imagination to the proceedings, I suspect we'll have plenty to talk about."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "In the meantime, make yourself comfortable. Explore. Experiment. Read something. Disagree with something. Start a conversation. Find the hidden surprises."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": ["I've built the place."]
+        },
+        {
+          "tag": "p",
+          "children": [
+            {
+              "tag": "strong",
+              "children": ["You make it interesting."]
+            }
+          ]
+        },
+        {
+          "tag": "nav",
+          "attrs": {
+            "aria-label": "Start exploring",
+            "class": "campaign-actions"
+          },
+          "children": [
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/work/djamespoer"
+              },
+              "children": ["Explore My Work"]
+            },
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/about"
+              },
+              "children": ["About James"]
+            },
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/resume"
+              },
+              "children": ["Get My Résumé"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "section",
+      "attrs": {
+        "id": "contact-james",
+        "class": "campaign-section"
+      },
+      "children": [
+        {
+          "tag": "h2",
+          "children": ["Have something complicated to build?"]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I'm looking for a ",
+            {
+              "tag": "strong",
+              "children": ["senior remote role"]
+            },
+            " in the U.S."
+          ]
+        },
+        {
+          "tag": "nav",
+          "attrs": {
+            "class": "campaign-actions",
+            "aria-label": "Contact and profiles"
+          },
+          "children": [
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "mailto:djamespoer@djamespoer.com",
+                "icon": "mail"
+              },
+              "children": ["Email me"]
+            },
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/resume",
+                "icon": "file"
+              },
+              "children": ["Résumé"]
+            },
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "https://www.linkedin.com/in/djamespoer",
+                "icon": "arrow"
+              },
+              "children": ["LinkedIn"]
+            },
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "https://github.com/mentalnote74",
+                "icon": "arrow"
+              },
+              "children": ["GitHub"]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

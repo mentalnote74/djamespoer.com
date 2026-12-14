@@ -1,3 +1,9 @@
+## [Larry] 2026-12-14: Seven campaign homepage views (SCRUM-381)
+
+Converted Claude’s c11217 copy to seven validated JSON documents. The default retains the SCRUM-266 essay. Each campaign lazily loads its own semantic element tree, classes, and IDs. The stylesheet and interactive controls are shared. The review scoped Lighthouse results to the dated Thingamajob run, distinguished historical accessibility evidence from present-day coverage, clarified build-time publication, and repaired homepage and footer anchors.
+
+Local Worker checks verified the default, six published codes, unknown-code fallback, canonical metadata, Work alias, an existing tagged article and unrelated 404 behavior. Chrome checked first paint and keyboard carousel controls at 390, 768 and 1280 px. Known campaign paths now record landing UTMs and unknown codes are suppressed in analytics. Dottie’s tagging mapping is on SCRUM-384 c11218. Existing outbound links retain their tags. Activate campaign tagging after production verification. The portrait and Cloudflare preview CSP check are still pending.
+
 ## [Larry] 2026-12-13: JSON-backed homepage pilot (SCRUM-381, SCRUM-379)
 
 The homepage renders its profile, actions, and evidence from `content/pages/home.json`. The existing gallery prerenders and hydrates on viewport or interaction. The portrait slot is ready for the approved LinkedIn original. The keyboard-operable carousel control stays visible when the slide area collapses.

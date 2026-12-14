@@ -1,21 +1,27 @@
 import defaultHome from '../../../content/pages/home.json';
-import campaignCatalog from '../../../content/pages/home-campaigns.json';
-import { isCampaignId } from './campaign-path';
 
-export type HomeInline = string | { tag: string; href?: string; children: string[] };
-
-type HomeContent = Omit<typeof defaultHome, 'intro'> & {
-  intro: Omit<typeof defaultHome.intro, 'portrait'> & {
-    portrait: { src: string; width: number; height: number; alt: string } | null;
-  };
-};
-
-const campaigns: Record<string, HomeContent> = campaignCatalog;
-
-export const publishedHomepageCampaigns = Object.keys(campaigns).filter(isCampaignId);
-
-export function homeContent(campaignId?: string | null): HomeContent {
-  return campaignId && publishedHomepageCampaigns.includes(campaignId)
-    ? campaigns[campaignId]
-    : defaultHome;
+export interface HomeElement {
+  tag: string;
+  attrs?: Record<string, string | undefined>;
+  children: HomeNode[];
 }
+
+export type HomeNode = string | HomeElement;
+
+export interface HomeContent {
+  schemaVersion: number;
+  pageId: string;
+  locale: string;
+  dir: string;
+  role: string;
+  intro: {
+    title: string;
+    subtitle: string;
+    children: HomeNode[];
+    portrait: { src: string; width: number; height: number; alt: string } | null;
+    actions: { label: string; href: string; icon: string }[];
+  };
+  body: HomeNode[];
+}
+
+export const defaultHomeContent: HomeContent = defaultHome;

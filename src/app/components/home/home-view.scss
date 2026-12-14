@@ -1,0 +1,111 @@
+.home-view {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+  line-height: 1.6;
+
+  .campaign-section {
+    display: grid;
+    gap: 0.75rem;
+    scroll-margin-block-start: 2rem;
+  }
+  .campaign-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+  }
+  .campaign-card {
+    display: grid;
+    align-content: start;
+    gap: 0.65rem;
+    min-inline-size: 0;
+    padding: clamp(0.875rem, 2vw, 1.5rem);
+    background: var(--surface-card);
+    color: var(--page-foreground);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--surface-radius, 0.65rem);
+  }
+  .campaign-angular,
+  .campaign-thingamajob,
+  .campaign-van,
+  .campaign-reading,
+  .campaign-town,
+  .campaign-progress {
+    --campaign-project-color: oklch(
+      from var(--selected-background) 0.67 0.15 calc(h + var(--hue-turn, 0))
+    );
+    border-block-start: 3px solid var(--campaign-project-color);
+    background: color-mix(in srgb, var(--surface-card) 93%, var(--campaign-project-color));
+  }
+  .campaign-thingamajob {
+    --hue-turn: 315;
+  }
+  .campaign-van {
+    --hue-turn: 180;
+  }
+  .campaign-reading {
+    --hue-turn: 120;
+  }
+  .campaign-town {
+    --hue-turn: 65;
+  }
+  .campaign-progress {
+    --hue-turn: 225;
+  }
+
+  .campaign-feature > p,
+  .campaign-essay > p {
+    max-inline-size: 72ch;
+  }
+  .campaign-kicker {
+    color: var(--secondary-text);
+    font-size: 0.85em;
+    font-weight: 700;
+  }
+  .campaign-steps {
+    list-style-position: inside;
+    padding: 0;
+  }
+  .campaign-step {
+    display: list-item;
+  }
+  .campaign-step p {
+    display: inline;
+  }
+  .campaign-cols-1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .campaign-essay {
+    max-inline-size: 76ch;
+  }
+  .campaign-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .campaign-actions a {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+    min-block-size: 2.75rem;
+  }
+  .campaign-actions svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  th,
+  td {
+    padding: 0.375rem;
+    text-align: start;
+    border-block-end: 1px solid var(--panel-border);
+  }
+}

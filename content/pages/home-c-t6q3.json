@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 2,
+  "pageId": "home",
+  "locale": "en",
+  "dir": "ltr",
+  "role": "Design Engineer",
+  "intro": {
+    "title": "D. James Poer",
+    "subtitle": "Design decisions you can try.",
+    "children": [
+      "I take visual and interaction ideas into ",
+      { "tag": "strong", "children": ["production code"] },
+      ". Change the theme, then watch a live 3D van carry the same care for light and motion."
+    ],
+    "portrait": null,
+    "actions": [
+      { "label": "Try a theme", "href": "#feature-themes", "icon": "arrow" },
+      { "label": "See the van", "href": "#feature-van", "icon": "arrow" },
+      { "label": "Email me", "href": "mailto:djamespoer@djamespoer.com", "icon": "mail" }
+    ]
+  },
+  "body": [
+    {
+      "tag": "section",
+      "attrs": {
+        "id": "feature-themes",
+        "class": "campaign-section",
+        "aria-labelledby": "feature-themes-heading"
+      },
+      "children": [
+        {
+          "tag": "h2",
+          "attrs": { "id": "feature-themes-heading" },
+          "children": ["Living Themes, a lighting decision as well as a color swap"]
+        },
+        {
+          "tag": "article",
+          "attrs": { "class": "campaign-card campaign-feature" },
+          "children": [
+            {
+              "tag": "p",
+              "children": [
+                "A ",
+                { "tag": "strong", "children": ["Living Theme"] },
+                " is more than a palette. It defines semantic color roles and the light itself, including where the sun sits in the sky. By default the site follows the ",
+                { "tag": "strong", "children": ["time of day"] },
+                " where you are, so surfaces, text, borders, shadows and controls all shift together. With ",
+                { "tag": "strong", "children": ["reduced motion"] },
+                " on, the changes come in still steps. Try one from the Theme control in the footer."
+              ]
+            },
+            {
+              "tag": "a",
+              "attrs": { "href": "#site-footer" },
+              "children": ["Open the footer theme control"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "section",
+      "attrs": {
+        "id": "feature-van",
+        "class": "campaign-section",
+        "aria-labelledby": "feature-van-heading"
+      },
+      "children": [
+        { "tag": "h2", "attrs": { "id": "feature-van-heading" }, "children": ["Shady White Van"] },
+        {
+          "tag": "article",
+          "attrs": { "class": "campaign-card campaign-feature" },
+          "children": [
+            {
+              "tag": "p",
+              "children": [
+                "One persistent ",
+                { "tag": "strong", "children": ["Blender"] },
+                "-built van in ",
+                { "tag": "strong", "children": ["Three.js"] },
+                ", cycling through ",
+                { "tag": "strong", "children": ["26 treatments"] },
+                ". Small graphics and code-driven layers, motion and materials stand in for heavy video. It started with an AI concept of a psychedelic custom van and one question: could the van become the living centerpiece? It runs live inside my Angular case study through a dedicated 3:1 embed."
+              ]
+            },
+            {
+              "tag": "a",
+              "attrs": { "href": "/case-studies/shady-white-van" },
+              "children": ["See the van run"]
+            },
+            {
+              "tag": "ul",
+              "children": [
+                {
+                  "tag": "li",
+                  "children": [
+                    { "tag": "strong", "children": ["Composition:"] },
+                    " one van whose surfaces change, not 26 separate pages."
+                  ]
+                },
+                {
+                  "tag": "li",
+                  "children": [
+                    { "tag": "strong", "children": ["Motion:"] },
+                    " layered movement in code instead of heavy video."
+                  ]
+                },
+                {
+                  "tag": "li",
+                  "children": [
+                    { "tag": "strong", "children": ["Responsive:"] },
+                    " a 3:1 embed tested at 750 × 250 and 420 × 140."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "section",
+      "attrs": {
+        "id": "more-design",
+        "class": "campaign-section",
+        "aria-labelledby": "more-design-heading"
+      },
+      "children": [
+        { "tag": "h2", "attrs": { "id": "more-design-heading" }, "children": ["More design work"] },
+        {
+          "tag": "div",
+          "attrs": { "class": "campaign-grid campaign-cols-2" },
+          "children": [
+            {
+              "tag": "article",
+              "attrs": { "class": "campaign-card campaign-standard" },
+              "children": [
+                { "tag": "p", "attrs": { "class": "campaign-kicker" }, "children": ["TYPE"] },
+                { "tag": "h3", "children": ["Reading as a design problem"] },
+                {
+                  "tag": "p",
+                  "children": [
+                    "In Speedreader each word is set in ",
+                    { "tag": "strong", "children": ["Inter"] },
+                    ", and its focal letter is bolder and tinted toward the active theme's accent. The theme's full-strength tint is set at ",
+                    { "tag": "strong", "children": ["4.5:1"] },
+                    " against the reader's background."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": { "href": "/blognostisphere/reading-is-hard-apparently" },
+                  "children": ["Try it on an article"]
+                }
+              ]
+            },
+            {
+              "tag": "article",
+              "attrs": { "class": "campaign-card campaign-standard" },
+              "children": [
+                {
+                  "tag": "p",
+                  "attrs": { "class": "campaign-kicker" },
+                  "children": ["CREATIVE TOWN"]
+                },
+                { "tag": "h3", "children": ["An illustrated town with rules"] },
+                {
+                  "tag": "p",
+                  "children": [
+                    "Creative Town is where visual experiments meet the practical work of ",
+                    { "tag": "strong", "children": ["browser layout and interaction"] },
+                    ". At one checkpoint, ",
+                    { "tag": "strong", "children": ["1,000 simulated scenes"] },
+                    " ran with every available cast entry appearing and no tested rule broken."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": { "href": "/case-studies/creative-town" },
+                  "children": ["Visit Creative Town"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "section",
+      "attrs": {
+        "id": "career-history",
+        "class": "campaign-section",
+        "aria-labelledby": "career-history-heading"
+      },
+      "children": [
+        {
+          "tag": "h2",
+          "attrs": { "id": "career-history-heading" },
+          "children": ["Career history"]
+        },
+        {
+          "tag": "div",
+          "attrs": { "class": "campaign-grid campaign-cols-1" },
+          "children": [
+            {
+              "tag": "article",
+              "attrs": { "class": "campaign-card campaign-compact" },
+              "children": [
+                { "tag": "h3", "children": ["EXL"] },
+                {
+                  "tag": "p",
+                  "children": [
+                    "I shaped about ",
+                    { "tag": "strong", "children": ["40% of the LifePRO v20 and v21 screens"] },
+                    " and workflows at EXL."
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "attrs": { "href": "/case-studies/exl" },
+                  "children": ["EXL case study"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "section",
+      "attrs": { "id": "contact-james", "class": "campaign-section" },
+      "children": [
+        { "tag": "h2", "children": ["Got an idea that needs to feel finished?"] },
+        {
+          "tag": "p",
+          "children": [
+            "I'm looking for a ",
+            { "tag": "strong", "children": ["senior remote role"] },
+            " in the U.S."
+          ]
+        },
+        {
+          "tag": "nav",
+          "attrs": { "class": "campaign-actions", "aria-label": "Contact and profiles" },
+          "children": [
+            {
+              "tag": "a",
+              "attrs": { "href": "mailto:djamespoer@djamespoer.com", "icon": "mail" },
+              "children": ["Email me"]
+            },
+            { "tag": "a", "attrs": { "href": "/resume", "icon": "file" }, "children": ["Résumé"] },
+            {
+              "tag": "a",
+              "attrs": { "href": "https://www.linkedin.com/in/djamespoer", "icon": "arrow" },
+              "children": ["LinkedIn"]
+            },
+            {
+              "tag": "a",
+              "attrs": { "href": "https://github.com/mentalnote74", "icon": "arrow" },
+              "children": ["GitHub"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
