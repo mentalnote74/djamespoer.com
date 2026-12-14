@@ -448,7 +448,10 @@ export class JdEvaluation {
         );
         if (this.result() !== current || this.destroyRef.destroyed) return;
         url = shared.url;
-        if (!/^https:\/\/djamespoer\.com\/thingamajob\/brief\/[\w-]{22}$/.test(url))
+        const briefUrl = this.document.location.origin === 'https://api-test.djamespoer.com'
+          ? /^https:\/\/api-test\.djamespoer\.com\/test\/thingamajob\/brief\/[\w-]{22}$/
+          : /^https:\/\/djamespoer\.com\/thingamajob\/brief\/[\w-]{22}$/;
+        if (!briefUrl.test(url))
           throw new Error('Invalid brief URL');
         this.shareUrl.set(url);
       }

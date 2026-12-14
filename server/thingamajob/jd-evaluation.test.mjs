@@ -878,9 +878,10 @@ test('public summary keeps details private, preserves classification, and quota 
     assert.equal(body.canonicalTruthCount, undefined);
     assert.deepEqual(
       Object.keys(body.card).filter((key) => key !== 'clarification').sort(),
-      ['company', 'jobTitle', 'learnerNote', 'met', 'strengths', 'verdict'],
+      ['checked', 'company', 'jobTitle', 'learnerNote', 'met', 'strengths', 'verdict'],
     );
-    assert.doesNotMatch(body.summary, /ramp.up|\d+ of \d+/i);
+    assert.doesNotMatch(body.summary, /ramp.up/i);
+    assert.match(body.summary, /Qualifications backed by his work: \d+ of \d+ checked\./);
     const stored = await env.PUBLIC_EVALUATIONS.get(
       'public-evaluations/v1/' + body.evaluationId + '/result.json',
     );
@@ -1372,3 +1373,72 @@ test('public evidence resolves only canonical meets statements through the ranke
   }] }, truths);
   assert.deepEqual(nonSupporting.strengths[0].evidence, []);
 });
+
+
+const outsetCases = [
+  {
+    posting: 'Strong proficiency with JavaScript/TypeScript, React, and Next.js.',
+    dropped: 'Demonstrate strong proficiency with JavaScript and TypeScript',
+  },
+  {
+    posting: 'Design, develop, and optimize intuitive, user-friendly frontend interfaces using React and Next.js.',
+    dropped: 'Design, develop, and optimize intuitive, user-friendly frontend interfaces',
+  },
+];
+
+for (const { posting, dropped } of outsetCases) {
+  test('Outset extraction preserves React and Next.js: ' + posting, () => {
+    const truth = {
+      truthId: 'fixture-shady-white-van-react',
+      statement: 'Fixture: James built and shipped the Shady White Van interfaces using React.',
+      state: 'accepted',
+      qualifications: [],
+    };
+    const evidence = [{ truthId: truth.truthId, quote: truth.statement, relation: 'meets' }];
+    const languages = posting.startsWith('Strong') ? ['JavaScript', 'TypeScript'] : [];
+    const languageTruths = languages.map((name) => ({
+      truthId: 'fixture-' + name.toLowerCase(),
+      statement: 'Fixture: James has extensive professional experience implementing interfaces with ' + name + '.',
+      state: 'accepted',
+      qualifications: [],
+    }));
+    const truths = [truth, ...languageTruths];
+    const validate = (requirements) => validateEvaluation({ requirements }, posting, truths, {
+      professionalInventory: 'complete',
+    });
+    assert.throws(
+      () => validate([{ ...requirement('r1', posting, 'MET', evidence), requirement: dropped }]),
+      { code: 'named_framework_coverage' },
+    );
+    assert.throws(
+      () => validate([{ ...requirement('r1', posting, 'MET', evidence), requirement: 'Use React and Next.js' }]),
+      { code: 'named_framework_coverage' },
+    );
+    const named = (id, label) => ({
+      ...requirement(id, posting, 'MET', evidence),
+      requirement: posting.startsWith('Strong')
+        ? 'Strong proficiency with ' + label
+        : 'Build user-friendly frontend interfaces using ' + label,
+    });
+    const languageRows = languages.map((name, index) => {
+      const { truthId, statement: quote } = languageTruths[index];
+      return {
+        ...named('r' + (index + 3), name),
+        evidence: [{ truthId, quote, relation: 'meets' }],
+      };
+    });
+    const result = validate([named('r1', 'React'), named('r2', 'Next.js'), ...languageRows]);
+    assert.deepEqual(result.requirements.map(({ outcome }) => outcome), [
+      'MET', 'NOT MET', ...languages.map(() => 'MET'),
+    ]);
+    const card = evaluationCard(result, truths);
+    assert.equal(card.checked, 2 + languages.length);
+    assert.equal(card.met, 1 + languages.length);
+    assert.match(card.strengths[0].text, /React/);
+    assert.equal(card.strengths[0].evidence[0].href, '/case-studies/shady-white-van');
+    assert.doesNotMatch(JSON.stringify(card), /Next\.js|private|fixture-shady-white-van-react/);
+    assert.ok(evaluationSummary(result, true, true).includes(card.met + ' of ' + card.checked + ' checked'));
+    assert.match(result.requirements[1].requirement, /Next\.js/);
+    assert.equal(result.requirements[1].evidence[0].relation, 'context');
+  });
+}

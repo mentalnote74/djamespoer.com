@@ -12,7 +12,9 @@
   } @else {
     <h2 class="verdict" #verdict tabindex="-1" [attr.aria-describedby]="sampleDate() ? 'sample-brief-date' : null">{{ card().verdict }}</h2>
   }
-  @if (card().met === 1) {
+  @if (card().checked; as checked) {
+    <p>Qualifications backed by his work: {{ card().met }} of {{ checked }} checked.</p>
+  } @else if (card().met === 1) {
     <p>1 of this role's qualifications is backed by his work.</p>
   } @else if (card().met > 1) {
     <p>{{ card().met }} of this role's qualifications are backed by his work.</p>
