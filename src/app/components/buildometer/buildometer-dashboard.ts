@@ -4,13 +4,17 @@ import { MetricChart } from './metric-chart';
 import { ProgressObservation } from './progress-observation';
 import { BuildometerDataStore } from './data/buildometer-data';
 import type { DashboardMetric } from './buildometer.model';
+import { Icon } from '../icon/icon';
+import { refreshCwIcon } from '../icon/icons/refresh-cw';
+
 @Component({
   selector: 'app-buildometer-dashboard',
-  imports: [MetricChart, ProgressObservation],
+  imports: [Icon, MetricChart, ProgressObservation],
   templateUrl: './buildometer-dashboard.html',
   styleUrl: './buildometer-dashboard.scss',
 })
 export class BuildometerDashboard {
+  protected readonly icons = { refresh: refreshCwIcon };
   readonly formatTime = formatProgressTime;
   readonly store = inject(BuildometerDataStore);
   readonly metrics = computed<readonly DashboardMetric[]>(() => {

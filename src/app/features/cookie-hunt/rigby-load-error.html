@@ -1,4 +1,10 @@
 <section class="layout-container" role="alert" aria-label="Rigby couldn't open">
   <p>Rigby couldn't open. Reload this page to try again.</p>
-  <button type="button" (click)="recovery.reloadGreeting()">Reload and meet Rigby</button>
+  <button type="button" (click)="recovery.reloadGreeting()">
+    <svg
+      [appIcon]="icons.refresh"
+      class="action-icon"
+      aria-hidden="true"
+      focusable="false"
+    ></svg>Reload and meet Rigby</button>
 </section>

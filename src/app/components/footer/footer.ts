@@ -25,6 +25,10 @@ import { SOCIAL_PROFILES } from '../../content/social-profiles';
 import { PublicTrack } from '../../services/public-track';
 import { BUILD_CHANNEL, BUILD_COMMIT, BUILD_VERSION } from '../../generated/build-info';
 
+import { pauseIcon } from '../icon/icons/pause';
+import { playIcon } from '../icon/icons/play';
+import { xIcon } from '../icon/icons/x';
+
 @Component({
   imports: [Icon, PublicTrack, NearViewport],
   selector: 'app-footer',
@@ -34,6 +38,9 @@ import { BUILD_CHANNEL, BUILD_COMMIT, BUILD_VERSION } from '../../generated/buil
 })
 export class Footer {
   protected readonly icons = {
+    pause: pauseIcon,
+    play: playIcon,
+    x: xIcon,
     accessibility: accessibilityIcon,
     cookie: cookieIcon,
     palette: paletteIcon,

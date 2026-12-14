@@ -14,6 +14,9 @@ import {
 } from '@angular/core';
 import { PerspectiveMagic } from './perspective-magic';
 import { RouterLink } from '@angular/router';
+import { Icon } from '../icon/icon';
+import { pauseIcon } from '../icon/icons/pause';
+import { playIcon } from '../icon/icons/play';
 export const ARTWORK_SLIDES = {
   ai: { title: 'AI & Innovation', line: 'Use the machine. Keep the judgment.', route: '/ai' },
   accessibility: {
@@ -36,11 +39,12 @@ export const ARTWORK_SLIDES = {
 export type ArtworkSlide = keyof typeof ARTWORK_SLIDES;
 @Component({
   selector: 'app-perspective-slide',
-  imports: [PublicTrack, RouterLink, PerspectiveMagic],
+  imports: [Icon, PublicTrack, RouterLink, PerspectiveMagic],
   templateUrl: './perspective-slide.html',
   styleUrl: './perspective-slide.scss',
 })
 export class PerspectiveSlide {
+  protected readonly icons = { pause: pauseIcon, play: playIcon };
   readonly homepageOptimized = input(false);
   readonly active = input(true);
   private readonly delivery = inject(MobileDelivery);

@@ -12,7 +12,13 @@
       }
       @if (study().relatedPage; as related) {
         <nav class="showcase-actions" aria-label="Related page before the case study">
-          <a publicTrack class="showcase-action" [trackSource]="related.kind" [href]="related.href">{{
+          <a publicTrack class="showcase-action" [trackSource]="related.kind" [href]="related.href">
+            <svg
+              [appIcon]="icons.arrowRight"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>{{
             related.label
           }}</a>
         </nav>
@@ -27,7 +33,13 @@
     }
     @if (study().relatedPage; as related) {
       <nav class="showcase-actions case-study__related" aria-label="Related page before the case study">
-        <a publicTrack class="showcase-action" [trackSource]="related.kind" [href]="related.href">{{
+        <a publicTrack class="showcase-action" [trackSource]="related.kind" [href]="related.href">
+          <svg
+            [appIcon]="icons.arrowRight"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg>{{
           related.label
         }}</a>
       </nav>
@@ -103,7 +115,13 @@
           @switch (evidence.kind) {
             @case ('link') {
               <p class="showcase-actions">
-                <a publicTrack class="showcase-action" [href]="evidence.href">{{ evidence.label }}</a>
+                <a publicTrack class="showcase-action" [href]="evidence.href">
+                  <svg
+                    [appIcon]="icons.arrowRight"
+                    class="action-icon"
+                    aria-hidden="true"
+                    focusable="false"
+                  ></svg>{{ evidence.label }}</a>
               </p>
             }
             @case ('image') {
@@ -140,9 +158,21 @@
           class="showcase-action showcase-action--primary"
           [trackSource]="related.kind"
           [href]="related.href"
-          >{{ related.label }}</a
+          >
+          <svg
+            [appIcon]="icons.arrowRight"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg>{{ related.label }}</a
         >
-        <a publicTrack class="showcase-action" href="/resume">Get my résumé</a>
+        <a publicTrack class="showcase-action" href="/resume">
+          <svg
+            [appIcon]="icons.fileText"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg>Get my résumé</a>
       </p>
     </nav>
   }

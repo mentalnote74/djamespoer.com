@@ -25,13 +25,29 @@ import { companionSpace } from './companion-space';
 import { RigbyDance as RigbyDanceComponent } from './rigby-dance';
 import { DanceRequest, DanceReward, danceEnvelope } from './rigby-dances';
 import { RigbyLoadError } from './rigby-load-error';
+import { Icon } from '../../components/icon/icon';
+import { cookieIcon } from '../../components/icon/icons/cookie';
+import { pauseIcon } from '../../components/icon/icons/pause';
+import { pawPrintIcon } from '../../components/icon/icons/paw-print';
+import { playIcon } from '../../components/icon/icons/play';
+import { userRoundIcon } from '../../components/icon/icons/user-round';
+import { xIcon } from '../../components/icon/icons/x';
+
 @Component({
   selector: 'app-rigby-guide',
-  imports: [RigbyExposure, RouterLink, RigbyGreeting, RigbyDanceComponent, RigbyLoadError],
+  imports: [Icon, RigbyExposure, RouterLink, RigbyGreeting, RigbyDanceComponent, RigbyLoadError],
   templateUrl: './rigby-guide.html',
   styleUrl: './rigby-guide.scss',
 })
 export class RigbyGuide {
+  protected readonly icons = {
+    cookie: cookieIcon,
+    pause: pauseIcon,
+    pawPrint: pawPrintIcon,
+    play: playIcon,
+    userRound: userRoundIcon,
+    x: xIcon,
+  };
   private readonly analytics = inject(PublicAnalytics);
   readonly hunt = inject(CookieHuntService);
   readonly rigby = inject(RigbyPreferences);

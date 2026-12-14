@@ -291,7 +291,13 @@
         }
       </ul>
       <p class="showcase-actions">
-        <a class="showcase-action" routerLink="/product-journal">Browse all journal entries</a>
+        <a class="showcase-action" routerLink="/product-journal">
+          <svg
+            [appIcon]="icons.newspaper"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg>Browse all journal entries</a>
       </p>
     </section>
 
@@ -341,9 +347,21 @@
     <p class="bm-next__title">Every number here has a receipt.</p>
     <div class="showcase-actions">
       <a class="showcase-action showcase-action--primary" routerLink="/product-journal"
-        >Read the Product Journal</a
+        >
+        <svg
+          [appIcon]="icons.newspaper"
+          class="action-icon"
+          aria-hidden="true"
+          focusable="false"
+        ></svg>Read the Product Journal</a
       >
-      <a class="showcase-action" routerLink="/">Back to the portfolio</a>
+      <a class="showcase-action" routerLink="/">
+        <svg
+          [appIcon]="icons.arrowLeft"
+          class="action-icon"
+          aria-hidden="true"
+          focusable="false"
+        ></svg>Back to the portfolio</a>
     </div>
   </nav>
 </article>

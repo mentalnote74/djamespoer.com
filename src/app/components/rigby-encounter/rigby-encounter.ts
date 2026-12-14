@@ -27,16 +27,28 @@ import {
   Point,
   routeBetween,
 } from './rigby-space';
-
+import { Icon } from '../icon/icon';
+import { cookieIcon } from '../icon/icons/cookie';
+import { pauseIcon } from '../icon/icons/pause';
+import { pawPrintIcon } from '../icon/icons/paw-print';
+import { playIcon } from '../icon/icons/play';
+import { xIcon } from '../icon/icons/x';
 type Pose = 'dormant' | 'roaming' | 'noticing' | 'begging' | 'celebrating' | 'resting';
 const SESSION_KEY = 'rigby.first-encounter.v1';
 @Component({
   selector: 'app-rigby-encounter',
-  imports: [RigbyExposure, RouterLink, PublicTrack],
+  imports: [Icon, RigbyExposure, RouterLink, PublicTrack],
   templateUrl: './rigby-encounter.html',
   styleUrl: './rigby-encounter.scss',
 })
 export class RigbyEncounter {
+  protected readonly icons = {
+    cookie: cookieIcon,
+    pause: pauseIcon,
+    pawPrint: pawPrintIcon,
+    play: playIcon,
+    x: xIcon,
+  };
   readonly settings = inject(RigbyPreferences);
   readonly hunt = inject(CookieHuntService);
   readonly ready = signal(false);

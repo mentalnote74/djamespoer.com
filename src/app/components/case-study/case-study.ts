@@ -7,7 +7,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { validateCaseStudy } from './case-study.validation';
 import { CaseStudy as CaseStudyContent } from './case-study.model';
 import { SlideHero } from '../slide-hero/slide-hero';
-
+import { Icon } from '../icon/icon';
+import { arrowRightIcon } from '../icon/icons/arrow-right';
+import { fileTextIcon } from '../icon/icons/file-text';
 /** Lines authored as a quoted question or statement read as pull quotes. */
 const QUOTED_LINE = /^["“].*["”]$/;
 
@@ -19,12 +21,13 @@ const STAT_MAX_LENGTH = 48;
 const CONTENTS_THRESHOLD = 4;
 
 @Component({
-  imports: [PublicTrack, SlideHero, HiddenCookie, ArticleComments],
+  imports: [Icon, PublicTrack, SlideHero, HiddenCookie, ArticleComments],
   selector: 'app-case-study',
   templateUrl: './case-study.html',
   styleUrl: './case-study.scss',
 })
 export class CaseStudy {
+  protected readonly icons = { arrowRight: arrowRightIcon, fileText: fileTextIcon };
   readonly heroDestination = input<string>();
   readonly showTitle = input(true, {
     transform: (value: boolean | undefined) => value !== false,

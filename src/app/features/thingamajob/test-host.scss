@@ -32,6 +32,10 @@ main {
   font: inherit;
   cursor: pointer;
 }
+.action:hover {
+  background: CanvasText;
+  color: Canvas;
+}
 .action:focus-visible {
   outline: 3px solid var(--focus-outer, Highlight);
   outline-offset: 3px;

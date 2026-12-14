@@ -36,6 +36,12 @@
     }
     @if (article().coffeeTip) {
       <button type="button" aria-haspopup="dialog" (click)="coffee.open('page-content')">
+        <svg
+          [appIcon]="icons.coffee"
+          class="action-icon"
+          aria-hidden="true"
+          focusable="false"
+        ></svg>
         Buy James a coffee
       </button>
     }

@@ -14,6 +14,8 @@ import { pauseIcon } from '../icon/icons/pause';
 import { playIcon } from '../icon/icons/play';
 import { PublicTrack } from '../../services/public-track';
 
+import { arrowRightIcon } from '../icon/icons/arrow-right';
+
 @Component({
   selector: 'app-tcc-slide',
   imports: [Icon, RouterLink, PublicTrack],
@@ -21,7 +23,7 @@ import { PublicTrack } from '../../services/public-track';
   styleUrl: './tcc-slide.scss',
 })
 export class TccSlide {
-  protected readonly icons = { pause: pauseIcon, play: playIcon };
+  protected readonly icons = { arrowRight: arrowRightIcon, pause: pauseIcon, play: playIcon };
   readonly active = input(true);
   readonly motionPaused = signal(false);
   readonly pageVisible = signal(false);

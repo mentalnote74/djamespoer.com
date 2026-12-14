@@ -63,6 +63,12 @@
     (click)="motionPaused.set(!motionPaused())"
     [attr.aria-label]="motionPaused() ? 'Resume artwork motion' : 'Pause artwork motion'"
   >
+    <svg
+      [appIcon]="motionPaused() ? icons.play : icons.pause"
+      class="action-icon"
+      aria-hidden="true"
+      focusable="false"
+    ></svg>
     <span aria-hidden="true">{{ motionPaused() ? 'Resume' : 'Pause' }}</span>
   </button>
 }

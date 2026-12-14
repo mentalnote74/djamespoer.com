@@ -19,6 +19,12 @@
         (paused() ? 'Play' : 'Pause') + ' ' + candidate().heading + ' particle animation'
       "
     >
+      <svg
+        [appIcon]="paused() ? icons.play : icons.pause"
+        class="action-icon"
+        aria-hidden="true"
+        focusable="false"
+      ></svg>
       {{ paused() ? 'Play animation' : 'Pause animation' }}
     </button>
   }

@@ -3,6 +3,8 @@ import { RouterOutlet } from '@angular/router';
 import { TestSession } from './test-session';
 import { Icon } from '../../components/icon/icon';
 import { refreshCwIcon } from '../../components/icon/icons/refresh-cw';
+import { logInIcon } from '../../components/icon/icons/log-in';
+
 @Component({
   selector: 'app-thingamajob-test',
   imports: [Icon, RouterOutlet],
@@ -13,6 +15,7 @@ import { refreshCwIcon } from '../../components/icon/icons/refresh-cw';
 export class ThingamajobTestHost implements OnInit {
   /** Icons for this view's buttons (SCRUM-366). */
   protected readonly icons = {
+    logIn: logInIcon,
     retry: refreshCwIcon,
   };
   readonly session = inject(TestSession);

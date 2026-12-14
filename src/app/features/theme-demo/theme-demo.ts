@@ -11,13 +11,27 @@ import {
 } from '@angular/core';
 import { ThemeState } from '../../services/theme-state';
 import { livingFrame, livingTiming } from '../../services/living-theme';
+import { Icon } from '../../components/icon/icon';
+import { checkIcon } from '../../components/icon/icons/check';
+import { historyIcon } from '../../components/icon/icons/history';
+import { pauseIcon } from '../../components/icon/icons/pause';
+import { playIcon } from '../../components/icon/icons/play';
+import { rotateCcwIcon } from '../../components/icon/icons/rotate-ccw';
 
 @Component({
   selector: 'app-theme-demo',
+  imports: [Icon],
   templateUrl: './theme-demo.html',
   styleUrl: './theme-demo.scss',
 })
 export class ThemeDemo {
+  protected readonly icons = {
+    check: checkIcon,
+    history: historyIcon,
+    pause: pauseIcon,
+    play: playIcon,
+    rotateCcw: rotateCcwIcon,
+  };
   readonly themes = inject(ThemeState);
   private readonly document = inject(DOCUMENT);
   private readonly original = this.themes.activeTheme();

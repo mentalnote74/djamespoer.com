@@ -6,7 +6,13 @@
   </p>
   @if (error()) {
     <p role="status">The journal could not be loaded.</p>
-    <button type="button" (click)="load()">Try again</button>
+    <button type="button" (click)="load()">
+      <svg
+        [appIcon]="icons.refresh"
+        class="action-icon"
+        aria-hidden="true"
+        focusable="false"
+      ></svg>Try again</button>
   } @else if (journal(); as history) {
     @if (history.correctionNote) {
       <p>{{ history.correctionNote }}</p>

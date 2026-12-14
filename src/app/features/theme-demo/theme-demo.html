@@ -37,8 +37,20 @@
       seconds.
     </p>
     <div class="actions">
-      <button type="button" (click)="toggle()">{{ playing() ? 'Pause' : 'Play' }}</button
-      ><button type="button" (click)="reset()">Reset to dusk</button>
+      <button type="button" (click)="toggle()">
+        <svg
+          [appIcon]="playing() ? icons.pause : icons.play"
+          class="action-icon"
+          aria-hidden="true"
+          focusable="false"
+        ></svg>{{ playing() ? 'Pause' : 'Play' }}</button
+      ><button type="button" (click)="reset()">
+        <svg
+          [appIcon]="icons.rotateCcw"
+          class="action-icon"
+          aria-hidden="true"
+          focusable="false"
+        ></svg>Reset to dusk</button>
     </div>
     <p>
       Dragging the time slider pauses playback. Arrow keys make small adjustments; Home and End jump
@@ -52,7 +64,13 @@
     <div class="sample">
       <h2>Read the light</h2>
       <p>Page surfaces, text, borders, shadows, and controls all use the real theme tokens.</p>
-      <button type="button" (click)="cyclePosition.focus()">Focus time slider</button>
+      <button type="button" (click)="cyclePosition.focus()">
+        <svg
+          [appIcon]="icons.history"
+          class="action-icon"
+          aria-hidden="true"
+          focusable="false"
+        ></svg>Focus time slider</button>
     </div>
     <div class="sample">
       <h2>Seven palettes. One cycle.</h2>
@@ -60,7 +78,13 @@
         Tequila Sunset → Rum Runner → Bloody Mary → Tequila Sunrise → Mojito → Piña Colada → Mai Tai
         → dusk.
       </p>
-      <button type="button" disabled>Disabled button</button>
+      <button type="button" disabled>
+        <svg
+          [appIcon]="icons.check"
+          class="action-icon"
+          aria-hidden="true"
+          focusable="false"
+        ></svg>Disabled button</button>
     </div>
   </section>
 </article>

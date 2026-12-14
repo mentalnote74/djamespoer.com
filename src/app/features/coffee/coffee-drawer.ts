@@ -34,6 +34,12 @@ import {
   type ScoreBand,
 } from './coffee-contract';
 
+import { calendarIcon } from '../../components/icon/icons/calendar';
+import { coffeeIcon } from '../../components/icon/icons/coffee';
+import { refreshCwIcon } from '../../components/icon/icons/refresh-cw';
+import { rotateCcwIcon } from '../../components/icon/icons/rotate-ccw';
+import { searchIcon } from '../../components/icon/icons/search';
+import { sendIcon } from '../../components/icon/icons/send';
 type Phase = 'idle' | 'choose' | 'scanning' | 'result' | 'error';
 type TestSource = 'connection' | 'prompt';
 type Side = 'visitor' | 'james';
@@ -70,7 +76,15 @@ const VERDICT_COPY = {
   styleUrl: './coffee-drawer.scss',
 })
 export class CoffeeDrawer {
-  protected readonly icons = { x: xIcon };
+  protected readonly icons = {
+    calendar: calendarIcon,
+    coffee: coffeeIcon,
+    refresh: refreshCwIcon,
+    rotateCcw: rotateCcwIcon,
+    search: searchIcon,
+    send: sendIcon,
+    x: xIcon,
+  };
   readonly drawer = inject(CoffeeDrawerService);
   private readonly document = inject(DOCUMENT);
   private readonly analytics = inject(PublicAnalytics);

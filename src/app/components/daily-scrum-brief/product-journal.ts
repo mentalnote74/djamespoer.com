@@ -11,13 +11,17 @@ import {
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DailyScrumBrief } from './daily-scrum-brief';
 import { Journal, journalPage, JOURNAL_STATE, PRERENDER_JOURNAL } from './journal.model';
+import { Icon } from '../icon/icon';
+import { refreshCwIcon } from '../icon/icons/refresh-cw';
+
 @Component({
   selector: 'app-product-journal',
-  imports: [RouterLink, DailyScrumBrief],
+  imports: [Icon, RouterLink, DailyScrumBrief],
   templateUrl: './product-journal.html',
   styleUrl: './product-journal.scss',
 })
 export class ProductJournal {
+  protected readonly icons = { refresh: refreshCwIcon };
   readonly date = input<string>();
   readonly journal = signal<Journal | null>(null);
   readonly error = signal(false);
