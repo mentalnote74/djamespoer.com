@@ -89,6 +89,11 @@
       }
     ]
   },
+  "meCardBullets": [
+    "Modernize existing applications through reusable components and design systems that make the next change easier.",
+    "At EXL, resolved recurring Section 508 issues in LifePRO with about 150 lines of Sass, avoiding a proposed refactor across roughly 1.5 million lines of generated HTML.",
+    "Build architecture that teams can inspect and evolve, from component reuse and dynamic content to continuous delivery."
+  ],
   "carouselSlides": [
     "djp-conservatory",
     "engineering",

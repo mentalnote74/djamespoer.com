@@ -1,8 +1,11 @@
 import { publicEventParameters } from './public-event-parameters';
 import { analyticsConsent, INTERNAL_BROWSER_KEY } from './analytics-preferences';
 import { DOCUMENT } from '@angular/common';
-import { applicationCardScriptId } from '../content/application-intro';
-import { homepageCampaignId, routedHomepageCampaigns } from '../content/campaign-path';
+import {
+  applicationCardScriptId,
+  homepageCampaignId,
+  routedHomepageCampaigns,
+} from '../content/campaign-path';
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';

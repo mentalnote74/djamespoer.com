@@ -32,6 +32,7 @@ export interface HomeContent {
   afterMe?: HomeNode[];
   hasApplicationIntro?: boolean;
   applicationFit?: ApplicationFit;
+  meCardBullets?: readonly string[];
   carouselSlides: string[];
   projectCards: string[];
   body: HomeNode[];

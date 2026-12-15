@@ -1,3 +1,11 @@
+## [Larry] 2026-12-15 Production homepage release
+
+PR #189 merged at 41823122 and Cloudflare Workers Builds passed. Production returned the seven expected homepage views with the root canonical and CSP, the self-canonical A–Z page, and the six Masterclass links. Fresh INTERNAL browser reads passed at 390, 768 and 1280. Morpheus serves the reserved role fallback before its approved record is loaded. James is running production Lighthouse. Employer publishing and legacy aliases were excluded from the release.
+
+The R2 application registry was provisioned. All 116 backfill card JSON cells parsed. Sheet status has one exact PDF link marked verified, 70 candidates, and 40 links still requiring sent-artifact verification. The verified row is the prepared Amgen packet. No legacy route has been switched.
+
+The Buildometer release check command passed against the existing receipt. This release has no newly reconciled estimate or shipment credit yet.
+
 ## [Larry] 2026-12-15 Homepage canonical and robots correction
 
 The homepage, role routes, reserved application routes and unknown-code homepage fallback now use one HTML canonical pointing to the root and are crawlable. The public A–Z case study is self-canonical and in the generated sitemap. Verified the metadata with and without UTMs. Morpheus Lighthouse SEO scored 100 on retest. The previous Performance findings still need a release check.

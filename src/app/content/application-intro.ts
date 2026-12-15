@@ -1,7 +1,7 @@
 import { isCampaignId, publishedHomepageCampaigns } from './campaign-path';
 import type { HomeNode, HomeContent } from './home-content';
 
-export const applicationCardScriptId = 'portfolio-application-card';
+export { applicationCardScriptId } from './campaign-path';
 export const applicationRecordMaxBytes = 16384;
 
 export type ApplicationIntro = Pick<HomeContent['intro'], 'title' | 'subtitle' | 'children' | 'actions'>;
