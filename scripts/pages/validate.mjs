@@ -68,11 +68,7 @@ async function validate(page, file) {
     for (const child of node.children) visit(child, isInline);
   }
 
-  const { intro, body, carouselSlides, meCardBullets } = page;
-  if (file === 'home.json' ? meCardBullets !== undefined :
-    !Array.isArray(meCardBullets) || !meCardBullets.length || !meCardBullets.every(text)) {
-    fail('expected Me card bullets on role pages and the Thingamajob widget on the default');
-  }
+  const { intro, body, carouselSlides } = page;
   if (!Array.isArray(carouselSlides) || carouselSlides[0] !== 'djp-conservatory' ||
       new Set(carouselSlides).size !== carouselSlides.length ||
       !carouselSlides.every(id => HOMEPAGE_SLIDES.some(slide => slide.id === id))) {

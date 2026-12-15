@@ -89,11 +89,6 @@
       }
     ]
   },
-  "meCardBullets": [
-    "Build and maintain enterprise Angular applications with TypeScript, semantic HTML and Sass.",
-    "Ship improvements in production systems with existing customers, business rules and technical debt.",
-    "Build accessibility and maintainability into the implementation, from shared components to delivered features."
-  ],
   "carouselSlides": [
     "djp-conservatory",
     "engineering",

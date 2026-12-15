@@ -89,11 +89,6 @@
       }
     ]
   },
-  "meCardBullets": [
-    "Turn research findings into requirements, acceptance criteria and working software.",
-    "Design for the needs of different audiences and evaluate changes with experiments and feedback.",
-    "Work across design and engineering through discovery, implementation and delivery."
-  ],
   "carouselSlides": [
     "djp-conservatory",
     "ux",
