@@ -275,26 +275,28 @@ describe('public route journeys', () => {
     });
     TestBed.inject(PublicAnalytics);
   });
-  it('counts a reserved application landing under its own path and UTMs', () => {
+  it('counts a reserved application landing without exposing the reserved path', () => {
     location.search = '?utm_source=resume-direct&utm_medium=resume&utm_campaign=job-search&utm_content=header-site';
     route(1, '/c-35inyt8iiu2f' + location.search);
     const views = gtag.mock.calls.filter(([command, name]) => command === 'event' && name === 'page_view');
     expect(views).toHaveLength(1);
     expect(views[0][2]).toMatchObject({
-      page_path: '/c-35inyt8iiu2f',
-      page_location: 'https://djamespoer.com/c-35inyt8iiu2f' + location.search,
+      page_path: '/',
+      home_view: 'application',
+      page_location: 'https://djamespoer.com/?utm_source=resume-direct&utm_medium=resume&utm_campaign=job-search',
     });
   });
 
   it('counts a runtime application landing and retains permitted UTMs', () => {
     applicationCode = 'c-1a2b3c4d';
-    location.search = '?utm_source=resume-direct&utm_medium=resume&utm_campaign=job-search&utm_content=header-site&secret=omit';
+    location.search = '?utm_source=resume-direct&utm_medium=resume&utm_campaign=job-search&utm_content=header-site.private-id&utm_term=private-id&secret=omit';
     route(1, '/' + applicationCode + location.search);
     const views = gtag.mock.calls.filter(([command, name]) => command === 'event' && name === 'page_view');
     expect(views).toHaveLength(1);
     expect(views[0][2]).toMatchObject({
-      page_path: '/c-1a2b3c4d',
-      page_location: 'https://djamespoer.com/c-1a2b3c4d?utm_source=resume-direct&utm_medium=resume&utm_campaign=job-search&utm_content=header-site',
+      page_path: '/',
+      home_view: 'application',
+      page_location: 'https://djamespoer.com/?utm_source=resume-direct&utm_medium=resume&utm_campaign=job-search',
     });
   });
 
@@ -304,9 +306,10 @@ describe('public route journeys', () => {
     route(2, '/c-private');
     const views = gtag.mock.calls.filter(([command, name]) => command === 'event' && name === 'page_view');
     expect(views.map(([, , data]) => data.page_location)).toEqual([
-      'https://djamespoer.com/c-k7m2?utm_source=qa&utm_campaign=job-search',
+      'https://djamespoer.com/?utm_campaign=job-search',
       'https://djamespoer.com/',
     ]);
+    expect(views[0][2].home_view).toBe('front-end-engineer');
   });
   it('covers public articles/journal, counts initial/completed/history once, and excludes query-only or unknown routes', () => {
     route(1, '/blognostisphere');

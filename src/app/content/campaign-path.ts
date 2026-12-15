@@ -3,6 +3,31 @@ export const homepageFitRetryKey = 'portfolio.home-fit-retry.v1';
 
 export const campaignIdPattern = /^c-[a-z0-9]{4,16}$/;
 export const campaignParameter = 'campaign';
+export const roleDimensions: Readonly<Record<string, string>> = {
+  'c-k7m2': 'front-end-engineer',
+  'c-r4v8': 'front-end-architect',
+  'c-t6q3': 'design-engineer',
+  'c-m9x2': 'design-systems',
+  'c-p3h7': 'ux-engineer',
+  'c-w8n4': 'accessibility-engineer',
+};
+
+/** Keep browser navigation tags intact and project application visits onto coarse GA dimensions. */
+export function analyticsCampaign(url: URL, entryQuery = ''): string {
+  const input = new URLSearchParams(url.search || entryQuery);
+  const source = input.get('utm_source') ?? '';
+  if (!campaignCode(url) && !['dottie', 'resume-direct'].includes(source) &&
+      !/^job[-_]search$|^daily_job_dredge$/.test(input.get('utm_campaign') ?? '')) {
+    return campaignQuery(url.search) || campaignQuery(entryQuery);
+  }
+  const output = new URLSearchParams();
+  if (['dottie', 'resume-direct'].includes(source)) output.set('utm_source', source);
+  const medium = input.get('utm_medium') ?? '';
+  if (['email', 'resume', 'resume_download', 'job_application'].includes(medium))
+    output.set('utm_medium', medium);
+  if (input.has('utm_campaign')) output.set('utm_campaign', 'job-search');
+  return output.size ? '?' + output.toString() : '';
+}
 
 export function isCampaignId(value: string): boolean {
   return campaignIdPattern.test(value);
