@@ -15,6 +15,11 @@
       {{ identity.title }}
       <small>{{ fit?.jobTitle ?? identity.subtitle }}</small>
     </h1>
+    <hr />
+    <h2 class="home-profile__subtitle">{{ intro.title === identity.title ? intro.subtitle : intro.title }}</h2>
+    <hr />
+    <p [appHomeContent]="intro.children"></p>
+    <hr />
     @if (portrait(); as headshot) {
       <picture>
         @if (headshot.avif) {
@@ -33,26 +38,31 @@
     } @else {
       <app-project-mark kind="profile" />
     }
-    <h2 class="home-profile__subtitle">{{ intro.title === identity.title ? intro.subtitle : intro.title }}</h2>
-    <p [appHomeContent]="intro.children"></p>
-    @if (fit) {
+    @let roleBullets = content().meCardBullets;
+    @if (fit || roleBullets?.length) {
       <details class="disclosure">
         <summary>
           <svg [appIcon]="icons.fit" class="action-icon" aria-hidden="true" focusable="false"></svg>
-          <h3>{{ fit.summary ?? 'Yes, James can do this job.' }}</h3>
+          <h3>{{ fit?.summary ?? 'Here is how James can jump in and fill this role.' }}</h3>
           <svg [appIcon]="icons.show" class="action-icon disclosure-chevron" aria-hidden="true" focusable="false"></svg>
         </summary>
         <ul class="disclosure-content">
-          @for (strength of fit.strengths; track $index) {
-            <li>
-              <strong>{{ strength.text }}</strong>
-              @if (strength.why) {
-                <p>{{ strength.why }}</p>
-              }
-              @if (strength.resumeSection) {
-                <p><small>In the submitted résumé: {{ strength.resumeSection }}</small></p>
-              }
-            </li>
+          @if (fit) {
+            @for (strength of fit.strengths; track $index) {
+              <li>
+                <strong>{{ strength.text }}</strong>
+                @if (strength.why) {
+                  <p>{{ strength.why }}</p>
+                }
+                @if (strength.resumeSection) {
+                  <p><small>In the submitted résumé: {{ strength.resumeSection }}</small></p>
+                }
+              </li>
+            }
+          } @else {
+            @for (bullet of roleBullets; track $index) {
+              <li>{{ bullet }}</li>
+            }
           }
         </ul>
       </details>

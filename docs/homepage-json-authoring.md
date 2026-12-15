@@ -2,7 +2,7 @@
 
 The Me card and the full homepage use different authoring shapes. Both render through the shared homepage template and Sass.
 
-The seven approved SCRUM-381 assemblies are wired for localhost review. Release remains subject to James’s rendered-design approval.
+The default and six role homepage URLs are live. For the current application handoff, see [Dottie’s instructions in SCRUM-384](https://djamespoer.atlassian.net/browse/SCRUM-384?focusedCommentId=11266).
 
 ## Per-submission Me card
 
@@ -20,6 +20,8 @@ Save one intro object in `Homepage intro JSON`, column Q of the Dottie tab. Use 
 The template supplies `section.home-profile`, the leading `h1#home-profile-name`, the official responsive headshot, and the action markup. Use `arrow` for the lead proof link, `file` for the résumé, and `mail` for `mailto:djamespoer@djamespoer.com`. Write local links as absolute site paths such as `/work/djamespoer`. Omit `attrs`, CSS classes, raw HTML, and portrait data from the application intro. Inline nodes take exactly one text child.
 
 Keep the reserved application code and fallback code in columns O and P. Use Q41 for the Morpheus One example. The approved intro applies to the reserved path, and the rest of the page comes from the selected role homepage.
+
+The six role pages use `meCardBullets` for the short evidence list in the collapsed Me card. Use verified role-relevant claims in plain text. The default homepage uses the Thingamajob widget in the same position. A published application fit list and its summary take precedence over the role bullets.
 
 ## Per-submission fit evidence
 

@@ -115,6 +115,11 @@ describe('Work routes', () => {
     expect(profile.querySelector('h2')?.textContent?.trim())
       .toBe('Design, engineering, and accessibility');
     expect(root.querySelector('.home-opening__title')?.textContent?.trim()).toBe(headline);
+    const disclosure = profile.querySelector<HTMLDetailsElement>('details')!;
+    expect(disclosure.open).toBe(false);
+    expect(disclosure.querySelector('summary h3')?.textContent?.trim())
+      .toBe('Here is how James can jump in and fill this role.');
+    expect(disclosure.querySelectorAll('li')).toHaveLength(3);
     expect(root.querySelector('.carousel-visibility')).not.toBeNull();
     await harness.navigateByUrl('/');
     expect(harness.routeNativeElement?.querySelector('.home-opening__title')?.textContent?.trim())

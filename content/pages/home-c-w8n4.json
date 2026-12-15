@@ -89,6 +89,11 @@
       }
     ]
   },
+  "meCardBullets": [
+    "Find accessibility barriers with NVDA, axe, keyboard testing and manual review.",
+    "At EXL, resolved a large set of Section 508 issues in LifePRO with about 150 lines of Sass.",
+    "Build accessibility into requirements, component development, acceptance criteria and testing."
+  ],
   "carouselSlides": [
     "djp-conservatory",
     "accessibility",

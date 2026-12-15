@@ -149,6 +149,15 @@ export function startHome(entry, dependencies, waitForDesktopHero = false) {
   let fallback;
   let observer;
   const hero = document.querySelector('img[fetchpriority="high"]');
+  const startAfterPaint = () => {
+    // Image load fires before paint. Give the compositor a frame before
+    // competing with that paint for CPU on slow mobile devices.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (started) return;
+      if (window.requestIdleCallback) window.requestIdleCallback(() => start(), { timeout: 350 });
+      else start();
+    }));
+  };
   const start = (event) => {
     if (started) return;
     started = true;
@@ -156,7 +165,7 @@ export function startHome(entry, dependencies, waitForDesktopHero = false) {
     observer?.disconnect();
     window.removeEventListener('pointerdown', start);
     window.removeEventListener('keydown', start);
-    hero?.removeEventListener('load', start);
+    hero?.removeEventListener('load', startAfterPaint);
     hero?.removeEventListener('error', start);
     const target = event && event.target;
     if (target && target.closest && target.closest('.carousel__controls')) {
@@ -199,7 +208,7 @@ export function startHome(entry, dependencies, waitForDesktopHero = false) {
   }
   fallback = setTimeout(start, 8000);
   if (!hero.complete) {
-    hero.addEventListener('load', start, { once: true });
+    hero.addEventListener('load', startAfterPaint, { once: true });
     hero.addEventListener('error', start, { once: true });
   }
 }

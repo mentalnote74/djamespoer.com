@@ -1,3 +1,5 @@
+export const applicationCardScriptId = 'portfolio-application-card';
+
 const campaignIdPattern = /^c-[a-z0-9]{4,16}$/;
 
 export function isCampaignId(value: string): boolean {

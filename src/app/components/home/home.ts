@@ -66,7 +66,7 @@ export class Home {
       portrait.variants?.map(variant => variant[format] + ' ' + variant.width + 'w').join(', ');
     return { ...portrait, avif: srcset('avif'), webp: srcset('webp') };
   });
-  readonly portraitSizes = 'clamp(4.5rem, 13vw, 9rem)';
+  readonly portraitSizes = '(min-width: 800px) 9rem, 5.5rem';
   readonly identity = { title: defaultHomeContent.intro.title, subtitle: defaultHomeContent.role };
   readonly keyboard = inject(KeyboardIntent);
   readonly carouselVisible = signal(true);
