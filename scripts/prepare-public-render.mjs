@@ -2,7 +2,7 @@ import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { NOT_FOUND } from '../src/app/content/not-found.ts';
-import { routedHomepageCampaigns } from '../src/app/content/campaign-path.ts';
+import { homepageFitRetryKey, routedHomepageCampaigns } from '../src/app/content/campaign-path.ts';
 
 /** Use compiler output, never guessed asset hashes. Keep unrelated routes lazy. */
 export function routePreloads(stats, entryPoint) {
@@ -140,7 +140,7 @@ export function releaseFullStylesheet(html) {
 // that turn is what requested main.js at ~320ms on the mobile trace. An image that
 // is still loading may start the app from its load event. An image that has already
 // finished waits for a key, a pointer, or the 8s fallback.
-export function startHome(entry, dependencies, waitForDesktopHero = false) {
+export function startHome(entry, dependencies, waitForDesktopHero = false, fitRetryKey = '') {
   // The first Tab can arrive before Angular installs its keyboard listener.
   document.addEventListener('keydown', () => {
     document.documentElement.dataset.keyboardIntent = 'true';
@@ -188,6 +188,15 @@ export function startHome(entry, dependencies, waitForDesktopHero = false) {
     document.head.append(script);
   };
 
+  // A visitor retrying a failed widget has already asked for interactivity.
+  try {
+    if (fitRetryKey && sessionStorage.getItem(fitRetryKey) === location.pathname) {
+      start();
+      return;
+    }
+  } catch {
+    /* Normal hydration still runs when storage is unavailable. */
+  }
   const desktop = !matchMedia('(max-width: 700px)').matches;
   if (!hero || (desktop && (!waitForDesktopHero ||
       !window.PerformanceObserver?.supportedEntryTypes?.includes('largest-contentful-paint')))) {
@@ -284,7 +293,7 @@ function scheduleHomeHydration(html, waitForDesktopHero) {
   // Keep the executable text stable across pages so it needs one CSP hash.
   const invocation = '(' + startup + ')(document.currentScript.dataset.entry,' +
     'document.currentScript.dataset.preloads.split(" ").filter(Boolean),' +
-    'document.currentScript.dataset.desktopHero==="true");';
+    'document.currentScript.dataset.desktopHero==="true",' + JSON.stringify(homepageFitRetryKey) + ');';
   const attributes = `data-entry="${entry[1]}" data-preloads="${dependencies.join(' ')}" data-desktop-hero="${waitForDesktopHero}"`;
   return html
     .replace(hints, '')

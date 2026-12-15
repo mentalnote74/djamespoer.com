@@ -1,4 +1,5 @@
 export const applicationCardScriptId = 'portfolio-application-card';
+export const homepageFitRetryKey = 'portfolio.home-fit-retry.v1';
 
 const campaignIdPattern = /^c-[a-z0-9]{4,16}$/;
 

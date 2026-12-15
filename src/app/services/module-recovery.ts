@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, inject, signal } from '@angular/core';
 import { NavigationEnd, NavigationError, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { homepageFitRetryKey } from '../content/campaign-path';
 
 const RETRY_KEY = 'portfolio.module-recovery.v1';
 export const GREETING_RETRY_KEY = 'rigby.greeting-retry.v1';
@@ -73,6 +74,29 @@ export class ModuleRecovery {
       /* A manual retry still reloads. */
     }
     view.location.reload();
+  }
+
+  reloadHomepageFit(): void {
+    const view = this.document.defaultView;
+    if (!view) return;
+    try {
+      view.sessionStorage.setItem(homepageFitRetryKey, view.location.pathname);
+    } catch {
+      /* The visitor can reopen the accordion manually after reload. */
+    }
+    view.location.reload();
+  }
+
+  takeHomepageFitRetry(): boolean {
+    const view = this.document.defaultView;
+    if (!view) return false;
+    try {
+      if (view.sessionStorage.getItem(homepageFitRetryKey) !== view.location.pathname) return false;
+      view.sessionStorage.removeItem(homepageFitRetryKey);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private destination(url: string): string | null {
