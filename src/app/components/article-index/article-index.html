@@ -1,5 +1,12 @@
 <div class="blognostisphere-index editorial-content">
-  <app-slide-hero class="editorial-wide" destination="/blognostisphere" heading="Blognostisphere" />
+  <h1>Blognostisphere<sup aria-hidden="true">&trade;</sup></h1>
+  <app-portfolio-carousel
+    class="editorial-wide"
+    [slides]="slides"
+    label="Blognostisphere slides"
+    [firstSlideAsHero]="true"
+    [autoRotate]="false"
+  />
   <p class="editorial-lead">
     UX, front-end engineering and AI, considered through what we are actually building and learning
     on djamespoer.com. Inspiration-driven, not calendar-driven.

@@ -201,6 +201,12 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     application: { name: 'Thingamajob', category: 'BusinessApplication' },
   },
   {
+    path: 'a-z',
+    title: 'A–Z Testing Case Study | D. James Poer',
+    description:
+      'A case study in audience-specific content, stable links, and feedback on djamespoer.com.',
+  },
+  {
     path: 'buildometer',
     title: 'Buildometer: Evidence-Backed Project Delivery | D. James Poer',
     description:

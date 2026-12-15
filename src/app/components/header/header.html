@@ -195,11 +195,11 @@
         </li>
         <li class="site-header__group">
           <button
-            #perspectivesButton
+            #masterclassButton
             type="button"
-            [attr.aria-expanded]="openSection() === 'perspectives'"
-            aria-controls="perspectives-navigation"
-            (click)="toggleSection('perspectives', perspectivesButton)"
+            [attr.aria-expanded]="openSection() === 'masterclass'"
+            aria-controls="masterclass-navigation"
+            (click)="toggleSection('masterclass', masterclassButton)"
           >
             <svg
               [appIcon]="icons.layers"
@@ -207,7 +207,7 @@
               aria-hidden="true"
               focusable="false"
             ></svg>
-            Perspectives
+            Masterclass
             <svg
               [appIcon]="icons.chevronDown"
               class="action-icon site-header__theme-chevron"
@@ -216,11 +216,11 @@
             ></svg>
           </button>
           <ul
-            id="perspectives-navigation"
+            id="masterclass-navigation"
             class="site-header__submenu"
-            [hidden]="openSection() !== 'perspectives'"
+            [hidden]="openSection() !== 'masterclass'"
           >
-            @for (link of perspectives; track link.path) {
+            @for (link of masterclass; track link.path) {
               <li>
                 <a
                   publicTrack

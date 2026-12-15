@@ -10,6 +10,13 @@
       @if (study().subtitle; as subtitle) {
         <p class="showcase-band__lede">{{ subtitle }}</p>
       }
+      @if (azExperiment()) {
+        <p class="case-study__version">
+          @if (azVersion(); as version) {
+            Version 1 &middot; {{ version }}
+          }
+        </p>
+      }
       @if (study().relatedPage; as related) {
         <nav class="showcase-actions" aria-label="Related page before the case study">
           <a publicTrack class="showcase-action" [trackSource]="related.kind" [href]="related.href">{{
@@ -58,6 +65,9 @@
   <ng-content />
   @for (paragraph of introductionParagraphs(); track $index) {
     <p class="case-study__intro" [class.showcase-opening]="$first">{{ paragraph }}</p>
+  }
+  @if (azVersion() === 'A') {
+    <app-az-poll version="A" />
   }
   @if (showContents()) {
     <nav class="case-study__contents" aria-label="Chapters">
@@ -145,6 +155,9 @@
         <a publicTrack class="showcase-action" href="/resume">Get my résumé</a>
       </p>
     </nav>
+  }
+  @if (azVersion() === 'Z') {
+    <app-az-poll version="Z" />
   }
   @if (commentThread; as thread) {
     @defer (on viewport) {

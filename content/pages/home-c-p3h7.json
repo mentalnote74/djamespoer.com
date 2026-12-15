@@ -1,0 +1,713 @@
+{
+  "schemaVersion": 2,
+  "pageId": "home",
+  "locale": "en",
+  "dir": "ltr",
+  "role": "Senior UX Engineer",
+  "intro": {
+    "title": "D. James Poer",
+    "subtitle": "Design, engineering, and accessibility",
+    "children": [
+      "I make complicated software ",
+      {
+        "tag": "strong",
+        "children": [
+          "easier to use"
+        ]
+      },
+      " and ",
+      {
+        "tag": "strong",
+        "children": [
+          "easier to change"
+        ]
+      },
+      ". I design and build accessible web applications with ",
+      {
+        "tag": "strong",
+        "children": [
+          "Angular"
+        ]
+      },
+      " and ",
+      {
+        "tag": "strong",
+        "children": [
+          "TypeScript"
+        ]
+      },
+      ", and this site is where you can see it working."
+    ],
+    "portrait": {
+      "src": "/assets/headshot/james-poer-headshot-320.webp",
+      "width": 320,
+      "height": 320,
+      "alt": "Portrait of D. James Poer",
+      "variants": [
+        {
+          "width": 160,
+          "avif": "/assets/headshot/james-poer-headshot-160.avif",
+          "webp": "/assets/headshot/james-poer-headshot-160.webp"
+        },
+        {
+          "width": 320,
+          "avif": "/assets/headshot/james-poer-headshot-320.avif",
+          "webp": "/assets/headshot/james-poer-headshot-320.webp"
+        },
+        {
+          "width": 480,
+          "avif": "/assets/headshot/james-poer-headshot-480.avif",
+          "webp": "/assets/headshot/james-poer-headshot-480.webp"
+        },
+        {
+          "width": 640,
+          "avif": "/assets/headshot/james-poer-headshot-640.avif",
+          "webp": "/assets/headshot/james-poer-headshot-640.webp"
+        },
+        {
+          "width": 960,
+          "avif": "/assets/headshot/james-poer-headshot-960.avif",
+          "webp": "/assets/headshot/james-poer-headshot-960.webp"
+        }
+      ]
+    },
+    "actions": [
+      {
+        "label": "See the work",
+        "href": "#current-work",
+        "icon": "arrow"
+      },
+      {
+        "label": "Résumé",
+        "href": "/resume",
+        "icon": "file"
+      },
+      {
+        "label": "Email me",
+        "href": "mailto:djamespoer@djamespoer.com",
+        "icon": "mail"
+      }
+    ]
+  },
+  "carouselSlides": [
+    "djp-conservatory",
+    "ux",
+    "accessibility",
+    "impact",
+    "thingamajob",
+    "creative"
+  ],
+  "body": [
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Design for the outcome."
+          ],
+          "attrs": {
+            "id": "home-story-1"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I'm James. I'm a senior UX engineer with more than two decades of experience building for the web."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I design experiences around the needs of real people and bring the technical expertise to turn those designs into working software."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I can help your team understand its users, identify opportunities for improvement and create better experiences that deliver meaningful business results."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Explore my UX experience"
+              ],
+              "attrs": {
+                "href": "/ux-product",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Get my résumé"
+              ],
+              "attrs": {
+                "href": "/resume",
+                "icon": "file"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Let's talk"
+              ],
+              "attrs": {
+                "href": "mailto:djamespoer@djamespoer.com",
+                "icon": "mail"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-1"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Putting UX to work on my own business problem."
+          ],
+          "attrs": {
+            "id": "home-story-2"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "My current UX project is right in front of you."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "The business objective is to find my next professional opportunity. The product is ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/work/djamespoer"
+              },
+              "children": [
+                "this website"
+              ]
+            },
+            ". The users are people like you."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "A recruiter evaluating my qualifications has different needs from a designer exploring my work or an engineer examining my code. Understanding those differences presents an interesting opportunity to apply UX research to my own portfolio."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I've designed seven distinct homepage experiences to address different audience needs. By observing how visitors interact with them and collecting their feedback, I can continually evaluate and evolve both the content and the experience. This portfolio is a working demonstration of that process."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Explore the research"
+              ],
+              "attrs": {
+                "href": "/ux-product",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Masterclass in UX & Product"
+              ],
+              "attrs": {
+                "href": "/ux-product",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-2"
+      }
+    },
+    {
+      "tag": "slot",
+      "attrs": {
+        "name": "featured-evidence"
+      },
+      "children": []
+    },
+    {
+      "tag": "section",
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-a-to-z-heading"
+      },
+      "children": [
+        {
+          "tag": "h2",
+          "attrs": {
+            "id": "home-a-to-z-heading"
+          },
+          "children": [
+            "Why this homepage changes"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "The homepage has different versions for different audiences. A role-specific link opens the version for that role. The main homepage gives visitors a broader introduction."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I use ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/a-z"
+              },
+              "children": [
+                "A–Z™"
+              ]
+            },
+            " to test changes to the site. The case study shows the same poll near the opening for some visitors and at the end for others, so I can measure whether placement affects participation."
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "One product. More than one user."
+          ],
+          "attrs": {
+            "id": "home-story-3"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "A job applicant wants to present their strongest qualifications. A recruiter wants to find qualified candidates. A hiring manager wants people who can solve the team's problems."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Those needs intersect in some rather interesting ways."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/thingamajob"
+              },
+              "children": [
+                "Thingamajob™"
+              ]
+            },
+            " gives me an opportunity to explore those relationships firsthand. Instead of simply generating résumés, it connects real professional evidence with the specific needs of an employer while helping me understand where I can improve."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "The challenge is creating value for everyone involved in the experience."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Explore the product"
+              ],
+              "attrs": {
+                "href": "/thingamajob",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Discover the underlying research"
+              ],
+              "attrs": {
+                "href": "/thingamajob",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-3"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Pageviews don't tell me everything."
+          ],
+          "attrs": {
+            "id": "home-story-4"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I can tell that somebody visited this website. What I really want to know is whether they found a compelling reason to interview me."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "That's a slightly more interesting UX research question."
+          ]
+        },
+        {
+          "tag": "poll",
+          "children": []
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I'd also love to hear your thoughts directly. What works? What doesn't? What would you have done differently?"
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Join the conversation"
+              ],
+              "attrs": {
+                "href": "#homepage-comments",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        },
+        {
+          "tag": "comments",
+          "children": []
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-4"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "UX is a team sport."
+          ],
+          "attrs": {
+            "id": "home-story-5"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "A valuable research finding deserves more than a slide buried in a presentation somewhere."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I enjoy working across disciplines, translating discoveries into meaningful requirements, helping establish acceptance criteria and evaluating the solutions. My ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/ai"
+              },
+              "children": [
+                "multi-agent development process"
+              ]
+            },
+            " and the ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/buildometer"
+              },
+              "children": [
+                "Buildometer™"
+              ]
+            },
+            " give me ways to carry that work from research into delivery."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Explore the process"
+              ],
+              "attrs": {
+                "href": "/ai",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Professional case studies"
+              ],
+              "attrs": {
+                "href": "/about",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-5"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Not every experience has the same objective."
+          ],
+          "attrs": {
+            "id": "home-story-6"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Sometimes people want to complete a task as efficiently as possible. Sometimes they want to stay, explore and discover something unexpected."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Designing for those two objectives requires very different thinking."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/case-studies/creative-town"
+              },
+              "children": [
+                "Creative Town"
+              ]
+            },
+            " and ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/case-studies/shady-white-van"
+              },
+              "children": [
+                "Shady White Van"
+              ]
+            },
+            " give me ways to explore engagement, discovery, storytelling and how it feels to interact with technology."
+          ]
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-6"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "I reserve the right to learn something new."
+          ],
+          "attrs": {
+            "id": "home-story-7"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "One of my favorite things about this profession is discovering that something I thought I understood has another dimension I hadn't considered. The ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/blognostisphere"
+              },
+              "children": [
+                "Blognostisphere™"
+              ]
+            },
+            " is where I share those discoveries and explore what they mean for the things we build."
+          ]
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-7"
+      }
+    },
+    {
+      "tag": "slot",
+      "attrs": {
+        "name": "before-contact"
+      },
+      "children": []
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Find the right problem. Solve it together."
+          ],
+          "attrs": {
+            "id": "home-story-8"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I'm looking for a team where I can contribute throughout the product lifecycle, help turn research into action and bring a deeper technical understanding to the design process."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Discover what works best in design discovery and carry it through into optimized development. Learn what worked and what didn't and then do it again in the next iteration."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "We can build a better product! But only if we do it together… working smarter, not just harder."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "I can help with that."
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Let's talk"
+              ],
+              "attrs": {
+                "href": "mailto:djamespoer@djamespoer.com",
+                "icon": "mail"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Get my résumé"
+              ],
+              "attrs": {
+                "href": "/resume",
+                "icon": "file"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Connect on LinkedIn"
+              ],
+              "attrs": {
+                "href": "https://www.linkedin.com/in/djamespoer",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-8"
+      }
+    }
+  ],
+  "projectCards": [
+    "engineering",
+    "a-to-z",
+    "thingamajob",
+    "agents",
+    "meter",
+    "town",
+    "van",
+    "writing"
+  ]
+}

@@ -4,9 +4,6 @@ import { accessibilityIcon } from '../icon/icons/accessibility';
 import { cookieIcon } from '../icon/icons/cookie';
 import { paletteIcon } from '../icon/icons/palette';
 import { chevronDownIcon } from '../icon/icons/chevron-down';
-import { fileTextIcon } from '../icon/icons/file-text';
-import { scrollTextIcon } from '../icon/icons/scroll-text';
-import { shieldCheckIcon } from '../icon/icons/shield-check';
 import { PublicAnalytics } from '../../services/public-analytics';
 import { inject } from '@angular/core';
 import { CookiePreferencesService } from '../../features/cookie-preferences/cookie-preferences.service';
@@ -38,9 +35,6 @@ export class Footer {
     cookie: cookieIcon,
     palette: paletteIcon,
     chevronDown: chevronDownIcon,
-    fileText: fileTextIcon,
-    scrollText: scrollTextIcon,
-    shieldCheck: shieldCheckIcon,
   };
   readonly socialProfiles = SOCIAL_PROFILES;
   readonly themeState = inject(ThemeState);

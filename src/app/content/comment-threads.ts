@@ -12,6 +12,7 @@ const caseStudyThreads = PUBLIC_PAGES
   }));
 
 const commentThreads = [
+  { slug: 'homepage', path: '/', title: 'Homepage' },
   ...ARTICLES.map(({ slug, title }) => ({ slug, title, path: '/blognostisphere/' + slug })),
   ...caseStudyThreads,
 ];

@@ -179,6 +179,14 @@ export const PORTFOLIO_SLIDES: readonly PortfolioSlideDefinition[] = definitions
   (slide): PortfolioSlideDefinition => ({ ...slide, heroCopy: HERO_COPY[slide.visual] }),
 );
 
+export const BLOG_SLIDES = PORTFOLIO_SLIDES.filter(slide =>
+  slide.destination === '/blognostisphere' || slide.destination.startsWith('/blognostisphere/'),
+);
+
+export const HOMEPAGE_SLIDES = PORTFOLIO_SLIDES.filter(slide =>
+  !BLOG_SLIDES.includes(slide) && !['tcc-ux-pig', 'ips', 'buildometer', 'exl'].includes(slide.id),
+);
+
 export function destinationSlides(destination: string): readonly PortfolioSlideDefinition[] {
   return PORTFOLIO_SLIDES.filter((slide) => slide.destination === destination);
 }

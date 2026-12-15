@@ -1,0 +1,66 @@
+.home-view,
+.home-application-content {
+  --editorial-tracks: [full-start content-start] minmax(0, 1fr) [content-end full-end];
+}
+
+.home-view {
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+  scroll-margin-block-start: 2rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+  .fold-slot {
+    min-block-size: 5rem;
+  }
+
+  .campaign-section {
+    display: grid;
+    gap: 0.75rem;
+    scroll-margin-block-start: 2rem;
+
+    > p {
+      max-inline-size: none;
+      margin-block: 0;
+    }
+  }
+  article + article {
+    margin-block-start: 0.75rem;
+  }
+  .campaign-kicker {
+    color: inherit;
+    font-size: 0.85em;
+    font-weight: 700;
+  }
+  .campaign-steps {
+    list-style: none;
+    padding: 0;
+  }
+  .campaign-step p {
+    display: inline;
+  }
+  .campaign-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .campaign-actions a {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+    min-block-size: 2.75rem;
+  }
+  .campaign-actions svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  th,
+  td {
+    padding: 0.375rem;
+    text-align: start;
+    border-block-end: 1px solid var(--panel-border);
+  }
+}

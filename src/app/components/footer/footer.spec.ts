@@ -123,9 +123,13 @@ describe('Footer', () => {
       return control?.textContent?.replace(/\s+/g, ' ').trim();
     });
     expect(labels).toEqual([
+      'Accessibility',
       'Theme',
       'Cookie Jar',
-      'Accessibility',
+    ]);
+    const utilities = root.querySelector('.site-footer__utilities')!;
+    const links = [...utilities.querySelectorAll('a')];
+    expect(links.map(link => link.textContent?.trim())).toEqual([
       'Mutual NDA',
       'Privacy Policy',
       'Terms of Service',
@@ -133,7 +137,8 @@ describe('Footer', () => {
     expect(root.querySelector('.site-footer__cookies a[href="/cookie-policy"]')).toBeNull();
     const nda = root.querySelector<HTMLAnchorElement>('a[href="/nda"]');
     expect(nda?.textContent).toContain('Mutual NDA');
-    expect(nda?.querySelector('svg')).not.toBeNull();
+    expect(links.every(link => !link.classList.contains('button-link'))).toBe(true);
+    expect(utilities.nextElementSibling?.classList.contains('site-footer__copyright')).toBe(true);
     expect(root.querySelectorAll('a[href="/nda"]')).toHaveLength(1);
     // The app shell owns the immediate first-visit prompt independently of footer hydration.
     expect(root.querySelectorAll('app-cookie-preferences')).toHaveLength(0);

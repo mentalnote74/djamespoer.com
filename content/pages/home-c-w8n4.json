@@ -1,0 +1,707 @@
+{
+  "schemaVersion": 2,
+  "pageId": "home",
+  "locale": "en",
+  "dir": "ltr",
+  "role": "Accessibility Engineer",
+  "intro": {
+    "title": "D. James Poer",
+    "subtitle": "Design, engineering, and accessibility",
+    "children": [
+      "I make complicated software ",
+      {
+        "tag": "strong",
+        "children": [
+          "easier to use"
+        ]
+      },
+      " and ",
+      {
+        "tag": "strong",
+        "children": [
+          "easier to change"
+        ]
+      },
+      ". I design and build accessible web applications with ",
+      {
+        "tag": "strong",
+        "children": [
+          "Angular"
+        ]
+      },
+      " and ",
+      {
+        "tag": "strong",
+        "children": [
+          "TypeScript"
+        ]
+      },
+      ", and this site is where you can see it working."
+    ],
+    "portrait": {
+      "src": "/assets/headshot/james-poer-headshot-320.webp",
+      "width": 320,
+      "height": 320,
+      "alt": "Portrait of D. James Poer",
+      "variants": [
+        {
+          "width": 160,
+          "avif": "/assets/headshot/james-poer-headshot-160.avif",
+          "webp": "/assets/headshot/james-poer-headshot-160.webp"
+        },
+        {
+          "width": 320,
+          "avif": "/assets/headshot/james-poer-headshot-320.avif",
+          "webp": "/assets/headshot/james-poer-headshot-320.webp"
+        },
+        {
+          "width": 480,
+          "avif": "/assets/headshot/james-poer-headshot-480.avif",
+          "webp": "/assets/headshot/james-poer-headshot-480.webp"
+        },
+        {
+          "width": 640,
+          "avif": "/assets/headshot/james-poer-headshot-640.avif",
+          "webp": "/assets/headshot/james-poer-headshot-640.webp"
+        },
+        {
+          "width": 960,
+          "avif": "/assets/headshot/james-poer-headshot-960.avif",
+          "webp": "/assets/headshot/james-poer-headshot-960.webp"
+        }
+      ]
+    },
+    "actions": [
+      {
+        "label": "See the work",
+        "href": "#current-work",
+        "icon": "arrow"
+      },
+      {
+        "label": "Résumé",
+        "href": "/resume",
+        "icon": "file"
+      },
+      {
+        "label": "Email me",
+        "href": "mailto:djamespoer@djamespoer.com",
+        "icon": "mail"
+      }
+    ]
+  },
+  "carouselSlides": [
+    "djp-conservatory",
+    "accessibility",
+    "engineering",
+    "ux",
+    "impact"
+  ],
+  "body": [
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "A feature isn't finished until people can use it."
+          ],
+          "attrs": {
+            "id": "home-story-1"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I'm James. I'm an accessibility engineer with a background in UX design, front-end architecture and more than two decades of web development."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I help teams identify accessibility barriers, understand their underlying causes and develop sustainable solutions that improve the experience for everyone."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "And I can do considerably more than hand your developers a list of violations."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Explore my accessibility work"
+              ],
+              "attrs": {
+                "href": "/accessibility",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Technical experience"
+              ],
+              "attrs": {
+                "href": "/engineering",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Get my résumé"
+              ],
+              "attrs": {
+                "href": "/resume",
+                "icon": "file"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-1"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Don't take my word for it. Try it."
+          ],
+          "attrs": {
+            "id": "home-story-2"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Put your mouse down. Navigate with your keyboard. Zoom in. Change the theme. Explore this website with a screen reader."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I built ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/work/djamespoer"
+              },
+              "children": [
+                "this website"
+              ]
+            },
+            " to explore how accessibility, performance and creative expression can coexist in a production application. I use NVDA, axe, manual testing and automated audits to evaluate the experience and identify opportunities to improve it."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I'm rather pleased with my Lighthouse scores, but scoring 100 in an automated accessibility audit and delivering a genuinely accessible experience are two different things."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Masterclass in Accessibility"
+              ],
+              "attrs": {
+                "href": "/accessibility",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Explore the source code"
+              ],
+              "attrs": {
+                "href": "https://github.com/mentalnote74/djamespoer.com",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Test my website"
+              ],
+              "attrs": {
+                "href": "#coffee-challenge",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-2"
+      }
+    },
+    {
+      "tag": "slot",
+      "attrs": {
+        "name": "featured-evidence"
+      },
+      "children": []
+    },
+    {
+      "tag": "section",
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-a-to-z-heading"
+      },
+      "children": [
+        {
+          "tag": "h2",
+          "attrs": {
+            "id": "home-a-to-z-heading"
+          },
+          "children": [
+            "Why this homepage changes"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "The homepage has different versions for different audiences. A role-specific link opens the version for that role. The main homepage gives visitors a broader introduction."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I use ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/a-z"
+              },
+              "children": [
+                "A–Z™"
+              ]
+            },
+            " to test changes to the site. The case study shows the same poll near the opening for some visitors and at the end for others, so I can measure whether placement affects participation."
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Find the problem behind the problem."
+          ],
+          "attrs": {
+            "id": "home-story-3"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "In LifePRO, an enterprise insurance application, I knew how the screens shared their styles. That gave me one place to make changes that would reach the affected screens and cost far less to implement."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/case-studies/exl"
+              },
+              "children": [
+                "fixed a large set of Section 508 issues in LifePRO"
+              ]
+            },
+            " with about 150 lines of Sass. The proposed HTML refactor would have touched roughly 1.5 million lines of generated code."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Explore my enterprise accessibility work"
+              ],
+              "attrs": {
+                "href": "/case-studies/exl",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        },
+        {
+          "tag": "poll",
+          "children": []
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-3"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Accessibility makes room for more people."
+          ],
+          "attrs": {
+            "id": "home-story-4"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "A website can be sophisticated, visually expressive, interactive and accessible."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Those aren't competing objectives. They're opportunities for better design and engineering."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/case-studies/creative-town"
+              },
+              "children": [
+                "Creative Town"
+              ]
+            },
+            " and ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/case-studies/shady-white-van"
+              },
+              "children": [
+                "Shady White Van"
+              ]
+            },
+            " give me opportunities to explore accessible alternatives for visual storytelling, motion and unconventional interfaces."
+          ]
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-4"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Technology should remove barriers."
+          ],
+          "attrs": {
+            "id": "home-story-5"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Finding employment is difficult enough without unnecessarily complicated application processes. ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/thingamajob"
+              },
+              "children": [
+                "Thingamajob™"
+              ]
+            },
+            " is my attempt to improve one of those experiences using thoughtful design, verified information and AI-assisted technology."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Usability without sacrificing performance or beauty."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "It's not ",
+            {
+              "tag": "strong",
+              "children": [
+                "Either/Or."
+              ]
+            },
+            " It's ",
+            {
+              "tag": "strong",
+              "children": [
+                "Both/And."
+              ]
+            },
+            " In theory and in practice. Period."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "We can (and should!) do all of this, and I have…"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Let's discuss over coffee.  Who's buying?"
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "coffee",
+              "children": [
+                "Let's do coffee ☕"
+              ]
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions",
+            "id": "coffee-challenge"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-5"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Build accessibility into the way we build."
+          ],
+          "attrs": {
+            "id": "home-story-6"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Accessibility belongs in discovery, requirements, design, component development, acceptance criteria, testing and continuous delivery."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Integrating accessibility into those processes makes it a shared responsibility. I use my ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/ai"
+              },
+              "children": [
+                "multi-agent development workflow"
+              ]
+            },
+            " to make room for that work, and track what ships in the ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/buildometer"
+              },
+              "children": [
+                "Buildometer™"
+              ]
+            },
+            "."
+          ]
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-6"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "There's always room to improve."
+          ],
+          "attrs": {
+            "id": "home-story-7"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "In the ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/blognostisphere"
+              },
+              "children": [
+                "Blognostisphere™"
+              ]
+            },
+            ", I write about accessibility alongside the other disciplines that influence digital experiences. I look for ways to make accessible development easier for entire teams."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Encountered a barrier on this website? I'd genuinely appreciate hearing about it."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Join the conversation"
+              ],
+              "attrs": {
+                "href": "#homepage-comments",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        },
+        {
+          "tag": "comments",
+          "children": []
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-7"
+      }
+    },
+    {
+      "tag": "slot",
+      "attrs": {
+        "name": "before-contact"
+      },
+      "children": []
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Let's make room for everybody."
+          ],
+          "attrs": {
+            "id": "home-story-8"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Whether your team is addressing accessibility in an existing application or establishing better practices for the next generation of your products, I'd love to help."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I bring the experience to understand the problem, the design perspective to develop a solution and the technical ability to make it happen."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Let's talk accessibility"
+              ],
+              "attrs": {
+                "href": "mailto:djamespoer@djamespoer.com",
+                "icon": "mail"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Get my résumé"
+              ],
+              "attrs": {
+                "href": "/resume",
+                "icon": "file"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Connect on LinkedIn"
+              ],
+              "attrs": {
+                "href": "https://www.linkedin.com/in/djamespoer",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-8"
+      }
+    }
+  ],
+  "projectCards": [
+    "engineering",
+    "a-to-z",
+    "town",
+    "van",
+    "thingamajob",
+    "agents",
+    "meter",
+    "writing"
+  ]
+}

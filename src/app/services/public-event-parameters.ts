@@ -1,3 +1,4 @@
+import { publishedHomepageCampaigns } from '../content/campaign-path';
 import { COOKIE_TRAIL } from '../features/cookie-hunt/cookie-trail';
 import { PORTFOLIO_SLIDES } from '../content/portfolio-slides';
 import { MAX_WPM, MIN_WPM, WPM_STEP } from '../components/speed-reader/engine/speed';
@@ -36,7 +37,31 @@ const readingProgress = ['0-25', '25-50', '50-75', '75-100'];
 const methods = ['text', 'url', 'file'];
 const testSets = ['mobile', 'desktop', 'all'];
 const testSources = ['connection', 'prompt'];
+const homepagePollContext = {
+  view_id: ['default', ...publishedHomepageCampaigns],
+  content_revision: ['2026-12-15'],
+  placement_id: ['homepage-feedback', 'delight-feedback'],
+  poll_revision: ['1'],
+};
+const azExperimentContext = {
+  revision: ['1'],
+  variant: ['A', 'Z'],
+  question_id: ['clarity'],
+};
 const rules: Record<keyof EventParameters, Record<string, readonly string[]>> = {
+  az_variant_view: { revision: azExperimentContext.revision, variant: azExperimentContext.variant },
+  az_test_assigned: azExperimentContext,
+  az_poll_exposure: azExperimentContext,
+  az_poll_answer: { ...azExperimentContext, answer_id: ['clear', 'somewhat_clear', 'unclear'] },
+  homepage_block_exposure: { block_id: ['me-card', 'after-me', 'featured-evidence', 'before-contact'] },
+  homepage_poll_exposure: homepagePollContext,
+  homepage_poll_answer: {
+    ...homepagePollContext,
+    question_id: ['helpfulness', 'audience', 'delight-overuse', 'emoji-taste'],
+    answer_id: ['found', 'some', 'missing', 'browsing', 'recruiter', 'hiring', 'tech', 'friend',
+      'family', 'project', 'other', 'undisclosed', 'yes', 'no', 'somewhat', 'poor-taste', 'neutral',
+      'totally-appropriate'],
+  },
   rigby_encounter: {
     action: ['shown', 'fed', 'dismissed', 'enabled', 'brought_back', 'saved_off'],
   },

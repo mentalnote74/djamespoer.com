@@ -1,0 +1,75 @@
+import { applicationCardScriptId, parseApplicationHomepage } from './application-intro';
+import { defaultHomeContent } from './home-content';
+import { homepageApplicationFallbacks } from './campaign-path';
+import type { HomeContent, HomeNode } from './home-content';
+import type { ApplicationSection, ApplicationSections } from './application-intro';
+
+const loaders: Readonly<Record<string, () => Promise<{ default: HomeContent }>>> = {
+  'c-k7m2': () => import('../../../content/pages/home-c-k7m2.json'),
+  'c-r4v8': () => import('../../../content/pages/home-c-r4v8.json'),
+  'c-t6q3': () => import('../../../content/pages/home-c-t6q3.json'),
+  'c-m9x2': () => import('../../../content/pages/home-c-m9x2.json'),
+  'c-p3h7': () => import('../../../content/pages/home-c-p3h7.json'),
+  'c-w8n4': () => import('../../../content/pages/home-c-w8n4.json'),
+};
+
+export async function loadHomepageCampaign(id: string, document?: Document): Promise<HomeContent | null> {
+  const payload = document?.getElementById(applicationCardScriptId)?.textContent;
+  if (!payload) return loadRole(id);
+  try {
+    const page = parseApplicationHomepage(JSON.parse(payload), id);
+    if (!page) return loadRole(id);
+    const fallback = (page.fallback ? await loadRole(page.fallback) : null) ?? defaultHomeContent;
+    return {
+      ...fallback,
+      ...(page.intro ? {
+        hasApplicationIntro: true,
+        applicationFit: page.fit,
+        intro: { ...fallback.intro, ...page.intro },
+      } : {}),
+      ...(page.sections ? {
+        afterMe: sectionNodes(page.sections['after-me']),
+        body: placeSections(fallback.body, page.sections),
+      } : {}),
+    };
+  } catch {
+    return loadRole(id);
+  }
+}
+
+function sectionNodes(section?: ApplicationSection): HomeNode[] {
+  if (!section) return [];
+  return [
+    ...(section.heading ? [{ tag: 'h2', children: [section.heading] }] : []),
+    ...(section.paragraphs ?? []).map(text => ({ tag: 'p', children: [text] })),
+    ...(section.bullets?.length ? [{
+      tag: 'ul',
+      children: section.bullets.map(text => ({ tag: 'li', children: [text] })),
+    }] : []),
+    ...(section.links ?? []).map(({ label, href }) => ({
+      tag: 'p',
+      children: [{ tag: 'a', attrs: { href }, children: [label] }],
+    })),
+  ];
+}
+
+function placeSections(body: HomeNode[], sections: ApplicationSections): HomeNode[] {
+  return body.flatMap(node => {
+    if (typeof node === 'string' || node.tag !== 'slot') return [node];
+    const name = node.attrs?.['name'];
+    if (name !== 'featured-evidence' && name !== 'before-contact') return [];
+    const children = sectionNodes(sections[name]);
+    return children.length ? [{ tag: 'section', attrs: { class: 'campaign-section', applicationBlock: name }, children }] : [];
+  });
+}
+
+async function loadRole(id: string): Promise<HomeContent | null> {
+  try {
+    const viewId = homepageApplicationFallbacks[id] ?? id;
+    const load = loaders[viewId];
+    return load ? { ...(await load()).default, viewId } : null;
+  } catch {
+    // The default homepage remains available when a campaign asset cannot load.
+    return null;
+  }
+}

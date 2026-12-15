@@ -1,0 +1,220 @@
+<ng-container [ngTemplateOutlet]="tree" [ngTemplateOutletContext]="{ $implicit: nodes() }" />
+<ng-template #tree let-children>
+  @for (node of children; track $index) {
+    @if (typeof node === 'string') {
+      <ng-container>{{ node }}</ng-container>
+    } @else {
+      @switch (node.tag) {
+        @case ('section') {
+          <section
+            [homeBlockExposure]="node.attrs?.applicationBlock ?? null"
+            [attr.id]="node.attrs?.id"
+            [class]="node.attrs?.class"
+            [attr.aria-labelledby]="node.attrs?.['aria-labelledby']"
+          >
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </section>
+        }
+        @case ('div') {
+          <div [attr.id]="node.attrs?.id" [class]="node.attrs?.class">
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </div>
+        }
+        @case ('article') {
+          <article [attr.id]="node.attrs?.id" [class]="node.attrs?.class">
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </article>
+        }
+        @case ('h2') {
+          <h2 [attr.id]="node.attrs?.id" [class]="node.attrs?.class">
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </h2>
+        }
+        @case ('h3') {
+          <h3 [attr.id]="node.attrs?.id" [class]="node.attrs?.class">
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </h3>
+        }
+        @case ('p') {
+          <p [attr.id]="node.attrs?.id" [class]="node.attrs?.class">
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </p>
+        }
+        @case ('strong') {
+          <strong [attr.id]="node.attrs?.id" [class]="node.attrs?.class">
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </strong>
+        }
+        @case ('em') {
+          <em [attr.id]="node.attrs?.id" [class]="node.attrs?.class">
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </em>
+        }
+        @case ('code') {
+          <code [attr.id]="node.attrs?.id" [class]="node.attrs?.class">
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </code>
+        }
+        @case ('ul') {
+          <ul [attr.id]="node.attrs?.id" [class]="node.attrs?.class">
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </ul>
+        }
+        @case ('ol') {
+          <ol [attr.id]="node.attrs?.id" [class]="node.attrs?.class"
+            role="list">
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </ol>
+        }
+        @case ('li') {
+          <li [attr.id]="node.attrs?.id" [class]="node.attrs?.class">
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </li>
+        }
+        @case ('table') {
+          <table [attr.id]="node.attrs?.id" [class]="node.attrs?.class">
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </table>
+        }
+        @case ('thead') {
+          <thead [attr.id]="node.attrs?.id" [class]="node.attrs?.class">
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </thead>
+        }
+        @case ('tbody') {
+          <tbody [attr.id]="node.attrs?.id" [class]="node.attrs?.class">
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </tbody>
+        }
+        @case ('tr') {
+          <tr [attr.id]="node.attrs?.id" [class]="node.attrs?.class">
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </tr>
+        }
+        @case ('th') {
+          <th
+            [attr.id]="node.attrs?.id"
+            [class]="node.attrs?.class"
+            [attr.scope]="node.attrs?.scope"
+          >
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </th>
+        }
+        @case ('td') {
+          <td [attr.id]="node.attrs?.id" [class]="node.attrs?.class">
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </td>
+        }
+        @case ('nav') {
+          <nav
+            [attr.id]="node.attrs?.id"
+            [class]="node.attrs?.class"
+            [attr.aria-label]="node.attrs?.['aria-label']"
+          >
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </nav>
+        }
+        @case ('comments') {
+          <div id="homepage-comments" class="editorial-wide">
+            @defer (on viewport; when keyboard.active()) {
+              <app-article-comments class="home-callout" slug="homepage" [pagePath]="pagePath" />
+            } @placeholder {
+              <div class="fold-slot fold-slot--brief" aria-hidden="true"></div>
+            }
+          </div>
+        }
+        @case ('poll') {
+          <div class="editorial-wide">
+            @defer (on viewport; when keyboard.active()) {
+              <app-home-poll [view]="view()" [name]="node.attrs?.name ?? 'homepage-feedback'" />
+            } @placeholder {
+              <div class="fold-slot fold-slot--brief" aria-hidden="true"></div>
+            }
+          </div>
+        }
+        @case ('coffee') {
+          <button type="button" aria-haspopup="dialog" (click)="coffee.open('page-content')">
+            <svg [appIcon]="coffeeIcon" class="action-icon" aria-hidden="true" focusable="false"></svg>
+            {{ node.children[0] }}
+          </button>
+        }
+        @case ('a') {
+          <a
+            [attr.id]="node.attrs?.id"
+            [class]="node.attrs?.class"
+            publicTrack
+            [href]="node.attrs?.href === '#coffee-challenge' ? pagePath + node.attrs.href : node.attrs?.href"
+            [attr.aria-haspopup]="node.attrs?.href === '#coffee-challenge' ? 'dialog' : null"
+            (click)="node.attrs?.href === '#coffee-challenge' && openCoffeeFromLink($event)"
+            [attr.rel]="node.attrs?.href?.startsWith('https://') ? 'external' : null"
+          >
+            @if (icons.get(node.attrs?.icon); as icon) {
+              <svg [appIcon]="icon" aria-hidden="true" focusable="false"></svg>
+            }
+            <ng-container
+              [ngTemplateOutlet]="tree"
+              [ngTemplateOutletContext]="{ $implicit: node.children }"
+            />
+          </a>
+        }
+      }
+    }
+  }
+</ng-template>

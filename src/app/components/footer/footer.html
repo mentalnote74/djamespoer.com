@@ -22,7 +22,23 @@
       }
     </nav>
     <div class="site-footer__content">
-      <nav class="site-footer__cookies" aria-label="Site preferences and policies">
+      <nav class="site-footer__cookies" aria-label="Site preferences">
+        <button
+          type="button"
+          class="site-footer__accessibility"
+          #accessibilityTrigger
+          (click)="toggleAccessibilityStatement()"
+          [attr.aria-expanded]="accessibilityStatementOpen()"
+          aria-controls="accessibility-statement"
+        >
+          <svg
+            [appIcon]="icons.accessibility"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg
+          >Accessibility
+        </button>
         <div
           #themePanel
           class="site-footer__theme"
@@ -78,7 +94,7 @@
             }
           </ul>
         </div>
-        <button type="button" (click)="openCookieSettings($event)">
+        <button class="site-footer__cookie-trigger" type="button" (click)="openCookieSettings($event)">
           <svg
             [appIcon]="icons.cookie"
             class="action-icon"
@@ -87,49 +103,11 @@
           ></svg
           >Cookie Jar
         </button>
-        <button
-          type="button"
-          class="site-footer__accessibility"
-          #accessibilityTrigger
-          (click)="toggleAccessibilityStatement()"
-          [attr.aria-expanded]="accessibilityStatementOpen()"
-          aria-controls="accessibility-statement"
-        >
-          <svg
-            [appIcon]="icons.accessibility"
-            class="action-icon"
-            aria-hidden="true"
-            focusable="false"
-          ></svg
-          >Accessibility
-        </button>
-        <a class="button-link" href="/nda">
-          <svg
-            [appIcon]="icons.fileText"
-            class="action-icon"
-            aria-hidden="true"
-            focusable="false"
-          ></svg>
-          Mutual NDA
-        </a>
-        <a class="button-link" href="/privacy-policy">
-          <svg
-            [appIcon]="icons.shieldCheck"
-            class="action-icon"
-            aria-hidden="true"
-            focusable="false"
-          ></svg>
-          Privacy Policy
-        </a>
-        <a class="button-link" href="/terms-of-service">
-          <svg
-            [appIcon]="icons.scrollText"
-            class="action-icon"
-            aria-hidden="true"
-            focusable="false"
-          ></svg>
-          Terms of Service
-        </a>
+      </nav>
+      <nav class="site-footer__utilities" aria-label="Site policies">
+        <a href="/nda">Mutual NDA</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/terms-of-service">Terms of Service</a>
       </nav>
 
       <p class="site-footer__copyright">

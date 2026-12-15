@@ -129,7 +129,7 @@ describe('App', () => {
         expect(canvas.querySelector('.editorial-content')).not.toBeNull();
         expect(canvas.querySelector('.editorial-content.layout-container')).toBeNull();
       } else {
-        expect(canvas.querySelector('app-home > app-carousel')).not.toBeNull();
+        expect(canvas.querySelector('app-home .home-carousel app-carousel')).not.toBeNull();
       }
       expect(root.querySelectorAll('main')).toHaveLength(1);
     }
@@ -174,7 +174,11 @@ describe('App', () => {
     expect(main?.id).toBe('main-content');
     expect(main?.getAttribute('tabindex')).toBe('-1');
     expect(main?.querySelector('app-home')).not.toBeNull();
-    expect(main?.querySelector('app-home > h1')?.textContent).toBe('D. James Poer');
+    const profileHeading = main?.querySelector('app-home .home-profile > h1');
+    expect(profileHeading?.firstChild?.textContent?.trim()).toBe('D. James Poer');
+    expect(profileHeading?.querySelector('small')?.textContent?.trim()).toBe(
+      'Senior UX Engineer · Front-End Architect',
+    );
     expect(main?.querySelector('app-carousel')).not.toBeNull();
     expect(main?.querySelector('app-carousel .carousel__indicators')).toBeNull();
     expect(main?.querySelectorAll('app-carousel .carousel__controls button')).toHaveLength(3);

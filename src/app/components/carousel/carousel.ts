@@ -42,6 +42,7 @@ export class Carousel implements AfterContentInit {
   readonly mobileProfile = input(false);
   private readonly explicitPlay = signal(false);
 
+  readonly label = input('Portfolio Perspectives');
   readonly showPreviousNext = input(true);
   readonly showPausePlay = input(true);
   readonly autoRotate = input(true);

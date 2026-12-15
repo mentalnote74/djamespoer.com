@@ -1,0 +1,26 @@
+<app-carousel
+  [label]="label()"
+  [mobileProfile]="true"
+  [showSlideNavigation]="false"
+  [autoRotate]="autoRotate()"
+  [slideOrder]="slideOrder()"
+>
+  @for (slide of slides(); track slide.id) {
+    <ng-template
+      appCarouselSlide
+      let-active
+      let-transitionAt="transitionAt"
+      [label]="slide.label"
+      [id]="slide.id"
+      [preload]="slide.id === 'shady-white-van'"
+    >
+      <app-slide-visual
+        [slide]="slide"
+        [active]="active"
+        [transitionAt]="transitionAt"
+        [priority]="$first"
+        [hero]="$first && firstSlideAsHero()"
+      />
+    </ng-template>
+  }
+</app-carousel>

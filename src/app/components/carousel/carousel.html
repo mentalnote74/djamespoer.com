@@ -1,4 +1,4 @@
-<section class="carousel" aria-label="Portfolio Perspectives" aria-roledescription="carousel">
+<section class="carousel" [attr.aria-label]="label()" aria-roledescription="carousel">
   <div class="carousel__content layout-container">
     <p class="carousel__position visually-hidden">
       Slide {{ currentPosition() }} of {{ slides().length }}

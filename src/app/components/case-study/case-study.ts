@@ -2,10 +2,12 @@ import { ArticleComments } from '../../features/comments/article-comments';
 import { caseStudyThreadForPath } from '../../content/comment-threads';
 import { HiddenCookie } from '../../features/cookie-hunt/hidden-cookie';
 import { PublicTrack } from '../../services/public-track';
-import { Component, computed, inject, input } from '@angular/core';
+import { afterNextRender, afterRenderEffect, Component, computed, inject, Injector, input, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { validateCaseStudy } from './case-study.validation';
 import { CaseStudy as CaseStudyContent } from './case-study.model';
+import { AzExperiment, type AzVersion } from './az-experiment';
+import { AzPoll } from './az-poll';
 import { SlideHero } from '../slide-hero/slide-hero';
 
 /** Lines authored as a quoted question or statement read as pull quotes. */
@@ -19,12 +21,26 @@ const STAT_MAX_LENGTH = 48;
 const CONTENTS_THRESHOLD = 4;
 
 @Component({
-  imports: [PublicTrack, SlideHero, HiddenCookie, ArticleComments],
+  imports: [PublicTrack, SlideHero, HiddenCookie, ArticleComments, AzPoll],
   selector: 'app-case-study',
   templateUrl: './case-study.html',
   styleUrl: './case-study.scss',
 })
 export class CaseStudy {
+  readonly azExperiment = input(false);
+  protected readonly azVersion = signal<AzVersion | null>(null);
+  private readonly injector = inject(Injector);
+
+  constructor() {
+    afterNextRender(() => {
+      if (this.azExperiment()) this.azVersion.set(this.injector.get(AzExperiment).assign());
+    });
+    afterRenderEffect(() => {
+      const version = this.azVersion();
+      if (version) this.injector.get(AzExperiment).viewed(version);
+    });
+  }
+
   readonly heroDestination = input<string>();
   readonly showTitle = input(true, {
     transform: (value: boolean | undefined) => value !== false,

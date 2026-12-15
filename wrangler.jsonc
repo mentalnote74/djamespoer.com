@@ -8,6 +8,7 @@
   "workers_dev": false,
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "r2_buckets": [
+    { "binding": "HOMEPAGE_APPLICATIONS", "bucket_name": "djamespoer-homepage-applications" },
     { "binding": "DAILY_REPORTS", "bucket_name": "djamespoer-daily-reports" },
     // Signed NDAs. Private: no custom domain, no r2.dev public URL, no lifecycle deletion rule.
     // retainUntil on each record is a review floor. Do not add an expiration rule to this bucket.
@@ -46,7 +47,7 @@
   "assets": {
     "directory": "./dist/djamespoer/browser",
     "binding": "ASSETS",
-    "run_worker_first": ["/thingamajob/brief/*", "/api/coffee", "/api/coffee/results/*", "/api/tip/*", "/api/auth/*", "/api/comments/*", "/api/nda", "/api/nda/*", "/non-disclosure-agreement", "/non-disclosure-agreement/", "/NDA", "/NDA/", "/coffee/thanks", "/coffee/cancelled", "/api/buildometer", "/api/buildometer/reports", "/api/buildometer/reports/*"],
+    "run_worker_first": ["/c-*", "/thingamajob/brief/*", "/api/coffee", "/api/coffee/results/*", "/api/tip/*", "/api/auth/*", "/api/comments/*", "/api/nda", "/api/nda/*", "/non-disclosure-agreement", "/non-disclosure-agreement/", "/NDA", "/NDA/", "/coffee/thanks", "/coffee/cancelled", "/api/buildometer", "/api/buildometer/reports", "/api/buildometer/reports/*"],
     "not_found_handling": "404-page",
     "html_handling": "drop-trailing-slash",
   },

@@ -61,16 +61,16 @@ export class Header {
   readonly identityPaused = input(false);
   readonly mobileOpen = signal(false);
   readonly openSection = signal<
-    'about' | 'work' | 'case-studies' | 'perspectives' | 'articles' | null
+    'about' | 'work' | 'case-studies' | 'masterclass' | 'articles' | null
   >(null);
   readonly articles = ARTICLES;
-  readonly perspectives = [
-    { path: '/engineering', label: 'Engineering' },
-    { path: '/ux-product', label: 'UX & Product' },
-    { path: '/accessibility', label: 'Accessibility' },
-    { path: '/ai', label: 'AI & Innovation' },
-    { path: '/creative', label: 'Creative' },
-    { path: '/impact', label: 'Impact' },
+  readonly masterclass = [
+    { path: '/engineering', label: 'Masterclass in Engineering' },
+    { path: '/ux-product', label: 'Masterclass in UX & Product' },
+    { path: '/accessibility', label: 'Masterclass in Accessibility' },
+    { path: '/ai', label: 'Masterclass in AI & Innovation' },
+    { path: '/creative', label: 'Masterclass in Creative Design' },
+    { path: '/impact', label: 'Masterclass in Impact' },
   ];
   readonly work = [
     { path: '/work/exl', label: 'EXL / LifePRO' },
@@ -142,7 +142,7 @@ export class Header {
   }
 
   toggleSection(
-    section: 'about' | 'work' | 'case-studies' | 'perspectives' | 'articles',
+    section: 'about' | 'work' | 'case-studies' | 'masterclass' | 'articles',
     button: HTMLButtonElement,
   ): void {
     this.sectionButton = button;

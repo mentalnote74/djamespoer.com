@@ -1,3 +1,71 @@
+## [Larry] 2026-12-15 Homepage canonical and robots correction
+
+The homepage, role routes, reserved application routes and unknown-code homepage fallback now use one HTML canonical pointing to the root and are crawlable. The public A–Z case study is self-canonical and in the generated sitemap. Verified the metadata with and without UTMs. Morpheus Lighthouse SEO scored 100 on retest. The previous Performance findings still need a release check.
+
+## [Larry] 2026-12-15 Homepage release verification
+
+Held production. The INTERNAL Wrangler preview served the expected heading and root canonical for the seven homepage views and isolated the Morpheus payload to its exact code. Chrome Lighthouse 13.5 mobile/desktop Performance was 95/100 (default), 98/100 (Senior Front-End), 99/100 (Front-End Architect), 98/100 (Design Engineer), 97/100 (Design Systems), 98/99 (Senior UX), 98/99 (Accessibility), and 60/73 (Morpheus). Accessibility and Best Practices scored 100 throughout. SEO scored 100 on the seven role/default views and 69 on the intentional employer noindex. The shared carousel background was LCP in the inspected public mobile traces. Morpheus uses the client-rendered application shell. Release guard tests passed. The candidate still has uncommitted changes and is off main.
+
+Dottie's legacy link list is pending delivery. Match the URLs already sent and keep shared channel tags generic where they cannot identify a single application.
+
+## [Larry] 2026-12-14: Default Me card Thingamajob widget
+
+The localhost default Me card has a native accordion above its actions that lazily loads the existing public Thingamajob widget when opened. Employer records with a reviewed fit list retain their dedicated evidence accordion. The production homepage copy is still held.
+
+## [Larry] 2026-12-14: Homepage copy is preview-only
+
+James designated Claude's seven homepage drafts, including the draft catchall, as placeholder content. Keep them and the Morpheus One Thingamajob accordion available for localhost testing. Production must keep its current homepage copy as the default while the new editorial direction is being worked out. Hold release of the homepage-copy changes pending James's explicit approval. The demo may use the existing Morpheus report, while Dottie's reviewed list is pending.
+
+## [Larry] 2026-12-14: Employer fit evidence in the Me card
+
+The application-only Me card can display a validated public Thingamajob fit projection. It keeps the application name and J.D. title in the h1, the employer hook and authored paragraph above a native accordion, and the action links below. The projection stores only the job title, public qualification labels and reasons, and verified submitted résumé section labels. Morpheus One uses the submitted evaluation on localhost. No private report fields or PDF enter the application record.
+
+## [Larry] 2026-12-14: Original gallery and editorial evidence (SCRUM-381)
+
+Homepages render the original shared ProjectGallery above the JSON evidence, with the existing colors, marks, and links. The evidence uses the site's normal editorial reading layout. The default and campaign documents keep their authored evidence and carousel selections. The Me card remains independent of both sections.
+
+## [Larry] 2026-12-14: Homepage evidence card visual corrections
+
+The role and application pages use separate Living Theme hues for adjacent unbranded evidence cards. Removed generic file marks and visible list numbering from evidence cards. Named projects retain their original marks. The carousel still uses the existing slide artwork and keeps position announcements available to assistive technology.
+
+## [Larry] 2026-12-14: Official Me card portrait (SCRUM-391)
+
+Imported the verified official portrait packet. The canonical homepage JSON supplies the shared responsive portrait to the role and application cards. AVIF is preferred and WebP is the fallback. The portrait has explicit square dimensions and normal fetch priority. The master stays in artwork and is outside the public assets.
+
+## [Larry] 2026-12-14: Separate homepage and Blognostisphere carousels
+
+Each homepage document declares its ordered carouselSlides IDs. The validator requires the Conservatory opener and distinct professional IDs. Home still shuffles after the opener. The Blognostisphere index reuses the same carousel with the masthead and the authored blog slides, starts paused, and keeps the article list below it. The TCC pig stays on the TCC case study. Employer intro overlays inherit their role page's deck.
+
+## [Larry] 2026-12-14: Shared project card styling and homepage heading
+
+The gallery and JSON homepages share the original project and project modifier classes. The common Sass supplies Living Theme surfaces and accents. The renderer reuses the gallery marks and applies the shared evidence icon to other cards, including numbered steps. Every profile starts with the same name and professional title in its h1. Role and employer hooks are h2s.
+
+## [Larry] 2026-12-14: Local dynamic Me-card preview (SCRUM-384)
+
+Wrangler localhost serves the seven prerendered homepages and the Morpheus One preview from local R2. The reserved path served the role fallback before the record was loaded. Runtime publication is scoped to an exact opaque code; the card is validated and selected before Angular's first render. A record-backed application page uses the client shell. Varying home startup parameters now live in script data attributes so the common inline body needs one CSP hash. The build passed the Cloudflare header check, and Chromium verified the card and carousel at 390, 768, and 1280. No remote record or deployment was made. The spreadsheet-to-approval publishing handoff is still manual.
+
+## [Larry] 2026-12-14: First reserved application homepage (SCRUM-384)
+
+The application tracker holds the draft intro and the reserved code. The local Angular route serves the Senior Front-End Engineer fallback and preserves its distinct GA landing path. The draft stays in the tracker. Submission-triggered ingestion, approved card publishing, and live GA receipt still need an integration check. The Cloudflare CSP size limit still blocks release.
+
+## [Larry] 2026-12-14: Homepage campaign integration (SCRUM-381)
+
+Integrated the campaign branch with current main. The six campaign headlines from the seven-view handoff are the page h1s. Dottie has the path mapping and activation timing on SCRUM-384 c11219. Angular compiled and prerendered 122 routes. Postbuild stopped because the generated CSP header line is 2,325 characters against Cloudflare's 2,000-character limit. Resolve and verify the enforced policy before activation.
+
+## [Larry] 2026-12-14: Seven campaign homepage views (SCRUM-381)
+
+Converted Claude’s c11217 copy to seven validated JSON documents. The default retains the SCRUM-266 essay. Each campaign lazily loads its own semantic element tree, classes, and IDs. The stylesheet and interactive controls are shared. The review scoped Lighthouse results to the dated Thingamajob run, distinguished historical accessibility evidence from present-day coverage, clarified build-time publication, and repaired homepage and footer anchors.
+
+Local Worker checks verified the default, six published codes, unknown-code fallback, canonical metadata, Work alias, an existing tagged article and unrelated 404 behavior. Chrome checked first paint and keyboard carousel controls at 390, 768 and 1280 px. Known campaign paths now record landing UTMs and unknown codes are suppressed in analytics. Dottie’s tagging mapping is on SCRUM-384 c11218. Existing outbound links retain their tags. Activate campaign tagging after production verification. The portrait and Cloudflare preview CSP check are still pending.
+
+## [Larry] 2026-12-13: JSON-backed homepage pilot (SCRUM-381, SCRUM-379)
+
+The homepage renders its profile, actions, and evidence from `content/pages/home.json`. The existing gallery prerenders and hydrates on viewport or interaction. The portrait slot is ready for the approved LinkedIn original. The keyboard-operable carousel control stays visible when the slide area collapses.
+
+Homepage campaign IDs use `/c-<id>` under the page-first suffix convention. Published entries in `content/pages/home-campaigns.json` are validated and prerendered. Unknown valid IDs use the default homepage with canonical `/` and noindex. A local fixture was served through the Worker and then removed. The catalogue is empty until copy is approved. Interior routes are outside this pilot.
+
+Production build prerendered 113 routes and 21 focused tests passed. Fresh INTERNAL Chrome at 390, 768, and 1280 verified initial content, links, and keyboard hide/show with the generated CSP supplied to the test browser. Wrangler locally drops the 2,179-character CSP header under its 2,000-character limit; a clean build of f8bbfd0 reproduced the same header length. Hold deployment for release review. The homepage stylesheet exceeds the build warning budget.
+
 ## [Grok] 2026-12-14: Footer control order and Accessibility label
 
 The footer preference row reads Theme, Cookie Jar, Accessibility, Mutual NDA, Privacy Policy, Terms of Service. DOM order matches that row. The Accessibility control’s visible label and accessible name are “Accessibility”. Copyright and the rest of the footer stay after that row. On wide screens the row stays in the center grid column and the copyright stays at the end. Footer unit tests passed. At 390px the row wraps inside the viewport with no horizontal overflow.

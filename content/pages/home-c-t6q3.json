@@ -1,0 +1,640 @@
+{
+  "schemaVersion": 2,
+  "pageId": "home",
+  "locale": "en",
+  "dir": "ltr",
+  "role": "Design Engineer",
+  "intro": {
+    "title": "D. James Poer",
+    "subtitle": "Design, engineering, and accessibility",
+    "children": [
+      "I make complicated software ",
+      {
+        "tag": "strong",
+        "children": [
+          "easier to use"
+        ]
+      },
+      " and ",
+      {
+        "tag": "strong",
+        "children": [
+          "easier to change"
+        ]
+      },
+      ". I design and build accessible web applications with ",
+      {
+        "tag": "strong",
+        "children": [
+          "Angular"
+        ]
+      },
+      " and ",
+      {
+        "tag": "strong",
+        "children": [
+          "TypeScript"
+        ]
+      },
+      ", and this site is where you can see it working."
+    ],
+    "portrait": {
+      "src": "/assets/headshot/james-poer-headshot-320.webp",
+      "width": 320,
+      "height": 320,
+      "alt": "Portrait of D. James Poer",
+      "variants": [
+        {
+          "width": 160,
+          "avif": "/assets/headshot/james-poer-headshot-160.avif",
+          "webp": "/assets/headshot/james-poer-headshot-160.webp"
+        },
+        {
+          "width": 320,
+          "avif": "/assets/headshot/james-poer-headshot-320.avif",
+          "webp": "/assets/headshot/james-poer-headshot-320.webp"
+        },
+        {
+          "width": 480,
+          "avif": "/assets/headshot/james-poer-headshot-480.avif",
+          "webp": "/assets/headshot/james-poer-headshot-480.webp"
+        },
+        {
+          "width": 640,
+          "avif": "/assets/headshot/james-poer-headshot-640.avif",
+          "webp": "/assets/headshot/james-poer-headshot-640.webp"
+        },
+        {
+          "width": 960,
+          "avif": "/assets/headshot/james-poer-headshot-960.avif",
+          "webp": "/assets/headshot/james-poer-headshot-960.webp"
+        }
+      ]
+    },
+    "actions": [
+      {
+        "label": "See the work",
+        "href": "#current-work",
+        "icon": "arrow"
+      },
+      {
+        "label": "Résumé",
+        "href": "/resume",
+        "icon": "file"
+      },
+      {
+        "label": "Email me",
+        "href": "mailto:djamespoer@djamespoer.com",
+        "icon": "mail"
+      }
+    ]
+  },
+  "carouselSlides": [
+    "djp-conservatory",
+    "ux",
+    "creative",
+    "shady-white-van",
+    "accessibility",
+    "engineering"
+  ],
+  "body": [
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Design doesn't stop at the handoff."
+          ],
+          "attrs": {
+            "id": "home-story-1"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I'm James. I design experiences and engineer the software that brings them to life."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "After more than two decades of building for the web, I've developed an appreciation for the intersection of ",
+            {
+              "tag": "strong",
+              "children": [
+                "aesthetics, usability, accessibility and technology."
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I can take your team's ideas from the drawing board to production without losing what made them good ideas in the first place."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Explore my design work"
+              ],
+              "attrs": {
+                "href": "/creative",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "See my engineering"
+              ],
+              "attrs": {
+                "href": "/engineering",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Get my résumé"
+              ],
+              "attrs": {
+                "href": "/resume",
+                "icon": "file"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-1"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "A screenshot doesn't have a Tab key."
+          ],
+          "attrs": {
+            "id": "home-story-2"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Real applications need to accommodate real people, real data, different devices and circumstances we can't always anticipate."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "My experience designing and developing enterprise insurance and public-sector applications has taught me to consider those realities from the beginning."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Change the theme. Resize your browser. Put your mouse down. Explore ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/work/djamespoer"
+              },
+              "children": [
+                "this website"
+              ]
+            },
+            " however you like. Every interaction is an opportunity for me to demonstrate that considered design and thoughtful engineering belong together."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Masterclass in Creative Design"
+              ],
+              "attrs": {
+                "href": "/creative",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Masterclass in Accessibility"
+              ],
+              "attrs": {
+                "href": "/accessibility",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Explore my case studies"
+              ],
+              "attrs": {
+                "href": "/about",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-2"
+      }
+    },
+    {
+      "tag": "slot",
+      "attrs": {
+        "name": "featured-evidence"
+      },
+      "children": []
+    },
+    {
+      "tag": "section",
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-a-to-z-heading"
+      },
+      "children": [
+        {
+          "tag": "h2",
+          "attrs": {
+            "id": "home-a-to-z-heading"
+          },
+          "children": [
+            "Why this homepage changes"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "The homepage has different versions for different audiences. A role-specific link opens the version for that role. The main homepage gives visitors a broader introduction."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I use ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/a-z"
+              },
+              "children": [
+                "A–Z™"
+              ]
+            },
+            " to test changes to the site. The case study shows the same poll near the opening for some visitors and at the end for others, so I can measure whether placement affects participation."
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "A little imagination goes a long way."
+          ],
+          "attrs": {
+            "id": "home-story-3"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "What happens when you combine a background in music, an appreciation for illustration, a fascination with animation and an education in computer science?"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Well, apparently, you get ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/case-studies/shady-white-van"
+              },
+              "children": [
+                "Shady White Van"
+              ]
+            },
+            " and ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/case-studies/creative-town"
+              },
+              "children": [
+                "Creative Town"
+              ]
+            },
+            "."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "These projects give me the freedom to explore interaction, personality and storytelling in ways that continually enrich my professional work."
+          ]
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-3"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Give creativity something useful to do."
+          ],
+          "attrs": {
+            "id": "home-story-4"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Looking for a job became a full-time job. The pay was terrible."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "So I did what I've spent my career doing: ",
+            {
+              "tag": "strong",
+              "children": [
+                "I found a better way."
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I built ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/thingamajob"
+              },
+              "children": [
+                "Thingamajob™"
+              ]
+            },
+            " to solve a problem I share with countless other people and became its first customer."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "It evaluates my real experience and skills against real job descriptions, presents my strongest qualifications and strengths to employers and recruiters while also giving me private, honest feedback on where I can improve my marketable abilities."
+          ]
+        },
+        {
+          "tag": "h3",
+          "children": [
+            "You can help make it better."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I've built a user feedback loop right into the experience. Your perspective can help shape what happens next."
+          ]
+        },
+        {
+          "tag": "poll",
+          "children": []
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Have an idea, suggestion or something you'd approach differently? Let's hear it. Signing in couldn't be simpler. No passwords required."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Join the conversation"
+              ],
+              "attrs": {
+                "href": "#homepage-comments",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        },
+        {
+          "tag": "comments",
+          "children": []
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-4"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Good ideas deserve good execution."
+          ],
+          "attrs": {
+            "id": "home-story-5"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Designing an experience is only part of the challenge. Building it, evaluating it and improving it requires a healthy relationship between design and development."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I'm exploring that collaboration through ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/ai"
+              },
+              "children": [
+                "human-directed, multi-agent development"
+              ]
+            },
+            ", and tracking what ships in the ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/buildometer"
+              },
+              "children": [
+                "Buildometer™"
+              ]
+            },
+            "."
+          ]
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-5"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Things I think about when I should probably be sleeping."
+          ],
+          "attrs": {
+            "id": "home-story-6"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I write about design, technology, human behavior and the occasional absurdity of modern software development in the ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/blognostisphere"
+              },
+              "children": [
+                "Blognostisphere™"
+              ]
+            },
+            "."
+          ]
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-6"
+      }
+    },
+    {
+      "tag": "slot",
+      "attrs": {
+        "name": "before-contact"
+      },
+      "children": []
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Let's make something beautiful that actually works."
+          ],
+          "attrs": {
+            "id": "home-story-7"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Need someone who can contribute to the creative process, understand the technical constraints and bring the finished product to life?"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "That's where I do my best work."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Let's create something together"
+              ],
+              "attrs": {
+                "href": "mailto:djamespoer@djamespoer.com",
+                "icon": "mail"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Get my résumé"
+              ],
+              "attrs": {
+                "href": "/resume",
+                "icon": "file"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Connect on LinkedIn"
+              ],
+              "attrs": {
+                "href": "https://www.linkedin.com/in/djamespoer",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-7"
+      }
+    }
+  ],
+  "projectCards": [
+    "engineering",
+    "a-to-z",
+    "van",
+    "town",
+    "thingamajob",
+    "agents",
+    "meter",
+    "writing"
+  ]
+}

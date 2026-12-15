@@ -16,7 +16,7 @@
   }
 }
 
-app-carousel {
+app-portfolio-carousel {
   // Slide content sits above the extended header sky; only its backdrop fades.
   position: relative;
   z-index: 2;
@@ -27,13 +27,6 @@ app-carousel {
   --carousel-slide-padding: 0;
   --carousel-min-height: 0;
   --carousel-slide-ratio: 3;
-}
-
-.home-editorial {
-  display: grid;
-  gap: clamp(1rem, 3vw, 2rem);
-  align-items: start;
-  padding-block: clamp(2rem, 5vw, 4rem);
 }
 
 [data-rigby-anchor] {
@@ -58,99 +51,237 @@ app-carousel {
   }
 }
 
-.home-opening {
-  line-height: 1.6;
-  display: grid;
-  gap: 0.75rem;
-  h2 {
-    margin: 0;
-    font: 700 clamp(2rem, 3.8vw, 3.5rem)/1.12 var(--font-display);
-    letter-spacing: -0.025em;
-  }
-  p {
-    margin: 0;
-  }
-  nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    a {
-      display: inline-flex;
-      min-block-size: 2.75rem;
+.home-profile {
+  display: flow-root;
+  margin-block: clamp(0.75rem, 2vw, 1.5rem);
+  padding: clamp(1rem, 3vw, 2rem);
+  color-scheme: dark;
+  color: #fff0df;
+  background: oklch(from var(--reading-focal) 0.23 0.025 h);
+  border: 1px solid var(--control-border);
+  border-radius: var(--surface-radius, 0.65rem);
+
+  picture {
+    float: inline-start;
+    inline-size: clamp(4.5rem, 13vw, 9rem);
+    margin-inline-end: clamp(0.75rem, 2vw, 1.5rem);
+    margin-block-end: 0.375rem;
+
+    img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      border-radius: var(--surface-radius, 0.65rem);
     }
   }
+  app-project-mark {
+    float: inline-start;
+    margin-inline-end: 0.875rem;
+  }
+  h1 {
+    margin: 0;
+    font: 700 clamp(1.85rem, 4vw, 3.5rem)/1.08 var(--font-display);
+    margin-block-end: 0.75rem;
+
+    small {
+      display: block;
+      margin-block-start: 0.25rem;
+      font-size: clamp(0.95rem, 1.5vw, 1.25rem);
+      line-height: 1.35;
+    }
+  }
+  p {
+    max-inline-size: 68ch;
+    margin: 0.65rem 0 0;
+  }
+  .disclosure {
+    clear: both;
+    margin-block-start: 1rem;
+    border-color: var(--control-border);
+    border-radius: var(--surface-radius, 0.65rem);
+
+    summary:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 3px;
+    }
+
+    ul {
+      margin: 0;
+      padding-inline-start: 2rem;
+    }
+
+    li + li {
+      margin-block-start: 1rem;
+    }
+
+    li p {
+      margin-block-start: 0.25rem;
+    }
+  }
+  .home-profile__subtitle {
+    margin-block-start: 0.35rem;
+    font-size: clamp(1rem, 2vw, 1.35rem);
+    font-weight: 700;
+  }
 }
-// The deferred second half of the essay keeps the same paragraph rhythm as the first.
-.home-opening__copy,
-.home-opening__rest {
+.profile-actions {
+  clear: both;
+  display: flex;
+  gap: clamp(0.35rem, 2vw, 0.75rem);
+  padding-block-start: 1rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-block-size: 2.75rem;
+    padding-inline: clamp(0.35rem, 1.5vw, 1rem);
+    border: 1px solid currentColor;
+    border-radius: 0.4rem;
+    color: var(--action-accent);
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  svg {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  // Keep the theme hue and use bounded lightness for legibility against the dark card.
+  .arrow {
+    --action-accent: oklch(from var(--reading-focal) 0.85 0.08 h);
+  }
+  .file {
+    --action-accent: oklch(from var(--reading-focal) 0.85 0.08 calc(h + 90));
+  }
+  .mail {
+    --action-accent: oklch(from var(--reading-focal) 0.85 0.08 calc(h + 190));
+  }
+}
+.home-carousel {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 2.75rem;
+}
+.carousel-visibility {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 0;
+  inset-inline-end: max(
+    var(--layout-gutter-inline),
+    (100% - var(--layout-shell-max-inline-size)) / 2
+  );
   display: grid;
-  gap: 0.75rem;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.4rem;
+  color: var(--control-foreground);
+  background: var(--control-background);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
 }
-// A grid keeps the gallery's own heading margin inside it, as when the gallery was a direct
-// child of .home-editorial, so the rail adds no space at any width.
+
+.home-editorial {
+  display: grid;
+  gap: clamp(1rem, 3vw, 2rem);
+  align-items: start;
+  padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+.home-opening {
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.75rem;
+  line-height: 1.6;
+}
+
+.home-opening__title {
+  margin: 0;
+  font: 700 clamp(2rem, 3.8vw, 3.5rem)/1.12 var(--font-display);
+  letter-spacing: -0.025em;
+}
+
 .home-gallery-rail {
   display: grid;
+  min-inline-size: 0;
+  scroll-margin-block-start: 2rem;
 }
-// SCRUM-295: at 800px and wider the opening heading and the project cards share the left
-// column while the essay fills the right one. Rows are heading, then the 1fr row the cards
-// sit in and the essay stretches across, then the full-width brief. The opening is a subgrid,
-// so its heading and essay line up with the cards without changing the reading order.
+
+.home-gallery-placeholder {
+  min-block-size: 36rem;
+}
+
+.home-brief .fold-slot {
+  min-block-size: 5rem;
+}
+
 @media (min-width: 800px) {
   .home-editorial {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     grid-template-rows: auto 1fr auto;
     column-gap: 2rem;
   }
+
   .home-opening {
-    grid-column: 1 / -1;
-    grid-row: 1 / 3;
+    grid-area: 1 / 1 / 3 / -1;
     grid-template-columns: subgrid;
     grid-template-rows: subgrid;
-    // Use the editorial grid's gaps so the heading and the cards share one column edge.
     gap: normal;
-    h2 {
-      grid-column: 1;
-    }
   }
+
+  .home-opening__title {
+    grid-area: 1 / 1;
+  }
+
   .home-opening__copy {
-    grid-column: 2;
-    grid-row: 1 / 3;
+    grid-area: 1 / 2 / 3;
   }
-  // The rail fills the cards' grid cell; sticky positioning is bounded by its parent box, so
-  // the rail keeps the stack below the heading and above the brief.
+
   .home-gallery-rail {
-    grid-column: 1;
-    grid-row: 2;
+    grid-area: 2 / 1;
     align-self: stretch;
   }
-  // SCRUM-296: the card stack is taller than the window, so it pins its bottom edge rather
-  // than its top. It rests at the top of the rail, rides down with the window once its last
-  // card is in view, and comes to rest level with the end of the essay. Scrolling up reverses it.
-  app-project-gallery {
+
+  .home-gallery-stack {
     align-self: end;
     position: sticky;
     inset-block-end: 2rem;
   }
-  .home-editorial > :last-child {
-    grid-column: 1 / -1;
-  }
-}
 
-// Fixed stand-in for sections that are not in the first paint. The slot is below
-// the fold, so swapping in the real section does not move the opening screen.
-.fold-slot {
-  min-block-size: 12rem;
-
-  &--essay {
-    min-block-size: 28rem;
+  .home-brief {
+    grid-area: 3 / 1 / 4 / -1;
   }
 
-  &--gallery {
-    min-block-size: 36rem;
-  }
+  .home-editorial--no-gallery {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
 
-  // The brief arrives collapsed to its headline.
-  &--brief {
-    min-block-size: 5rem;
+    .home-opening {
+      grid-area: 1 / 1;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      gap: 0.75rem;
+    }
+
+    .home-opening__copy {
+      grid-area: 2 / 1;
+    }
+
+    .home-brief {
+      grid-area: 2 / 1;
+    }
   }
 }

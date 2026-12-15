@@ -1,0 +1,61 @@
+$writing-hue-turn: 120;
+$van-hue-turn: 180;
+$meter-hue-turn: 225;
+
+:where(.home-projects) .project {
+  --hue-turn: 0;
+  --project-color: oklch(from var(--selected-background) 0.67 0.15 calc(h + var(--hue-turn)));
+  --project-paper: light-dark(
+    oklch(from var(--project-color) 0.97 0.02 h),
+    oklch(from var(--project-color) 0.25 0.045 h)
+  );
+  --project-ink: light-dark(#282332, #faf4e8);
+  color: var(--project-ink);
+  background: var(--project-paper);
+  background-image: linear-gradient(
+    135deg,
+    transparent 50%,
+    light-dark(
+      color-mix(in srgb, var(--project-color) 6%, transparent),
+      color-mix(in srgb, var(--project-color) 14%, transparent)
+    )
+  );
+  border: 1px solid var(--border-surface);
+  border-block-start: 4px solid var(--project-color);
+  border-radius: 0.8rem;
+  box-shadow: var(--elevation-raised);
+}
+
+:where(.home-projects) {
+  .project--thingamajob {
+    --hue-turn: 315;
+  }
+  .project--van {
+    --hue-turn: #{$van-hue-turn};
+  }
+  .project--town {
+    --hue-turn: 65;
+  }
+  .project--agents {
+    --hue-turn: 270;
+  }
+  .project--writing {
+    --hue-turn: #{$writing-hue-turn};
+  }
+  .project--a-to-z {
+    --hue-turn: 35;
+  }
+  // Between the Shady White Van and People + Process hues.
+  .project--meter {
+    --hue-turn: #{$meter-hue-turn};
+  }
+}
+
+@media (forced-colors: active) {
+  :where(.home-projects) .project {
+    color: CanvasText;
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}

@@ -2,6 +2,7 @@ import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { NOT_FOUND } from '../src/app/content/not-found.ts';
+import { routedHomepageCampaigns } from '../src/app/content/campaign-path.ts';
 
 /** Use compiler output, never guessed asset hashes. Keep unrelated routes lazy. */
 export function routePreloads(stats, entryPoint) {
@@ -140,6 +141,10 @@ export function releaseFullStylesheet(html) {
 // is still loading may start the app from its load event. An image that has already
 // finished waits for a key, a pointer, or the 8s fallback.
 export function startHome(entry, dependencies, waitForDesktopHero = false) {
+  // The first Tab can arrive before Angular installs its keyboard listener.
+  document.addEventListener('keydown', () => {
+    document.documentElement.dataset.keyboardIntent = 'true';
+  }, { capture: true, once: true });
   let started = false;
   let fallback;
   let observer;
@@ -267,11 +272,14 @@ function scheduleHomeHydration(html, waitForDesktopHero) {
   const hints = /<link rel="modulepreload" href="([\w-]+\.js)" fetchpriority="low">/g;
   const dependencies = [...new Set(Array.from(html.matchAll(hints), (match) => match[1]))];
   const startup = startHome.toString().replace(/\r\n/g, '\n');
-  const invocation = '(' + startup + ')(' +
-    JSON.stringify(entry[1]) + ',' + JSON.stringify(dependencies) + ',' + waitForDesktopHero + ');';
+  // Keep the executable text stable across pages so it needs one CSP hash.
+  const invocation = '(' + startup + ')(document.currentScript.dataset.entry,' +
+    'document.currentScript.dataset.preloads.split(" ").filter(Boolean),' +
+    'document.currentScript.dataset.desktopHero==="true");';
+  const attributes = `data-entry="${entry[1]}" data-preloads="${dependencies.join(' ')}" data-desktop-hero="${waitForDesktopHero}"`;
   return html
     .replace(hints, '')
-    .replace(entry[0], '<script data-home-hydration>' + invocation + '</script>');
+    .replace(entry[0], '<script data-home-hydration ' + attributes + '>' + invocation + '</script>');
 }
 
 function scheduleThingamajobHydration(html, assets) {
@@ -316,7 +324,12 @@ export async function preparePublicRender(
     );
     return groups.flat();
   };
-  for (const file of await htmlFiles(resolve(directory, 'browser'))) {
+  const browserDirectory = resolve(directory, 'browser');
+  const homepageFiles = new Set([
+    resolve(browserDirectory, 'index.html'),
+    ...routedHomepageCampaigns.map(code => resolve(browserDirectory, code, 'index.html')),
+  ]);
+  for (const file of await htmlFiles(browserDirectory)) {
     // The embedded saved Town demo is a standalone document, not Angular output.
     if (file === resolve(directory, 'browser', 'creative-town-hero', 'index.html')) continue;
     let html = await readFile(file, 'utf8');
@@ -345,8 +358,7 @@ export async function preparePublicRender(
         .replace('<noscript></noscript>', '');
     }
     html = html.replace(/<link\b[^>]*\bdata-home-lcp\b[^>]*>/g, '');
-    const imageHint =
-      file === resolve(directory, 'browser', 'index.html') ? homeLcpPreloads(html) : '';
+    const imageHint = homepageFiles.has(file) ? homeLcpPreloads(html) : '';
     const hint = `<script data-route-preloads>if(location.pathname.replace(/\\/$/,'')==='/thingamajob'){for(const href of ${JSON.stringify(assets)}){const link=document.createElement('link');link.rel='modulepreload';link.fetchPriority='low';link.href='/'+href;document.head.append(link);}}</script>`;
     // Responsive preloads must follow viewport metadata, or mobile's initial
     // layout viewport can trigger the desktop candidate before the viewport changes.
