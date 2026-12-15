@@ -14,6 +14,7 @@ import { DJAMESPOER_CASE_STUDY } from './components/case-study/djamespoer.conten
 import { Title } from '@angular/platform-browser';
 
 import { applicationCardScriptId } from './content/application-intro';
+import { defaultHomeContent } from './content/home-content';
 
 const workPages = [
   ['exl', EXL_WORK_HISTORY],
@@ -122,7 +123,8 @@ describe('Work routes', () => {
     expect(disclosure.querySelectorAll('li')).toHaveLength(0);
     expect(profile.querySelector('.profile-actions a')?.getAttribute('href'))
       .toBe('/' + id + '?utm_source=qa#current-work');
-    expect(root.querySelector('#current-work')?.getAttribute('tabindex')).toBe('-1');
+    expect(root.querySelector('#current-work.home-editorial')?.getAttribute('tabindex')).toBe('-1');
+    expect(root.querySelector('.home-carousel + #current-work')).not.toBeNull();
     expect(root.querySelector('.carousel-visibility')).not.toBeNull();
     await harness.navigateByUrl('/');
     expect(harness.routeNativeElement?.querySelector('.home-opening__title')?.textContent?.trim())
@@ -161,6 +163,23 @@ describe('Work routes', () => {
     } finally {
       payload.remove();
     }
+  });
+
+  it('omits the Me card work jump on a copy-only homepage', async () => {
+    const router = TestBed.inject(Router);
+    router.resetConfig([{
+      path: 'copy-only',
+      loadComponent: () => import('./components/home/home').then(({ Home }) => Home),
+      data: { homeCampaign: { ...defaultHomeContent, projectCards: [] } },
+    }, ...router.config]);
+    const harness = await RouterTestingHarness.create('/copy-only');
+    const root = harness.routeNativeElement!;
+    expect(root.querySelector('.home-carousel + #current-work')).not.toBeNull();
+    const links = [...root.querySelectorAll('.profile-actions a')];
+    expect(links.map(link => link.getAttribute('href'))).toEqual([
+      '/resume',
+      'mailto:djamespoer@djamespoer.com',
+    ]);
   });
 
   it('uses homepage content for an unknown campaign code and keeps the browser URL', async () => {
