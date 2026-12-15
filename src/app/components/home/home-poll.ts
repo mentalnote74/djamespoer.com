@@ -3,6 +3,7 @@ import { afterNextRender, Component, DestroyRef, ElementRef, inject, input, sign
 import { Icon } from '../icon/icon';
 import { arrowRightIcon } from '../icon/icons/arrow-right';
 import { PublicAnalytics } from '../../services/public-analytics';
+import { roleDimensions } from '../../content/campaign-path';
 
 const feedbackQuestions = [
   {
@@ -126,7 +127,7 @@ export class HomePoll {
   private context() {
     return {
       location: 'page-content' as const,
-      view_id: this.view(),
+      view_id: roleDimensions[this.view()] ?? 'default',
       content_revision: '2026-12-15',
       placement_id: this.name(),
       poll_revision: '1',

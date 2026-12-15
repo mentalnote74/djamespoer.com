@@ -1,4 +1,4 @@
-import { publishedHomepageCampaigns } from '../content/campaign-path';
+import { roleDimensions } from '../content/campaign-path';
 import { COOKIE_TRAIL } from '../features/cookie-hunt/cookie-trail';
 import { PORTFOLIO_SLIDES } from '../content/portfolio-slides';
 import { MAX_WPM, MIN_WPM, WPM_STEP } from '../components/speed-reader/engine/speed';
@@ -38,7 +38,7 @@ const methods = ['text', 'url', 'file'];
 const testSets = ['mobile', 'desktop', 'all'];
 const testSources = ['connection', 'prompt'];
 const homepagePollContext = {
-  view_id: ['default', ...publishedHomepageCampaigns],
+  view_id: ['default', ...Object.values(roleDimensions)],
   content_revision: ['2026-12-15'],
   placement_id: ['homepage-feedback', 'delight-feedback'],
   poll_revision: ['1'],

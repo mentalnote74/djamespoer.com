@@ -3,8 +3,9 @@ import { analyticsConsent, INTERNAL_BROWSER_KEY } from './analytics-preferences'
 import { DOCUMENT } from '@angular/common';
 import {
   applicationCardScriptId,
-  campaignQuery,
+  analyticsCampaign,
   homepageCampaignId,
+  roleDimensions,
   routedHomepageCampaigns,
 } from '../content/campaign-path';
 import { DestroyRef, Injectable, inject } from '@angular/core';
@@ -353,7 +354,7 @@ export class PublicAnalytics {
     this.previousPage = path;
     this.previousView = view;
     const title = publicPageForPath(path)?.title ?? this.document.title;
-    const pageLocation = SITE_ORIGIN + view;
+    const pageLocation = SITE_ORIGIN + path;
     // Angular owns page views. Keep the GA stream history option off; verify live collection.
     try {
       if (!this.enabled()) return true;
@@ -363,11 +364,12 @@ export class PublicAnalytics {
         .portfolioEntryCampaignQuery;
       const campaign =
         source === null
-          ? campaignQuery(window.location.search) || campaignQuery(entryQuery ?? '')
+          ? analyticsCampaign(new URL(url.split(/[?#]/, 1)[0] + window.location.search, SITE_ORIGIN), entryQuery ?? '')
           : '';
       gtag?.('set', { page_location: pageLocation, page_title: title, page_referrer: referrer });
       gtag?.('event', 'page_view', {
-        page_path: view,
+        page_path: path,
+        ...(path === '/' ? { home_view: code && roleDimensions[code] || (view !== path ? 'application' : 'default') } : {}),
         page_location: pageLocation + campaign,
         page_title: title,
         page_referrer: referrer,

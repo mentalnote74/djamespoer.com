@@ -124,6 +124,10 @@
           referrer = document.referrer ? new URL(document.referrer).origin + '/' : '';
         } catch {}
         const query = new URLSearchParams(window.location.search);
+        const applicationVisit = /^\/c-[a-z0-9]{4,16}\/?$/.test(location.pathname) ||
+          /^c-[a-z0-9]{4,16}$/.test(query.get('campaign') ?? '') ||
+          ['dottie', 'resume-direct'].includes(query.get('utm_source')) ||
+          /^(?:job[-_]search|daily_job_dredge)$/.test(query.get('utm_campaign') ?? '');
         const campaign = {};
         for (const [key, parameter] of [
           ['utm_source', 'campaign_source'],
@@ -133,6 +137,13 @@
           ['utm_term', 'campaign_term'],
         ]) {
           const value = query.get(key);
+          if (applicationVisit) {
+            if (key === 'utm_source' && ['dottie', 'resume-direct'].includes(value)) campaign[parameter] = value;
+            if (key === 'utm_medium' && ['email', 'resume', 'resume_download', 'job_application'].includes(value))
+              campaign[parameter] = value;
+            if (key === 'utm_campaign' && value) campaign[parameter] = 'job-search';
+            continue;
+          }
           if (value && /^[a-zA-Z0-9_.-]{1,80}$/.test(value)) campaign[parameter] = value;
         }
         // SCRUM-298: stable article referral codebook. Explicit UTMs own the entire campaign.
