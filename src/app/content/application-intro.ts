@@ -78,8 +78,10 @@ function introAction(action: unknown): action is ApplicationIntro['actions'][num
 export function parseApplicationIntro(value: unknown): ApplicationIntro | null {
   if (!record(value) || !text(value['title'], 110) || !text(value['subtitle'], 110) ||
       !Array.isArray(value['children']) || value['children'].length === 0 || value['children'].length > 12 ||
-      !value['children'].every(inline) || !Array.isArray(value['actions']) || value['actions'].length !== 3 ||
-      !value['actions'].every(introAction) || new Set(value['actions'].map(action => action['href'])).size !== 3) {
+      !value['children'].every(inline) || !Array.isArray(value['actions']) ||
+      value['actions'].length < 2 || value['actions'].length > 3 ||
+      !value['actions'].every(introAction) ||
+      new Set(value['actions'].map(action => action['href'])).size !== value['actions'].length) {
     return null;
   }
   return {

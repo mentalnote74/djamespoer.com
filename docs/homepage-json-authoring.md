@@ -15,9 +15,9 @@ Save one intro object in `Homepage intro JSON`, column Q of the Dottie tab. Use 
 | `title` | The employer-specific hook, up to 110 characters | `h2.home-profile__subtitle` |
 | `subtitle` | The approved professional identity line, up to 110 characters | Required for compatibility. The template supplies the visible name and title. |
 | `children` | One short lede in an array of text strings and optional `strong`, `em`, or `code` nodes | One paragraph |
-| `actions` | Three links with distinct destinations. Use `label`, `href`, and `icon`. | Three button-styled anchors inside `nav.profile-actions` |
+| `actions` | Two links with distinct destinations. Use `label`, `href`, and `icon`. | Proof and contact links inside `nav.profile-actions` |
 
-The template supplies `section.home-profile`, the leading `h1#home-profile-name`, the official responsive headshot, and the action markup. Use `arrow` for the lead proof link, `file` for the résumé, and `mail` for `mailto:djamespoer@djamespoer.com`. Write local links as absolute site paths such as `/work/djamespoer`. Omit `attrs`, CSS classes, raw HTML, and portrait data from the application intro. Inline nodes take exactly one text child.
+The template supplies `section.home-profile`, the leading `h1#home-profile-name`, the official responsive headshot, and the action markup. Use `arrow` for the lead proof link and `mail` for `mailto:djamespoer@djamespoer.com`. Omit the résumé action until the employer card can point to the exact submitted PDF. Older records with a résumé action still load and omit that action when rendered. Write local links as absolute site paths such as `/work/djamespoer`. Omit `attrs`, CSS classes, raw HTML, and portrait data from the application intro. Inline nodes take exactly one text child.
 
 Keep the reserved application code and fallback code in columns O and P. Use Q41 for the Morpheus One example. The approved intro applies to the reserved path, and the rest of the page comes from the selected role homepage.
 
@@ -27,7 +27,7 @@ The default and six role homepages share the Me card and its collapsed Thingamaj
 
 Write the reviewed public fit projection in `Homepage fit reasons JSON`, column T. Save the application job title in `jobTitle` and the evidence in `strengths`. Each strength has the requirement in `text`, the approved public reason in `why`, and optionally an exact submitted résumé section label in `resumeSection`. Keep the strengths in the original posting order, including the order inside grouped requirements. Use one direct, verified reason per item. An optional `summary` provides the employer-specific accordion label.
 
-The publisher attaches this object as `fit` beside `intro` in the reserved application record. The template prints the job title in the h1 and renders the reasons in a collapsed disclosure above the three actions. The employer hook is the h2. For existing drafts with James's name in `title`, the template uses `subtitle` as that hook.
+The publisher attaches this object as `fit` beside `intro` in the reserved application record. The template prints the job title in the h1 and renders the reasons in a collapsed disclosure above the actions. The employer hook is the h2. For existing drafts with James's name in `title`, the template uses `subtitle` as that hook.
 
 Dottie reviews the matched evaluation against the submitted résumé. The reviewed projection controls the public wording. Submit evaluator corrections separately through the private Thingamajob feedback and owner-review path. Keep raw report fields, private notes, evidence IDs, and the submitted PDF out of the homepage record.
 
