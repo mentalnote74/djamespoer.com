@@ -14,13 +14,17 @@ import { RigbyExposure } from '../../services/rigby-exposure';
 import { DOCUMENT } from '@angular/common';
 import { RigbyPreferences } from '../cookie-preferences/rigby-preferences';
 import { CookiePreferencesService } from '../cookie-preferences/cookie-preferences.service';
+import { Icon } from '../../components/icon/icon';
+import { skipForwardIcon } from '../../components/icon/icons/skip-forward';
+
 @Component({
   selector: 'app-rigby-greeting',
-  imports: [RigbyExposure],
+  imports: [Icon, RigbyExposure],
   templateUrl: './rigby-greeting.html',
   styleUrl: './rigby-greeting.scss',
 })
 export class RigbyGreeting {
+  protected readonly icons = { skipForward: skipForwardIcon };
   private readonly analytics = inject(PublicAnalytics);
   readonly rigby = inject(RigbyPreferences);
   private readonly preferences = inject(CookiePreferencesService);

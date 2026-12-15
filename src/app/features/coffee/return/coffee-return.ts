@@ -18,7 +18,10 @@ import { RigbyPreferences } from '../../cookie-preferences/rigby-preferences';
 import { TipApi } from '../tip-api';
 import { TIP_SESSION_ID } from '../tip-contract';
 import { TIP_COPY } from '../tip-copy';
-
+import { Icon } from '../../../components/icon/icon';
+import { arrowLeftIcon } from '../../../components/icon/icons/arrow-left';
+import { coffeeIcon } from '../../../components/icon/icons/coffee';
+import { refreshCwIcon } from '../../../components/icon/icons/refresh-cw';
 /** What the page shows. `unknown` never claims a charge either way: the receipt email decides. */
 type View = 'confirming' | 'slow' | 'paid' | 'failed' | 'cancelled';
 const POLL_MS = 2000;
@@ -32,10 +35,16 @@ const GIVE_UP_MS = 20000;
  */
 @Component({
   selector: 'app-coffee-return',
+  imports: [Icon],
   templateUrl: './coffee-return.html',
   styleUrl: './coffee-return.scss',
 })
 export class CoffeeReturn {
+  protected readonly icons = {
+    arrowLeft: arrowLeftIcon,
+    coffee: coffeeIcon,
+    refresh: refreshCwIcon,
+  };
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly analytics = inject(PublicAnalytics);
@@ -54,7 +63,9 @@ export class CoffeeReturn {
 
   readonly copy = TIP_COPY;
   /** The cancelled view starts as itself rather than flashing "confirming" first. */
-  readonly view = linkedSignal<View>(() => (this.kind() === 'cancelled' ? 'cancelled' : 'confirming'));
+  readonly view = linkedSignal<View>(() =>
+    this.kind() === 'cancelled' ? 'cancelled' : 'confirming',
+  );
   /** Reduced motion or Rigby's own pause: a still pose. */
   readonly still = signal(true);
   readonly showRigby = computed(
@@ -104,7 +115,9 @@ export class CoffeeReturn {
   }
 
   private show(view: View): void {
-    const changed = (this.view() === 'confirming' || this.view() === 'slow') !== (view === 'confirming' || view === 'slow');
+    const changed =
+      (this.view() === 'confirming' || this.view() === 'slow') !==
+      (view === 'confirming' || view === 'slow');
     this.view.set(view);
     // A new heading is a new page state: move the reading position to it.
     if (changed) this.focusHeading();

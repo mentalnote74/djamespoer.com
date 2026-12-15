@@ -29,6 +29,12 @@
         [attr.aria-pressed]="rigby.enabled()"
         (click)="rigby.choose(true); preferences.save(preferences.selection())"
       >
+        <svg
+          [appIcon]="icons.pawPrint"
+          class="action-icon"
+          aria-hidden="true"
+          focusable="false"
+        ></svg>
         Play with Rigby
       </button>
       <button
@@ -36,6 +42,12 @@
         [attr.aria-pressed]="!rigby.enabled()"
         (click)="rigby.choose(false); preferences.save(preferences.selection())"
       >
+        <svg
+          [appIcon]="icons.x"
+          class="action-icon"
+          aria-hidden="true"
+          focusable="false"
+        ></svg>
         Browse without Rigby
       </button>
       @if (!rigby.saved()) {
@@ -57,6 +69,12 @@
         [attr.aria-pressed]="analytics.granted()"
         (click)="analytics.setConsent(true)"
       >
+        <svg
+          [appIcon]="icons.check"
+          class="action-icon"
+          aria-hidden="true"
+          focusable="false"
+        ></svg>
         Allow analytics
       </button>
       <button
@@ -64,6 +82,12 @@
         [attr.aria-pressed]="!analytics.granted()"
         (click)="analytics.setConsent(false)"
       >
+        <svg
+          [appIcon]="icons.x"
+          class="action-icon"
+          aria-hidden="true"
+          focusable="false"
+        ></svg>
         Do not allow analytics
       </button>
       <details>
@@ -78,6 +102,12 @@
           [attr.aria-pressed]="analytics.internal()"
           (click)="analytics.setInternal(!analytics.internal())"
         >
+          <svg
+            [appIcon]="icons.shieldCheck"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg>
           {{
             analytics.internal() ? 'Unmark this internal browser' : 'Mark this browser as internal'
           }}
@@ -113,7 +143,13 @@
     } @else {
       <p>You found every cookie! Rigby is delighted.</p>
     }
-    <button type="button" (click)="hunt.restart()">Clear cookies and restart</button>
+    <button type="button" (click)="hunt.restart()">
+      <svg
+        [appIcon]="icons.rotateCcw"
+        class="action-icon"
+        aria-hidden="true"
+        focusable="false"
+      ></svg>Clear cookies and restart</button>
     <p>
       Progress stays on this device between visits. Restarting clears only your collected cookies.
     </p>
@@ -143,14 +179,32 @@
         </div>
       </fieldset>
       <button type="button" class="cookie-save" (click)="preferences.save(selected())">
+        <svg
+          [appIcon]="icons.save"
+          class="action-icon"
+          aria-hidden="true"
+          focusable="false"
+        ></svg>
         Save my choices
       </button>
     } @else {
       <div class="cookie-actions">
         <button type="button" (click)="preferences.save(preferences.selection())">
+          <svg
+            [appIcon]="icons.arrowRight"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg>
           Keep exploring
         </button>
-        <button type="button" (click)="choosing.set(true)">Favorite flavors</button>
+        <button type="button" (click)="choosing.set(true)">
+          <svg
+            [appIcon]="icons.cookie"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg>Favorite flavors</button>
       </div>
     }
     @if (preferences.error()) {

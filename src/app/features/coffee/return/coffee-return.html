@@ -16,23 +16,53 @@
           {{ copy.thanks.refundWindow }}
         </p>
         <div class="coffee-return__actions">
-          <button type="button" class="coffee-return__primary" (click)="done.emit()">{{ copy.thanks.home }}</button>
+          <button type="button" class="coffee-return__primary" (click)="done.emit()">
+            <svg
+              [appIcon]="icons.arrowLeft"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>{{ copy.thanks.home }}</button>
         </div>
       }
       @case ('failed') {
         <h2 #heading id="coffee-heading" tabindex="-1">{{ copy.failed.heading }}</h2>
         <p role="status">{{ copy.failed.status }}</p>
         <div class="coffee-return__actions">
-          <button type="button" (click)="backToCoffee()">{{ copy.failed.retry }}</button>
-          <button type="button" (click)="done.emit()">{{ copy.failed.home }}</button>
+          <button type="button" (click)="backToCoffee()">
+            <svg
+              [appIcon]="icons.refresh"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>{{ copy.failed.retry }}</button>
+          <button type="button" (click)="done.emit()">
+            <svg
+              [appIcon]="icons.arrowLeft"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>{{ copy.failed.home }}</button>
         </div>
       }
       @case ('cancelled') {
         <h2 #heading id="coffee-heading" tabindex="-1">{{ copy.cancelled.heading }}</h2>
         <p role="status">{{ copy.cancelled.status }}</p>
         <div class="coffee-return__actions">
-          <button type="button" (click)="backToCoffee()">{{ copy.cancelled.back }}</button>
-          <button type="button" (click)="done.emit()">{{ copy.cancelled.home }}</button>
+          <button type="button" (click)="backToCoffee()">
+            <svg
+              [appIcon]="icons.coffee"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>{{ copy.cancelled.back }}</button>
+          <button type="button" (click)="done.emit()">
+            <svg
+              [appIcon]="icons.arrowLeft"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>{{ copy.cancelled.home }}</button>
         </div>
       }
       @default {
@@ -44,7 +74,13 @@
         </div>
         <p role="status">{{ view() === 'slow' ? copy.confirming.slow : copy.confirming.status }}</p>
         <div class="coffee-return__actions">
-          <button type="button" (click)="done.emit()">{{ copy.thanks.home }}</button>
+          <button type="button" (click)="done.emit()">
+            <svg
+              [appIcon]="icons.arrowLeft"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>{{ copy.thanks.home }}</button>
         </div>
       }
     }

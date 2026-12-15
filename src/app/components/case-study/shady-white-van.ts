@@ -2,14 +2,17 @@ import { Component } from '@angular/core';
 import { CaseStudy } from './case-study';
 import { CaseStudy as CaseStudyContent } from './case-study.model';
 import { SWV_BODY } from './shady-white-van.content';
+import { Icon } from '../icon/icon';
+import { arrowUpRightIcon } from '../icon/icons/arrow-up-right';
 
 @Component({
   selector: 'app-shady-white-van-case-study',
-  imports: [CaseStudy],
+  imports: [Icon, CaseStudy],
   templateUrl: './shady-white-van.html',
   styleUrl: './shady-white-van.scss',
 })
 export class ShadyWhiteVanCaseStudy {
+  protected readonly icons = { arrowUpRight: arrowUpRightIcon };
   readonly study: CaseStudyContent = {
     title: 'Shady White Van',
     facts: [

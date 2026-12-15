@@ -14,7 +14,9 @@ import {
   PerspectiveCandidateKey,
   candidateParticleConfig,
 } from './perspective-candidate.config';
-
+import { Icon } from '../icon/icon';
+import { pauseIcon } from '../icon/icons/pause';
+import { playIcon } from '../icon/icons/play';
 interface ParticleInstance {
   pJS: {
     canvas: { el: HTMLCanvasElement; w: number; h: number };
@@ -35,11 +37,12 @@ let nextId = 0;
 @Component({
   selector: 'app-perspective-candidate',
   host: { '[class.carousel-frame]': 'carouselFrame()' },
-  imports: [RouterLink],
+  imports: [Icon, RouterLink],
   templateUrl: './perspective-candidate.html',
   styleUrl: './perspective-candidate.scss',
 })
 export class PerspectiveCandidate implements AfterViewInit, OnDestroy {
+  protected readonly icons = { pause: pauseIcon, play: playIcon };
   readonly facet = input.required<PerspectiveCandidateKey>();
   readonly showCopy = input(true);
   readonly carouselFrame = input(false);

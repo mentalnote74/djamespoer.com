@@ -25,6 +25,12 @@
       </button>
     } @else if (sampleDate()) {
       <a class="primary" href="/assets/resume/d-james-poer-resume.pdf" download publicTrack [trackSurface]="surface()">
+        <svg
+          [appIcon]="icons.download"
+          class="action-icon"
+          aria-hidden="true"
+          focusable="false"
+        ></svg>
         Download James's résumé (PDF)
       </a>
     }

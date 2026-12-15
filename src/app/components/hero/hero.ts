@@ -6,6 +6,7 @@ import { AfterViewInit, Component, input, OnDestroy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BUILD_TIME } from '../../generated/build-info';
 
+import { houseIcon } from '../icon/icons/house';
 type ParticlesJs = {
   load: (elementId: string, configPath: string, callback?: () => void) => void;
 };
@@ -27,7 +28,7 @@ type ParticlesWindow = Window & {
   templateUrl: './hero.html',
 })
 export class Hero implements AfterViewInit, OnDestroy {
-  protected readonly icons = { mail: mailIcon, download: downloadIcon };
+  protected readonly icons = { house: houseIcon, mail: mailIcon, download: downloadIcon };
   readonly carouselPresentation = input(false);
   readonly lastUpdated = new Date(BUILD_TIME).toLocaleString('en-US', {
     month: 'long',

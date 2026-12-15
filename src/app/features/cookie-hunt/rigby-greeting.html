@@ -6,7 +6,13 @@
   aria-labelledby="rigby-introduction"
   (cancel)="maybeLater($event)"
 >
-  <button class="skip" type="button" (click)="maybeLater()">Skip the greeting</button>
+  <button class="skip" type="button" (click)="maybeLater()">
+    <svg
+      [appIcon]="icons.skipForward"
+      class="action-icon"
+      aria-hidden="true"
+      focusable="false"
+    ></svg>Skip the greeting</button>
   <div
     class="hello-stage"
     [class.still]="still() || rigby.paused()"

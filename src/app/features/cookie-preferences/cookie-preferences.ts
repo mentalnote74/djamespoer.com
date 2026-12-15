@@ -8,6 +8,14 @@ import { COOKIE_VARIETIES } from './preferences';
 import { RigbyPreferences } from './rigby-preferences';
 import { CookieHuntService } from '../cookie-hunt/cookie-hunt.service';
 import { CookieSprite } from '../cookie-hunt/cookie-sprite';
+import { arrowRightIcon } from '../../components/icon/icons/arrow-right';
+import { checkIcon } from '../../components/icon/icons/check';
+import { cookieIcon } from '../../components/icon/icons/cookie';
+import { pawPrintIcon } from '../../components/icon/icons/paw-print';
+import { rotateCcwIcon } from '../../components/icon/icons/rotate-ccw';
+import { saveIcon } from '../../components/icon/icons/save';
+import { shieldCheckIcon } from '../../components/icon/icons/shield-check';
+
 @Component({
   selector: 'app-cookie-preferences',
   imports: [Icon, RouterLink, CookieSprite],
@@ -15,7 +23,16 @@ import { CookieSprite } from '../cookie-hunt/cookie-sprite';
   styleUrl: './cookie-preferences.scss',
 })
 export class CookiePreferences {
-  protected readonly icons = { x: xIcon };
+  protected readonly icons = {
+    arrowRight: arrowRightIcon,
+    check: checkIcon,
+    cookie: cookieIcon,
+    pawPrint: pawPrintIcon,
+    rotateCcw: rotateCcwIcon,
+    save: saveIcon,
+    shieldCheck: shieldCheckIcon,
+    x: xIcon,
+  };
   readonly analytics = inject(AnalyticsPreferences);
   readonly hunt = inject(CookieHuntService);
   readonly rigby = inject(RigbyPreferences);

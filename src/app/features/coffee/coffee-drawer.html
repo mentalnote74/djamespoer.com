@@ -34,7 +34,13 @@
     <ng-template #choiceButtons>
       <div class="coffee-choice__options">
         @for (choice of choices(); track choice.id) {
-          <button type="button" (click)="choose(choice.id)">{{ choice.label }}</button>
+          <button type="button" (click)="choose(choice.id)">
+            <svg
+              [appIcon]="icons.coffee"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>{{ choice.label }}</button>
         }
       </div>
     </ng-template>
@@ -258,8 +264,20 @@
           <ng-container *ngTemplateOutlet="manualSteps" />
         }
         <div class="coffee-drawer__actions">
-          <a class="coffee-drawer__book" [href]="bookHref()" (click)="booked()">Let's set a time</a>
+          <a class="coffee-drawer__book" [href]="bookHref()" (click)="booked()">
+            <svg
+              [appIcon]="icons.calendar"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>Let's set a time</a>
           <button type="button" (click)="tryAnother()">
+            <svg
+              [appIcon]="icons.rotateCcw"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>
             {{ outcome.mode === 'solo' ? 'Got a site? Challenge me' : 'Try another site' }}
           </button>
         </div>
@@ -305,7 +323,13 @@
             </p>
           }
           @if (phase() !== 'scanning' && phase() !== 'choose' && !quotaExhausted()) {
-            <button class="coffee-form__submit" type="submit">Who's buying?</button>
+            <button class="coffee-form__submit" type="submit">
+              <svg
+                [appIcon]="icons.send"
+                class="action-icon"
+                aria-hidden="true"
+                focusable="false"
+              ></svg>Who's buying?</button>
           }
         </form>
         @if (phase() === 'choose') {
@@ -348,20 +372,38 @@
               }
               <span class="coffee-brewing__clock">({{ clock() }})</span>
             </p>
-            <button type="button" (click)="cancel()">Cancel</button>
+            <button type="button" (click)="cancel()">
+              <svg
+                [appIcon]="icons.x"
+                class="action-icon"
+                aria-hidden="true"
+                focusable="false"
+              ></svg>Cancel</button>
           </div>
         } @else if (phase() !== 'choose' && !quotaExhausted()) {
           <div class="coffee-solo">
             <p class="coffee-solo__or">or</p>
             <p><strong>No website? No problem.</strong></p>
-            <button type="button" (click)="scanSolo()">Just scan djamespoer.com</button>
+            <button type="button" (click)="scanSolo()">
+              <svg
+                [appIcon]="icons.search"
+                class="action-icon"
+                aria-hidden="true"
+                focusable="false"
+              ></svg>Just scan djamespoer.com</button>
           </div>
         }
         @if (errorCopy()) {
           <div class="coffee-drawer__error">
             <p #errorMessage tabindex="-1">{{ errorCopy() }}</p>
             @if (!quotaExhausted()) {
-              <button type="button" (click)="retry($event)">Try again</button>
+              <button type="button" (click)="retry($event)">
+                <svg
+                  [appIcon]="icons.refresh"
+                  class="action-icon"
+                  aria-hidden="true"
+                  focusable="false"
+                ></svg>Try again</button>
             }
             <ng-container *ngTemplateOutlet="manualSteps" />
           </div>

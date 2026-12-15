@@ -71,7 +71,13 @@
 >
   <h2 id="rigby-heading" class="visually-hidden">Rigby controls</h2>
   @if (!settings.enabled()) {
-    <button type="button" (click)="settings.choose(true)">Play with Rigby</button>
+    <button type="button" (click)="settings.choose(true)">
+      <svg
+        [appIcon]="icons.pawPrint"
+        class="action-icon"
+        aria-hidden="true"
+        focusable="false"
+      ></svg>Play with Rigby</button>
   }
   <button
     class="feed"
@@ -83,6 +89,12 @@
     (focus)="anticipating.set(true)"
     (blur)="anticipating.set(false)"
   >
+    <svg
+      [appIcon]="icons.cookie"
+      class="action-icon"
+      aria-hidden="true"
+      focusable="false"
+    ></svg>
     Feed Rigby a cookie
   </button>
   <button
@@ -91,9 +103,21 @@
     [disabled]="dismissed()"
     (click)="paused.set(!paused())"
   >
+    <svg
+      [appIcon]="paused() ? icons.play : icons.pause"
+      class="action-icon"
+      aria-hidden="true"
+      focusable="false"
+    ></svg>
     {{ paused() ? 'Resume Rigby' : 'Pause Rigby' }}
   </button>
   <button type="button" [attr.aria-disabled]="dismissed()" (click)="dismiss()">
+    <svg
+      [appIcon]="icons.x"
+      class="action-icon"
+      aria-hidden="true"
+      focusable="false"
+    ></svg>
     {{ settings.enabled() ? 'Turn Rigby off' : 'Rigby is off' }}
   </button>
   <p class="visually-hidden" role="status">{{ feedback() }}</p>

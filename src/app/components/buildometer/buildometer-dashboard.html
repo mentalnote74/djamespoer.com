@@ -50,6 +50,12 @@
           (click)="store.load(true)"
           [disabled]="store.loading()"
         >
+          <svg
+            [appIcon]="icons.refresh"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg>
           Retry project data
         </button>
       </div>

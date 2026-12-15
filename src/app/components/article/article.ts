@@ -15,12 +15,14 @@ import { ArticleComments } from '../../features/comments/article-comments';
 import { CoffeeDrawerService } from '../../features/coffee/coffee-drawer.service';
 import { SpeedReader } from '../speed-reader/speed-reader';
 import type { SpeedReaderSource } from '../speed-reader/speed-reader-source';
-
+import { Icon } from '../icon/icon';
+import { coffeeIcon } from '../icon/icons/coffee';
 const ARTICLE_FALLBACK_HERO = '/work/djamespoer';
 
 @Component({
   selector: 'app-article',
   imports: [
+    Icon,
     RouterLink,
     SlideHero,
     HiddenCookie,
@@ -35,6 +37,7 @@ const ARTICLE_FALLBACK_HERO = '/work/djamespoer';
   encapsulation: ViewEncapsulation.None,
 })
 export class Article {
+  protected readonly icons = { coffee: coffeeIcon };
   readonly coffee = inject(CoffeeDrawerService);
   readonly article = input.required<ArticleContent>();
   readonly isSpeedreaderEditorial = computed(

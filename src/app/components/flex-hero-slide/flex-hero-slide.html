@@ -121,6 +121,12 @@
     type="button"
     (click)="paused.update(toggle)"
   >
+    <svg
+      [appIcon]="paused() ? icons.play : icons.pause"
+      class="action-icon"
+      aria-hidden="true"
+      focusable="false"
+    ></svg>
     {{ paused() ? 'Resume artwork motion' : 'Pause artwork motion' }}
   </button>
 </div>

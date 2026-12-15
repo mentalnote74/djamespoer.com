@@ -7,7 +7,19 @@
   <h2 id="cookie-load-heading">The Cookie Jar couldn't load</h2>
   <p>Reload to try again. Your saved cookies will stay in the jar.</p>
   <button type="button" (click)="recovery.reloadCookies(cookies.editing())">
+    <svg
+      [appIcon]="icons.refresh"
+      class="action-icon"
+      aria-hidden="true"
+      focusable="false"
+    ></svg>
     Reload Cookie Jar
   </button>
-  <button type="button" (click)="cookies.close()">Close</button>
+  <button type="button" (click)="cookies.close()">
+    <svg
+      [appIcon]="icons.x"
+      class="action-icon"
+      aria-hidden="true"
+      focusable="false"
+    ></svg>Close</button>
 </dialog>

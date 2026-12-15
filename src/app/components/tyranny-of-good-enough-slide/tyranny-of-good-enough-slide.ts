@@ -12,7 +12,9 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PublicTrack } from '../../services/public-track';
-
+import { Icon } from '../icon/icon';
+import { pauseIcon } from '../icon/icons/pause';
+import { playIcon } from '../icon/icons/play';
 const ROOT = '/assets/registered-slides/the-tyranny-of-good-enough/';
 
 // The shell caps the painted slide at 1280px; every width paints the full 3:1 frame.
@@ -21,7 +23,7 @@ export const TYRANNY_POSTER_SIZES =
 
 @Component({
   selector: 'app-tyranny-of-good-enough-slide',
-  imports: [RouterLink, PublicTrack],
+  imports: [Icon, RouterLink, PublicTrack],
   templateUrl: './tyranny-of-good-enough-slide.html',
   styleUrl: './tyranny-of-good-enough-slide.scss',
   host: {
@@ -32,6 +34,7 @@ export const TYRANNY_POSTER_SIZES =
   },
 })
 export class TyrannyOfGoodEnoughSlide {
+  protected readonly icons = { pause: pauseIcon, play: playIcon };
   readonly active = input(true);
   readonly hero = input(false);
   readonly titleId = 'tyranny-of-good-enough-title';

@@ -11,9 +11,12 @@ import { HiddenCookie } from '../../features/cookie-hunt/hidden-cookie';
 import { RigbyPreferences } from '../../features/cookie-preferences/rigby-preferences';
 import { CookiePreferencesService } from '../../features/cookie-preferences/cookie-preferences.service';
 import { ProjectGallery } from '../project-gallery/project-gallery';
+import { Icon } from '../icon/icon';
+import { pawPrintIcon } from '../icon/icons/paw-print';
 
 @Component({
   imports: [
+    Icon,
     SlideVisual,
     DailyScrumBrief,
     PublicTrack,
@@ -28,6 +31,7 @@ import { ProjectGallery } from '../project-gallery/project-gallery';
   styleUrl: './home.scss',
 })
 export class Home {
+  protected readonly icons = { pawPrint: pawPrintIcon };
   readonly keyboard = inject(KeyboardIntent);
   private readonly rigby = inject(RigbyPreferences);
   private readonly cookiePreferences = inject(CookiePreferencesService);

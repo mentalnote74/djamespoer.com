@@ -11,14 +11,18 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { PublicTrack } from '../../services/public-track';
+import { Icon } from '../icon/icon';
+import { pauseIcon } from '../icon/icons/pause';
+import { playIcon } from '../icon/icons/play';
 
 @Component({
   selector: 'app-flex-hero-slide',
-  imports: [RouterLink, PublicTrack],
+  imports: [Icon, RouterLink, PublicTrack],
   templateUrl: './flex-hero-slide.html',
   styleUrls: ['./flex-hero-slide.scss', './flex-hero-overlays.scss'],
 })
 export class FlexHeroSlide {
+  protected readonly icons = { pause: pauseIcon, play: playIcon };
   readonly active = input(true);
   readonly hero = input(false);
   readonly priority = input(false);

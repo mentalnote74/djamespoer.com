@@ -27,6 +27,12 @@
         [attr.aria-pressed]="dancePaused()"
         (click)="toggleDancePause()"
       >
+        <svg
+          [appIcon]="dancePaused() ? icons.play : icons.pause"
+          class="action-icon"
+          aria-hidden="true"
+          focusable="false"
+        ></svg>
         {{ dancePaused() ? "Resume Rigby's dance" : "Pause Rigby's dance" }}
       </button>
       @defer (when dance()) {
@@ -146,11 +152,41 @@
           <p>You found them all! Rigby is one happy dog.</p>
         }
         <div class="controls">
-          <button type="button" (click)="perform('sit')">Sit</button>
-          <button type="button" (click)="perform('shake')">Shake</button>
-          <button type="button" (click)="perform('beg')">Beg</button>
-          <button type="button" (click)="perform('roll')">Roll over</button>
-          <button type="button" (click)="meet()">Meet Rigby Decaf Poer</button>
+          <button type="button" (click)="perform('sit')">
+            <svg
+              [appIcon]="icons.pawPrint"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>Sit</button>
+          <button type="button" (click)="perform('shake')">
+            <svg
+              [appIcon]="icons.pawPrint"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>Shake</button>
+          <button type="button" (click)="perform('beg')">
+            <svg
+              [appIcon]="icons.pawPrint"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>Beg</button>
+          <button type="button" (click)="perform('roll')">
+            <svg
+              [appIcon]="icons.pawPrint"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>Roll over</button>
+          <button type="button" (click)="meet()">
+            <svg
+              [appIcon]="icons.userRound"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>Meet Rigby Decaf Poer</button>
           <button
             type="button"
             (click)="reward()"
@@ -159,17 +195,41 @@
             (focus)="rigby.anticipating.set(true)"
             (blur)="rigby.anticipating.set(false)"
           >
+            <svg
+              [appIcon]="icons.cookie"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>
             Feed Rigby a cookie
           </button>
-          <button type="button" (click)="preferences.openSettings()">Open the Cookie Jar</button>
+          <button type="button" (click)="preferences.openSettings()">
+            <svg
+              [appIcon]="icons.cookie"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>Open the Cookie Jar</button>
           <button
             type="button"
             [attr.aria-pressed]="rigby.paused()"
             (click)="rigby.paused.set(!rigby.paused())"
           >
+            <svg
+              [appIcon]="rigby.paused() ? icons.play : icons.pause"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>
             {{ rigby.paused() ? 'Resume Rigby' : 'Pause Rigby' }}
           </button>
-          <button type="button" (click)="rigby.choose(false)">Turn Rigby off</button>
+          <button type="button" (click)="rigby.choose(false)">
+            <svg
+              [appIcon]="icons.x"
+              class="action-icon"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>Turn Rigby off</button>
         </div>
         @if (!hunt.saved()) {
           <p>Your browser could not save the jar. Progress lasts for this page visit.</p>

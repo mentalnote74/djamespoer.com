@@ -141,6 +141,12 @@
         type="button"
         (click)="identityPaused.update(toggleIdentity)"
       >
+        <svg
+          [appIcon]="identityPaused() ? icons.play : icons.pause"
+          class="action-icon"
+          aria-hidden="true"
+          focusable="false"
+        ></svg>
         {{ identityPaused() ? 'Play living identity' : 'Pause living identity' }}
       </button>
     </div>
@@ -172,6 +178,12 @@
           please contact me so I can investigate and correct it.
         </p>
         <button type="button" (click)="closeAccessibilityStatement()">
+          <svg
+            [appIcon]="icons.x"
+            class="action-icon"
+            aria-hidden="true"
+            focusable="false"
+          ></svg>
           Close accessibility statement
         </button>
       </section>
