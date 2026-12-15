@@ -129,6 +129,23 @@ export class Home {
     return url.split('#', 1)[0] + href;
   }
 
+  openCurrentWork(event: MouseEvent, href: string): void {
+    if (href !== '#current-work' || event.button !== 0 ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    const work = this.document.getElementById('current-work');
+    const browser = this.document.defaultView;
+    if (!work || !browser) return;
+
+    event.preventDefault();
+    if (browser.location.hash !== href) {
+      const { pathname, search } = browser.location;
+      browser.history.pushState(browser.history.state, '', pathname + search + href);
+    }
+    work.focus({ preventScroll: true });
+    work.scrollIntoView();
+  }
+
   openRigbyControls(): void {
     if (this.rigby.enabled()) this.rigby.controlsRequested.set(true);
     else this.cookiePreferences.openSettings();
