@@ -2,11 +2,12 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PUBLIC_PAGES, SITE_ORIGIN, publicPageForPath } from '../src/app/content/public-pages.ts';
+import { publishedHomepageCampaigns } from '../src/app/content/campaign-path.ts';
 
 export function sitemapFor(journal) {
   if (journal?.schemaVersion !== 1 || !Array.isArray(journal.entries))
     throw Error('Journal sitemap input unavailable');
-  const paths = new Set(PUBLIC_PAGES.map(({ path }) => path));
+  const paths = new Set([...PUBLIC_PAGES.map(({ path }) => path), ...publishedHomepageCampaigns]);
   for (const entry of journal.entries) {
     const path = `product-journal/${entry.date}`;
     if (!publicPageForPath(path)) throw Error('Invalid journal date in sitemap input');

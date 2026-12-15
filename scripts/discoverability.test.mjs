@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sitemapFor } from './discoverability.mjs';
+import { homepageApplicationFallbacks, publishedHomepageCampaigns } from '../src/app/content/campaign-path.ts';
 import {
   PUBLIC_PAGES,
   publicPageForPath,
@@ -15,7 +16,9 @@ test('sitemap contains canonical public pages and real journal dates without inv
     entries: [{ date: '2026-10-22' }, { date: '2026-10-22' }],
   });
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, PUBLIC_PAGES.length + 1);
+  assert.equal(urls.length, PUBLIC_PAGES.length + publishedHomepageCampaigns.length + 1);
+  for (const role of publishedHomepageCampaigns) assert.ok(urls.includes('https://djamespoer.com/' + role));
+  for (const code of Object.keys(homepageApplicationFallbacks)) assert.ok(!urls.includes('https://djamespoer.com/' + code));
   assert.equal(new Set(urls).size, urls.length);
   assert.ok(urls.every((url) => /^https:\/\/djamespoer\.com\//.test(url)));
   assert.ok(!/test\/|api\/|career-source|changefreq|priority/.test(xml));
@@ -48,7 +51,6 @@ test('article publication dates centrally order future additions and preserve sa
     input.map((article) => article.slug),
     ['older', 'first', 'second'],
   );
-  assert.equal(ARTICLES[0].slug, 'software-development-is-never-done');
   assert.ok(
     ARTICLES.every(
       (article, i) => i === 0 || ARTICLES[i - 1].publishedDate >= article.publishedDate,

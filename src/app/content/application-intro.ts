@@ -6,6 +6,13 @@ export const applicationRecordMaxBytes = 16384;
 
 export type ApplicationIntro = Pick<HomeContent['intro'], 'title' | 'subtitle' | 'children' | 'actions'>;
 
+export const defaultApplicationFitSummary = 'Here is how James can jump in and fill this role.';
+
+export function applicationProofActions(actions: ApplicationIntro['actions']): ApplicationIntro['actions'] {
+  return actions.filter(({ href, icon }) =>
+    icon !== 'file' && !/^\/(?:resume(?:[/?#]|$)|assets\/resume\/)/.test(href));
+}
+
 export interface ApplicationFit {
   jobTitle: string;
   summary?: string;

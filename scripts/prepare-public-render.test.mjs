@@ -171,7 +171,6 @@ test('keeps critical CSS and does not inline the rest of the sheet', () => {
 function bootHome({ matches, complete, hero = true, desktopGate = false, fitRetry = false } = {}) {
   const links = [];
   const scripts = [];
-  const frames = [];
   const listeners = {};
   const heroEl = hero
     ? {
@@ -231,9 +230,6 @@ function bootHome({ matches, complete, hero = true, desktopGate = false, fitRetr
     matchMedia() {
       return { matches };
     },
-    requestAnimationFrame(callback) {
-      frames.push(callback);
-    },
     location: { pathname: '/c-r4v8' },
     sessionStorage: { getItem: () => fitRetry ? '/c-r4v8' : null },
     setTimeout(callback) {
@@ -249,7 +245,7 @@ function bootHome({ matches, complete, hero = true, desktopGate = false, fitRetr
     `(${startHome.toString()})('main-abc.js',['core-abc.js'],${desktopGate},'portfolio.home-fit-retry.v1')`,
     sandbox,
   );
-  return { links, scripts, listeners, heroEl, timeout, document, reportPaint, observedPaint, frames };
+  return { links, scripts, listeners, heroEl, timeout, document, reportPaint, observedPaint };
 }
 
 test('mobile home does not fetch the app in the parse turn when the hero already loaded', () => {
@@ -267,15 +263,12 @@ test('mobile home does not fetch the app in the parse turn when the hero already
   assert.equal(idle.links[0].fetchPriority, 'low');
 });
 
-test('mobile home still waits for a hero that has not finished', () => {
+test('an uncached mobile hero follows the same interaction-first path', () => {
   const pending = bootHome({ matches: true, complete: false });
   assert.deepEqual(pending.scripts, []);
-  assert.equal(typeof pending.heroEl.listeners.load, 'function');
-  pending.heroEl.listeners.load();
-  assert.equal(pending.scripts.length, 0);
-  pending.frames.shift()();
-  assert.equal(pending.scripts.length, 0);
-  pending.frames.shift()();
+  assert.equal(pending.heroEl.listeners.load, undefined);
+  assert.equal(typeof pending.heroEl.listeners.error, 'function');
+  pending.listeners.click({ target: {} });
   assert.equal(pending.scripts.length, 1);
 });
 

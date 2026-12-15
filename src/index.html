@@ -197,7 +197,7 @@
         // startup, whichever comes first, so the tag never runs during the page's own startup.
         // Commands queue in dataLayer meanwhile and are sent once the tag loads.
         let scheduled = false;
-        const interactions = ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'];
+        const interactions = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
         const schedule = () => {
           if (scheduled) return;
           scheduled = true;

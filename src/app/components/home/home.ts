@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { KeyboardIntent } from './../../services/keyboard-intent';
 import { HOMEPAGE_SLIDES } from '../../content/portfolio-slides';
 import { Thingamajob } from '../thingamajob/thingamajob';
@@ -8,6 +9,7 @@ import { afterNextRender, Component, computed, ElementRef, inject, signal, viewC
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { defaultHomeContent, type HomeContent } from '../../content/home-content';
+import { applicationProofActions, defaultApplicationFitSummary } from '../../content/application-intro';
 import { DailyScrumBrief } from '../daily-scrum-brief/daily-scrum-brief';
 import { HiddenCookie } from '../../features/cookie-hunt/hidden-cookie';
 import { ProjectGallery } from '../project-gallery/project-gallery';
@@ -44,6 +46,7 @@ import { CookiePreferencesService } from '../../features/cookie-preferences/cook
 })
 export class Home {
   private readonly route = inject(ActivatedRoute);
+  private readonly document = inject(DOCUMENT);
   protected readonly moduleRecovery = inject(ModuleRecovery);
   private readonly router = inject(Router);
   private readonly routeData = toSignal(this.route.data, { requireSync: true });
@@ -62,17 +65,16 @@ export class Home {
   );
   readonly profileActions = computed(() => {
     const content = this.content();
-    return this.intro().actions.filter(({ href, icon }) => {
-      if (href === '#current-work') return content.projectCards.length > 0;
-      return !content.hasApplicationIntro ||
-        (icon !== 'file' && !/^\/(?:resume(?:[/?#]|$)|assets\/resume\/)/.test(href));
-    });
+    const actions = this.intro().actions;
+    if (content.hasApplicationIntro) return applicationProofActions(actions);
+    return content.projectCards.length ? actions : actions.filter(({ href }) => href !== '#current-work');
   });
   readonly view = computed(() => {
     return this.content().viewId ?? 'default';
   });
+  protected readonly fitSummary = defaultApplicationFitSummary;
   readonly fitWidgetOpened = signal(false);
-  private readonly defaultFitDisclosure = viewChild<ElementRef<HTMLDetailsElement>>('defaultFitDisclosure');
+  private readonly profileDisclosure = viewChild<ElementRef<HTMLDetailsElement>>('profileDisclosure');
   readonly portrait = computed(() => {
     const portrait = this.intro().portrait ?? defaultHomeContent.intro.portrait;
     if (!portrait) return null;
@@ -110,9 +112,12 @@ export class Home {
   constructor() {
     // Native details can open before Angular handles its first toggle event.
     afterNextRender(() => {
-      const disclosure = this.defaultFitDisclosure()?.nativeElement;
+      const disclosure = this.profileDisclosure()?.nativeElement;
+      const restoredOpen = this.document.documentElement.dataset['homeFitOpen'] === 'true';
+      delete this.document.documentElement.dataset['homeFitOpen'];
       if (!disclosure) return;
-      if (this.moduleRecovery.takeHomepageFitRetry()) disclosure.open = true;
+      const retry = this.moduleRecovery.takeHomepageFitRetry();
+      if (restoredOpen || retry) disclosure.open = true;
       if (disclosure.open) this.fitWidgetOpened.set(true);
     });
   }
@@ -122,6 +127,23 @@ export class Home {
     // Resolve fragments against the active route instead of the root base URL.
     const url = this.router.currentNavigation()?.finalUrl?.toString() ?? this.router.url;
     return url.split('#', 1)[0] + href;
+  }
+
+  openCurrentWork(event: MouseEvent, href: string): void {
+    if (href !== '#current-work' || event.button !== 0 ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    const work = this.document.getElementById('current-work');
+    const browser = this.document.defaultView;
+    if (!work || !browser) return;
+
+    event.preventDefault();
+    if (browser.location.hash !== href) {
+      const { pathname, search } = browser.location;
+      browser.history.pushState(browser.history.state, '', pathname + search + href);
+    }
+    work.focus({ preventScroll: true });
+    work.scrollIntoView();
   }
 
   openRigbyControls(): void {

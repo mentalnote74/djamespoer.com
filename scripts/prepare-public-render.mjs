@@ -133,13 +133,9 @@ export function releaseFullStylesheet(html) {
   return kept ? next : null;
 }
 
-// Mobile home waits for the hero image, which is the LCP, before fetching the app.
-// Script that finishes before that image is counted against LCP (SCRUM-284 #131).
-// The hero file is a few kilobytes and is preloaded at the top of the document, so
-// `complete` is already true by the time this script runs at the end. Starting in
-// that turn is what requested main.js at ~320ms on the mobile trace. An image that
-// is still loading may start the app from its load event. An image that has already
-// finished waits for a key, a pointer, or the 8s fallback.
+// These pages already ship readable, navigable HTML. On mobile, enhance the
+// page on visitor intent or the quiet fallback instead of tying the cost of
+// Angular startup to whether the hero happened to load from cache.
 export function startHome(entry, dependencies, waitForDesktopHero = false, fitRetryKey = '') {
   // The first Tab can arrive before Angular installs its keyboard listener.
   document.addEventListener('keydown', () => {
@@ -149,23 +145,13 @@ export function startHome(entry, dependencies, waitForDesktopHero = false, fitRe
   let fallback;
   let observer;
   const hero = document.querySelector('img[fetchpriority="high"]');
-  const startAfterPaint = () => {
-    // Image load fires before paint. Give the compositor a frame before
-    // competing with that paint for CPU on slow mobile devices.
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (started) return;
-      if (window.requestIdleCallback) window.requestIdleCallback(() => start(), { timeout: 350 });
-      else start();
-    }));
-  };
+  const interactions = ['pointerdown', 'keydown', 'click', 'wheel', 'touchstart'];
   const start = (event) => {
     if (started) return;
     started = true;
     clearTimeout(fallback);
     observer?.disconnect();
-    window.removeEventListener('pointerdown', start);
-    window.removeEventListener('keydown', start);
-    hero?.removeEventListener('load', startAfterPaint);
+    for (const type of interactions) window.removeEventListener(type, start);
     hero?.removeEventListener('error', start);
     const target = event && event.target;
     if (target && target.closest && target.closest('.carousel__controls')) {
@@ -203,8 +189,8 @@ export function startHome(entry, dependencies, waitForDesktopHero = false, fitRe
     start();
     return;
   }
-  window.addEventListener('pointerdown', start, { once: true });
-  window.addEventListener('keydown', start, { once: true });
+  for (const type of interactions)
+    window.addEventListener(type, start, { once: true, passive: true });
   if (desktop) {
     // The prerendered homepage can paint the hero before Angular requests its bundles.
     fallback = setTimeout(start, 650);
@@ -216,10 +202,7 @@ export function startHome(entry, dependencies, waitForDesktopHero = false, fitRe
     return;
   }
   fallback = setTimeout(start, 8000);
-  if (!hero.complete) {
-    hero.addEventListener('load', startAfterPaint, { once: true });
-    hero.addEventListener('error', start, { once: true });
-  }
+  if (!hero.complete) hero.addEventListener('error', start, { once: true });
 }
 
 // Keep desktop Angular startup out of the frame that presents the Flex plate.

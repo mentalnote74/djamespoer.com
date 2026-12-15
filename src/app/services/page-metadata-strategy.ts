@@ -8,6 +8,8 @@ import {
   structuredDataForPage,
 } from '../content/public-pages';
 import { JOURNAL_DATES } from '../generated/journal-routes';
+import { homepageCanonicalPath } from '../content/campaign-path';
+import type { HomeContent } from '../content/home-content';
 import {
   ActivatedRouteSnapshot,
   PRIMARY_OUTLET,
@@ -29,7 +31,11 @@ export class PageMetadataStrategy extends TitleStrategy {
     url.fragment = null;
     const page = publicPageForPath(this.urlSerializer.serialize(url));
     const route = this.findDeepestPrimaryRoute(routerState.root);
-    const path = page ? `/${page.path}` : route.data['canonicalPath'] ?? this.urlSerializer.serialize(url);
+    const campaign = route.data['homeCampaign'] as HomeContent | null | undefined;
+    const fallbackPath = campaign
+      ? homepageCanonicalPath(campaign.viewId)
+      : route.data['canonicalPath'] ?? this.urlSerializer.serialize(url);
+    const path = page ? `/${page.path}` : fallbackPath;
     const canonicalUrl = `${SITE_ORIGIN}${path}`;
     let canonical = this.document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {

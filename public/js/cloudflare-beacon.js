@@ -37,14 +37,10 @@
     window.clearTimeout(timer);
     window.removeEventListener('pointerdown', go);
     window.removeEventListener('keydown', go);
-    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('wheel', go);
+    window.removeEventListener('touchstart', go);
     document.removeEventListener('visibilitychange', onHide);
     onIdle();
-  }
-
-  function onScroll() {
-    var top = window.scrollY || document.documentElement.scrollTop || 0;
-    if (top > 0) go();
   }
 
   function onHide() {
@@ -54,7 +50,9 @@
   function arm() {
     window.addEventListener('pointerdown', go, { once: true, passive: true });
     window.addEventListener('keydown', go, { once: true });
-    window.addEventListener('scroll', onScroll, { passive: true, capture: true });
+    // Native fragment navigation and scroll restoration do not imply visitor intent.
+    window.addEventListener('wheel', go, { once: true, passive: true });
+    window.addEventListener('touchstart', go, { once: true, passive: true });
     document.addEventListener('visibilitychange', onHide);
     timer = window.setTimeout(go, WAIT_MS);
   }

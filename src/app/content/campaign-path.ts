@@ -21,6 +21,11 @@ export const publishedHomepageCampaigns: readonly string[] = [
   'c-w8n4',
 ];
 
+/** The role homepage is the catchall for applications using that role. */
+export function homepageCanonicalPath(role?: string | null): string {
+  return role && publishedHomepageCampaigns.includes(role) ? '/' + role : '/';
+}
+
 /** Reserved application routes serve a public role page while the intro is in review. */
 export const homepageApplicationFallbacks: Readonly<Partial<Record<string, string>>> = {
   'c-35inyt8iiu2f': 'c-k7m2',

@@ -5,6 +5,9 @@
       <ng-container>{{ node }}</ng-container>
     } @else {
       @switch (node.tag) {
+        @case ('slot') {
+          <div [attr.data-application-slot]="node.attrs?.name" hidden></div>
+        }
         @case ('section') {
           <section
             [homeBlockExposure]="node.attrs?.applicationBlock ?? null"
