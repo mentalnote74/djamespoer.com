@@ -5,10 +5,9 @@
       trackLocation="primary-navigation"
       trackSource="navigation"
       class="site-header__home"
-      routerLink="/"
-      routerLinkActive="site-header__home--active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      ariaCurrentWhenActive="page"
+      [href]="homeHref()"
+      [class.site-header__home--active]="onHomepage()"
+      [attr.aria-current]="onHomepage() ? 'page' : null"
       aria-label="djamespoer.com — Home"
       ><app-bedlam
         class="navbar-bedlam"

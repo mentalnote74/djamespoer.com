@@ -102,6 +102,7 @@ export async function applicationHomepageResponse(
       ) })
       .on('link[rel="canonical"]', { element: link => link.setAttribute('href', canonical) })
       .on('meta[property="og:url"]', { element: meta => meta.setAttribute('content', canonical) })
+      .on('.site-header__home', { element: link => link.setAttribute('href', route) })
       // The fallback route has different hydration data. Start Angular from the employer path.
       .on('app-root', { element: root => root.setAttribute('data-application-homepage', '') });
 

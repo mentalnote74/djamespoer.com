@@ -158,7 +158,7 @@
                 "Explore my work"
               ],
               "attrs": {
-                "href": "/work",
+                "href": "/#current-work",
                 "icon": "arrow"
               }
             },
@@ -236,7 +236,7 @@
                 "Professional experience"
               ],
               "attrs": {
-                "href": "/work",
+                "href": "/resume",
                 "icon": "arrow"
               }
             },
