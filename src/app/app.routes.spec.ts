@@ -165,6 +165,40 @@ describe('Work routes', () => {
     }
   });
 
+  it.each([false, true])('shows only proof and contact on an employer card with legacy résumé action = %s', async (legacy) => {
+    const document = TestBed.inject(DOCUMENT);
+    const payload = document.createElement('script');
+    payload.id = applicationCardScriptId;
+    payload.type = 'application/json';
+    const actions = [
+      { label: 'Explore the proof', href: '/work/djamespoer', icon: 'arrow' },
+      { label: 'Email me', href: 'mailto:djamespoer@djamespoer.com', icon: 'mail' },
+    ];
+    if (legacy) actions.splice(1, 0, { label: 'Résumé', href: '/resume', icon: 'file' });
+    payload.textContent = JSON.stringify({
+      code: 'c-resumeqa',
+      fallback: 'c-r4v8',
+      intro: {
+        title: 'A tailored introduction',
+        subtitle: 'Front-End Architect',
+        children: ['Here is the work that matches your role.'],
+        actions,
+      },
+    });
+    document.head.append(payload);
+    try {
+      const harness = await RouterTestingHarness.create('/c-resumeqa');
+      const root = harness.routeNativeElement!;
+      expect(root.querySelector('.home-profile h2')?.textContent?.trim()).toBe('A tailored introduction');
+      expect([...root.querySelectorAll('.profile-actions a')].map(link => link.getAttribute('href')))
+        .toEqual(['/work/djamespoer', 'mailto:djamespoer@djamespoer.com']);
+      await harness.navigateByUrl('/c-r4v8');
+      expect(harness.routeNativeElement?.querySelector('.profile-actions a[href="/resume"]')).not.toBeNull();
+    } finally {
+      payload.remove();
+    }
+  });
+
   it('omits the Me card work jump on a copy-only homepage', async () => {
     const router = TestBed.inject(Router);
     router.resetConfig([{

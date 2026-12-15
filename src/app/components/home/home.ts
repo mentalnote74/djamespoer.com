@@ -58,10 +58,12 @@ export class Home {
     this.content().hasApplicationIntro ? this.content().intro : defaultHomeContent.intro,
   );
   readonly profileActions = computed(() => {
-    const actions = this.intro().actions;
-    return this.content().projectCards.length
-      ? actions
-      : actions.filter(action => action.href !== '#current-work');
+    const content = this.content();
+    return this.intro().actions.filter(({ href, icon }) => {
+      if (href === '#current-work') return content.projectCards.length > 0;
+      return !content.hasApplicationIntro ||
+        (icon !== 'file' && !/^\/(?:resume(?:[/?#]|$)|assets\/resume\/)/.test(href));
+    });
   });
   readonly view = computed(() => {
     return this.content().viewId ?? 'default';
