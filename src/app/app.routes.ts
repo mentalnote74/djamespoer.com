@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { PUBLIC_PAGES } from './content/public-pages';
 import { isDevMode } from '@angular/core';
+import { carryCampaignNavigation } from './services/campaign-navigation';
 
 export const routes: Routes = [
   ...(isDevMode()
@@ -16,6 +17,7 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
+    canActivate: [carryCampaignNavigation],
     title: PUBLIC_PAGES[0].title,
     data: {
       layout: 'independent',
@@ -25,6 +27,7 @@ export const routes: Routes = [
   },
   {
     path: '',
+    canActivateChild: [carryCampaignNavigation],
     loadChildren: () =>
       import('./app.routes.interior').then(({ interiorRoutes }) => interiorRoutes),
   },

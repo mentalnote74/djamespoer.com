@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { routePreloads } from './prepare-public-render.mjs';
+import { campaignDestination, localCampaignHref } from '../src/app/content/campaign-path.ts';
 test('preloads only current route static dependency graph, not other lazy/private features', () => {
   const stats = {
     outputs: {
@@ -394,4 +395,16 @@ test('an article with a hero image gets the same mobile hero gate', async () => 
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+test('tagged navigation carries public attribution to interior pages and back home', () => {
+  const homepage = new URL('https://djamespoer.com/c-r4v8?utm_source=dottie&token=private');
+  const interior = campaignDestination(homepage, new URL('/engineering#proof', homepage));
+  assert.equal(localCampaignHref(interior), '/engineering?campaign=c-r4v8&utm_source=dottie#proof');
+  assert.equal(localCampaignHref(campaignDestination(interior, new URL('/', homepage))),
+    '/c-r4v8?utm_source=dottie');
+  assert.equal(localCampaignHref(campaignDestination(homepage, new URL('/account', homepage))), '/account');
+  assert.equal(localCampaignHref(campaignDestination(homepage, new URL('/c-k7m2', homepage))), '/c-k7m2');
+  const legacy = new URL('https://djamespoer.com/?utm_source=dottie');
+  assert.equal(localCampaignHref(campaignDestination(legacy, new URL('/resume', legacy))),
+    '/resume?utm_source=dottie');
 });

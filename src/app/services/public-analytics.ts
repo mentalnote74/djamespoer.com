@@ -3,6 +3,7 @@ import { analyticsConsent, INTERNAL_BROWSER_KEY } from './analytics-preferences'
 import { DOCUMENT } from '@angular/common';
 import {
   applicationCardScriptId,
+  campaignQuery,
   homepageCampaignId,
   routedHomepageCampaigns,
 } from '../content/campaign-path';
@@ -213,15 +214,7 @@ export function publicPath(path: string): PublicPath | '/other' {
   return ('/' + page.path) as PublicPath;
 }
 // External campaign values only; never forward arbitrary queries, fragments or entered URLs.
-export function campaignQuery(search: string): string {
-  const input = new URLSearchParams(search),
-    output = new URLSearchParams();
-  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
-    const value = input.get(key);
-    if (value && /^[a-zA-Z0-9_.-]{1,80}$/.test(value)) output.set(key, value);
-  }
-  return output.size ? '?' + output.toString() : '';
-}
+export { campaignQuery } from '../content/campaign-path';
 @Injectable({ providedIn: 'root' })
 export class PublicAnalytics {
   private readonly document = inject(DOCUMENT);

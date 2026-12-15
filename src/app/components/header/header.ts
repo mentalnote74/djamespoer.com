@@ -16,6 +16,7 @@ import { CoffeeDrawerService } from '../../features/coffee/coffee-drawer.service
 import { PublicTrack } from '../../services/public-track';
 import {
   Component,
+  computed,
   DestroyRef,
   ElementRef,
   afterNextRender,
@@ -28,6 +29,12 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { Bedlam } from '../bedlam/bedlam';
 import { ARTICLES } from '../../content/public-pages';
 import { SOCIAL_PROFILES } from '../../content/social-profiles';
+import {
+  campaignDestination,
+  homepageCampaignId,
+  localCampaignHref,
+  publishedHomepageCampaigns,
+} from '../../content/campaign-path';
 
 @Component({
   imports: [Icon, PublicTrack, RouterLink, RouterLinkActive, Bedlam],
@@ -58,6 +65,27 @@ export class Header {
   readonly coffee = inject(CoffeeDrawerService);
   readonly auth = inject(AuthApi);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly router = inject(Router);
+  private readonly activeUrl = signal('/');
+  readonly homeHref = computed(() => {
+    const source = new URL(this.activeUrl(), 'https://djamespoer.com');
+    return localCampaignHref(campaignDestination(source, new URL('/', source)));
+  });
+  readonly onHomepage = computed(() => {
+    const path = this.activeUrl().split(/[?#]/, 1)[0];
+    return path === '/' || !!homepageCampaignId(path);
+  });
+
+  goHome(event: MouseEvent): void {
+    if (event.defaultPrevented || event.button !== 0 ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const href = this.homeHref();
+    const code = homepageCampaignId(href.split(/[?#]/, 1)[0]);
+    // A document navigation loads the current application record from the Worker.
+    if (code && !publishedHomepageCampaigns.includes(code)) return;
+    event.preventDefault();
+    void this.router.navigateByUrl(href);
+  }
   readonly identityPaused = input(false);
   readonly mobileOpen = signal(false);
   readonly openSection = signal<
@@ -101,10 +129,12 @@ export class Header {
 
   constructor() {
     afterNextRender(() => this.auth.restoreHint());
-    inject(Router)
+    this.activeUrl.set(this.router.currentNavigation()?.finalUrl?.toString() ?? this.router.url);
+    this.router
       .events.pipe(takeUntilDestroyed(inject(DestroyRef)))
       .subscribe((event) => {
         if (event instanceof NavigationEnd) {
+          this.activeUrl.set(event.urlAfterRedirects);
           this.mobileOpen.set(false);
           this.openSection.set(null);
         }

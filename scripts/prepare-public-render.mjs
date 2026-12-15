@@ -2,7 +2,43 @@ import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { NOT_FOUND } from '../src/app/content/not-found.ts';
-import { homepageFitRetryKey, routedHomepageCampaigns } from '../src/app/content/campaign-path.ts';
+import {
+  campaignCode,
+  campaignDestination,
+  campaignIdPattern,
+  campaignParameter,
+  campaignQuery,
+  homepageCampaignId,
+  homepageFitRetryKey,
+  isCampaignId,
+  localCampaignHref,
+  routedHomepageCampaigns,
+} from '../src/app/content/campaign-path.ts';
+
+function bindCampaignLinks() {
+  const carryCampaign = (event) => {
+    const anchor = event.target.closest?.('a[href]');
+    const href = anchor?.getAttribute('href');
+    if (!href || href.startsWith('#') || anchor.hasAttribute('download')) return;
+    const current = new URL(location.href);
+    if (!campaignCode(current) && !campaignQuery(current.search)) return;
+    const destination = new URL(href, document.baseURI);
+    if (destination.origin !== current.origin) return;
+    const before = localCampaignHref(destination);
+    const after = localCampaignHref(campaignDestination(current, destination));
+    if (after !== before) anchor.setAttribute('href', after);
+  };
+  for (const type of ['click', 'auxclick', 'contextmenu']) {
+    document.addEventListener(type, carryCampaign, true);
+  }
+}
+
+const campaignLinkScript = '<script data-campaign-links>(() => {\n' +
+  'const campaignIdPattern = ' + campaignIdPattern + ';\n' +
+  'const campaignParameter = ' + JSON.stringify(campaignParameter) + ';\n' +
+  [isCampaignId, homepageCampaignId, campaignQuery, campaignCode, campaignDestination, localCampaignHref]
+    .map(fn => fn.toString()).join('\n') +
+  '\n(' + bindCampaignLinks.toString() + ')();\n})();</script>';
 
 /** Use compiler output, never guessed asset hashes. Keep unrelated routes lazy. */
 export function routePreloads(stats, entryPoint) {
@@ -399,6 +435,9 @@ export async function preparePublicRender(
       html = scheduleFlexHydration(html);
     }
     html = scheduleHomeHydration(html, Boolean(imageHint));
+    html = html
+      .replace(/<script data-campaign-links>[\s\S]*?<\/script>/, '')
+      .replace('</body>', () => campaignLinkScript + '</body>');
     await writeFile(
       file,
       html
