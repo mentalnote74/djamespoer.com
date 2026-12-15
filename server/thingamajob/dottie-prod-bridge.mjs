@@ -118,7 +118,10 @@ export function createProductionBridge(credentialReader, oneRunGate, dependencie
     const action = name.replace('thingamajob_prod_', 'thingamajob_test_');
     let result;
     if (action === 'thingamajob_test_generate') {
-      const { requestKey, applicationId, fallback, truthDigest, posting } = input;
+      const { applicationId, truthDigest, posting } = input;
+      // Older tool catalogs can still call generate. Their key is used for replay only.
+      const requestKey = input.requestKey ?? input.evaluationId;
+      const fallback = input.requestKey === undefined ? null : input.fallback;
       if (!uuid.test(requestKey ?? '') || (applicationId !== undefined && !uuid.test(applicationId))
         || typeof truthDigest !== 'string' || !new RegExp(digest.pattern).test(truthDigest)
         || typeof posting !== 'string' || !posting.trim() || posting.length > 100_000)
