@@ -4,7 +4,7 @@ import { Thingamajob } from '../thingamajob/thingamajob';
 import { PortfolioCarousel } from '../portfolio-carousel/portfolio-carousel';
 import { PublicTrack } from '../../services/public-track';
 import { afterNextRender, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { defaultHomeContent, type HomeContent } from '../../content/home-content';
 import { DailyScrumBrief } from '../daily-scrum-brief/daily-scrum-brief';
@@ -42,6 +42,7 @@ import { CookiePreferencesService } from '../../features/cookie-preferences/cook
 })
 export class Home {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly routeData = toSignal(this.route.data, { requireSync: true });
   readonly content = computed<HomeContent>(
     () => this.routeData()['homeCampaign'] ?? defaultHomeContent,
@@ -99,6 +100,13 @@ export class Home {
     afterNextRender(() => {
       if (this.defaultFitDisclosure()?.nativeElement.open) this.fitWidgetOpened.set(true);
     });
+  }
+
+  profileActionHref(href: string): string {
+    if (!href.startsWith('#')) return href;
+    // Resolve fragments against the active route instead of the root base URL.
+    const url = this.router.currentNavigation()?.finalUrl?.toString() ?? this.router.url;
+    return url.split('#', 1)[0] + href;
   }
 
   openRigbyControls(): void {
