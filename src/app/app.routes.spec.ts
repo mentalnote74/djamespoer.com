@@ -120,6 +120,9 @@ describe('Work routes', () => {
     expect(disclosure.querySelector('summary')?.textContent?.trim())
       .toBe('Paste a job posting. See where James fits.');
     expect(disclosure.querySelectorAll('li')).toHaveLength(0);
+    expect(profile.querySelector('.profile-actions a')?.getAttribute('href'))
+      .toBe('/' + id + '?utm_source=qa#current-work');
+    expect(root.querySelector('#current-work')?.getAttribute('tabindex')).toBe('-1');
     expect(root.querySelector('.carousel-visibility')).not.toBeNull();
     await harness.navigateByUrl('/');
     expect(harness.routeNativeElement?.querySelector('.home-opening__title')?.textContent?.trim())
