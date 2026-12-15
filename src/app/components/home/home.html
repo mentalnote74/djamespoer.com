@@ -79,7 +79,7 @@
       </details>
     }
     <nav class="profile-actions" aria-label="Portfolio actions">
-      @for (action of card.actions; track action.href) {
+      @for (action of profileActions(); track action.href) {
         <a [class]="action.icon" publicTrack [href]="profileActionHref(action.href)">
           <svg
             [appIcon]="
@@ -130,11 +130,10 @@
 </div>
 
 
-<div class="home-editorial layout-container" [class.home-editorial--no-gallery]="!content().projectCards.length">
+<div id="current-work" class="home-editorial layout-container" tabindex="-1"
+     [class.home-editorial--no-gallery]="!content().projectCards.length">
   @if (opening(); as page) {
-    <div class="home-opening" data-rigby-anchor="introduction"
-         [attr.id]="content().projectCards.length ? null : 'current-work'"
-         [attr.tabindex]="content().projectCards.length ? null : -1">
+    <div class="home-opening" data-rigby-anchor="introduction">
       <h2 class="home-opening__title" [attr.id]="page.heading.attrs?.['id']"
           [appHomeContent]="page.heading.children"></h2>
       <div class="home-view home-opening__copy editorial-content" [appHomeContent]="page.body" [view]="view()"></div>
@@ -142,7 +141,7 @@
   }
 
   @if (content().projectCards.length) {
-    <div id="current-work" class="home-gallery-rail" tabindex="-1">
+    <div class="home-gallery-rail">
       @defer (on viewport; when keyboard.active(); hydrate on viewport; hydrate on interaction) {
         <div class="home-gallery-stack">
           <h2>What's happening here?</h2>

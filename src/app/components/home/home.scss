@@ -238,6 +238,7 @@ app-portfolio-carousel {
 
 .home-editorial {
   display: grid;
+  scroll-margin-block-start: 2rem;
   gap: clamp(1rem, 3vw, 2rem);
   align-items: start;
   padding-block: clamp(2rem, 5vw, 4rem);
@@ -259,7 +260,6 @@ app-portfolio-carousel {
 .home-gallery-rail {
   display: grid;
   min-inline-size: 0;
-  scroll-margin-block-start: 2rem;
 }
 
 .home-gallery-placeholder {

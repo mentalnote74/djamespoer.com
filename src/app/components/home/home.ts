@@ -57,6 +57,12 @@ export class Home {
   readonly intro = computed(() =>
     this.content().hasApplicationIntro ? this.content().intro : defaultHomeContent.intro,
   );
+  readonly profileActions = computed(() => {
+    const actions = this.intro().actions;
+    return this.content().projectCards.length
+      ? actions
+      : actions.filter(action => action.href !== '#current-work');
+  });
   readonly view = computed(() => {
     return this.content().viewId ?? 'default';
   });
