@@ -94,7 +94,7 @@ describe('Header', () => {
         root.querySelectorAll('.site-header__nav-list > li > button[aria-controls]'),
         (button) => button.textContent?.trim(),
       ),
-    ).toEqual(['About', 'Case Studies', 'Perspectives', 'Blognostisphere', 'Work History']);
+    ).toEqual(['About', 'Case Studies', 'Masterclass', 'Blognostisphere', 'Work History']);
     // SCRUM-47: the coffee challenge is an action, not a section menu; it follows the menus.
     const coffee = root.querySelector('.site-header__nav-list > li:nth-last-child(2) > button')!;
     expect(coffee.textContent?.trim()).toBe('Coffee?');
@@ -187,8 +187,8 @@ describe('Header', () => {
   it('uses native disclosure buttons, exclusive sections and Escape focus recovery', () => {
     const root = fixture.nativeElement as HTMLElement;
     const work = root.querySelector<HTMLButtonElement>('[aria-controls="work-navigation"]')!;
-    const perspectives = root.querySelector<HTMLButtonElement>(
-      '[aria-controls="perspectives-navigation"]',
+    const masterclass = root.querySelector<HTMLButtonElement>(
+      '[aria-controls="masterclass-navigation"]',
     )!;
     const list = root.querySelector<HTMLUListElement>('#work-navigation')!;
     expect(list.hidden).toBe(true);
@@ -196,13 +196,13 @@ describe('Header', () => {
     fixture.detectChanges();
     expect(work.getAttribute('aria-expanded')).toBe('true');
     expect(list.hidden).toBe(false);
-    perspectives.click();
+    masterclass.click();
     fixture.detectChanges();
     expect(list.hidden).toBe(true);
-    perspectives.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    masterclass.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();
     expect(component.openSection()).toBeNull();
-    expect(document.activeElement).toBe(perspectives);
+    expect(document.activeElement).toBe(masterclass);
     expect(root.querySelector('[role="menu"]')).toBeNull();
   });
 
@@ -316,7 +316,7 @@ describe('Header', () => {
     const navigation = compiled.querySelector<HTMLElement>('nav[aria-label="Primary"]');
     const home = compiled.querySelector<HTMLAnchorElement>('.site-header__home');
     const navigationLinks = Array.from(
-      navigation?.querySelectorAll<HTMLAnchorElement>('#perspectives-navigation a') ?? [],
+      navigation?.querySelectorAll<HTMLAnchorElement>('#masterclass-navigation a') ?? [],
     );
     const linkedin = compiled.querySelector<HTMLAnchorElement>(
       '#about-navigation a[href="https://www.linkedin.com/in/djamespoer"]',
@@ -331,12 +331,12 @@ describe('Header', () => {
     expect(home?.getAttribute('aria-current')).toBe('page');
     expect(navigation?.contains(home ?? null)).toBe(false);
     expect(navigationLinks.map((link) => link.textContent?.trim())).toEqual([
-      'Engineering',
-      'UX & Product',
-      'Accessibility',
-      'AI & Innovation',
-      'Creative',
-      'Impact',
+      'Masterclass in Engineering',
+      'Masterclass in UX & Product',
+      'Masterclass in Accessibility',
+      'Masterclass in AI & Innovation',
+      'Masterclass in Creative Design',
+      'Masterclass in Impact',
     ]);
     expect(navigationLinks.map((link) => link.getAttribute('href'))).toEqual([
       '/engineering',

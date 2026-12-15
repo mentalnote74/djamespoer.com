@@ -1,9 +1,9 @@
-import { isCampaignId, publishedHomepageCampaigns } from './content/campaign-path';
+import { isCampaignId, routedHomepageCampaigns } from './content/campaign-path';
 import { loadHomepageCampaign } from './content/home-campaign-content';
-import { inject } from '@angular/core';
+import { DOCUMENT, inject } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ARTICLE_LOADERS } from './content/generated-articles/loaders';
-import { Route, Routes, UrlSegment } from '@angular/router';
+import { type ActivatedRouteSnapshot, Route, Routes, UrlSegment } from '@angular/router';
 import { PUBLIC_PAGES, SPEEDREADER_CASE_STUDY } from './content/public-pages';
 import { ARTICLES } from './content/articles';
 import { destinationSlides } from './content/portfolio-slides';
@@ -218,6 +218,21 @@ export const interiorRoutes: Routes = [
       import('./components/case-study/case-study').then(({ CaseStudy }) => CaseStudy),
   })),
   {
+    path: 'case-studies/a-to-z',
+    pathMatch: 'full' as const,
+    redirectTo: '/a-z',
+  },
+  {
+    path: 'a-z',
+    data: { azExperiment: true },
+    resolve: {
+      study: () =>
+        import('./components/case-study/a-to-z.content').then(({ A_TO_Z_CASE_STUDY }) => A_TO_Z_CASE_STUDY),
+    },
+    loadComponent: () =>
+      import('./components/case-study/case-study').then(({ CaseStudy }) => CaseStudy),
+  },
+  {
     path: 'case-studies/creative-town',
     title: 'Creative Town | D. James Poer',
     loadComponent: () =>
@@ -413,11 +428,11 @@ export const interiorRoutes: Routes = [
     data: { robots: 'index, follow', description: 'Your djamespoer.com account: display name, passkeys and sign-out.' },
     loadComponent: () => import('./features/auth/account/account').then(({ Account }) => Account),
   },
-  ...publishedHomepageCampaigns.map((campaignId): Route => ({
+  ...routedHomepageCampaigns.map((campaignId): Route => ({
     path: campaignId,
     pathMatch: 'full',
     data: homeCampaignData(),
-    resolve: { homeCampaign: () => loadHomepageCampaign(campaignId) },
+    resolve: { homeCampaign: () => loadHomepageCampaign(campaignId, inject(DOCUMENT)) },
     title: PUBLIC_PAGES[0].title,
     loadComponent: () => import('./components/home/home').then(({ Home }) => Home),
   })),
@@ -426,6 +441,7 @@ export const interiorRoutes: Routes = [
       segments.length === 1 && isCampaignId(segments[0].path)
         ? { consumed: segments, posParams: { campaignId: segments[0] } }
         : null,
+    resolve: { homeCampaign: (route: ActivatedRouteSnapshot) => loadHomepageCampaign(route.paramMap.get('campaignId') ?? '', inject(DOCUMENT)) },
     title: PUBLIC_PAGES[0].title,
     data: homeCampaignData(),
     loadComponent: () => import('./components/home/home').then(({ Home }) => Home),
@@ -460,6 +476,6 @@ function homeCampaignData() {
     canonicalPath: '/',
     layout: 'independent',
     description: PUBLIC_PAGES[0].description,
-    robots: 'noindex, follow',
+    robots: 'index, follow',
   };
 }

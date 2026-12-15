@@ -11,7 +11,9 @@ import { handleTip, type TipEnv } from '../tip/tip';
 import { handleAuth, type AuthEnv } from '../auth/auth';
 import { handleComments } from '../comments/comments';
 import { handleNda, ndaAliasRedirect, type NdaEnv } from '../nda/nda';
+import { applicationHomepageResponse, type ApplicationHomepageBucket } from '../homepage/application-homepage';
 export interface Env extends ScrumDispatchEnv, CoffeeEnv, TipEnv, AuthEnv, NdaEnv {
+  HOMEPAGE_APPLICATIONS?: ApplicationHomepageBucket;
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
 export function createHandler(acquire = acquireJira) {
@@ -177,13 +179,13 @@ async function route(request: Request, env: Env, ctx?: WaitUntil): Promise<Respo
   if (ndaAlias) return ndaAlias;
   if (url.pathname === '/api/nda' || url.pathname.startsWith('/api/nda/'))
     return handleNda(request, env);
-  if ((request.method === 'GET' || request.method === 'HEAD') && homepageCampaignId(url.pathname)) {
+  const homeCode = homepageCampaignId(url.pathname);
+  if ((request.method === 'GET' || request.method === 'HEAD') && homeCode) {
+    const application = await applicationHomepageResponse(request, homeCode, env.ASSETS, env.HOMEPAGE_APPLICATIONS);
+    if (application) return application;
     const asset = await env.ASSETS.fetch(request);
     if (asset.status !== 404) return asset;
-    const home = await env.ASSETS.fetch(new Request(new URL('/', url), { method: request.method }));
-    const headers = new Headers(home.headers);
-    headers.set('X-Robots-Tag', 'noindex, follow');
-    return new Response(home.body, { status: home.status, headers });
+    return env.ASSETS.fetch(new Request(new URL('/', url), { method: request.method }));
   }
   if (/^\/thingamajob\/brief\/[^/]+\/?$/.test(url.pathname)) {
     if (request.method !== 'GET' && request.method !== 'HEAD')

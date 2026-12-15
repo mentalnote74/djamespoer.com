@@ -35,11 +35,11 @@ try{for(const width of [1440,390]){
    await p.evaluate(()=>window.scrollTo(0,0));await pause(350);await p.screenshot({path:`${out}/${themes[i]}-sky-${width}.png`,clip:{x:0,y:0,width,height:140}});
    const footer=await p.$('app-footer');await footer.screenshot({path:`${out}/${themes[i]}-water-${width}.png`});
  }
- await p.click('.site-footer__cookies > button');await p.waitForSelector('dialog[open]');
+ await p.click('.site-footer__cookie-trigger');await p.waitForSelector('dialog[open]');
  const policy=await p.$('dialog[open] a[href="/cookie-policy"]');assert(policy);await policy.focus();await p.keyboard.press('Enter');await p.waitForFunction(()=>document.querySelector('main h1')?.textContent==='Cookie Policy');assert.equal(new URL(p.url()).pathname,'/cookie-policy');receipt.checks.push(`${width}px Cookie Jar: accessible dialog and keyboard Cookie Policy access`);
- await p.click('.site-footer__cookies > button');await p.waitForSelector('dialog[open]');
+ await p.click('.site-footer__cookie-trigger');await p.waitForSelector('dialog[open]');
  const denied=p.waitForNavigation({waitUntil:'networkidle0'});await p.$$eval('dialog[open] button',ns=>ns.find(n=>n.textContent.includes('Do not allow analytics')).click());await denied;
- await p.click('.site-footer__cookies > button');await p.waitForSelector('dialog[open]');assert((await p.$eval('#analytics-choice-heading + p + p',n=>n.textContent)).includes('not allowed'));
+ await p.click('.site-footer__cookie-trigger');await p.waitForSelector('dialog[open]');assert((await p.$eval('#analytics-choice-heading + p + p',n=>n.textContent)).includes('not allowed'));
  await p.click('.cookie-close');
  await p.goto(origin+'/about',{waitUntil:'networkidle0'});await p.waitForSelector('app-about h1');
  assert.equal(await p.$eval('app-about h1',n=>n.textContent),'About D. James Poer');assert.equal(await p.$$eval('main',ns=>ns.length),1);assert(await p.$('app-about a[href="/work/exl"]'));assert.equal(await p.$('app-about .home-projects'),null);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

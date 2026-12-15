@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { NavigationEnd, provideRouter, Router, withComponentInputBinding } from '@angular/router';
-import { Location } from '@angular/common';
+import { DOCUMENT, Location } from '@angular/common';
 import { provideLocationMocks } from '@angular/common/testing';
 import { firstValueFrom, filter } from 'rxjs';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -12,6 +12,8 @@ import { TCC_WORK_HISTORY } from './components/case-study/tcc-work.content';
 import { DR_WORK_HISTORY } from './components/case-study/dr-work.content';
 import { DJAMESPOER_CASE_STUDY } from './components/case-study/djamespoer.content';
 import { Title } from '@angular/platform-browser';
+
+import { applicationCardScriptId } from './content/application-intro';
 
 const workPages = [
   ['exl', EXL_WORK_HISTORY],
@@ -96,21 +98,61 @@ describe('Work routes', () => {
     );
   });
   it.each([
-    ['c-k7m2', 'case-keyboard', "Front-end work I ship, debug and measure."],
-    ['c-r4v8', 'decision', "The page you're reading is the architecture case."],
-    ['c-t6q3', 'feature-themes', "Design decisions you can try."],
-    ['c-m9x2', 'trace', "Change one theme, and every card follows."],
-    ['c-p3h7', 'task', "Start with the task. Design the controls second."],
-    ['c-w8n4', 'case-deferred', "Test it yourself."],
-  ])('resolves %s to its own homepage section tree', async (id, sectionId, headline) => {
+    ['c-35inyt8iiu2f', 'I like the part where it actually has to work.'],
+    ['c-k7m2', 'I like the part where it actually has to work.'],
+    ['c-r4v8', 'Build for the next change.'],
+    ['c-t6q3', "Design doesn't stop at the handoff."],
+    ['c-m9x2', 'Consistency without conformity.'],
+    ['c-p3h7', 'Design for the outcome.'],
+    ['c-w8n4', "A feature isn't finished until people can use it."],
+  ])('resolves %s to its approved homepage assembly', async (id, headline) => {
     const harness = await RouterTestingHarness.create('/' + id + '?utm_source=qa');
     const root = harness.routeNativeElement!;
-    expect(root.querySelector('h1')?.textContent).toBe(headline);
-    expect(root.querySelector('#' + sectionId)).not.toBeNull();
-    expect(root.querySelector('#home-essay')).toBeNull();
+    const profile = root.querySelector('.home-profile')!;
+    expect(profile.firstElementChild?.tagName).toBe('H1');
+    expect(normalizedText(profile.querySelector('h1')!.textContent))
+      .toBe('D. James Poer Senior UX Engineer · Front-End Architect');
+    expect(profile.querySelector('h2')?.textContent?.trim())
+      .toBe('Design, engineering, and accessibility');
+    expect(root.querySelector('.home-opening__title')?.textContent?.trim()).toBe(headline);
     expect(root.querySelector('.carousel-visibility')).not.toBeNull();
     await harness.navigateByUrl('/');
-    expect(harness.routeNativeElement?.querySelector('#home-essay')).not.toBeNull();
+    expect(harness.routeNativeElement?.querySelector('.home-opening__title')?.textContent?.trim())
+      .toBe('Curiosity. Creativity. A dangerous amount of competence.');
+  });
+
+  it('places approved application sections only on the matching reserved route', async () => {
+    const document = TestBed.inject(DOCUMENT);
+    const payload = document.createElement('script');
+    payload.id = applicationCardScriptId;
+    payload.type = 'application/json';
+    payload.textContent = JSON.stringify({
+      code: 'c-slotqa01',
+      fallback: 'c-r4v8',
+      intro: null,
+      sections: {
+        'after-me': { links: [{ label: 'See this work sample', href: '/work/djamespoer' }] },
+        'featured-evidence': { heading: 'Employer proof', paragraphs: ['A focused example.'] },
+        'before-contact': { heading: 'One last detail', bullets: ['A public detail.'] },
+      },
+    });
+    document.head.append(payload);
+    try {
+      const harness = await RouterTestingHarness.create('/c-slotqa01?utm_source=qa');
+      const root = harness.routeNativeElement!;
+      expect(root.querySelector('.home-profile + .editorial-content a')?.textContent)
+        .toContain('See this work sample');
+      const headings = [...root.querySelectorAll('.home-opening__title, .home-view > section > h2')]
+        .map(heading => heading.textContent?.trim());
+      expect(headings[0]).toBe('Build for the next change.');
+      expect(headings.indexOf('Employer proof')).toBe(headings.indexOf('An architecture you can actually explore.') + 1);
+      expect(headings.at(-2)).toBe('One last detail');
+      await harness.navigateByUrl('/c-r4v8');
+      expect(harness.routeNativeElement?.textContent).not.toContain('Employer proof');
+      expect(harness.routeNativeElement?.textContent).not.toContain('See this work sample');
+    } finally {
+      payload.remove();
+    }
   });
 
   it('uses homepage content for an unknown campaign code and keeps the browser URL', async () => {
@@ -118,7 +160,8 @@ describe('Work routes', () => {
     const harness = await RouterTestingHarness.create(url);
     const root = harness.routeNativeElement!;
     expect(TestBed.inject(Router).url).toBe(url);
-    expect(root.querySelector('h1')?.textContent).toBe('D. James Poer');
+    expect(normalizedText(root.querySelector('h1')!.textContent))
+      .toBe('D. James Poer Senior UX Engineer · Front-End Architect');
     const toggle = root.querySelector<HTMLButtonElement>('.carousel-visibility')!;
     toggle.click();
     harness.detectChanges();

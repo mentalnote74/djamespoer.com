@@ -4,6 +4,12 @@
 .blognostisphere-index {
   overflow-wrap: anywhere;
 
+  app-portfolio-carousel {
+    --carousel-slide-padding: 0;
+    --carousel-min-height: 0;
+    --carousel-slide-ratio: 3;
+  }
+
   > .blognostisphere-index__entry {
     display: block;
     grid-column: content;

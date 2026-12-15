@@ -5,24 +5,79 @@
 <div class="layout-container">
   <section
     class="home-profile"
+    [homeBlockExposure]="content().hasApplicationIntro ? 'me-card' : null"
     aria-labelledby="home-profile-name"
     data-rigby-anchor="introduction"
   >
     @let intro = content().intro;
-    @if (intro.portrait; as portrait) {
-      <img
-        [src]="portrait.src"
-        [width]="portrait.width"
-        [height]="portrait.height"
-        [alt]="portrait.alt"
-      />
+    @let fit = content().applicationFit;
+    <h1 id="home-profile-name">
+      {{ identity.title }}
+      <small>{{ fit?.jobTitle ?? identity.subtitle }}</small>
+    </h1>
+    @if (portrait(); as headshot) {
+      <picture>
+        @if (headshot.avif) {
+          <source type="image/avif" [attr.srcset]="headshot.avif" [attr.sizes]="portraitSizes" />
+        }
+        <img
+          [src]="headshot.src"
+          [attr.srcset]="headshot.webp || null"
+          [attr.sizes]="headshot.webp ? portraitSizes : null"
+          [width]="headshot.width"
+          [height]="headshot.height"
+          [alt]="headshot.alt"
+          decoding="async"
+        />
+      </picture>
+    } @else {
+      <app-project-mark kind="profile" />
     }
-    <h1 id="home-profile-name">{{ intro.title }}</h1>
-    <p class="home-profile__subtitle">{{ intro.subtitle }}</p>
-    @if (content().intro.subtitle !== content().role) {
-      <p class="home-profile__role">{{ content().role }}</p>
-    }
+    <h2 class="home-profile__subtitle">{{ intro.title === identity.title ? intro.subtitle : intro.title }}</h2>
     <p [appHomeContent]="intro.children"></p>
+    @if (fit) {
+      <details class="disclosure">
+        <summary>
+          <svg [appIcon]="icons.fit" class="action-icon" aria-hidden="true" focusable="false"></svg>
+          <h3>{{ fit.summary ?? 'Yes, James can do this job.' }}</h3>
+          <svg [appIcon]="icons.show" class="action-icon disclosure-chevron" aria-hidden="true" focusable="false"></svg>
+        </summary>
+        <ul class="disclosure-content">
+          @for (strength of fit.strengths; track $index) {
+            <li>
+              <strong>{{ strength.text }}</strong>
+              @if (strength.why) {
+                <p>{{ strength.why }}</p>
+              }
+              @if (strength.resumeSection) {
+                <p><small>In the submitted résumé: {{ strength.resumeSection }}</small></p>
+              }
+            </li>
+          }
+        </ul>
+      </details>
+    } @else if (showsDefaultFit()) {
+      <details
+        class="disclosure"
+        #defaultFitDisclosure
+        (toggle)="fitWidgetOpened.set(defaultFitDisclosure.open)"
+      >
+        <summary>
+          <svg [appIcon]="icons.fit" class="action-icon" aria-hidden="true" focusable="false"></svg>
+          <span>Paste a job posting. See where James fits.</span>
+          <svg [appIcon]="icons.show" class="action-icon disclosure-chevron" aria-hidden="true" focusable="false"></svg>
+        </summary>
+        @defer (when fitWidgetOpened()) {
+          <app-thingamajob />
+        } @loading (after 150ms) {
+          <div class="disclosure-content" role="status">Loading Thingamajob…</div>
+        } @error {
+          <div class="disclosure-content">
+            <a href="/thingamajob" publicTrack>Open Thingamajob</a>
+          </div>
+        }
+      </details>
+    }
     <nav class="profile-actions" aria-label="Portfolio actions">
       @for (action of intro.actions; track action.href) {
         <a [class]="action.icon" publicTrack [href]="action.href">
@@ -42,6 +97,13 @@
       }
     </nav>
   </section>
+  @if (content().afterMe?.length) {
+    <div
+      class="home-application-content editorial-content"
+      [appHomeContent]="content().afterMe!"
+      homeBlockExposure="after-me"
+    ></div>
+  }
 </div>
 
 <div class="home-carousel">
@@ -62,42 +124,41 @@
   </button>
   <div id="home-carousel-slides">
     @if (carouselVisible()) {
-      <app-carousel
-        [mobileProfile]="true"
-        [showPreviousNext]="true"
-        [showPausePlay]="true"
-        [showSlideNavigation]="false"
-        [autoRotate]="true"
-        [slideOrder]="deckIds()"
-      >
-        @for (slide of slides; track slide.id) {
-          <ng-template
-            appCarouselSlide
-            let-active
-            let-transitionAt="transitionAt"
-            [label]="slide.label"
-            [id]="slide.id"
-            [preload]="slide.id === 'shady-white-van'"
-          >
-            <app-slide-visual
-              [slide]="slide"
-              [active]="active"
-              [transitionAt]="transitionAt"
-              [priority]="$first"
-            />
-          </ng-template>
-        }
-      </app-carousel>
+      <app-portfolio-carousel [slides]="slides()" [shuffle]="true" />
     }
   </div>
 </div>
 
-<div class="home-view layout-container" [appHomeContent]="content().body"></div>
-<div class="layout-container">
-  @defer (on viewport; when keyboard.active(); hydrate on interaction) {
-    <app-hidden-cookie />
-    <app-daily-scrum-brief [collapsible]="true" data-rigby-anchor="journal" />
-  } @placeholder {
-    <div class="fold-slot fold-slot--brief" aria-hidden="true"></div>
+
+<div class="home-editorial layout-container" [class.home-editorial--no-gallery]="!content().projectCards.length">
+  @if (opening(); as page) {
+    <div class="home-opening" data-rigby-anchor="introduction"
+         [attr.id]="content().projectCards.length ? null : 'current-work'">
+      <h2 class="home-opening__title" [attr.id]="page.heading.attrs?.['id']"
+          [appHomeContent]="page.heading.children"></h2>
+      <div class="home-view home-opening__copy editorial-content" [appHomeContent]="page.body" [view]="view()"></div>
+    </div>
   }
+
+  @if (content().projectCards.length) {
+    <div id="current-work" class="home-gallery-rail">
+      @defer (on viewport; when keyboard.active(); hydrate on viewport; hydrate on interaction) {
+        <div class="home-gallery-stack">
+          <h2>What's happening here?</h2>
+          <app-project-gallery [cards]="content().projectCards" [stacked]="true" />
+        </div>
+      } @placeholder {
+        <div class="home-gallery-placeholder" aria-hidden="true"></div>
+      }
+    </div>
+  }
+
+  <div class="home-brief">
+    @defer (on viewport; when keyboard.active()) {
+      <app-hidden-cookie />
+      <app-daily-scrum-brief [collapsible]="true" data-rigby-anchor="journal" />
+    } @placeholder {
+      <div class="fold-slot fold-slot--brief" aria-hidden="true"></div>
+    }
+  </div>
 </div>

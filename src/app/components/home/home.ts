@@ -1,35 +1,40 @@
 import { KeyboardIntent } from './../../services/keyboard-intent';
-import { PORTFOLIO_SLIDES, shufflePortfolioDeck } from '../../content/portfolio-slides';
-import { SlideVisual } from '../slide-visual/slide-visual';
-import { DailyScrumBrief } from '../daily-scrum-brief/daily-scrum-brief';
+import { HOMEPAGE_SLIDES } from '../../content/portfolio-slides';
+import { Thingamajob } from '../thingamajob/thingamajob';
+import { PortfolioCarousel } from '../portfolio-carousel/portfolio-carousel';
 import { PublicTrack } from '../../services/public-track';
-import { afterNextRender, Component, computed, inject, signal } from '@angular/core';
+import { afterNextRender, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { defaultHomeContent, type HomeContent } from '../../content/home-content';
+import { DailyScrumBrief } from '../daily-scrum-brief/daily-scrum-brief';
+import { HiddenCookie } from '../../features/cookie-hunt/hidden-cookie';
+import { ProjectGallery } from '../project-gallery/project-gallery';
+import { ProjectMark } from '../project-gallery/project-mark';
+import { HomeBlockExposure } from './home-block-exposure';
 import { HomeContentTree } from './home-inline';
 import { Icon } from '../icon/icon';
 import { briefcaseBusinessIcon } from '../icon/icons/briefcase-business';
 import { fileTextIcon } from '../icon/icons/file-text';
+import { listChecksIcon } from '../icon/icons/list-checks';
 import { mailIcon } from '../icon/icons/mail';
 import { chevronDownIcon } from '../icon/icons/chevron-down';
 import { xIcon } from '../icon/icons/x';
-import { Carousel } from '../carousel/carousel';
-import { CarouselSlide } from '../carousel/carousel-slide';
-import { HiddenCookie } from '../../features/cookie-hunt/hidden-cookie';
 import { RigbyPreferences } from '../../features/cookie-preferences/rigby-preferences';
 import { CookiePreferencesService } from '../../features/cookie-preferences/cookie-preferences.service';
 
 @Component({
   imports: [
-    SlideVisual,
+    PortfolioCarousel,
+    Thingamajob,
     HomeContentTree,
-    Icon,
+    HomeBlockExposure,
+    ProjectMark,
+    ProjectGallery,
     DailyScrumBrief,
-    PublicTrack,
-    Carousel,
-    CarouselSlide,
     HiddenCookie,
+    Icon,
+    PublicTrack,
   ],
   selector: 'app-home',
   templateUrl: './home.html',
@@ -41,6 +46,28 @@ export class Home {
   readonly content = computed<HomeContent>(
     () => this.routeData()['homeCampaign'] ?? defaultHomeContent,
   );
+  readonly opening = computed(() => {
+    const [first, ...rest] = this.content().body;
+    if (typeof first === 'string' || first?.tag !== 'section') return null;
+    const [heading, ...children] = first.children;
+    if (typeof heading === 'string' || heading?.tag !== 'h2') return null;
+    return { heading, body: [{ ...first, children }, ...rest] };
+  });
+  readonly showsDefaultFit = computed(() => this.content() === defaultHomeContent);
+  readonly view = computed(() => {
+    return this.content().viewId ?? 'default';
+  });
+  readonly fitWidgetOpened = signal(false);
+  private readonly defaultFitDisclosure = viewChild<ElementRef<HTMLDetailsElement>>('defaultFitDisclosure');
+  readonly portrait = computed(() => {
+    const portrait = this.content().intro.portrait ?? defaultHomeContent.intro.portrait;
+    if (!portrait) return null;
+    const srcset = (format: 'avif' | 'webp') =>
+      portrait.variants?.map(variant => variant[format] + ' ' + variant.width + 'w').join(', ');
+    return { ...portrait, avif: srcset('avif'), webp: srcset('webp') };
+  });
+  readonly portraitSizes = 'clamp(4.5rem, 13vw, 9rem)';
+  readonly identity = { title: defaultHomeContent.intro.title, subtitle: defaultHomeContent.role };
   readonly keyboard = inject(KeyboardIntent);
   readonly carouselVisible = signal(true);
   toggleCarousel(): void {
@@ -53,22 +80,28 @@ export class Home {
     work: briefcaseBusinessIcon,
     resume: fileTextIcon,
     contact: mailIcon,
+    fit: listChecksIcon,
     hide: xIcon,
     show: chevronDownIcon,
   };
   private readonly rigby = inject(RigbyPreferences);
   private readonly cookiePreferences = inject(CookiePreferencesService);
-  readonly slides = PORTFOLIO_SLIDES.filter(
-    (slide) => !['ips', 'buildometer', 'exl'].includes(slide.id),
+  readonly slides = computed(() =>
+    this.content().carouselSlides.flatMap(id => {
+      const slide = HOMEPAGE_SLIDES.find(item => item.id === id);
+      return slide ? [slide] : [];
+    }),
   );
-  readonly deck = signal(this.slides);
-  readonly deckIds = computed(() => this.deck().map((slide) => slide.id));
+  constructor() {
+    // Native details can open before Angular handles its first toggle event.
+    afterNextRender(() => {
+      if (this.defaultFitDisclosure()?.nativeElement.open) this.fitWidgetOpened.set(true);
+    });
+  }
+
   openRigbyControls(): void {
     if (this.rigby.enabled()) this.rigby.controlsRequested.set(true);
     else this.cookiePreferences.openSettings();
   }
 
-  constructor() {
-    afterNextRender(() => this.deck.set(shufflePortfolioDeck(this.slides)));
-  }
 }

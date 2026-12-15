@@ -92,10 +92,24 @@
   gap: 0.75rem;
   padding-block: 1rem;
 }
+.site-footer__utilities,
+.site-footer__copyright {
+  color: #fff;
+}
+.site-footer__utilities {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+}
 .site-footer__copyright {
   margin: 0;
   font-weight: 700;
-  color: #fff;
 }
 .site-footer__build {
   display: block;
@@ -103,6 +117,22 @@
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
+@media (width < 70rem) {
+  .site-footer__content {
+    align-items: center;
+  }
+  .site-footer__cookies {
+    justify-content: center;
+  }
+  .site-footer__utilities {
+    justify-items: center;
+  }
+  .site-footer__copyright {
+    align-self: stretch;
+    text-align: end;
+  }
+}
+
 @media (min-width: 70rem) {
   .site-footer__content {
     display: grid;
@@ -110,13 +140,12 @@
     align-items: center;
     gap: 1rem;
   }
-  .site-footer__accessibility {
-    justify-self: start;
-  }
-  .site-footer__cookies {
+  .site-footer__utilities {
+    grid-column: 2;
     justify-self: center;
   }
   .site-footer__copyright {
+    grid-column: 3;
     justify-self: end;
     text-align: end;
   }
@@ -200,5 +229,6 @@
   .site-footer::before, .site-footer::after { display: none; }
   .site-footer__content, .site-footer__statement { background: Canvas; color: CanvasText; }
   .site-footer__copyright { color: CanvasText; }
+  .site-footer__utilities { color: LinkText; }
   .site-footer__social a { background: Canvas; color: LinkText; box-shadow: none; }
 }

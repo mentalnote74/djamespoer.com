@@ -1,5 +1,6 @@
 # Public pages have their own prerendered documents; preserve the Work alias.
 /work / 301
+/case-studies/a-to-z /a-z 301
 # Canonical NDA path. The Worker repeats these so a request still redirects if this file is skipped.
 /non-disclosure-agreement /nda 301
 /non-disclosure-agreement/ /nda 301

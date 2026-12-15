@@ -1,3 +1,4 @@
+import type { ApplicationFit } from './application-intro';
 import defaultHome from '../../../content/pages/home.json';
 
 export interface HomeElement {
@@ -18,9 +19,21 @@ export interface HomeContent {
     title: string;
     subtitle: string;
     children: HomeNode[];
-    portrait: { src: string; width: number; height: number; alt: string } | null;
+    portrait: {
+      src: string;
+      width: number;
+      height: number;
+      alt: string;
+      variants?: readonly { width: number; avif: string; webp: string }[];
+    } | null;
     actions: { label: string; href: string; icon: string }[];
   };
+  viewId?: string;
+  afterMe?: HomeNode[];
+  hasApplicationIntro?: boolean;
+  applicationFit?: ApplicationFit;
+  carouselSlides: string[];
+  projectCards: string[];
   body: HomeNode[];
 }
 

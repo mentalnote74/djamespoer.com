@@ -17,7 +17,12 @@ export class KeyboardIntent {
 
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
-    inject(DOCUMENT).addEventListener('keydown', () => this.pressed.set(true), {
+    const document = inject(DOCUMENT);
+    if (document.documentElement.dataset['keyboardIntent'] === 'true') {
+      this.pressed.set(true);
+      return;
+    }
+    document.addEventListener('keydown', () => this.pressed.set(true), {
       capture: true,
       once: true,
     });

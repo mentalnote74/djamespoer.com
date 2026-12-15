@@ -5,272 +5,733 @@
   "dir": "ltr",
   "role": "Design Systems Engineer",
   "intro": {
-    "title": "Change one theme, and every card follows.",
-    "subtitle": "D. James Poer",
+    "title": "D. James Poer",
+    "subtitle": "Design, engineering, and accessibility",
     "children": [
-      "I build design systems that carry decisions across pages, controls and states. Here's one decision traced from intent to ",
-      { "tag": "strong", "children": ["token"] },
-      " to what you see."
+      "I make complicated software ",
+      {
+        "tag": "strong",
+        "children": [
+          "easier to use"
+        ]
+      },
+      " and ",
+      {
+        "tag": "strong",
+        "children": [
+          "easier to change"
+        ]
+      },
+      ". I design and build accessible web applications with ",
+      {
+        "tag": "strong",
+        "children": [
+          "Angular"
+        ]
+      },
+      " and ",
+      {
+        "tag": "strong",
+        "children": [
+          "TypeScript"
+        ]
+      },
+      ", and this site is where you can see it working."
     ],
-    "portrait": null,
+    "portrait": {
+      "src": "/assets/headshot/james-poer-headshot-320.webp",
+      "width": 320,
+      "height": 320,
+      "alt": "Portrait of D. James Poer",
+      "variants": [
+        {
+          "width": 160,
+          "avif": "/assets/headshot/james-poer-headshot-160.avif",
+          "webp": "/assets/headshot/james-poer-headshot-160.webp"
+        },
+        {
+          "width": 320,
+          "avif": "/assets/headshot/james-poer-headshot-320.avif",
+          "webp": "/assets/headshot/james-poer-headshot-320.webp"
+        },
+        {
+          "width": 480,
+          "avif": "/assets/headshot/james-poer-headshot-480.avif",
+          "webp": "/assets/headshot/james-poer-headshot-480.webp"
+        },
+        {
+          "width": 640,
+          "avif": "/assets/headshot/james-poer-headshot-640.avif",
+          "webp": "/assets/headshot/james-poer-headshot-640.webp"
+        },
+        {
+          "width": 960,
+          "avif": "/assets/headshot/james-poer-headshot-960.avif",
+          "webp": "/assets/headshot/james-poer-headshot-960.webp"
+        }
+      ]
+    },
     "actions": [
-      { "label": "Follow the trace", "href": "#trace", "icon": "arrow" },
-      { "label": "Résumé", "href": "/resume", "icon": "file" },
-      { "label": "Email me", "href": "mailto:djamespoer@djamespoer.com", "icon": "mail" }
+      {
+        "label": "See the work",
+        "href": "#current-work",
+        "icon": "arrow"
+      },
+      {
+        "label": "Résumé",
+        "href": "/resume",
+        "icon": "file"
+      },
+      {
+        "label": "Email me",
+        "href": "mailto:djamespoer@djamespoer.com",
+        "icon": "mail"
+      }
     ]
   },
+  "carouselSlides": [
+    "djp-conservatory",
+    "ux",
+    "engineering",
+    "accessibility",
+    "creative",
+    "impact"
+  ],
   "body": [
     {
       "tag": "section",
-      "attrs": { "id": "trace", "class": "campaign-section", "aria-labelledby": "trace-heading" },
-      "children": [
-        { "tag": "h2", "attrs": { "id": "trace-heading" }, "children": ["One decision, traced"] },
-        {
-          "tag": "ol",
-          "attrs": { "class": "campaign-grid campaign-steps" },
-          "children": [
-            {
-              "tag": "li",
-              "attrs": { "class": "campaign-card campaign-step" },
-              "children": [
-                {
-                  "tag": "p",
-                  "children": [
-                    { "tag": "strong", "children": ["Decision:"] },
-                    " Every project card gets its own color, and the whole set belongs to whichever theme is active. Adding a card shouldn't mean picking a new color by hand."
-                  ]
-                }
-              ]
-            },
-            {
-              "tag": "li",
-              "attrs": { "class": "campaign-card campaign-step" },
-              "children": [
-                {
-                  "tag": "p",
-                  "children": [
-                    { "tag": "strong", "children": ["Token:"] },
-                    " Each theme defines a ",
-                    { "tag": "code", "children": ["selected-background"] },
-                    " role. A card derives its color from it with an ",
-                    { "tag": "strong", "children": ["OKLCH relative color"] },
-                    ": lightness and chroma fixed, hue rotated by the card's ",
-                    { "tag": "code", "children": ["--hue-turn"] },
-                    "."
-                  ]
-                }
-              ]
-            },
-            {
-              "tag": "li",
-              "attrs": { "class": "campaign-card campaign-step" },
-              "children": [
-                {
-                  "tag": "p",
-                  "children": [
-                    { "tag": "strong", "children": ["Component:"] },
-                    " The card sets ",
-                    { "tag": "strong", "children": ["one number"] },
-                    ". Thingamajob turns 315°, Shady White Van 180°. Nothing else in the card knows about color."
-                  ]
-                }
-              ]
-            },
-            {
-              "tag": "li",
-              "attrs": { "class": "campaign-card campaign-step" },
-              "children": [
-                {
-                  "tag": "p",
-                  "children": [
-                    { "tag": "strong", "children": ["What you see:"] },
-                    " Switch themes in the footer and ",
-                    { "tag": "strong", "children": ["every card re-tints at once"] },
-                    ", with the relationships between them preserved. Adding a card means choosing one number."
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        { "tag": "a", "attrs": { "href": "/#current-work" }, "children": ["See the cards"] }
-      ]
-    },
-    {
-      "tag": "section",
-      "attrs": {
-        "id": "more-system",
-        "class": "campaign-section",
-        "aria-labelledby": "more-system-heading"
-      },
       "children": [
         {
           "tag": "h2",
-          "attrs": { "id": "more-system-heading" },
-          "children": ["How the system grows"]
-        },
-        {
-          "tag": "div",
-          "attrs": { "class": "campaign-grid campaign-cols-2" },
           "children": [
-            {
-              "tag": "article",
-              "attrs": { "class": "campaign-card campaign-standard" },
-              "children": [
-                { "tag": "p", "attrs": { "class": "campaign-kicker" }, "children": ["NEW ROLE"] },
-                { "tag": "h3", "children": ["Add a role, not a one-off"] },
-                {
-                  "tag": "p",
-                  "children": [
-                    "Speedreader needed a focal-letter color. Instead of hard-coding one, I added a ",
-                    { "tag": "code", "children": ["reading-focal"] },
-                    " ",
-                    { "tag": "strong", "children": ["role to the theme map"] },
-                    ": the theme's accent hue, set at 4.5:1 on the reader. Every theme supplies its own, and the reader just consumes it."
-                  ]
-                },
-                {
-                  "tag": "a",
-                  "attrs": { "href": "/case-studies/speedreader" },
-                  "children": ["Speedreader case study"]
-                }
-              ]
-            },
-            {
-              "tag": "article",
-              "attrs": { "class": "campaign-card campaign-standard" },
-              "children": [
-                { "tag": "p", "attrs": { "class": "campaign-kicker" }, "children": ["RULES"] },
-                { "tag": "h3", "children": ["Rules that keep it repeatable"] },
-                {
-                  "tag": "p",
-                  "children": [
-                    "Themes own ",
-                    { "tag": "strong", "children": ["semantic colors"] },
-                    ", and components consume roles, never raw palette values. One ",
-                    { "tag": "strong", "children": ["shared icon set"] },
-                    " means every button gets an icon and a short label. The page views share one carousel and one card system."
-                  ]
-                },
-                {
-                  "tag": "a",
-                  "attrs": { "href": "/work/djamespoer" },
-                  "children": ["How this site is built"]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "tag": "section",
-      "attrs": { "id": "range", "class": "campaign-section", "aria-labelledby": "range-heading" },
-      "children": [
-        {
-          "tag": "h2",
-          "attrs": { "id": "range-heading" },
-          "children": ["This view is a second example"]
+            "Consistency without conformity."
+          ],
+          "attrs": {
+            "id": "home-story-1"
+          }
         },
-        {
-          "tag": "div",
-          "attrs": { "class": "campaign-grid campaign-cols-1" },
-          "children": [
-            {
-              "tag": "article",
-              "attrs": { "class": "campaign-card campaign-standard" },
-              "children": [
-                {
-                  "tag": "p",
-                  "children": [
-                    "This page is laid out differently from the other role views: a numbered trace here, a bug report on another. They share one set of ",
-                    { "tag": "strong", "children": ["tokens, components and themes"] },
-                    ", so they still read as one site. Different compositions, one system."
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "tag": "section",
-      "attrs": {
-        "id": "career-history",
-        "class": "campaign-section",
-        "aria-labelledby": "career-history-heading"
-      },
-      "children": [
-        {
-          "tag": "h2",
-          "attrs": { "id": "career-history-heading" },
-          "children": ["Career history"]
-        },
-        {
-          "tag": "div",
-          "attrs": { "class": "campaign-grid campaign-cols-1" },
-          "children": [
-            {
-              "tag": "article",
-              "attrs": { "class": "campaign-card campaign-compact" },
-              "children": [
-                { "tag": "h3", "children": ["EXL"] },
-                {
-                  "tag": "p",
-                  "children": [
-                    "I implemented a Section 508 fix in about ",
-                    { "tag": "strong", "children": ["150 lines of Sass"] },
-                    " in the shared presentation layer. The proposed HTML approach would have touched roughly 1.5 million generated lines."
-                  ]
-                },
-                {
-                  "tag": "a",
-                  "attrs": { "href": "/case-studies/exl" },
-                  "children": ["EXL case study"]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "tag": "section",
-      "attrs": { "id": "contact-james", "class": "campaign-section" },
-      "children": [
-        { "tag": "h2", "children": ["Need a system that survives growth?"] },
         {
           "tag": "p",
           "children": [
-            "I'm looking for a ",
-            { "tag": "strong", "children": ["senior remote role"] },
-            " in the U.S."
+            "I'm James. I've been building for the web since 2003. My résumé picks up in 2011 at ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/case-studies/dr"
+              },
+              "children": [
+                "Dreyer & Reinbold"
+              ]
+            },
+            ", where I designed and built dealership websites."
           ]
         },
         {
-          "tag": "nav",
-          "attrs": { "class": "campaign-actions", "aria-label": "Contact and profiles" },
+          "tag": "p",
+          "children": [
+            "I understand the aspirations of designers, the realities of developers and the business value of bringing those two worlds together."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I can help your team build a foundation that empowers both."
+          ]
+        },
+        {
+          "tag": "div",
           "children": [
             {
               "tag": "a",
-              "attrs": { "href": "mailto:djamespoer@djamespoer.com", "icon": "mail" },
-              "children": ["Email me"]
+              "children": [
+                "Explore my design systems"
+              ],
+              "attrs": {
+                "href": "/engineering",
+                "icon": "arrow"
+              }
             },
-            { "tag": "a", "attrs": { "href": "/resume", "icon": "file" }, "children": ["Résumé"] },
             {
               "tag": "a",
-              "attrs": { "href": "https://www.linkedin.com/in/djamespoer", "icon": "arrow" },
-              "children": ["LinkedIn"]
+              "children": [
+                "Professional experience"
+              ],
+              "attrs": {
+                "href": "/work",
+                "icon": "arrow"
+              }
             },
             {
               "tag": "a",
-              "attrs": { "href": "https://github.com/mentalnote74", "icon": "arrow" },
-              "children": ["GitHub"]
+              "children": [
+                "Get my résumé"
+              ],
+              "attrs": {
+                "href": "/resume",
+                "icon": "file"
+              }
             }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-1"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Change the clothes. Keep the skeleton."
+          ],
+          "attrs": {
+            "id": "home-story-2"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Go ahead, change the theme of this website. The personality changes, but the underlying components, interactions and architecture remain consistent."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "My ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/work/djamespoer"
+              },
+              "children": [
+                "Living Themes"
+              ]
+            },
+            " are a practical demonstration of how much creative freedom a well-engineered design system can provide ",
+            {
+              "tag": "strong",
+              "children": [
+                "AND"
+              ]
+            },
+            " keep epic Lighthouse scores at the same time."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Sizzle and steak in one glorious package of user delight. 🤮"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "If I had a dollar for every UX job that said “delight,” I would take us both on a cruise, and then maybe we'd have a good time! We all suffer from that same sickness… the disgust at the wanton overuse of the word “delight” combined with the exact same overused wanton abuse of said delight being somewhere less than delightful, coupled with the strange compulsion to actually make things better for our fellow humans without continuing the abuse of job description clichés everywhere… 🤮"
+          ]
+        },
+        {
+          "tag": "poll",
+          "attrs": {
+            "name": "delight-feedback"
+          },
+          "children": []
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Explore Living Themes"
+              ],
+              "attrs": {
+                "href": "/work/djamespoer",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Get under the hood"
+              ],
+              "attrs": {
+                "href": "/work/djamespoer",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Browse the Sass"
+              ],
+              "attrs": {
+                "href": "https://github.com/mentalnote74/djamespoer.com/tree/main/src/styles",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-2"
+      }
+    },
+    {
+      "tag": "slot",
+      "attrs": {
+        "name": "featured-evidence"
+      },
+      "children": []
+    },
+    {
+      "tag": "section",
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-a-to-z-heading"
+      },
+      "children": [
+        {
+          "tag": "h2",
+          "attrs": {
+            "id": "home-a-to-z-heading"
+          },
+          "children": [
+            "Why this homepage changes"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "The homepage has different versions for different audiences. A role-specific link opens the version for that role. The main homepage gives visitors a broader introduction."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I use ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/a-z"
+              },
+              "children": [
+                "A–Z™"
+              ]
+            },
+            " to test changes to the site. The case study shows the same poll near the opening for some visitors and at the end for others, so I can measure whether placement affects participation."
           ]
         }
       ]
+    },
+    {
+      "tag": "poll",
+      "children": []
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "I can actually build it."
+          ],
+          "attrs": {
+            "id": "home-story-3"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "At EXL, I wrote about 150 lines of Sass to ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/case-studies/exl"
+              },
+              "children": [
+                "resolve recurring Section 508 accessibility issues in LifePRO"
+              ]
+            },
+            ". The proposed fix would have touched roughly 1.5 million lines of generated HTML."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I understand how those seemingly insignificant design decisions can impact an entire application, and how a well-engineered design system can turn those decisions into improvements that benefit everyone."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Empowering my fellow UXers to bring their ideas to life is one of the things I genuinely love about what I do."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Explore my enterprise work"
+              ],
+              "attrs": {
+                "href": "/case-studies/exl",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Masterclass in Engineering"
+              ],
+              "attrs": {
+                "href": "/engineering",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-3"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Nobody said consistency had to be boring."
+          ],
+          "attrs": {
+            "id": "home-story-4"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/case-studies/shady-white-van"
+              },
+              "children": [
+                "Shady White Van"
+              ]
+            },
+            " is a fictional rock band. ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/case-studies/creative-town"
+              },
+              "children": [
+                "Creative Town"
+              ]
+            },
+            " is a town populated by imaginary characters."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "These are probably not the two examples you expected to find in a discussion about design systems."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "But that's precisely why I enjoy building them. How far can we stretch a system while preserving the qualities that make it a system?"
+          ]
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-4"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Good systems give us more time to think."
+          ],
+          "attrs": {
+            "id": "home-story-5"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I apply the same principles of consistency, reusability and continuous improvement to ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/thingamajob"
+              },
+              "children": [
+                "Thingamajob™"
+              ]
+            },
+            ", content architecture, business processes and ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/ai"
+              },
+              "children": [
+                "collaboration between humans and AI"
+              ]
+            },
+            "."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I'd much rather spend my afternoon solving tomorrow's problems than repeatedly solving yesterday's, but I can do that too…"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "If you want to get unstuck from your ",
+            {
+              "tag": "strong",
+              "children": [
+                "techno-rut"
+              ]
+            },
+            ", I would love to help show you a better way we can work together to affect the change you ",
+            {
+              "tag": "em",
+              "children": [
+                "actually"
+              ]
+            },
+            " want."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Explore the products"
+              ],
+              "attrs": {
+                "href": "/thingamajob",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Discover the architecture"
+              ],
+              "attrs": {
+                "href": "/engineering",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-5"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "The beautiful inconvenience of never being finished."
+          ],
+          "attrs": {
+            "id": "home-story-6"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "There's always a better way to do something. And just when you think you've found it, someone comes along with a different perspective."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "That's not a nuisance. That's the good stuff."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Follow what ships in the ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/buildometer"
+              },
+              "children": [
+                "Buildometer™"
+              ]
+            },
+            " or read more in the ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/blognostisphere"
+              },
+              "children": [
+                "Blognostisphere™"
+              ]
+            },
+            ". What would you do differently? I'm genuinely curious."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Join the conversation"
+              ],
+              "attrs": {
+                "href": "#homepage-comments",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        },
+        {
+          "tag": "comments",
+          "children": []
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-6"
+      }
+    },
+    {
+      "tag": "slot",
+      "attrs": {
+        "name": "before-contact"
+      },
+      "children": []
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "I'd enjoy working with people who get it."
+          ],
+          "attrs": {
+            "id": "home-story-7"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Those of us who notice the unnecessary extra click. Who appreciate a thoughtfully considered interaction. Who understand the peculiar satisfaction of making something so intuitive that nobody notices how much thought went into it."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Those are my people."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "And if they're your people too, I'd love to meet for coffee."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Let's talk"
+              ],
+              "attrs": {
+                "href": "mailto:djamespoer@djamespoer.com",
+                "icon": "mail"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Get my résumé"
+              ],
+              "attrs": {
+                "href": "/resume",
+                "icon": "file"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Connect on LinkedIn"
+              ],
+              "attrs": {
+                "href": "https://www.linkedin.com/in/djamespoer",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-7"
+      }
     }
+  ],
+  "projectCards": [
+    "engineering",
+    "a-to-z",
+    "van",
+    "town",
+    "thingamajob",
+    "agents",
+    "meter",
+    "writing"
   ]
 }

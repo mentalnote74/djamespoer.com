@@ -1,0 +1,27 @@
+.home-view .home-callout,
+.case-study .home-callout {
+  --page-foreground: #fff0df;
+  --panel-border: color-mix(in srgb, var(--page-foreground) 26%, transparent);
+  --focus-outer: #fff0df;
+  color-scheme: dark;
+  color: var(--page-foreground);
+  background: oklch(from var(--reading-focal) 0.23 0.025 h);
+  border: 1px solid var(--panel-border);
+  border-inline-start: 6px solid oklch(from var(--reading-focal) 0.78 0.1 h);
+  border-radius: var(--surface-radius, 0.8rem);
+  box-shadow: var(--elevation-raised);
+  margin-block: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+@media (forced-colors: active) {
+  .home-view .home-callout,
+  .case-study .home-callout {
+    color-scheme: light dark;
+    color: CanvasText;
+    background: Canvas;
+    border-color: CanvasText;
+    border-inline-start-color: Highlight;
+    box-shadow: none;
+  }
+}

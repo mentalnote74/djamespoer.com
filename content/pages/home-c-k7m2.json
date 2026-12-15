@@ -5,306 +5,661 @@
   "dir": "ltr",
   "role": "Senior Front-End Engineer",
   "intro": {
-    "title": "Front-end work I ship, debug and measure.",
-    "subtitle": "D. James Poer",
+    "title": "D. James Poer",
+    "subtitle": "Design, engineering, and accessibility",
     "children": [
-      "I'm James, a senior front-end engineer. Below are four production problems from this site: what broke, why, what I changed, and where you can see it working."
+      "I make complicated software ",
+      {
+        "tag": "strong",
+        "children": [
+          "easier to use"
+        ]
+      },
+      " and ",
+      {
+        "tag": "strong",
+        "children": [
+          "easier to change"
+        ]
+      },
+      ". I design and build accessible web applications with ",
+      {
+        "tag": "strong",
+        "children": [
+          "Angular"
+        ]
+      },
+      " and ",
+      {
+        "tag": "strong",
+        "children": [
+          "TypeScript"
+        ]
+      },
+      ", and this site is where you can see it working."
     ],
-    "portrait": null,
+    "portrait": {
+      "src": "/assets/headshot/james-poer-headshot-320.webp",
+      "width": 320,
+      "height": 320,
+      "alt": "Portrait of D. James Poer",
+      "variants": [
+        {
+          "width": 160,
+          "avif": "/assets/headshot/james-poer-headshot-160.avif",
+          "webp": "/assets/headshot/james-poer-headshot-160.webp"
+        },
+        {
+          "width": 320,
+          "avif": "/assets/headshot/james-poer-headshot-320.avif",
+          "webp": "/assets/headshot/james-poer-headshot-320.webp"
+        },
+        {
+          "width": 480,
+          "avif": "/assets/headshot/james-poer-headshot-480.avif",
+          "webp": "/assets/headshot/james-poer-headshot-480.webp"
+        },
+        {
+          "width": 640,
+          "avif": "/assets/headshot/james-poer-headshot-640.avif",
+          "webp": "/assets/headshot/james-poer-headshot-640.webp"
+        },
+        {
+          "width": 960,
+          "avif": "/assets/headshot/james-poer-headshot-960.avif",
+          "webp": "/assets/headshot/james-poer-headshot-960.webp"
+        }
+      ]
+    },
     "actions": [
-      { "label": "Read the first fix", "href": "#case-keyboard", "icon": "arrow" },
-      { "label": "Résumé", "href": "/resume", "icon": "file" },
-      { "label": "Email me", "href": "mailto:djamespoer@djamespoer.com", "icon": "mail" }
+      {
+        "label": "See the work",
+        "href": "#current-work",
+        "icon": "arrow"
+      },
+      {
+        "label": "Résumé",
+        "href": "/resume",
+        "icon": "file"
+      },
+      {
+        "label": "Email me",
+        "href": "mailto:djamespoer@djamespoer.com",
+        "icon": "mail"
+      }
     ]
   },
+  "carouselSlides": [
+    "djp-conservatory",
+    "engineering",
+    "accessibility",
+    "shady-white-van",
+    "thingamajob",
+    "impact"
+  ],
   "body": [
     {
       "tag": "section",
-      "attrs": {
-        "id": "case-keyboard",
-        "class": "campaign-section",
-        "aria-labelledby": "case-keyboard-heading"
-      },
       "children": [
         {
           "tag": "h2",
-          "attrs": { "id": "case-keyboard-heading" },
-          "children": ["The keyboard bug Lighthouse couldn't see"]
+          "children": [
+            "I like the part where it actually has to work."
+          ],
+          "attrs": {
+            "id": "home-story-1"
+          }
         },
-        {
-          "tag": "article",
-          "attrs": { "class": "campaign-card campaign-feature" },
-          "children": [
-            {
-              "tag": "p",
-              "children": [
-                "An ",
-                { "tag": "strong", "children": ["NVDA"] },
-                " audit of production found that Tab stopped after the Daily Scrum Brief and never reached the rest of the homepage or the footer. That's a ",
-                { "tag": "strong", "children": ["WCAG 2.1.1 Keyboard"] },
-                " failure, and Lighthouse can't detect it. The fix had to keep keyboard users moving without slowing the page for everyone else."
-              ]
-            },
-            { "tag": "a", "attrs": { "href": "/" }, "children": ["Press Tab on the homepage"] }
-          ]
-        },
-        {
-          "tag": "ol",
-          "attrs": { "class": "campaign-grid campaign-steps" },
-          "children": [
-            {
-              "tag": "li",
-              "attrs": { "class": "campaign-card campaign-step" },
-              "children": [
-                {
-                  "tag": "p",
-                  "children": [
-                    { "tag": "strong", "children": ["Cause:"] },
-                    " Everything below the fold waited until it scrolled into view. Tab can't scroll an empty placeholder into view, so keyboard users never reached it."
-                  ]
-                }
-              ]
-            },
-            {
-              "tag": "li",
-              "attrs": { "class": "campaign-card campaign-step" },
-              "children": [
-                {
-                  "tag": "p",
-                  "children": [
-                    { "tag": "strong", "children": ["First fix:"] },
-                    " I rendered those blocks on idle. Tab reached all ",
-                    { "tag": "strong", "children": ["44 stops"] },
-                    ", but every page then ran a ",
-                    { "tag": "strong", "children": ["406 ms"] },
-                    " render task, and Performance fell from 100 to 90 site-wide."
-                  ]
-                }
-              ]
-            },
-            {
-              "tag": "li",
-              "attrs": { "class": "campaign-card campaign-step" },
-              "children": [
-                {
-                  "tag": "p",
-                  "children": [
-                    { "tag": "strong", "children": ["Second fix:"] },
-                    " A small ",
-                    { "tag": "strong", "children": ["KeyboardIntent"] },
-                    " service turns true on the first key press. Deferred blocks now render ",
-                    { "tag": "code", "children": ["on viewport; when keyboard.active()"] },
-                    ", so nothing extra renders during load."
-                  ]
-                }
-              ]
-            },
-            {
-              "tag": "li",
-              "attrs": { "class": "campaign-card campaign-step" },
-              "children": [
-                {
-                  "tag": "p",
-                  "children": [
-                    { "tag": "strong", "children": ["Rule:"] },
-                    " It's now written into the repo: below-the-fold content never renders on idle. Any deferred content a keyboard must reach reuses the same service."
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "tag": "section",
-      "attrs": {
-        "id": "more-fixes",
-        "class": "campaign-section",
-        "aria-labelledby": "more-fixes-heading"
-      },
-      "children": [
-        {
-          "tag": "h2",
-          "attrs": { "id": "more-fixes-heading" },
-          "children": ["Three more from production"]
-        },
-        {
-          "tag": "div",
-          "attrs": { "class": "campaign-grid campaign-cols-3" },
-          "children": [
-            {
-              "tag": "article",
-              "attrs": { "class": "campaign-card campaign-standard" },
-              "children": [
-                {
-                  "tag": "p",
-                  "attrs": { "class": "campaign-kicker" },
-                  "children": ["LAYOUT SHIFT"]
-                },
-                { "tag": "h3", "children": ["Measure, find the cause, keep the architecture"] },
-                {
-                  "tag": "p",
-                  "children": [
-                    "Production scored ",
-                    { "tag": "strong", "children": ["Performance 92"] },
-                    " with a layout shift of ",
-                    { "tag": "strong", "children": ["0.17"] },
-                    ". A trace showed the app shell painting before the lazy Home route arrived. I kept lazy routes and made the shell wait for the first route. Production acceptance scored ",
-                    { "tag": "strong", "children": ["99"] },
-                    "."
-                  ]
-                },
-                {
-                  "tag": "a",
-                  "attrs": { "href": "/work/djamespoer" },
-                  "children": ["Read the case"]
-                }
-              ]
-            },
-            {
-              "tag": "article",
-              "attrs": { "class": "campaign-card campaign-standard" },
-              "children": [
-                {
-                  "tag": "p",
-                  "attrs": { "class": "campaign-kicker" },
-                  "children": ["RELEASE CHECK"]
-                },
-                { "tag": "h3", "children": ["A blank gallery nobody saw"] },
-                {
-                  "tag": "p",
-                  "children": [
-                    "A fresh homepage load showed an empty project column. My release check had run after a key press, and the press rendered the gallery. The gallery now ships in the ",
-                    { "tag": "strong", "children": ["initial HTML"] },
-                    ", and every release check starts in a ",
-                    { "tag": "strong", "children": ["fresh browser profile"] },
-                    "."
-                  ]
-                },
-                {
-                  "tag": "a",
-                  "attrs": { "href": "/#current-work" },
-                  "children": ["See the gallery"]
-                }
-              ]
-            },
-            {
-              "tag": "article",
-              "attrs": { "class": "campaign-card campaign-standard" },
-              "children": [
-                { "tag": "p", "attrs": { "class": "campaign-kicker" }, "children": ["3D EMBED"] },
-                { "tag": "h3", "children": ["Three.js only where it's used"] },
-                {
-                  "tag": "p",
-                  "children": [
-                    "Shady White Van is ",
-                    { "tag": "strong", "children": ["React 19"] },
-                    ", ",
-                    { "tag": "strong", "children": ["Vite 8"] },
-                    " and ",
-                    { "tag": "strong", "children": ["Three.js"] },
-                    ". A dedicated ",
-                    { "tag": "strong", "children": ["3:1 embed"] },
-                    " shows the live showroom in my Angular site, cross-origin, so its 3D code stays out of this site's bundle. Tested at 750 × 250 and 420 × 140."
-                  ]
-                },
-                {
-                  "tag": "a",
-                  "attrs": { "href": "/case-studies/shady-white-van" },
-                  "children": ["See it run"]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "tag": "section",
-      "attrs": { "id": "stack", "class": "campaign-section", "aria-labelledby": "stack-heading" },
-      "children": [
-        { "tag": "h2", "attrs": { "id": "stack-heading" }, "children": ["Tools and experience"] },
-        {
-          "tag": "div",
-          "attrs": { "class": "campaign-grid campaign-cols-2" },
-          "children": [
-            {
-              "tag": "article",
-              "attrs": { "class": "campaign-card campaign-compact" },
-              "children": [
-                { "tag": "h3", "children": ["Stack"] },
-                {
-                  "tag": "p",
-                  "children": [
-                    { "tag": "strong", "children": ["Angular"] },
-                    ", ",
-                    { "tag": "strong", "children": ["TypeScript"] },
-                    ", Sass, semantic HTML, React, Vite, Three.js and Cloudflare Workers."
-                  ]
-                }
-              ]
-            },
-            {
-              "tag": "article",
-              "attrs": { "class": "campaign-card campaign-compact" },
-              "children": [
-                { "tag": "h3", "children": ["EXL"] },
-                {
-                  "tag": "p",
-                  "children": [
-                    "At EXL I shaped about 40% of the LifePRO v20 and v21 screens, and upgraded my own fork of the app to ",
-                    { "tag": "strong", "children": ["Angular 10"] },
-                    " while production stayed on 7."
-                  ]
-                },
-                {
-                  "tag": "a",
-                  "attrs": { "href": "/case-studies/exl" },
-                  "children": ["EXL case study"]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "tag": "section",
-      "attrs": { "id": "contact-james", "class": "campaign-section" },
-      "children": [
-        { "tag": "h2", "children": ["Need someone who still ships code?"] },
         {
           "tag": "p",
           "children": [
-            "I'm looking for a ",
-            { "tag": "strong", "children": ["senior remote role"] },
-            " in the U.S."
+            "I'm James. I'm a front-end engineer with more than two decades of experience building for the web, an extensive background in enterprise Angular development and a particular interest in making complicated applications behave themselves."
           ]
         },
         {
-          "tag": "nav",
-          "attrs": { "class": "campaign-actions", "aria-label": "Contact and profiles" },
+          "tag": "p",
+          "children": [
+            "TypeScript, HTML and Sass are my preferred tools of the trade. Solving problems is the trade itself."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "If your team needs someone who can get under the hood, improve what's already there and help ship what's coming next, we should talk."
+          ]
+        },
+        {
+          "tag": "div",
           "children": [
             {
               "tag": "a",
-              "attrs": { "href": "mailto:djamespoer@djamespoer.com", "icon": "mail" },
-              "children": ["Email me"]
+              "children": [
+                "Technical capabilities"
+              ],
+              "attrs": {
+                "href": "/engineering",
+                "icon": "arrow"
+              }
             },
-            { "tag": "a", "attrs": { "href": "/resume", "icon": "file" }, "children": ["Résumé"] },
             {
               "tag": "a",
-              "attrs": { "href": "https://www.linkedin.com/in/djamespoer", "icon": "arrow" },
-              "children": ["LinkedIn"]
+              "children": [
+                "Professional experience"
+              ],
+              "attrs": {
+                "href": "/work",
+                "icon": "arrow"
+              }
             },
             {
               "tag": "a",
-              "attrs": { "href": "https://github.com/mentalnote74", "icon": "arrow" },
-              "children": ["GitHub"]
+              "children": [
+                "Get my résumé"
+              ],
+              "attrs": {
+                "href": "/resume",
+                "icon": "file"
+              }
             }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-1"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Production is a wonderful reality check."
+          ],
+          "attrs": {
+            "id": "home-story-2"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Enterprise software rarely affords us the luxury of starting over. There are existing customers, business processes, deadlines and occasionally a spectacular amount of technical debt."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I've spent years working within those constraints. I understand the difference between writing code that works today and engineering something that can continue working tomorrow."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Explore my enterprise experience"
+              ],
+              "attrs": {
+                "href": "/case-studies/exl",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "View case studies"
+              ],
+              "attrs": {
+                "href": "/about",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-2"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Meanwhile, out in the wild..."
+          ],
+          "attrs": {
+            "id": "home-story-3"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/work/djamespoer"
+              },
+              "children": [
+                "This website"
+              ]
+            },
+            " is my development playground with production responsibilities. Everything from its Angular architecture to its interactive inhabitants presents real engineering challenges."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "And yes, with ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/case-studies/shady-white-van"
+              },
+              "children": [
+                "Shady White Van"
+              ]
+            },
+            ", I occasionally venture outside Angular. It's perfectly safe."
+          ]
+        },
+        {
+          "tag": "poll",
+          "children": []
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-3"
+      }
+    },
+    {
+      "tag": "slot",
+      "attrs": {
+        "name": "featured-evidence"
+      },
+      "children": []
+    },
+    {
+      "tag": "section",
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-a-to-z-heading"
+      },
+      "children": [
+        {
+          "tag": "h2",
+          "attrs": {
+            "id": "home-a-to-z-heading"
+          },
+          "children": [
+            "Why this homepage changes"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "The homepage has different versions for different audiences. A role-specific link opens the version for that role. The main homepage gives visitors a broader introduction."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I use ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/a-z"
+              },
+              "children": [
+                "A–Z™"
+              ]
+            },
+            " to test changes to the site. The case study shows the same poll near the opening for some visitors and at the end for others, so I can measure whether placement affects participation."
           ]
         }
       ]
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "More than just components."
+          ],
+          "attrs": {
+            "id": "home-story-4"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Building software means understanding how information, interfaces, business rules and people fit together."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "My work on ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/ai"
+              },
+              "children": [
+                "human-directed, multi-agent development"
+              ]
+            },
+            " and career intelligence through ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/thingamajob"
+              },
+              "children": [
+                "Thingamajob™"
+              ]
+            },
+            " gives me ways to explore how those pieces fit together."
+          ]
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-4"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "There is always another interesting problem."
+          ],
+          "attrs": {
+            "id": "home-story-5"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Sometimes the most entertaining engineering challenges come from seemingly ridiculous ideas. Making an ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/case-studies/creative-town"
+              },
+              "children": [
+                "unpredictable little world like Creative Town"
+              ]
+            },
+            " behave predictably is considerably more interesting than it sounds."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Masterclass in Creative Design"
+              ],
+              "attrs": {
+                "href": "/creative",
+                "icon": "arrow"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Browse the source code"
+              ],
+              "attrs": {
+                "href": "https://github.com/mentalnote74/djamespoer.com",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-5"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "What's shipping?"
+          ],
+          "attrs": {
+            "id": "home-story-6"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "I track what ships in the ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/buildometer"
+              },
+              "children": [
+                "Buildometer™"
+              ]
+            },
+            " and write about the decisions, experiments, improvements and occasionally the things that didn't quite go according to plan in the ",
+            {
+              "tag": "a",
+              "attrs": {
+                "href": "/blognostisphere"
+              },
+              "children": [
+                "Blognostisphere™"
+              ]
+            },
+            "."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Original articles on UX, front-end engineering and AI, written under D. James Poer’s direction as Blognosticator and grounded in building djamespoer.com."
+          ]
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-6"
+      }
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Fellow code enthusiasts welcome."
+          ],
+          "attrs": {
+            "id": "home-story-7"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Found something interesting under the hood? Have a better way of doing something? That's a conversation worth having."
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Instead of arm wrestling over who picks up the check, we can settle things the old-fashioned way…"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            {
+              "tag": "strong",
+              "children": [
+                "High Noon."
+              ]
+            },
+            " [right now… tumbleweed blows by]"
+          ]
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Your site vs. mine. ",
+            {
+              "tag": "strong",
+              "children": [
+                "Losing PageSpeed buys."
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "coffee",
+              "children": [
+                "Let's do coffee. ☕"
+              ]
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Join the conversation"
+              ],
+              "attrs": {
+                "href": "#homepage-comments",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        },
+        {
+          "tag": "comments",
+          "children": []
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-7"
+      }
+    },
+    {
+      "tag": "slot",
+      "attrs": {
+        "name": "before-contact"
+      },
+      "children": []
+    },
+    {
+      "tag": "section",
+      "children": [
+        {
+          "tag": "h2",
+          "children": [
+            "Let's build something that works, together."
+          ],
+          "attrs": {
+            "id": "home-story-8"
+          }
+        },
+        {
+          "tag": "p",
+          "children": [
+            "Better yet, let's build something that still works years from now."
+          ]
+        },
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "a",
+              "children": [
+                "Get in touch"
+              ],
+              "attrs": {
+                "href": "mailto:djamespoer@djamespoer.com",
+                "icon": "mail"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Get my résumé"
+              ],
+              "attrs": {
+                "href": "/resume",
+                "icon": "file"
+              }
+            },
+            {
+              "tag": "a",
+              "children": [
+                "Connect on LinkedIn"
+              ],
+              "attrs": {
+                "href": "https://www.linkedin.com/in/djamespoer",
+                "icon": "arrow"
+              }
+            }
+          ],
+          "attrs": {
+            "class": "campaign-actions"
+          }
+        }
+      ],
+      "attrs": {
+        "class": "campaign-section",
+        "aria-labelledby": "home-story-8"
+      }
     }
+  ],
+  "projectCards": [
+    "engineering",
+    "van",
+    "a-to-z",
+    "thingamajob",
+    "agents",
+    "town",
+    "meter",
+    "writing"
   ]
 }

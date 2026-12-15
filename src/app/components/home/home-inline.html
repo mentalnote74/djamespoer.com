@@ -7,6 +7,7 @@
       @switch (node.tag) {
         @case ('section') {
           <section
+            [homeBlockExposure]="node.attrs?.applicationBlock ?? null"
             [attr.id]="node.attrs?.id"
             [class]="node.attrs?.class"
             [attr.aria-labelledby]="node.attrs?.['aria-labelledby']"
@@ -90,7 +91,8 @@
           </ul>
         }
         @case ('ol') {
-          <ol [attr.id]="node.attrs?.id" [class]="node.attrs?.class">
+          <ol [attr.id]="node.attrs?.id" [class]="node.attrs?.class"
+            role="list">
             <ng-container
               [ngTemplateOutlet]="tree"
               [ngTemplateOutletContext]="{ $implicit: node.children }"
@@ -169,12 +171,39 @@
             />
           </nav>
         }
+        @case ('comments') {
+          <div id="homepage-comments" class="editorial-wide">
+            @defer (on viewport; when keyboard.active()) {
+              <app-article-comments class="home-callout" slug="homepage" [pagePath]="pagePath" />
+            } @placeholder {
+              <div class="fold-slot fold-slot--brief" aria-hidden="true"></div>
+            }
+          </div>
+        }
+        @case ('poll') {
+          <div class="editorial-wide">
+            @defer (on viewport; when keyboard.active()) {
+              <app-home-poll [view]="view()" [name]="node.attrs?.name ?? 'homepage-feedback'" />
+            } @placeholder {
+              <div class="fold-slot fold-slot--brief" aria-hidden="true"></div>
+            }
+          </div>
+        }
+        @case ('coffee') {
+          <button type="button" aria-haspopup="dialog" (click)="coffee.open('page-content')">
+            <svg [appIcon]="coffeeIcon" class="action-icon" aria-hidden="true" focusable="false"></svg>
+            {{ node.children[0] }}
+          </button>
+        }
         @case ('a') {
           <a
             [attr.id]="node.attrs?.id"
             [class]="node.attrs?.class"
             publicTrack
-            [href]="node.attrs?.href"
+            [href]="node.attrs?.href === '#coffee-challenge' ? pagePath + node.attrs.href : node.attrs?.href"
+            [attr.aria-haspopup]="node.attrs?.href === '#coffee-challenge' ? 'dialog' : null"
+            (click)="node.attrs?.href === '#coffee-challenge' && openCoffeeFromLink($event)"
+            [attr.rel]="node.attrs?.href?.startsWith('https://') ? 'external' : null"
           >
             @if (icons.get(node.attrs?.icon); as icon) {
               <svg [appIcon]="icon" aria-hidden="true" focusable="false"></svg>
