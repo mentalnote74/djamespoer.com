@@ -9,17 +9,14 @@
     aria-labelledby="home-profile-name"
     data-rigby-anchor="introduction"
   >
-    @let intro = content().intro;
+    @let card = intro();
     @let fit = content().applicationFit;
     <h1 id="home-profile-name">
       {{ identity.title }}
       <small>{{ fit?.jobTitle ?? identity.subtitle }}</small>
     </h1>
-    <hr />
-    <h2 class="home-profile__subtitle">{{ intro.title === identity.title ? intro.subtitle : intro.title }}</h2>
-    <hr />
-    <p [appHomeContent]="intro.children"></p>
-    <hr />
+    <h2 class="home-profile__subtitle">{{ card.title === identity.title ? card.subtitle : card.title }}</h2>
+    <p [appHomeContent]="card.children"></p>
     @if (portrait(); as headshot) {
       <picture>
         @if (headshot.avif) {
@@ -38,35 +35,28 @@
     } @else {
       <app-project-mark kind="profile" />
     }
-    @let roleBullets = content().meCardBullets;
-    @if (fit || roleBullets?.length) {
+    @if (fit) {
       <details class="disclosure">
         <summary>
           <svg [appIcon]="icons.fit" class="action-icon" aria-hidden="true" focusable="false"></svg>
-          <h3>{{ fit?.summary ?? 'Here is how James can jump in and fill this role.' }}</h3>
+          <h3>{{ fit.summary ?? 'Here is how James can jump in and fill this role.' }}</h3>
           <svg [appIcon]="icons.show" class="action-icon disclosure-chevron" aria-hidden="true" focusable="false"></svg>
         </summary>
         <ul class="disclosure-content">
-          @if (fit) {
-            @for (strength of fit.strengths; track $index) {
-              <li>
-                <strong>{{ strength.text }}</strong>
-                @if (strength.why) {
-                  <p>{{ strength.why }}</p>
-                }
-                @if (strength.resumeSection) {
-                  <p><small>In the submitted résumé: {{ strength.resumeSection }}</small></p>
-                }
-              </li>
-            }
-          } @else {
-            @for (bullet of roleBullets; track $index) {
-              <li>{{ bullet }}</li>
-            }
+          @for (strength of fit.strengths; track $index) {
+            <li>
+              <strong>{{ strength.text }}</strong>
+              @if (strength.why) {
+                <p>{{ strength.why }}</p>
+              }
+              @if (strength.resumeSection) {
+                <p><small>In the submitted résumé: {{ strength.resumeSection }}</small></p>
+              }
+            </li>
           }
         </ul>
       </details>
-    } @else if (showsDefaultFit()) {
+    } @else {
       <details
         class="disclosure"
         #defaultFitDisclosure
@@ -89,7 +79,7 @@
       </details>
     }
     <nav class="profile-actions" aria-label="Portfolio actions">
-      @for (action of intro.actions; track action.href) {
+      @for (action of card.actions; track action.href) {
         <a [class]="action.icon" publicTrack [href]="action.href">
           <svg
             [appIcon]="

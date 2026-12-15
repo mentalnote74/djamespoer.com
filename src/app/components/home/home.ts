@@ -53,14 +53,16 @@ export class Home {
     if (typeof heading === 'string' || heading?.tag !== 'h2') return null;
     return { heading, body: [{ ...first, children }, ...rest] };
   });
-  readonly showsDefaultFit = computed(() => this.content() === defaultHomeContent);
+  readonly intro = computed(() =>
+    this.content().hasApplicationIntro ? this.content().intro : defaultHomeContent.intro,
+  );
   readonly view = computed(() => {
     return this.content().viewId ?? 'default';
   });
   readonly fitWidgetOpened = signal(false);
   private readonly defaultFitDisclosure = viewChild<ElementRef<HTMLDetailsElement>>('defaultFitDisclosure');
   readonly portrait = computed(() => {
-    const portrait = this.content().intro.portrait ?? defaultHomeContent.intro.portrait;
+    const portrait = this.intro().portrait ?? defaultHomeContent.intro.portrait;
     if (!portrait) return null;
     const srcset = (format: 'avif' | 'webp') =>
       portrait.variants?.map(variant => variant[format] + ' ' + variant.width + 'w').join(', ');

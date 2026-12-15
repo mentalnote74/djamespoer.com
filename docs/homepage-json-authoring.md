@@ -21,7 +21,7 @@ The template supplies `section.home-profile`, the leading `h1#home-profile-name`
 
 Keep the reserved application code and fallback code in columns O and P. Use Q41 for the Morpheus One example. The approved intro applies to the reserved path, and the rest of the page comes from the selected role homepage.
 
-The six role pages use `meCardBullets` for the short evidence list in the collapsed Me card. Use verified role-relevant claims in plain text. The default homepage uses the Thingamajob widget in the same position. A published application fit list and its summary take precedence over the role bullets.
+The default and six role homepages share the Me card and its collapsed Thingamajob widget. A saved employer card supplies the tailored introduction. Its reviewed fit list and summary replace the Thingamajob widget when available.
 
 ## Per-submission fit evidence
 

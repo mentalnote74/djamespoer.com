@@ -89,11 +89,6 @@
       }
     ]
   },
-  "meCardBullets": [
-    "Build design systems that let teams change the visual theme while keeping components and interactions consistent.",
-    "Bridge design intent and implementation with reusable components and shared styles.",
-    "At EXL, used shared Sass to resolve recurring Section 508 issues across LifePRO screens."
-  ],
   "carouselSlides": [
     "djp-conservatory",
     "ux",

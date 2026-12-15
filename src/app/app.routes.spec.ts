@@ -117,9 +117,9 @@ describe('Work routes', () => {
     expect(root.querySelector('.home-opening__title')?.textContent?.trim()).toBe(headline);
     const disclosure = profile.querySelector<HTMLDetailsElement>('details')!;
     expect(disclosure.open).toBe(false);
-    expect(disclosure.querySelector('summary h3')?.textContent?.trim())
-      .toBe('Here is how James can jump in and fill this role.');
-    expect(disclosure.querySelectorAll('li')).toHaveLength(3);
+    expect(disclosure.querySelector('summary')?.textContent?.trim())
+      .toBe('Paste a job posting. See where James fits.');
+    expect(disclosure.querySelectorAll('li')).toHaveLength(0);
     expect(root.querySelector('.carousel-visibility')).not.toBeNull();
     await harness.navigateByUrl('/');
     expect(harness.routeNativeElement?.querySelector('.home-opening__title')?.textContent?.trim())
