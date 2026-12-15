@@ -73,7 +73,11 @@
           <div class="disclosure-content" role="status">Loading Thingamajob…</div>
         } @error {
           <div class="disclosure-content">
-            <a href="/thingamajob" publicTrack>Open Thingamajob</a>
+            <p role="status">The widget couldn't load.</p>
+            <button type="button" (click)="moduleRecovery.reloadHomepageFit()">
+              <svg [appIcon]="icons.retry" class="action-icon" aria-hidden="true" focusable="false"></svg>
+              Reload widget
+            </button>
           </div>
         }
       </details>

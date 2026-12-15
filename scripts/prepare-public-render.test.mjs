@@ -168,9 +168,10 @@ test('keeps critical CSS and does not inline the rest of the sheet', () => {
   assert.equal(releaseFullStylesheet('<link rel="stylesheet" href="styles-abc.css">'), null);
 });
 
-function bootHome({ matches, complete, hero = true, desktopGate = false } = {}) {
+function bootHome({ matches, complete, hero = true, desktopGate = false, fitRetry = false } = {}) {
   const links = [];
   const scripts = [];
+  const frames = [];
   const listeners = {};
   const heroEl = hero
     ? {
@@ -186,6 +187,7 @@ function bootHome({ matches, complete, hero = true, desktopGate = false } = {}) 
     : null;
   const document = {
     documentElement: { dataset: {} },
+    addEventListener() {},
     head: {
       append(node) {
         (node.rel ? links : scripts).push(node);
@@ -229,6 +231,11 @@ function bootHome({ matches, complete, hero = true, desktopGate = false } = {}) 
     matchMedia() {
       return { matches };
     },
+    requestAnimationFrame(callback) {
+      frames.push(callback);
+    },
+    location: { pathname: '/c-r4v8' },
+    sessionStorage: { getItem: () => fitRetry ? '/c-r4v8' : null },
     setTimeout(callback) {
       timeout = callback;
       return 1;
@@ -239,10 +246,10 @@ function bootHome({ matches, complete, hero = true, desktopGate = false } = {}) 
   };
   sandbox.window.window = sandbox.window;
   vm.runInNewContext(
-    `(${startHome.toString()})('main-abc.js',['core-abc.js'],${desktopGate})`,
+    `(${startHome.toString()})('main-abc.js',['core-abc.js'],${desktopGate},'portfolio.home-fit-retry.v1')`,
     sandbox,
   );
-  return { links, scripts, listeners, heroEl, timeout, document, reportPaint, observedPaint };
+  return { links, scripts, listeners, heroEl, timeout, document, reportPaint, observedPaint, frames };
 }
 
 test('mobile home does not fetch the app in the parse turn when the hero already loaded', () => {
@@ -265,7 +272,17 @@ test('mobile home still waits for a hero that has not finished', () => {
   assert.deepEqual(pending.scripts, []);
   assert.equal(typeof pending.heroEl.listeners.load, 'function');
   pending.heroEl.listeners.load();
+  assert.equal(pending.scripts.length, 0);
+  pending.frames.shift()();
+  assert.equal(pending.scripts.length, 0);
+  pending.frames.shift()();
   assert.equal(pending.scripts.length, 1);
+});
+
+test('starts immediately when the visitor retries the inline homepage widget', () => {
+  const page = bootHome({ matches: true, complete: true, fitRetry: true });
+  assert.equal(page.scripts[0].src, '/main-abc.js');
+  assert.equal(page.timeout, undefined);
 });
 
 test('a carousel control used before hydration keeps autoplay paused', () => {
@@ -337,15 +354,15 @@ test('the homepage build replaces main.js with the hero gate', async () => {
     );
     await preparePublicRender(dir);
     const html = await readFile(join(dir, 'browser', 'index.html'), 'utf8');
-    assert.match(html, /<script data-home-hydration>/);
+    assert.match(html, /<script data-home-hydration\b/);
     assert.doesNotMatch(html, /<script src="main-abc\.js"/);
     assert.doesNotMatch(html, /<link rel="modulepreload"/);
     assert.match(html, /data-home-lcp/);
     assert.match(html, /fetchpriority="high"/);
-    const startup = html.match(/<script data-home-hydration>([\s\S]*?)<\/script>/)[1];
+    const startup = html.match(/<script data-home-hydration\b[^>]*>([\s\S]*?)<\/script>/)[1];
     assert.match(startup, /8000/);
-    assert.match(startup, /\)\("main-abc\.js",\["core-abc\.js"\],true\);$/);
-    assert.doesNotMatch(startup, /else start\(\)/);
+    assert.match(html, /data-entry="main-abc\.js" data-preloads="core-abc\.js" data-desktop-hero="true"/);
+    assert.match(startup, /"portfolio\.home-fit-retry\.v1"\);$/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -377,7 +394,7 @@ test('an article with a hero image gets the same mobile hero gate', async () => 
     );
     await preparePublicRender(dir);
     const article = await readFile(join(dir, 'browser', 'blognostisphere', 'post', 'index.html'), 'utf8');
-    assert.match(article, /<script data-home-hydration>/);
+    assert.match(article, /<script data-home-hydration\b/);
     assert.doesNotMatch(article, /<script src="main-abc\.js"/);
     const plain = await readFile(join(dir, 'browser', 'index.html'), 'utf8');
     assert.match(plain, /<script src="main-abc\.js" type="module" fetchpriority="low">/);

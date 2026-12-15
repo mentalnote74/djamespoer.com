@@ -3,6 +3,7 @@ import { HOMEPAGE_SLIDES } from '../../content/portfolio-slides';
 import { Thingamajob } from '../thingamajob/thingamajob';
 import { PortfolioCarousel } from '../portfolio-carousel/portfolio-carousel';
 import { PublicTrack } from '../../services/public-track';
+import { ModuleRecovery } from '../../services/module-recovery';
 import { afterNextRender, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -20,6 +21,7 @@ import { listChecksIcon } from '../icon/icons/list-checks';
 import { mailIcon } from '../icon/icons/mail';
 import { chevronDownIcon } from '../icon/icons/chevron-down';
 import { xIcon } from '../icon/icons/x';
+import { refreshCwIcon } from '../icon/icons/refresh-cw';
 import { RigbyPreferences } from '../../features/cookie-preferences/rigby-preferences';
 import { CookiePreferencesService } from '../../features/cookie-preferences/cookie-preferences.service';
 
@@ -42,6 +44,7 @@ import { CookiePreferencesService } from '../../features/cookie-preferences/cook
 })
 export class Home {
   private readonly route = inject(ActivatedRoute);
+  protected readonly moduleRecovery = inject(ModuleRecovery);
   private readonly router = inject(Router);
   private readonly routeData = toSignal(this.route.data, { requireSync: true });
   readonly content = computed<HomeContent>(
@@ -93,6 +96,7 @@ export class Home {
     contact: mailIcon,
     fit: listChecksIcon,
     hide: xIcon,
+    retry: refreshCwIcon,
     show: chevronDownIcon,
   };
   private readonly rigby = inject(RigbyPreferences);
@@ -106,7 +110,10 @@ export class Home {
   constructor() {
     // Native details can open before Angular handles its first toggle event.
     afterNextRender(() => {
-      if (this.defaultFitDisclosure()?.nativeElement.open) this.fitWidgetOpened.set(true);
+      const disclosure = this.defaultFitDisclosure()?.nativeElement;
+      if (!disclosure) return;
+      if (this.moduleRecovery.takeHomepageFitRetry()) disclosure.open = true;
+      if (disclosure.open) this.fitWidgetOpened.set(true);
     });
   }
 

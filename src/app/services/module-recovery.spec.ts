@@ -15,6 +15,7 @@ describe('deployment module recovery', () => {
   let view: {
     location: {
       origin: string;
+      pathname: string;
       assign: ReturnType<typeof vi.fn>;
       reload: ReturnType<typeof vi.fn>;
     };
@@ -24,7 +25,7 @@ describe('deployment module recovery', () => {
   beforeEach(() => {
     sessionStorage.clear();
     view = {
-      location: { origin: 'https://portfolio.test', assign: vi.fn(), reload: vi.fn() },
+      location: { origin: 'https://portfolio.test', pathname: '/c-r4v8', assign: vi.fn(), reload: vi.fn() },
       navigator: { onLine: true },
       sessionStorage,
     };
@@ -104,6 +105,17 @@ describe('deployment module recovery', () => {
     expect(sessionStorage.getItem(COOKIE_RETRY_KEY)).toBe('first-visit');
     expect(view.location.reload).toHaveBeenCalledTimes(1);
   });
+  it('reopens the homepage widget once on the same route after a manual reload', () => {
+    const recovery = TestBed.inject(ModuleRecovery);
+    recovery.reloadHomepageFit();
+    expect(view.location.reload).toHaveBeenCalledOnce();
+    view.location.pathname = '/';
+    expect(recovery.takeHomepageFitRetry()).toBe(false);
+    view.location.pathname = '/c-r4v8';
+    expect(recovery.takeHomepageFitRetry()).toBe(true);
+    expect(recovery.takeHomepageFitRetry()).toBe(false);
+  });
+
   it('shows manual recovery when storage cannot enforce a cross-reload limit', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw Error('blocked');
