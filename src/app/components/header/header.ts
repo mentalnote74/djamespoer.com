@@ -29,7 +29,12 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { Bedlam } from '../bedlam/bedlam';
 import { ARTICLES } from '../../content/public-pages';
 import { SOCIAL_PROFILES } from '../../content/social-profiles';
-import { campaignDestination, homepageCampaignId, localCampaignHref } from '../../content/campaign-path';
+import {
+  campaignDestination,
+  homepageCampaignId,
+  localCampaignHref,
+  publishedHomepageCampaigns,
+} from '../../content/campaign-path';
 
 @Component({
   imports: [Icon, PublicTrack, RouterLink, RouterLinkActive, Bedlam],
@@ -70,6 +75,17 @@ export class Header {
     const path = this.activeUrl().split(/[?#]/, 1)[0];
     return path === '/' || !!homepageCampaignId(path);
   });
+
+  goHome(event: MouseEvent): void {
+    if (event.defaultPrevented || event.button !== 0 ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const href = this.homeHref();
+    const code = homepageCampaignId(href.split(/[?#]/, 1)[0]);
+    // A document navigation loads the current application record from the Worker.
+    if (code && !publishedHomepageCampaigns.includes(code)) return;
+    event.preventDefault();
+    void this.router.navigateByUrl(href);
+  }
   readonly identityPaused = input(false);
   readonly mobileOpen = signal(false);
   readonly openSection = signal<

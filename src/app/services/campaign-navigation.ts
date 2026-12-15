@@ -16,11 +16,12 @@ export const carryCampaignNavigation: CanActivateFn = (_route, state) => {
     return true;
 
   const source = new URL(browser.location.href);
-  const destination = campaignDestination(source, new URL(state.url, source));
+  const requested = new URL(state.url, source);
+  const destination = campaignDestination(source, new URL(requested));
   const href = localCampaignHref(destination);
   const code = homepageCampaignId(destination.pathname);
   // The personalized HTML is fetched from the live registry on a document request.
-  if (code && !publishedHomepageCampaigns.includes(code) && destination.pathname !== source.pathname) {
+  if (code && !publishedHomepageCampaigns.includes(code) && requested.pathname === '/') {
     browser.location.assign(href);
     return false;
   }
