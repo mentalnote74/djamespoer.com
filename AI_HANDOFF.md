@@ -66,6 +66,10 @@ Homepage campaign IDs use `/c-<id>` under the page-first suffix convention. Publ
 
 Production build prerendered 113 routes and 21 focused tests passed. Fresh INTERNAL Chrome at 390, 768, and 1280 verified initial content, links, and keyboard hide/show with the generated CSP supplied to the test browser. Wrangler locally drops the 2,179-character CSP header under its 2,000-character limit; a clean build of f8bbfd0 reproduced the same header length. Hold deployment for release review. The homepage stylesheet exceeds the build warning budget.
 
+## [Grok] 2026-12-14: Footer control order and Accessibility label
+
+The footer preference row reads Theme, Cookie Jar, Accessibility, Mutual NDA, Privacy Policy, Terms of Service. DOM order matches that row. The Accessibility control’s visible label and accessible name are “Accessibility”. Copyright and the rest of the footer stay after that row. On wide screens the row stays in the center grid column and the copyright stays at the end. Footer unit tests passed. At 390px the row wraps inside the viewport with no horizontal overflow.
+
 ## [Grok] 2026-12-14: Mutual NDA page and private signed-PDF intake
 
 `/nda` offers the 2026-12-14 mutual NDA as PDF and Word, and a form that uploads a signed PDF. `/NDA` and `/non-disclosure-agreement` 301 to `/nda`. The footer links to it. `/nda/received` is the owner review page: the existing passkey or email-link session must have role `owner`. There is no public file URL.
