@@ -23,6 +23,11 @@ describe('public route metadata', () => {
             data: { description: p.description },
           })),
           { path: 'product-journal/:date', component: MetadataPage },
+          ...['c-r4v8', 'c-appqa'].map(path => ({
+            path,
+            component: MetadataPage,
+            data: { canonicalPath: '/', homeCampaign: { viewId: 'c-r4v8' } },
+          })),
           {
             path: 'test/thingamajob',
             component: MetadataPage,
@@ -40,6 +45,17 @@ describe('public route metadata', () => {
       ],
     }),
   );
+
+  it('uses the untagged role homepage as the canonical for role and employer views', async () => {
+    const harness = await RouterTestingHarness.create('/c-r4v8?utm_source=qa#current-work');
+    const document = TestBed.inject(DOCUMENT);
+    const canonical = () => document.querySelector('link[rel="canonical"]')?.getAttribute('href');
+    expect(canonical()).toBe('https://djamespoer.com/c-r4v8');
+    await harness.navigateByUrl('/c-appqa?utm_source=qa');
+    expect(canonical()).toBe('https://djamespoer.com/c-r4v8');
+    await harness.navigateByUrl('/');
+    expect(canonical()).toBe('https://djamespoer.com/');
+  });
 
   it('updates canonical, social metadata and schema across navigation without leaving the preceding page identity', async () => {
     const harness = await RouterTestingHarness.create('/about?utm_source=test#main');

@@ -1,6 +1,6 @@
 # Homepage campaign links
 
-The untagged homepage stays at `/`. A homepage campaign appends a code as its only path segment. A migrated interior route uses `/page-route/<campaign-id>`; these homepage codes are scoped to the homepage in this release. Known site routes keep priority, and unknown valid homepage codes serve the default. The default homepage points to itself as canonical. Role and application URLs point to `/` in their HTML canonical link. The sitemap lists the canonical homepage and the standalone `/a-z` case study.
+The untagged homepage stays at `/`. A homepage campaign appends a code as its only path segment. A migrated interior route uses `/page-route/<campaign-id>`; these homepage codes are scoped to the homepage in this release. Known site routes keep priority, and unknown valid homepage codes serve the default. The default homepage and each role homepage point to their own untagged URL as canonical. An application URL points to its selected role homepage, or to `/` when its base is the default homepage. The sitemap lists the default and role homepages and the standalone `/a-z` case study.
 
 | Homepage code | Audience                  |
 | ------------- | ------------------------- |

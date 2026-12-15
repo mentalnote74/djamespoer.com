@@ -108,13 +108,14 @@ test('pointerdown or a key before the timeout reaches idle and cancels the timeo
   assert.equal(result.scripts.length, 1);
 });
 
-test('ignores a scroll that has not moved, and a real scroll reaches idle', () => {
-  const result = run({ token: 'site-token', readyState: 'complete' });
-  result.listeners.scroll();
-  assert.equal(result.idle, null);
-  result.window.scrollY = 24;
-  result.listeners.scroll();
-  assert.equal(typeof result.idle, 'function');
+test('ignores browser-driven scrolling and reacts to wheel or touch input', () => {
+  for (const input of ['wheel', 'touchstart']) {
+    const result = run({ token: 'site-token', readyState: 'complete' });
+    assert.equal(result.listeners.scroll, undefined);
+    assert.equal(result.idle, null);
+    result.listeners[input]();
+    assert.equal(typeof result.idle, 'function');
+  }
 });
 
 test('a hidden tab reaches idle and a visible tab does not', () => {
