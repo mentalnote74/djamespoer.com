@@ -12,6 +12,7 @@ import { handleAuth, type AuthEnv } from '../auth/auth';
 import { handleComments } from '../comments/comments';
 import { handleNda, ndaAliasRedirect, type NdaEnv } from '../nda/nda';
 import { applicationHomepageResponse, type ApplicationHomepageBucket } from '../homepage/application-homepage';
+import { legacyApplicationRedirect } from '../homepage/legacy-application';
 export interface Env extends ScrumDispatchEnv, CoffeeEnv, TipEnv, AuthEnv, NdaEnv {
   HOMEPAGE_APPLICATIONS?: ApplicationHomepageBucket;
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -180,6 +181,10 @@ async function route(request: Request, env: Env, ctx?: WaitUntil): Promise<Respo
   if (url.pathname === '/api/nda' || url.pathname.startsWith('/api/nda/'))
     return handleNda(request, env);
   const homeCode = homepageCampaignId(url.pathname);
+  if (url.pathname === '/' && (request.method === 'GET' || request.method === 'HEAD')) {
+    const alias = await legacyApplicationRedirect(url, env.HOMEPAGE_APPLICATIONS);
+    if (alias) return alias;
+  }
   if ((request.method === 'GET' || request.method === 'HEAD') && homeCode) {
     const application = await applicationHomepageResponse(request, homeCode, env.ASSETS, env.HOMEPAGE_APPLICATIONS);
     if (application) return application;
