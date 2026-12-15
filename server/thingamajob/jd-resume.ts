@@ -298,7 +298,7 @@ export type ResumeSource = 'website' | 'shared-brief' | 'dottie';
 
 export async function renderResumePdf(
   resume: TailoredResume,
-  attribution: { source: ResumeSource; resumeId: string; campaignTag?: string },
+  attribution: { source: ResumeSource; resumeId: string; campaignTag?: string; portfolioUrl?: string },
 ): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(RESUME_CONTACT.name + ' — Résumé');
@@ -381,7 +381,7 @@ export async function renderResumePdf(
     Subtype: 'Link',
     Rect: [siteLeft, siteBottom - 2, siteRight, siteBottom + contactSize],
     Border: [0, 0, 0],
-    A: { Type: 'Action', S: 'URI', URI: PDFString.of(site.href) },
+    A: { Type: 'Action', S: 'URI', URI: PDFString.of(attribution.portfolioUrl ?? site.href) },
   });
   page.node.addAnnot(pdf.context.register(link));
   if (resume.summary) {

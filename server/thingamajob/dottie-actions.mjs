@@ -17,7 +17,9 @@ export function makeActions({ authorize, loadSecrets, transport, dataMode = 'TES
   const production = dataMode === 'PROD';
   const endpoint = production ? root.replace('/test/v1/', '/prod/v1/') : root;
   return async function call(name, input, requestContext) {
-    if (!tools.includes(name) && !(production && name === 'thingamajob_prod_read_resource')) throw new Error('Unknown Thingamajob action');
+    if (!tools.includes(name) && !(production && [
+      'thingamajob_prod_read_resource', 'thingamajob_prod_application',
+    ].includes(name))) throw new Error('Unknown Thingamajob action');
     if (!(await authorize(requestContext, name))) throw new Error('Forbidden TEST tool');
     if (!input || typeof input !== 'object' || Array.isArray(input))
       throw new Error('Invalid TEST tool input');
@@ -31,7 +33,14 @@ export function makeActions({ authorize, loadSecrets, transport, dataMode = 'TES
     let method = 'POST';
     let body;
     const headers = new Headers();
-    if (name === 'thingamajob_test_health') {
+    const application = name === 'thingamajob_prod_application';
+    if (application) {
+      only(input, ['action', 'applicationId', 'requestKey', 'fallback', 'card', 'expectedRevision',
+        'previewHash', 'evaluationId', 'trackerUrl', 'websiteUrl', 'postingDigest', 'truthDigest']);
+      url += '/application';
+      body = input;
+      if (Buffer.byteLength(JSON.stringify(body)) > 24_576) throw new Error('Application payload is too large');
+    } else if (name === 'thingamajob_test_health') {
       only(input, ['nonce', 'fromTruthDigest']);
       id(input.nonce);
       if (input.fromTruthDigest !== undefined) {
@@ -43,11 +52,12 @@ export function makeActions({ authorize, loadSecrets, transport, dataMode = 'TES
       url += '/health';
       method = 'GET';
     } else if (name === 'thingamajob_test_generate') {
-      only(input, ['evaluationId', 'posting', 'campaignTag', ...(production ? ['truthDigest'] : [])]);
+      only(input, ['evaluationId', 'posting', 'campaignTag', ...(production ? ['truthDigest', 'managedApplication'] : [])]);
       if (production) {
         if (typeof input.truthDigest !== 'string' || !/^[a-f0-9]{64}$/.test(input.truthDigest))
           throw new Error('A pinned canonical revision is required');
         headers.set('X-Thingamajob-Truth-Digest', input.truthDigest);
+        if (input.managedApplication === true) headers.set('X-Thingamajob-Managed-Application', '1');
       }
       const evaluationId = id(input.evaluationId);
       text(input.posting, 100_000);
@@ -108,10 +118,11 @@ export function makeActions({ authorize, loadSecrets, transport, dataMode = 'TES
     headers.set('Authorization', 'Bearer ' + resumeToken);
     if (body) headers.set('Content-Type', 'application/json');
 
-    const evaluationId = name === 'thingamajob_test_health' ? undefined : id(input.evaluationId);
+    const evaluationId = name === 'thingamajob_test_health' || application ? undefined : id(input.evaluationId);
     const response = await transport(url, {
       method, headers, body: body && JSON.stringify(body), redirect: 'manual',
     });
+    if (application) return { ...await jsonResult(response, 24_576), status: response.status };
     if (!response.ok) {
       if (name === 'thingamajob_test_health' && response.status === 409) return jsonResult(response, 4096);
       if (production && name === 'thingamajob_test_owner_report' && response.status === 409) {
@@ -136,6 +147,12 @@ export function makeActions({ authorize, loadSecrets, transport, dataMode = 'TES
       return { status: 'ok', dataMode, truthDigest: proof.truthDigest, nonce: input.nonce, ...(proof.sync && { sync: proof.sync }) };
     }
     if (production && name === 'thingamajob_test_generate') {
+      if (response.headers.get('Content-Type')?.split(';', 1)[0] === 'application/pdf'
+        && response.headers.get('X-Thingamajob-Resume-Id') === evaluationId
+        && response.headers.get('X-Thingamajob-Data-Mode') === dataMode) {
+        await response.body?.cancel();
+        return { status: response.status, evaluationId };
+      }
       const receipt = await jsonResult(response, 4096);
       if (receipt.dataMode !== dataMode || receipt.evaluationId !== evaluationId)
         throw new Error('Invalid production generation receipt');

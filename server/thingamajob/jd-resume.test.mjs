@@ -298,6 +298,134 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   assert.equal(prepare.mock.callCount(), 2);
   assert.equal(evaluate.mock.callCount(), 1);
   assert.equal(provider.mock.callCount(), 1);
+
+  const live = new Map();
+  let sequence = 0;
+  const managedEnv = {
+    ...prodEnv,
+    HOMEPAGE_APPLICATIONS: {
+      get: async key => live.get(key) ?? null,
+      put: async (key, value, options) => {
+        const prior = live.get(key);
+        if (options.onlyIf.etagDoesNotMatch === '*' ? prior : options.onlyIf.etagMatches !== prior?.etag)
+          return null;
+        const next = {
+          etag: String(++sequence), customMetadata: options.customMetadata,
+          arrayBuffer: async () => Uint8Array.from(value).buffer,
+        };
+        live.set(key, next);
+        return next;
+      },
+    },
+  };
+  const health = await fetch(prodHealth(prodToken), managedEnv);
+  assert.equal(health.status, 200);
+  const { truthDigest } = await health.json();
+  const postingDigest = Array.from(
+    new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(posting))),
+    byte => byte.toString(16).padStart(2, '0'),
+  ).join('');
+  const actionRequest = (data, token = prodToken) => new Request(prodEndpoint + '/application', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  const call = async (data, expected = 200) => {
+    const reply = await fetch(actionRequest(data), managedEnv);
+    const response = await reply.json();
+    assert.equal(reply.status, expected, JSON.stringify(response));
+    return response;
+  };
+  const reserve = { action: 'reserve', requestKey: crypto.randomUUID(), fallback: 'c-k7m2', postingDigest, truthDigest };
+  assert.equal((await fetch(actionRequest(reserve, token), managedEnv)).status, 401);
+  const alpha = await call(reserve);
+  assert.deepEqual(await call(reserve), alpha);
+  const beta = await call({ ...reserve, requestKey: crypto.randomUUID(), fallback: 'c-t6q3' });
+  assert.notEqual(alpha.applicationId, beta.applicationId);
+  assert.notEqual(alpha.evaluationId, beta.evaluationId);
+  assert.notEqual(alpha.liveUrl, beta.liveUrl);
+  await call({ ...reserve, postingDigest: '0'.repeat(64) }, 409);
+  const read = application => call({ action: 'read', applicationId: application.applicationId });
+  assert.equal((await read(alpha)).card.intro, null);
+
+  const generate = application => new Request(prodEndpoint, {
+    method: 'POST', headers: {
+      Authorization: 'Bearer ' + prodToken, 'Content-Type': 'application/json',
+      'Idempotency-Key': application.evaluationId,
+      'X-Thingamajob-Truth-Digest': truthDigest,
+      'X-Thingamajob-Managed-Application': '1',
+    }, body: JSON.stringify({ method: 'text', text: posting }),
+  });
+  for (const application of [alpha, beta]) {
+    const generated = await fetch(generate(application), managedEnv);
+    assert.equal(generated.status, 200);
+    const savedPdf = await PDFDocument.load(await generated.arrayBuffer());
+    const annotation = savedPdf.getPage(0).node.Annots().lookup(0, PDFDict);
+    const target = annotation.lookup(PDFName.of('A'), PDFDict).lookup(PDFName.of('URI'), PDFString).decodeText();
+    assert.equal(target, application.liveUrl);
+    assert.ok(!target.includes(application.evaluationId));
+    const replay = await fetch(generate(application), managedEnv);
+    assert.equal(replay.status, 409);
+    const report = await (await fetch(new Request(prodEndpoint + '/' + application.evaluationId + '/owner-report', {
+      headers: { Authorization: 'Bearer ' + prodToken },
+    }), managedEnv)).json();
+    assert.equal(report.applicationId, application.applicationId);
+    assert.equal(report.portfolioUrl, application.liveUrl);
+  }
+  assert.equal(evaluate.mock.callCount(), 3);
+  assert.equal(provider.mock.callCount(), 3);
+
+  function card(company) {
+    return {
+      intro: {
+        title: 'Evidence for ' + company, subtitle: 'Design Engineer',
+        children: ['Prepared for ', { tag: 'strong', children: [company] }],
+        actions: [
+          { label: 'See the work', href: '/work/djamespoer', icon: 'arrow' },
+          { label: 'Email me', href: 'mailto:djamespoer@djamespoer.com', icon: 'mail' },
+        ],
+      },
+      fit: { jobTitle: 'Design Engineer', strengths: [
+        { text: 'Build accessible interfaces', why: 'See the fictional proof.' },
+        { text: 'Work with engineering', why: 'See the fictional case study.' },
+      ] },
+    };
+  }
+  const publish = async (application, expectedRevision, approved) => {
+    const request = { applicationId: application.applicationId, expectedRevision, card: approved };
+    const preview = await call({ ...request, action: 'preview' });
+    await call({ ...request, action: 'publish', previewHash: '0'.repeat(64) }, 409);
+    const payload = { ...request, action: 'publish', previewHash: preview.previewHash };
+    const result = await call(payload);
+    assert.equal((await call(payload)).replay, true);
+    assert.equal(result.revision, expectedRevision + 1);
+    assert.equal(result.liveUrl, application.liveUrl);
+    return result;
+  };
+  await publish(alpha, 0, card('Alpha Example'));
+  await publish(beta, 0, card('Beta Example'));
+  assert.equal((await read(alpha)).card.intro.title, 'Evidence for Alpha Example');
+  assert.equal((await read(beta)).card.intro.title, 'Evidence for Beta Example');
+  const publicCard = (await read(alpha)).card;
+  provider.mock.mockImplementation(async (url, options) => {
+    assert.equal(url, alpha.liveUrl);
+    assert.equal(options.headers, undefined);
+    return new Response('<script type="application/json" id="portfolio-application-card" data-code="' +
+      alpha.code + '">' + JSON.stringify(publicCard) + '</script>');
+  });
+  const verification = { action: 'verify', applicationId: alpha.applicationId, evaluationId: alpha.evaluationId,
+    expectedRevision: 1, trackerUrl: alpha.liveUrl, websiteUrl: alpha.liveUrl };
+  assert.match((await call(verification)).pdfSha256, /^[a-f0-9]{64}$/);
+  await call({ ...verification, websiteUrl: beta.liveUrl }, 422);
+  await call({ ...verification, evaluationId: beta.evaluationId }, 409);
+  const revised = await call({ ...reserve, requestKey: crypto.randomUUID(), applicationId: alpha.applicationId });
+  assert.notEqual(revised.evaluationId, alpha.evaluationId);
+  assert.equal(revised.liveUrl, alpha.liveUrl);
+  await publish(alpha, 1, card('Corrected Alpha Example'));
+  assert.equal((await read(alpha)).card.intro.title, 'Evidence for Corrected Alpha Example');
+  const reverted = await call({ action: 'rollback', applicationId: alpha.applicationId, expectedRevision: 2 });
+  assert.equal(reverted.revision, 3);
+  assert.equal(reverted.card.intro.title, 'Evidence for Alpha Example');
+  assert.equal((await read(beta)).revision, 1);
 });
 
 function drawnText(page) {

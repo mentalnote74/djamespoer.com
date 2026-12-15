@@ -8,6 +8,27 @@ import { fixtureTools } from './dottie-fixture-bridge.mjs';
 
 const execute = promisify(execFile);
 const digest = { type: 'string', pattern: '^[a-f0-9]{64}$' };
+const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
+const privateId = { type: 'string', pattern: uuid.source };
+const applicationTool = {
+  name: 'thingamajob_prod_application',
+  description: 'Read, preview, publish, verify or roll back one reserved application card. Publishing requires its exact preview hash and revision. Verification compares the stored PDF, tracker and signed-out card. This action never submits an application.',
+  inputSchema: {
+    type: 'object', required: ['action', 'applicationId'], additionalProperties: false,
+    properties: {
+      action: { enum: ['read', 'preview', 'publish', 'rollback', 'verify'] },
+      applicationId: privateId,
+      expectedRevision: { type: 'integer', minimum: 0 },
+      previewHash: digest,
+      evaluationId: privateId,
+      trackerUrl: { type: 'string' },
+      websiteUrl: { type: 'string' },
+      card: { type: 'object', required: ['intro', 'fit'], properties: {
+        intro: { type: 'object' }, fit: { type: 'object' }, sections: { type: 'object' },
+      }, additionalProperties: false },
+    },
+  },
+};
 const description = {
   generate: 'Start one approved résumé evaluation using an exact job description and a pinned canonical revision. Poll PDF retrieval by evaluation ID.',
   get_pdf: 'Check readiness and return only the private PDF download link for this evaluation. Open the link through the same authorized connector.',
@@ -31,8 +52,13 @@ export function productionTools(health) {
     const action = tool.name.replace('thingamajob_test_', '');
     const inputSchema = action === 'generate' ? {
       ...tool.inputSchema,
-      required: [...tool.inputSchema.required, 'truthDigest'],
-      properties: { ...tool.inputSchema.properties, truthDigest: digest },
+      required: ['posting', 'truthDigest', 'requestKey'],
+      anyOf: [{ required: ['fallback'] }, { required: ['applicationId'] }],
+      properties: {
+        posting: tool.inputSchema.properties.posting, truthDigest: digest, requestKey: privateId,
+        applicationId: privateId,
+        fallback: { enum: [null, 'c-k7m2', 'c-r4v8', 'c-t6q3', 'c-m9x2', 'c-p3h7', 'c-w8n4'] },
+      },
     } : action === 'health' ? {
       ...tool.inputSchema,
       properties: { ...tool.inputSchema.properties, fromTruthDigest: {
@@ -42,7 +68,7 @@ export function productionTools(health) {
     } : tool.inputSchema;
     return { ...tool, name: 'thingamajob_prod_' + action, description: description[action], inputSchema };
   });
-  return [...tools, openLinkTool];
+  return [...tools, openLinkTool, applicationTool];
 }
 
 export function createProductionBridge(credentialReader, oneRunGate, dependencies = {}) {
@@ -72,6 +98,11 @@ export function createProductionBridge(credentialReader, oneRunGate, dependencie
   let pending;
   let latest;
   const invoke = async (name, input) => {
+    if (name === applicationTool.name) {
+      if (!['read', 'preview', 'publish', 'rollback', 'verify'].includes(input?.action))
+        throw new Error('Invalid application publication action');
+      return wrap(await call(name, input, context));
+    }
     if (name === openLinkTool.name) {
       if (!input || Object.keys(input).join(',') !== 'uri') throw new Error('Supply the private link only');
       const { evaluationId, bytes } = await readResource(input.uri);
@@ -87,14 +118,24 @@ export function createProductionBridge(credentialReader, oneRunGate, dependencie
     const action = name.replace('thingamajob_prod_', 'thingamajob_test_');
     let result;
     if (action === 'thingamajob_test_generate') {
-      const { evaluationId, truthDigest, posting, campaignTag = evaluationId } = input;
-      const id = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
-      if (![evaluationId, campaignTag].every((value) => typeof value === 'string' && id.test(value))
+      const { requestKey, applicationId, fallback, truthDigest, posting } = input;
+      if (!uuid.test(requestKey ?? '') || (applicationId !== undefined && !uuid.test(applicationId))
         || typeof truthDigest !== 'string' || !new RegExp(digest.pattern).test(truthDigest)
         || typeof posting !== 'string' || !posting.trim() || posting.length > 100_000)
         throw new Error('Invalid production generation request');
-      if (pending || latest?.evaluationId === evaluationId)
-        return wrap({ status: 409, evaluationId, next: 'Use PDF retrieval only.' });
+      const postingDigest = createHash('sha256').update(posting, 'utf8').digest('hex');
+      const reservation = await call(applicationTool.name, {
+        action: 'reserve', requestKey: requestKey.toLowerCase(),
+        postingDigest, truthDigest,
+        ...(applicationId !== undefined ? { applicationId: applicationId.toLowerCase() } : { fallback }),
+      }, context);
+      if (reservation.status !== 200) return wrap(reservation);
+      const { evaluationId } = reservation;
+      if (pending) {
+        return wrap({ ...reservation, status: 409, next: 'If this evaluation has not started, retry with the same request key after the current evaluation finishes.' });
+      }
+      if (latest?.evaluationId === evaluationId)
+        return wrap({ ...reservation, status: 202, next: 'Use PDF retrieval only.' });
       if (oneRunGate) {
         let approvedDigest;
         try {
@@ -103,7 +144,6 @@ export function createProductionBridge(credentialReader, oneRunGate, dependencie
           if (error?.code !== 'ENOENT') throw error;
           return wrap({ status: 409, evaluationId, next: 'The cost test is on hold pending authorization for one exact posting.' });
         }
-        const postingDigest = createHash('sha256').update(posting, 'utf8').digest('hex');
         if (approvedDigest !== postingDigest)
           return wrap({ status: 403, evaluationId, next: 'Only the approved exact posting can use this generation allowance.' });
         try {
@@ -119,11 +159,11 @@ export function createProductionBridge(credentialReader, oneRunGate, dependencie
           return wrap({ status: 409, evaluationId, next: 'The cost-test generation allowance has been used. Wait for James to approve further generation.' });
         }
       }
-      pending = call(action, { ...input, campaignTag }, context);
+      pending = call(action, { evaluationId, truthDigest, posting, managedApplication: true }, context);
       void pending.then(({ status }) => { latest = { evaluationId, status }; })
         .catch(() => { latest = { evaluationId, status: 'unconfirmed' }; })
         .finally(() => { pending = undefined; });
-      result = { status: 202, evaluationId, campaignTag, next: 'Use PDF retrieval only.' };
+      result = { ...reservation, status: 202, next: 'Use PDF retrieval only.' };
     } else {
       result = await call(action, input, context);
       if (result.status === 404 && latest?.evaluationId === result.evaluationId)

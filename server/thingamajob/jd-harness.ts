@@ -15,6 +15,8 @@ import { evaluationCard, evaluationSummary } from './jd-summary.ts';
 import { composeResume, resumeEvidence, validateResume, renderResumePdf, resumeFileName, RESUME_POLICY } from './jd-resume.ts';
 import type { ResumeSource, TailoredResume } from './jd-resume.ts';
 import type { OriginalBucket } from './original-storage.ts';
+import { applicationAction, reservedEvaluation } from './dottie-application.ts';
+import type { ApplicationEvaluation, ApplicationRegistry } from './dottie-application.ts';
 import { PUBLIC_PREFIX } from './public-evaluation.ts';
 import { evaluatorGuidance, privateEvaluatorNotes } from './private-evaluator-guidance.ts';
 import { withOwnerPositioning } from './owner-positioning.ts';
@@ -42,6 +44,7 @@ export interface JdHarnessEnvironment
   DOTTIE_PROD_ORIGIN?: string;
   DOTTIE_LOT_PROPOSER_ACTOR?: string;
   DOTTIE_RESUMES?: OriginalBucket;
+  HOMEPAGE_APPLICATIONS?: ApplicationRegistry;
   JD_EVALUATION_MODEL?: string;
   JD_HARNESS_ENABLED?: string;
   JD_HARNESS_LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> };
@@ -576,6 +579,8 @@ type DottieRequest = {
   dataMode?: DottieDataMode;
   workspaceId?: string;
   campaignTag?: string;
+  application?: ApplicationEvaluation;
+  postingDigest?: string;
   createdAt: number;
 };
 type ResumeCheckpoint = DottieRequest & { resume: TailoredResume };
@@ -597,12 +602,13 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
   }
   const generation = pathname === dottiePath;
   const health = prod && pathname === dottiePath + '/health';
+  const publisher = prod && pathname === dottiePath + '/application';
   const [resumeId, action, ...extra] = pathname.slice(dottiePath.length + 1).split('/');
   const feedback = action === 'feedback' && !extra.length;
   const ownerReport = action === 'owner-report' && !extra.length;
   if (!generation && action !== undefined && !feedback && !ownerReport)
     return reply(404, { error: 'Not found' });
-  const method = generation || feedback ? 'POST' : 'GET';
+  const method = generation || feedback || publisher ? 'POST' : 'GET';
   if (request.method !== method) {
     const response = reply(405, { error: 'Use ' + method + '.' });
     response.headers.set('Allow', method);
@@ -619,6 +625,8 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
     difference |= expected[index] ^ presented[index];
   }
   if (difference !== 0) return unauthorizedBot();
+
+  if (publisher) return applicationAction(request, env.DOTTIE_RESUMES, env.HOMEPAGE_APPLICATIONS);
 
   if (health) {
     try {
@@ -685,6 +693,11 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
         const tag = request.headers.get('X-Thingamajob-Campaign-Tag')?.toLowerCase();
         if (tag !== claimed.campaignTag)
           return status(409, 'This evaluation ID is already assigned to another campaign tag.', false);
+        if (claimed.postingDigest) {
+          const { jobDescription } = await intakeJd(request);
+          if (claimed.postingDigest !== await canonicalInventoryDigestForPosting(jobDescription))
+            return status(409, 'Use a new request key for a deliberate résumé revision.', false);
+        }
         return status(409, 'This evaluation ID was already submitted. Use the download path.', true);
       }
       const checkpoint = await DOTTIE_RESUMES.get(key + 'resume.json');
@@ -705,6 +718,10 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
     if (campaignTag !== null && !uuid(campaignTag))
       return status(400, 'The campaign tag must be an opaque version 4 UUID.', false);
     const { jobDescription } = await intakeJd(request);
+    const managed = prod && request.headers.get('X-Thingamajob-Managed-Application') === '1';
+    const application = managed ? await reservedEvaluation(DOTTIE_RESUMES, evaluationId) : undefined;
+    if (managed && !application)
+      return status(409, 'Reserve the application through Thingamajob before generating its PDF.', false);
     const pinnedDigest = prod ? request.headers.get('X-Thingamajob-Truth-Digest') : null;
     if (prod && !/^[a-f0-9]{64}$/.test(pinnedDigest ?? ''))
       return status(400, 'Supply the exact canonical revision from the production health check.', false);
@@ -716,7 +733,10 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
 
     const workspaceId = env.TEST_REFERENCE_WORKSPACE;
     if (!workspaceId) return status(503, 'The résumé pilot has no configured workspace.', false);
-    const requestRecord = { workspaceId, dataMode, campaignTag: campaignTag?.toLowerCase(), createdAt: Date.now() };
+    const requestRecord = {
+      workspaceId, dataMode, campaignTag: campaignTag?.toLowerCase(), createdAt: Date.now(),
+      ...(application && { application, postingDigest: await canonicalInventoryDigestForPosting(jobDescription) }),
+    };
     if (!(await DOTTIE_RESUMES.put(key + 'request.json', encode(requestRecord), createOnly)))
       return status(409, 'The result is not ready. Poll the download path.', true);
 
@@ -735,6 +755,8 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
       checkpoint = { ...requestRecord, resume: validateResume(rawResume, truths, evaluation.requirements) };
       const report = {
         evaluationId,
+        ...(application && { applicationId: application.applicationId, routeCode: application.code,
+          portfolioUrl: application.liveUrl }),
         dataMode,
         jobDescription,
         truthDigest: await canonicalInventoryDigest(canonical),
@@ -869,6 +891,7 @@ async function storedDottiePdf(
 ) {
   const response = await storedResumePdf(bucket, key + 'resume.pdf', checkpoint.resume, {
     source: 'dottie', resumeId: evaluationId, campaignTag: checkpoint.campaignTag,
+    portfolioUrl: checkpoint.application?.liveUrl,
   });
   response.headers.set('X-Thingamajob-Data-Mode', checkpoint.dataMode ?? 'TEST');
   return response;
@@ -876,6 +899,10 @@ async function storedDottiePdf(
 
 async function tokenDigest(token: string) {
   return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)));
+}
+
+async function canonicalInventoryDigestForPosting(posting: string) {
+  return Array.from(await tokenDigest(posting), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
 function unauthorizedBot() {
