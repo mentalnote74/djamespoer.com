@@ -34,7 +34,7 @@ test('built hints and inline CSS are idempotent and preload only the requested p
     await writeFile(join(dir, 'browser', 'styles-abc.css'), 'body{color:#17212b}');
     await writeFile(
       join(dir, 'browser', 'index.html'),
-      '<html><head><link rel="stylesheet" href="styles-abc.css" media="print"><noscript><link rel="stylesheet" href="styles-abc.css"></noscript><link rel="modulepreload" href="core-abc.js"></head><body><script src="main-abc.js" type="module"></script></body></html>',
+      '<html><head><base href="/"><link rel="stylesheet" href="styles-abc.css" media="print"><noscript><link rel="stylesheet" href="styles-abc.css"></noscript><link rel="modulepreload" href="core-abc.js"></head><body><script src="main-abc.js" type="module"></script></body></html>',
     );
     await writeFile(
       join(dir, 'browser-stats.json'),
@@ -70,7 +70,7 @@ test('built hints and inline CSS are idempotent and preload only the requested p
     const fallback = await readFile(join(dir, 'browser', '404.html'), 'utf8');
     assert.match(fallback, /<title>Page not found \| D\. James Poer<\/title>/);
     assert.match(fallback, /name="robots" content="noindex, nofollow"/);
-    assert.match(fallback, /<app-root><\/app-root><noscript><main>/);
+    assert.match(fallback, /<app-root><\/app-root><noscript><div role="main">/);
     assert.match(fallback, /<a href="\/">Return to Home<\/a>/);
     assert.doesNotMatch(fallback, /rel="canonical"|portfolio-structured-data/);
     await preparePublicRender(dir);
@@ -81,6 +81,7 @@ test('built hints and inline CSS are idempotent and preload only the requested p
     // The app bundle and its preloads never compete with the hero image.
     assert.match(first, /<script src="main-abc\.js" type="module" fetchpriority="low">/);
     assert.match(first, /<link rel="modulepreload" href="core-abc\.js" fetchpriority="low">/);
+    assert.ok(first.indexOf('<base href="/">') < first.indexOf('<script data-route-preloads>'));
     const script = first.match(/<script data-route-preloads>([\s\S]*?)<\/script>/)[1];
     for (const pathname of ['/thingamajob', '/thingamajob/', '/about']) {
       const links = [];

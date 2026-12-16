@@ -7,7 +7,7 @@
     [subheading]="heroDeck()"
   />
   <header>
-    <p class="magazine-kicker"><a routerLink="/blognostisphere">Back to Blognostisphere</a></p>
+    <p class="magazine-kicker"><a [routerLink]="'/blognostisphere'">Back to Blognostisphere</a></p>
     @if (article().subtitle && !heroDeck()) {
       <p>{{ article().subtitle }}</p>
     }
@@ -32,7 +32,7 @@
   <div class="blognostisphere-article__body magazine-body" [innerHTML]="article().publishedBody ?? article().body"></div>
   <footer>
     @if (isSpeedreaderEditorial() && speedreaderCaseStudy) {
-      <p><a routerLink="/case-studies/speedreader">Read the living Speedreader case study</a></p>
+      <p><a [routerLink]="'/case-studies/speedreader'">Read the living Speedreader case study</a></p>
     }
     @if (article().coffeeTip) {
       <button type="button" aria-haspopup="dialog" (click)="coffee.open('page-content')">
@@ -70,7 +70,7 @@
           <a [routerLink]="['/blognostisphere', other.slug]">Read next: {{ other.title }}</a>
         </p>
       }
-      <p><a routerLink="/blognostisphere">All Blognostisphere articles</a></p>
+      <p><a [routerLink]="'/blognostisphere'">All Blognostisphere articles</a></p>
     </nav>
   </footer>
 </article>

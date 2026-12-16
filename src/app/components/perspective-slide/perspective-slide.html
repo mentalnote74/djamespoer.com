@@ -2,10 +2,10 @@
   @if (showExplore()) {
     <a
       class="slide-destination"
-      publicTrack
-      trackLocation="carousel"
-      trackSource="carousel"
-      [trackSlide]="kind()"
+      data-public-track
+      data-track-location="carousel"
+      data-track-source="carousel"
+      [data-track-slide]="kind()"
       [routerLink]="copy().route"
       [attr.aria-label]="'Explore ' + copy().title"
     ></a>

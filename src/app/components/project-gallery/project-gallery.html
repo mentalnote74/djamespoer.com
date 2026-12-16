@@ -8,7 +8,7 @@
         <span class="card-category">ENGINEERING</span>
         <svg [appIcon]="icons.arrowUpRight" class="card-arrow" aria-hidden="true"></svg>
       </div>
-      <h3><a publicTrack routerLink="/work/djamespoer">Angular, in production</a></h3>
+      <h3><a data-public-track [routerLink]="'/work/djamespoer'">Angular, in production</a></h3>
       <p>
         Reusable components, semantic page architecture, accessibility, Living Themes, and a real
         release pipeline.
@@ -22,7 +22,7 @@
         <span class="card-category">HIRING BRIEFS</span>
         <svg [appIcon]="icons.arrowUpRight" class="card-arrow" aria-hidden="true"></svg>
       </div>
-      <h3><a publicTrack routerLink="/thingamajob">Thingamajob<sup aria-hidden="true">&trade;</sup></a></h3>
+      <h3><a data-public-track [routerLink]="'/thingamajob'">Thingamajob<sup aria-hidden="true">&trade;</sup></a></h3>
       <p>
         Turn a job posting into an evidence-backed hiring brief with relevant work and a tailored
         résumé.
@@ -36,7 +36,7 @@
         <span class="card-category">SHADY WHITE VAN</span>
         <svg [appIcon]="icons.arrowUpRight" class="card-arrow" aria-hidden="true"></svg>
       </div>
-      <h3><a publicTrack routerLink="/case-studies/shady-white-van">Shady White Van / React</a></h3>
+      <h3><a data-public-track [routerLink]="'/case-studies/shady-white-van'">Shady White Van / React</a></h3>
       <p>
         A React and TypeScript playground with a live Three.js showroom, procedural artwork, and
         performance tradeoffs.
@@ -50,7 +50,7 @@
         <span class="card-category">CREATIVE TOWN</span>
         <svg [appIcon]="icons.arrowUpRight" class="card-arrow" aria-hidden="true"></svg>
       </div>
-      <h3><a publicTrack routerLink="/case-studies/creative-town">Creative Town</a></h3>
+      <h3><a data-public-track [routerLink]="'/case-studies/creative-town'">Creative Town</a></h3>
       <p>
         An illustrated environment where visual experiments meet the practical work of browser
         layout and interaction.
@@ -64,7 +64,7 @@
         <span class="card-category">PEOPLE + PROCESS</span>
         <svg [appIcon]="icons.arrowUpRight" class="card-arrow" aria-hidden="true"></svg>
       </div>
-      <h3><a publicTrack routerLink="/ai">Human-directed, multi-agent development</a></h3>
+      <h3><a data-public-track [routerLink]="'/ai'">Human-directed, multi-agent development</a></h3>
       <p>
         Specifications, distinct agent responsibilities, code review, rejected approaches, and human
         release decisions.
@@ -81,14 +81,14 @@
       <ul>
         @for (article of articles; track article.slug) {
           <li>
-            <a publicTrack [routerLink]="['/blognostisphere', article.slug]"
+            <a data-public-track [routerLink]="['/blognostisphere', article.slug]"
               ><svg [appIcon]="icons.arrowUpRight" aria-hidden="true"></svg
               ><span>{{ article.title }}</span></a
             >
           </li>
         }
       </ul>
-      <a publicTrack class="all-writing" routerLink="/blognostisphere"
+      <a data-public-track class="all-writing" [routerLink]="'/blognostisphere'"
         >All writing<svg [appIcon]="icons.arrowUpRight" aria-hidden="true"></svg
       ></a>
     </li>
@@ -100,7 +100,7 @@
             <span class="card-category">CONTENT EXPERIMENTATION</span>
             <svg [appIcon]="icons.arrowUpRight" class="card-arrow" aria-hidden="true"></svg>
           </div>
-          <h3><a publicTrack routerLink="/a-z">A&ndash;Z<sup aria-hidden="true">&trade;</sup> testing</a></h3>
+          <h3><a data-public-track [routerLink]="'/a-z'">A&ndash;Z<sup aria-hidden="true">&trade;</sup> testing</a></h3>
           <p>
             Tailor a page to why someone arrived, then use feedback to decide what to improve.
             It's like an A/B tester only better.
@@ -114,7 +114,7 @@
         <span class="card-category">BUILDOMETER<sup aria-hidden="true">&trade;</sup></span>
         <svg [appIcon]="icons.arrowUpRight" class="card-arrow" aria-hidden="true"></svg>
       </div>
-      <h3><a publicTrack routerLink="/buildometer">How far has this project come?</a></h3>
+      <h3><a data-public-track [routerLink]="'/buildometer'">How far has this project come?</a></h3>
       <p>Explore project progress, shipping and quality.</p>
       <p class="meter-stat">
         <strong>{{ completion.value }}</strong> {{ completion.label.toLowerCase() }}

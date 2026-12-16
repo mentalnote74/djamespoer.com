@@ -443,7 +443,9 @@ export async function preparePublicRender(
       html
         .replace(/<script data-route-preloads>[\s\S]*?<\/script>/, '')
         .replace(/<script data-home-artwork-preload>[\s\S]*?<\/script>/, '')
-        .replace('<head>', '<head>' + (isThingamajob ? '' : hint)),
+        .replace(/(<base\b[^>]*>)/, '$1' + (isThingamajob ? '' : hint))
+        .replace('<script type="text/javascript" id="ng-event-dispatch-contract">',
+          '<script id="ng-event-dispatch-contract">'),
     );
   }
   // Native Cloudflare 404 fallback, retaining Angular's CSR shell for unknown URLs
@@ -463,7 +465,7 @@ export async function preparePublicRender(
     )
     .replace(
       '<app-root></app-root>',
-      `<app-root></app-root><noscript><main><p>404</p><h1>${NOT_FOUND.heading}</h1><p>${NOT_FOUND.description}</p><p><a href="/">Return to Home</a></p></main></noscript>`,
+      `<app-root></app-root><noscript><div role="main"><p>404</p><h1>${NOT_FOUND.heading}</h1><p>${NOT_FOUND.description}</p><p><a href="/">Return to Home</a></p></div></noscript>`,
     );
   await writeFile(resolve(directory, 'browser', '404.html'), fallback);
   // This internal bootstrap asset is already excluded by X-Robots-Tag; keep its

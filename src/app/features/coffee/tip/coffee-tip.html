@@ -80,7 +80,7 @@
     </div>
 
     <p class="coffee-tip__notice">
-      {{ copy.notice }} <a routerLink="/terms-of-service" fragment="tips" (click)="toTerms()">{{ copy.noticeLink }}</a>.
+      {{ copy.notice }} <a [routerLink]="'/terms-of-service'" [fragment]="'tips'" (click)="toTerms()">{{ copy.noticeLink }}</a>.
     </p>
 
     <button

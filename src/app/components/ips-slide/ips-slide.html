@@ -5,10 +5,10 @@
   @if (!hero()) {
     <a
       class="slide-destination"
-      publicTrack
-      trackLocation="carousel"
-      trackSource="carousel"
-      routerLink="/case-studies/ips"
+      data-public-track
+      data-track-location="carousel"
+      data-track-source="carousel"
+      [routerLink]="'/case-studies/ips'"
       aria-label="Explore IPS / PowerSchool case study"
     ></a>
   }

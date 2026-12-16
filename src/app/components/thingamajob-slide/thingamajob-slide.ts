@@ -7,6 +7,7 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
   input,
   OnDestroy,
   OnInit,
@@ -53,6 +54,7 @@ function srcset(
     class: 'slide-surface',
     '[class.is-live]': 'live()',
     '[class.is-paused]': 'paused()',
+    role: 'group',
     '[attr.aria-labelledby]': 'titleId',
   },
 })
@@ -76,6 +78,7 @@ export class ThingamajobSlide implements OnInit, OnDestroy {
   readonly posterMobileWebp = srcset('mobile', 'poster', MOBILE_WIDTHS, 'webp');
   readonly userPaused = signal(false);
   readonly live = signal(false);
+  protected readonly showMotionPlates = signal(false);
   // Stay paused and poster-only until the browser confirms motion is allowed and the slide is showing.
   private readonly inView = signal(false);
   private readonly foreground = signal(false);
@@ -88,6 +91,7 @@ export class ThingamajobSlide implements OnInit, OnDestroy {
       !this.active() ||
       this.posterOnly(),
   );
+  private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
@@ -234,15 +238,12 @@ export class ThingamajobSlide implements OnInit, OnDestroy {
     if (this.destroyRef.destroyed || this.posterOnly()) return;
     await this.loadMotionCss();
     if (this.destroyRef.destroyed || this.posterOnly()) return;
-    const root = this.element.nativeElement;
-    root.querySelectorAll<HTMLSourceElement>('.tj-anim source[data-srcset]').forEach((source) => {
-      if (source.dataset['srcset']) source.srcset = source.dataset['srcset'];
-    });
-    const images = [...root.querySelectorAll<HTMLImageElement>('.tj-anim img[data-src]')];
-    for (const image of images) {
-      if (image.dataset['srcset']) image.srcset = image.dataset['srcset'];
-      if (image.dataset['src']) image.src = image.dataset['src'];
-    }
+    afterNextRender(() => void this.revealPlates(), { injector: this.injector });
+    this.showMotionPlates.set(true);
+  }
+
+  private async revealPlates(): Promise<void> {
+    const images = [...this.element.nativeElement.querySelectorAll<HTMLImageElement>('.tj-anim img')];
     await Promise.all(
       images.map((image) =>
         typeof image.decode === 'function' ? image.decode().catch(() => undefined) : undefined,

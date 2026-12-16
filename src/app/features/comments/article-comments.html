@@ -142,7 +142,7 @@
         </form>
       } @else {
         <p>
-          <a class="button-link" routerLink="/sign-in" [queryParams]="{ next: signInLink() }"
+          <a class="button-link" [routerLink]="'/sign-in'" [queryParams]="{ next: signInLink() }"
             ><svg
               [appIcon]="icons.logIn"
               class="action-icon"

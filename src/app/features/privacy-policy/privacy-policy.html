@@ -20,7 +20,7 @@
   <p>
     The site stores Cookie Jar preferences and optional Rigby game settings and progress in
     your browser. These controls manage site features. Use the
-    <a routerLink="/cookie-policy">Cookie Policy</a> for details on what is stored, how long it
+    <a [routerLink]="'/cookie-policy'">Cookie Policy</a> for details on what is stored, how long it
     lasts, and how to clear it.
   </p>
 
@@ -74,18 +74,18 @@
     see it. Once approved, it's public with your display name. When a comment is waiting, James
     gets an email through Brevo with the comment and your display name, never your email address.
     You can delete your own comments on the article. The
-    <a routerLink="/terms-of-service" fragment="comments">Terms of Service</a> cover what you may
+    <a [routerLink]="'/terms-of-service'" [fragment]="'comments'">Terms of Service</a> cover what you may
     post.
   </p>
   <p>
-    On your <a routerLink="/account">account page</a> you can change your display name, manage
+    On your <a [routerLink]="'/account'">account page</a> you can change your display name, manage
     your passkeys, sign out on every device, or delete your account. Deleting it removes your
     email address, display name, passkeys, sessions and comments.
   </p>
 
   <h2>Signed non-disclosure agreements</h2>
   <p>
-    The <a routerLink="/nda">mutual NDA</a> page offers the agreement as a PDF and a Word file.
+    The <a [routerLink]="'/nda'">mutual NDA</a> page offers the agreement as a PDF and a Word file.
     If you upload a signed PDF, the site stores that file, your name, your email address, and
     your company if you give one. It also stores when you uploaded it, the country of the
     connection, a SHA-256 hash of the file, and the agreement version.

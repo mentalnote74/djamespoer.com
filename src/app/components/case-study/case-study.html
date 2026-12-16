@@ -19,7 +19,7 @@
       }
       @if (study().relatedPage; as related) {
         <nav class="showcase-actions" aria-label="Related page before the case study">
-          <a publicTrack class="showcase-action" [trackSource]="related.kind" [href]="related.href">{{
+          <a data-public-track class="showcase-action" [data-track-source]="related.kind" [href]="related.href">{{
             related.label
           }}</a>
         </nav>
@@ -34,7 +34,7 @@
     }
     @if (study().relatedPage; as related) {
       <nav class="showcase-actions case-study__related" aria-label="Related page before the case study">
-        <a publicTrack class="showcase-action" [trackSource]="related.kind" [href]="related.href">{{
+        <a data-public-track class="showcase-action" [data-track-source]="related.kind" [href]="related.href">{{
           related.label
         }}</a>
       </nav>
@@ -113,7 +113,7 @@
           @switch (evidence.kind) {
             @case ('link') {
               <p class="showcase-actions">
-                <a publicTrack class="showcase-action" [href]="evidence.href">{{ evidence.label }}</a>
+                <a data-public-track class="showcase-action" [href]="evidence.href">{{ evidence.label }}</a>
               </p>
             }
             @case ('image') {
@@ -146,13 +146,13 @@
       <p class="case-study__next-title">Keep going.</p>
       <p class="showcase-actions">
         <a
-          publicTrack
+          data-public-track
           class="showcase-action showcase-action--primary"
-          [trackSource]="related.kind"
+          [data-track-source]="related.kind"
           [href]="related.href"
           >{{ related.label }}</a
         >
-        <a publicTrack class="showcase-action" href="/resume">Get my résumé</a>
+        <a data-public-track class="showcase-action" href="/resume">Get my résumé</a>
       </p>
     </nav>
   }

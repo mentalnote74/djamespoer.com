@@ -6,6 +6,7 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
   input,
   PLATFORM_ID,
   signal,
@@ -46,8 +47,10 @@ export class TyrannyOfGoodEnoughSlide {
     .join(', ');
   readonly userPaused = signal(false);
   readonly live = signal(false);
+  protected readonly showMotionPlates = signal(false);
   // Stay poster-only until the slide is actually in view.
   readonly offscreen = signal(true);
+  private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
@@ -154,15 +157,12 @@ export class TyrannyOfGoodEnoughSlide {
     if (this.destroyRef.destroyed || this.reducedMotion) return;
     await this.loadMotionCss();
     if (this.destroyRef.destroyed || this.reducedMotion) return;
-    const root = this.element.nativeElement;
-    root.querySelectorAll<HTMLSourceElement>('.ge-motion source[data-srcset]').forEach((source) => {
-      if (source.dataset['srcset']) source.srcset = source.dataset['srcset'];
-    });
-    const images = [...root.querySelectorAll<HTMLImageElement>('.ge-motion img[data-src]')];
-    for (const image of images) {
-      if (image.dataset['srcset']) image.srcset = image.dataset['srcset'];
-      if (image.dataset['src']) image.src = image.dataset['src'];
-    }
+    afterNextRender(() => void this.revealPlates(), { injector: this.injector });
+    this.showMotionPlates.set(true);
+  }
+
+  private async revealPlates(): Promise<void> {
+    const images = [...this.element.nativeElement.querySelectorAll<HTMLImageElement>('.ge-motion img')];
     await Promise.all(
       images.map((image) =>
         typeof image.decode === 'function' ? image.decode().catch(() => undefined) : undefined,

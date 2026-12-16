@@ -6,10 +6,10 @@
   @if (!hero()) {
     <a
       class="slide-destination"
-      routerLink="/blognostisphere"
-      publicTrack
-      trackLocation="carousel"
-      trackSource="carousel"
+      [routerLink]="'/blognostisphere'"
+      data-public-track
+      data-track-location="carousel"
+      data-track-source="carousel"
       aria-label="Explore Blognostisphere"
     ></a>
   }

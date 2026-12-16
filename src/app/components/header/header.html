@@ -1,9 +1,9 @@
 <header class="site-header">
   <div class="site-header__content layout-container">
     <a
-      publicTrack
-      trackLocation="primary-navigation"
-      trackSource="navigation"
+      data-public-track
+      data-track-location="primary-navigation"
+      data-track-source="navigation"
       class="site-header__home"
       [href]="homeHref()"
       (click)="goHome($event)"
@@ -65,23 +65,23 @@
           >
             <li>
               <a
-                publicTrack
-                trackLocation="primary-navigation"
-                trackSource="navigation"
+                data-public-track
+                data-track-location="primary-navigation"
+                data-track-source="navigation"
                 class="site-header__nav-link"
-                routerLink="/about"
-                routerLinkActive="site-header__nav-link--active"
-                ariaCurrentWhenActive="page"
+                [routerLink]="'/about'"
+                [routerLinkActive]="'site-header__nav-link--active'"
+                [ariaCurrentWhenActive]="'page'"
                 >About</a
               >
             </li>
             <li>
               <a
-                publicTrack
-                trackLocation="primary-navigation"
-                trackSource="navigation"
+                data-public-track
+                data-track-location="primary-navigation"
+                data-track-source="navigation"
                 class="site-header__nav-link"
-                routerLink="/resume"
+                [routerLink]="'/resume'"
                 ><svg
                   [appIcon]="icons.download"
                   class="action-icon"
@@ -93,9 +93,9 @@
             </li>
             <li>
               <a
-                publicTrack
-                trackLocation="primary-navigation"
-                trackSource="navigation"
+                data-public-track
+                data-track-location="primary-navigation"
+                data-track-source="navigation"
                 class="site-header__nav-link"
                 href="mailto:djamespoer@djamespoer.com"
                 ><svg
@@ -127,9 +127,9 @@
               @if (profile.url) {
                 <li>
                   <a
-                    publicTrack
-                    trackLocation="primary-navigation"
-                    trackSource="navigation"
+                    data-public-track
+                    data-track-location="primary-navigation"
+                    data-track-source="navigation"
                     class="site-header__nav-link site-header__social-link"
                     [href]="profile.url"
                     target="_blank"
@@ -179,14 +179,14 @@
             @for (link of caseStudies; track link.path) {
               <li>
                 <a
-                  publicTrack
-                  trackLocation="primary-navigation"
-                  trackSource="case-study"
+                  data-public-track
+                  data-track-location="primary-navigation"
+                  data-track-source="case-study"
                   class="site-header__nav-link"
                   [routerLink]="link.path"
-                  routerLinkActive="site-header__nav-link--active"
+                  [routerLinkActive]="'site-header__nav-link--active'"
                   [routerLinkActiveOptions]="{ exact: true }"
-                  ariaCurrentWhenActive="page"
+                  [ariaCurrentWhenActive]="'page'"
                   >{{ link.label }}</a
                 >
               </li>
@@ -223,13 +223,13 @@
             @for (link of masterclass; track link.path) {
               <li>
                 <a
-                  publicTrack
-                  trackLocation="primary-navigation"
-                  trackSource="navigation"
+                  data-public-track
+                  data-track-location="primary-navigation"
+                  data-track-source="navigation"
                   class="site-header__nav-link"
                   [routerLink]="link.path"
-                  routerLinkActive="site-header__nav-link--active"
-                  ariaCurrentWhenActive="page"
+                  [routerLinkActive]="'site-header__nav-link--active'"
+                  [ariaCurrentWhenActive]="'page'"
                   >{{ link.label }}</a
                 >
               </li>
@@ -265,27 +265,27 @@
           >
             <li>
               <a
-                publicTrack
-                trackLocation="primary-navigation"
-                trackSource="navigation"
+                data-public-track
+                data-track-location="primary-navigation"
+                data-track-source="navigation"
                 class="site-header__nav-link"
-                routerLink="/blognostisphere"
-                routerLinkActive="site-header__nav-link--active"
+                [routerLink]="'/blognostisphere'"
+                [routerLinkActive]="'site-header__nav-link--active'"
                 [routerLinkActiveOptions]="{ exact: true }"
-                ariaCurrentWhenActive="page"
+                [ariaCurrentWhenActive]="'page'"
                 >All articles</a
               >
             </li>
             @for (article of articles; track article.slug) {
               <li>
                 <a
-                  publicTrack
-                  trackLocation="primary-navigation"
-                  trackSource="navigation"
+                  data-public-track
+                  data-track-location="primary-navigation"
+                  data-track-source="navigation"
                   class="site-header__nav-link"
                   [routerLink]="['/blognostisphere', article.slug]"
-                  routerLinkActive="site-header__nav-link--active"
-                  ariaCurrentWhenActive="page"
+                  [routerLinkActive]="'site-header__nav-link--active'"
+                  [ariaCurrentWhenActive]="'page'"
                   >{{ article.title }}</a
                 >
               </li>
@@ -318,14 +318,14 @@
             @for (link of work; track link.path) {
               <li>
                 <a
-                  publicTrack
-                  trackLocation="primary-navigation"
-                  trackSource="work"
+                  data-public-track
+                  data-track-location="primary-navigation"
+                  data-track-source="work"
                   class="site-header__nav-link"
                   [routerLink]="link.path"
-                  routerLinkActive="site-header__nav-link--active"
+                  [routerLinkActive]="'site-header__nav-link--active'"
                   [routerLinkActiveOptions]="{ exact: true }"
-                  ariaCurrentWhenActive="page"
+                  [ariaCurrentWhenActive]="'page'"
                   >{{ link.label }}</a
                 >
               </li>
@@ -348,13 +348,13 @@
           <!-- SCRUM-262: one way in. The label follows a local hint; the Worker decides access. -->
           @if (auth.signedIn()) {
             <a
-              publicTrack
-              trackLocation="primary-navigation"
-              trackSource="navigation"
+              data-public-track
+              data-track-location="primary-navigation"
+              data-track-source="navigation"
               class="button-link site-header__account"
-              routerLink="/account"
-              routerLinkActive="site-header__account--active"
-              ariaCurrentWhenActive="page"
+              [routerLink]="'/account'"
+              [routerLinkActive]="'site-header__account--active'"
+              [ariaCurrentWhenActive]="'page'"
               ><svg
                 [appIcon]="icons.circleUserRound"
                 class="action-icon"
@@ -365,13 +365,13 @@
             >
           } @else {
             <a
-              publicTrack
-              trackLocation="primary-navigation"
-              trackSource="navigation"
+              data-public-track
+              data-track-location="primary-navigation"
+              data-track-source="navigation"
               class="button-link site-header__account"
-              routerLink="/sign-in"
-              routerLinkActive="site-header__account--active"
-              ariaCurrentWhenActive="page"
+              [routerLink]="'/sign-in'"
+              [routerLinkActive]="'site-header__account--active'"
+              [ariaCurrentWhenActive]="'page'"
               ><svg
                 [appIcon]="icons.logIn"
                 class="action-icon"

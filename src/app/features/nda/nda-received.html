@@ -5,7 +5,7 @@
     @case ('gate') {
       <p>Sign in with your passkey or emailed link to review signed agreements.</p>
       <p class="nda-received__actions">
-        <a class="button-link" routerLink="/sign-in" [queryParams]="{ next: '/nda/received' }">
+        <a class="button-link" [routerLink]="'/sign-in'" [queryParams]="{ next: '/nda/received' }">
           <svg [appIcon]="icons.logIn" class="action-icon" aria-hidden="true" focusable="false"></svg>
           Sign in
         </a>

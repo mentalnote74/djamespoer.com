@@ -2,11 +2,11 @@
   @if (!hero()) {
     <a
       class="slide-destination"
-      routerLink="/blognostisphere/flex"
-      publicTrack
-      trackLocation="carousel"
-      trackSource="carousel"
-      trackSlide="flex-hero"
+      [routerLink]="'/blognostisphere/flex'"
+      data-public-track
+      data-track-location="carousel"
+      data-track-source="carousel"
+      data-track-slide="flex-hero"
       aria-label="Read Flexbox. Flex Bots. Flex."
     ></a>
   }

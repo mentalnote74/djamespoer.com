@@ -202,7 +202,7 @@
           <a
             [attr.id]="node.attrs?.id"
             [class]="node.attrs?.class"
-            publicTrack
+            data-public-track
             [href]="node.attrs?.href === '#coffee-challenge' ? pagePath + node.attrs.href : node.attrs?.href"
             [attr.aria-haspopup]="node.attrs?.href === '#coffee-challenge' ? 'dialog' : null"
             (click)="node.attrs?.href === '#coffee-challenge' && openCoffeeFromLink($event)"
