@@ -27,7 +27,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Bedlam } from '../bedlam/bedlam';
-import { ARTICLES } from '../../content/public-pages';
+import { LISTED_ARTICLES } from '../../content/public-pages';
 import { SOCIAL_PROFILES } from '../../content/social-profiles';
 import {
   campaignDestination,
@@ -91,7 +91,7 @@ export class Header {
   readonly openSection = signal<
     'about' | 'work' | 'case-studies' | 'masterclass' | 'articles' | null
   >(null);
-  readonly articles = ARTICLES;
+  readonly articles = LISTED_ARTICLES;
   readonly masterclass = [
     { path: '/engineering', label: 'Masterclass in Engineering' },
     { path: '/ux-product', label: 'Masterclass in UX & Product' },
