@@ -2,7 +2,7 @@ import { SPEEDREADER_CASE_STUDY } from '../../content/public-pages';
 import { DOCUMENT } from '@angular/common';
 import { Component, ViewEncapsulation, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ARTICLES, ARTICLE_BYLINE, articleDateLabel } from '../../content/articles';
+import { LISTED_ARTICLES, ARTICLE_BYLINE, articleDateLabel } from '../../content/articles';
 import type { Article as ArticleContent } from './article.model';
 import { destinationSlides } from '../../content/portfolio-slides';
 import { SlideHero } from '../slide-hero/slide-hero';
@@ -77,5 +77,5 @@ export class Article {
         articleReadableContent(body, this.document),
       );
   });
-  readonly related = computed(() => ARTICLES.filter((item) => item.slug !== this.article().slug));
+  readonly related = computed(() => LISTED_ARTICLES.filter((item) => item.slug !== this.article().slug));
 }

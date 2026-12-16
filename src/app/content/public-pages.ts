@@ -20,6 +20,10 @@ export function newestArticlesFirst(articles: readonly ArticleSummary[]): Articl
 
 export const CANONICAL_PUBLICATIONS: readonly ArticleSummary[] = ARTICLE_SUMMARIES;
 export const ARTICLES = newestArticlesFirst(CANONICAL_PUBLICATIONS.filter(({ kind }) => !kind));
+// Unlisted articles remain published and keep their existing routes and metadata.
+export const UNLISTED_ARTICLE_SLUG = 'flex';
+export const LISTED_ARTICLES = ARTICLES.filter(({ slug }) => slug !== UNLISTED_ARTICLE_SLUG);
+
 export const SPEEDREADER_CASE_STUDY = CANONICAL_PUBLICATIONS.find(
   ({ kind, slug }) => kind === 'case-study' && slug === 'speedreader',
 );

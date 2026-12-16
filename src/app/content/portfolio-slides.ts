@@ -1,3 +1,5 @@
+import { UNLISTED_ARTICLE_SLUG } from './public-pages';
+
 export type SlideVisualKind =
   | 'perspective'
   | 'creative'
@@ -179,12 +181,16 @@ export const PORTFOLIO_SLIDES: readonly PortfolioSlideDefinition[] = definitions
   (slide): PortfolioSlideDefinition => ({ ...slide, heroCopy: HERO_COPY[slide.visual] }),
 );
 
-export const BLOG_SLIDES = PORTFOLIO_SLIDES.filter(slide =>
+const BLOG_DESTINATION_SLIDES = PORTFOLIO_SLIDES.filter(slide =>
   slide.destination === '/blognostisphere' || slide.destination.startsWith('/blognostisphere/'),
 );
 
+export const BLOG_SLIDES = BLOG_DESTINATION_SLIDES.filter(
+  slide => slide.destination !== '/blognostisphere/' + UNLISTED_ARTICLE_SLUG,
+);
+
 export const HOMEPAGE_SLIDES = PORTFOLIO_SLIDES.filter(slide =>
-  !BLOG_SLIDES.includes(slide) && !['tcc-ux-pig', 'ips', 'buildometer', 'exl'].includes(slide.id),
+  !BLOG_DESTINATION_SLIDES.includes(slide) && !['tcc-ux-pig', 'ips', 'buildometer', 'exl'].includes(slide.id),
 );
 
 export function destinationSlides(destination: string): readonly PortfolioSlideDefinition[] {

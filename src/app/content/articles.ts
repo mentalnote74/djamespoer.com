@@ -1,6 +1,6 @@
 import { CANONICAL_PUBLICATIONS } from './public-pages';
 
-export { ARTICLES, type ArticleSummary } from './public-pages';
+export { ARTICLES, LISTED_ARTICLES, type ArticleSummary } from './public-pages';
 
 export function getArticleSummary(slug: string) {
   const article = CANONICAL_PUBLICATIONS.find((item) => item.slug === slug);

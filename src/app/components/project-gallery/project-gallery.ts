@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PublicTrack } from '../../services/public-track';
-import { ARTICLES } from '../../content/public-pages';
+import { LISTED_ARTICLES } from '../../content/public-pages';
 import { Icon } from '../icon/icon';
 import { arrowUpRightIcon } from '../icon/icons/arrow-up-right';
 import { ProjectMark } from './project-mark';
@@ -21,7 +21,7 @@ export class ProjectGallery {
   protected readonly icons = {
     arrowUpRight: arrowUpRightIcon,
   };
-  readonly articles = ARTICLES.slice(0, 3);
+  readonly articles = LISTED_ARTICLES.slice(0, 3);
   /** Live completion from the generated Buildometer summary; the full gauge lives on /buildometer. */
   readonly completion = COMPLETION_METRICS[0];
 }
