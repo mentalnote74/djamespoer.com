@@ -10,6 +10,8 @@ import { handleCoffee, type CoffeeEnv } from '../coffee/coffee';
 import { handleTip, type TipEnv } from '../tip/tip';
 import { handleAuth, type AuthEnv } from '../auth/auth';
 import { handleComments } from '../comments/comments';
+import { collectPoll, reviewPolls } from '../analytics/az-review';
+import { pollEventsPath, pollReviewPath } from '../../src/app/content/polls';
 import { handleNda, ndaAliasRedirect, type NdaEnv } from '../nda/nda';
 import { applicationHomepageResponse, type ApplicationHomepageBucket } from '../homepage/application-homepage';
 import { legacyApplicationRedirect } from '../homepage/legacy-application';
@@ -210,6 +212,8 @@ async function route(request: Request, env: Env, ctx?: WaitUntil): Promise<Respo
     return handleCoffee(request, env);
   if (url.pathname.startsWith('/api/tip/')) return handleTip(request, env);
   if (url.pathname.startsWith('/api/auth/')) return handleAuth(request, env);
+  if (url.pathname === pollEventsPath) return collectPoll(request, env);
+  if (url.pathname === pollReviewPath) return reviewPolls(request, env);
   if (url.pathname === '/api/nda' || url.pathname.startsWith('/api/nda/'))
     return handleNda(request, env);
   if (url.pathname.startsWith('/api/comments/'))

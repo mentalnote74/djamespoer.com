@@ -159,6 +159,11 @@
   @if (azVersion() === 'Z') {
     <app-az-poll version="Z" />
   }
+  @if (azExperiment()) {
+    @defer (on idle) {
+      <app-az-review />
+    }
+  }
   @if (commentThread; as thread) {
     @defer (on viewport) {
       <app-article-comments [slug]="thread.slug" [pagePath]="thread.path" />

@@ -2,6 +2,9 @@ import { access, readFile, readdir } from 'node:fs/promises';
 import { HOMEPAGE_SLIDES } from '../../src/app/content/portfolio-slides.ts';
 import { homepageApplicationFallbacks, isCampaignId, publishedHomepageCampaigns } from '../../src/app/content/campaign-path.ts';
 
+import { pollDefinitions, pagePolls } from '../../src/app/content/polls.ts';
+import { PUBLIC_PAGES } from '../../src/app/content/public-pages.ts';
+
 const root = new URL('../../content/pages/', import.meta.url);
 const read = async (file) => JSON.parse(await readFile(new URL(file, root), 'utf8'));
 const text = (value) => typeof value === 'string' && value.trim() !== '';
@@ -10,6 +13,34 @@ const allowedTags = new Set(
   'section div article h2 h3 p strong em code ul ol li table thead tbody tr th td nav a comments poll coffee slot'.split(' '),
 );
 const icons = ['arrow', 'file', 'mail'];
+const pollKey = /^[a-zA-Z0-9_-]{1,48}$/;
+for (const [poll, revisions] of Object.entries(pollDefinitions)) {
+  if (!pollKey.test(poll) || !Object.keys(revisions).length) throw Error('Invalid poll: ' + poll);
+  for (const [revision, definition] of Object.entries(revisions)) {
+    if (!pollKey.test(revision) || !text(definition.title) || !Array.isArray(definition.questions) || !definition.questions.length) {
+      throw Error('Invalid poll revision: ' + poll + '/' + revision);
+    }
+    const questions = new Set();
+    for (const { id, text: question, answers } of definition.questions) {
+      if (!text(id) || !pollKey.test(id) || !text(question) || questions.has(id) ||
+          !Array.isArray(answers) || answers.length < 2 ||
+          answers.some(answer => !Array.isArray(answer) || answer.length !== 2 ||
+            !text(answer[0]) || !pollKey.test(answer[0]) || !text(answer[1])) ||
+          new Set(answers.map(([key]) => key)).size !== answers.length) {
+        throw Error('Invalid poll question: ' + poll + '/' + revision + '/' + id);
+      }
+      questions.add(id);
+    }
+  }
+}
+const publicPaths = new Set(PUBLIC_PAGES.map(({ path }) => '/' + path));
+for (const [path, assignment] of Object.entries(pagePolls)) {
+  if (!publicPaths.has(path) || ['/', '/a-z'].includes(path) ||
+      !assignment || !Object.hasOwn(pollDefinitions, assignment.poll) ||
+      !Object.hasOwn(pollDefinitions[assignment.poll], assignment.revision)) {
+    throw Error('Invalid page poll assignment: ' + path);
+  }
+}
 const safeLink = (value) =>
   text(value) &&
   /^(?:\/(?![\/\\])[^\\\s]*|#[a-z][a-z0-9-]*|mailto:[^\s@]+@[^\s@]+|https:\/\/(?:www\.linkedin\.com\/in\/|github\.com\/)[a-zA-Z0-9-]+(?:\/djamespoer\.com(?:\/tree\/main\/src\/styles)?)?)$/.test(

@@ -1,4 +1,5 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, input, signal } from '@angular/core';
+import { pollDefinitions } from '../../content/polls';
 import { Icon } from '../icon/icon';
 import { arrowRightIcon } from '../icon/icons/arrow-right';
 import { AzExperiment, type AzAnswer, type AzVersion } from './az-experiment';
@@ -11,12 +12,12 @@ import { AzExperiment, type AzAnswer, type AzVersion } from './az-experiment';
       @if (answered()) {
         <h2 id="az-poll-heading" tabindex="-1">Thanks!</h2>
       } @else {
-        <h2 id="az-poll-heading">How clear is what A–Z™ does?</h2>
+        <h2 id="az-poll-heading">{{ question.text }}</h2>
         <div class="az-poll__options" role="group" aria-labelledby="az-poll-heading">
-          @for (option of options; track option.id) {
-            <button type="button" (click)="choose(option.id)">
+          @for (option of question.answers; track option[0]) {
+            <button type="button" (click)="choose(option[0])">
               <svg [appIcon]="arrow" class="action-icon" aria-hidden="true" focusable="false"></svg>
-              {{ option.label }}
+              {{ option[1] }}
             </button>
           }
         </div>
@@ -32,12 +33,7 @@ import { AzExperiment, type AzAnswer, type AzVersion } from './az-experiment';
 export class AzPoll {
   readonly version = input.required<AzVersion>();
   protected readonly arrow = arrowRightIcon;
-  protected readonly options = [
-    { id: 'clear', label: 'Clear' },
-    { id: 'somewhat_clear', label: 'Somewhat clear' },
-    { id: 'unclear', label: 'Unclear' },
-  ] as const;
-
+  protected readonly question = pollDefinitions['az-clarity']['1'].questions[0];
   private readonly experiment = inject(AzExperiment);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroy = inject(DestroyRef);
@@ -56,9 +52,8 @@ export class AzPoll {
     });
   }
 
-  protected choose(answer: AzAnswer): void {
-    this.experiment.seen(this.version());
-    this.experiment.respond(this.version(), answer);
+  protected choose(answer: string): void {
+    this.experiment.respond(this.version(), answer as AzAnswer);
     this.answered.set(true);
     this.element.nativeElement.ownerDocument.defaultView?.requestAnimationFrame(() => {
       this.element.nativeElement.querySelector<HTMLElement>('#az-poll-heading')?.focus();
