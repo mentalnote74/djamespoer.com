@@ -55,6 +55,7 @@
             </li>
           }
         </ul>
+        <ng-container [ngTemplateOutlet]="printDisclosure" />
       </details>
     } @else {
       <details
@@ -80,6 +81,7 @@
             </button>
           </div>
         }
+        <ng-container [ngTemplateOutlet]="printDisclosure" />
       </details>
     }
     <nav class="profile-actions" aria-label="Portfolio actions">
@@ -100,10 +102,7 @@
         </a>
       }
     </nav>
-    <button type="button" class="home-profile__print" aria-label="Print" title="Print" (click)="printCard()">
-      <svg [appIcon]="icons.print" class="action-icon" aria-hidden="true" focusable="false"></svg>
-    </button>
-    <button type="button" class="home-profile__print home-profile__print--bottom" aria-label="Print" title="Print" (click)="printCard()">
+    <button type="button" class="icon-control home-profile__print" aria-label="Click to Print" title="Click to Print" (click)="printCard()">
       <svg [appIcon]="icons.print" class="action-icon" aria-hidden="true" focusable="false"></svg>
     </button>
   </section>
@@ -118,10 +117,16 @@
   }
 </div>
 
+<ng-template #printDisclosure>
+  <button type="button" class="icon-control home-profile__print home-profile__print--bottom" aria-label="Click to Print" title="Click to Print" (click)="printCard()">
+    <svg [appIcon]="icons.print" class="action-icon" aria-hidden="true" focusable="false"></svg>
+  </button>
+</ng-template>
+
 <div class="home-carousel">
   <button
     type="button"
-    class="carousel-visibility"
+    class="carousel-visibility icon-control"
     [attr.aria-expanded]="carouselVisible()"
     aria-controls="home-carousel-slides"
     [title]="carouselLabel()"
@@ -129,6 +134,7 @@
   >
     <svg
       [appIcon]="carouselVisible() ? icons.hide : icons.show"
+      class="action-icon"
       aria-hidden="true"
       focusable="false"
     ></svg>

@@ -2,31 +2,12 @@
   position: absolute;
   inset-block-start: 0.5rem;
   inset-inline-end: 0.5rem;
-  display: grid;
-  place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  padding: 0;
-  border: 0;
-  border-radius: var(--surface-radius, 0.65rem);
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
-  }
 }
 
 .home-profile__print--bottom {
-  inset-block-start: auto;
-  inset-block-end: 0.5rem;
-}
-
-.home-profile > .profile-actions {
-  // Keep the last action clear of the lower printer icon's hit area.
-  padding-inline-end: 2.75rem;
+  position: static;
+  display: flex;
+  margin-inline: auto 0.5rem;
 }
 
 @media print {
@@ -51,6 +32,7 @@
     .home-profile > :not(h1, h2, p, details:has(> ul.disclosure-content, app-hiring-brief, .answer)),
     .home-profile > details:has(app-thingamajob) > summary,
     .home-profile summary svg,
+    .home-profile__print,
     .home-profile app-thingamajob #thingamajob > :not(app-jd-evaluation),
     .home-profile app-jd-evaluation > :not(app-hiring-brief, .answer),
     .home-profile app-hiring-brief .actions,
