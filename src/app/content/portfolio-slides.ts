@@ -1,5 +1,3 @@
-import { UNLISTED_ARTICLE_SLUG } from './public-pages';
-
 export type SlideVisualKind =
   | 'perspective'
   | 'creative'
@@ -186,7 +184,7 @@ const BLOG_DESTINATION_SLIDES = PORTFOLIO_SLIDES.filter(slide =>
 );
 
 export const BLOG_SLIDES = BLOG_DESTINATION_SLIDES.filter(
-  slide => slide.destination !== '/blognostisphere/' + UNLISTED_ARTICLE_SLUG,
+  slide => slide.id !== 'flex-hero',
 );
 
 export const HOMEPAGE_SLIDES = PORTFOLIO_SLIDES.filter(slide =>
