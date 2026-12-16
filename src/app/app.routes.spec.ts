@@ -112,7 +112,7 @@ describe('Work routes', () => {
     const profile = root.querySelector('.home-profile')!;
     expect(profile.firstElementChild?.tagName).toBe('H1');
     expect(normalizedText(profile.querySelector('h1')!.textContent))
-      .toBe('D. James Poer Senior UX Engineer · Front-End Architect');
+      .toBe('James Poer Senior UX Engineer · Front-End Architect');
     expect(profile.querySelector('h2')?.textContent?.trim())
       .toBe('Design, engineering, and accessibility');
     expect(root.querySelector('.home-opening__title')?.textContent?.trim()).toBe(headline);
@@ -222,7 +222,7 @@ describe('Work routes', () => {
     const root = harness.routeNativeElement!;
     expect(TestBed.inject(Router).url).toBe(url);
     expect(normalizedText(root.querySelector('h1')!.textContent))
-      .toBe('D. James Poer Senior UX Engineer · Front-End Architect');
+      .toBe('James Poer Senior UX Engineer · Front-End Architect');
     const toggle = root.querySelector<HTMLButtonElement>('.carousel-visibility')!;
     toggle.click();
     harness.detectChanges();
