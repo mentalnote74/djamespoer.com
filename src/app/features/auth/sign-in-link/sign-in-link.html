@@ -4,7 +4,7 @@
       <h1 #heading tabindex="-1">This link can't sign you in</h1>
       <p role="status">{{ errorCopy[error() ?? 'link_invalid'] }}</p>
       <div class="auth__actions">
-        <a class="button-link auth__primary" routerLink="/sign-in"
+        <a class="button-link auth__primary" [routerLink]="'/sign-in'"
           ><svg
             [appIcon]="icons.send"
             class="action-icon"
@@ -22,7 +22,7 @@
         from your email again, or ask for a new one.
       </p>
       <div class="auth__actions">
-        <a class="button-link auth__primary" routerLink="/sign-in"
+        <a class="button-link auth__primary" [routerLink]="'/sign-in'"
           ><svg
             [appIcon]="icons.send"
             class="action-icon"

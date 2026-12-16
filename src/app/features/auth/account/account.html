@@ -17,7 +17,7 @@
     @case ('signed-out') {
       <p>You're signed out.</p>
       <div class="auth__actions">
-        <a class="button-link auth__primary" routerLink="/sign-in"
+        <a class="button-link auth__primary" [routerLink]="'/sign-in'"
           ><svg
             [appIcon]="icons.logIn"
             class="action-icon"

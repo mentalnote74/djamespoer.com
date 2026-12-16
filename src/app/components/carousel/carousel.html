@@ -23,7 +23,7 @@
             ': ' +
             slide.label()
           "
-          [attr.aria-hidden]="slide === currentSlide() ? null : 'true'"
+          [attr.aria-hidden]="slide !== currentSlide() && slide.preload() ? 'true' : null"
           [hidden]="slide !== currentSlide() && !slide.preload()"
           [class.carousel__slide--preloading]="slide !== currentSlide() && slide.preload()"
           [attr.inert]="slide !== currentSlide() && slide.preload() ? '' : null"

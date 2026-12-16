@@ -21,12 +21,12 @@
       referrerpolicy="strict-origin-when-cross-origin"
     ></iframe>
     <figcaption>{{ videoParagraph }}</figcaption>
-    <div class="visually-hidden">
-      <h3>Dialogue transcript: Monty Python guard instructions</h3>
-      @for (cue of transcript; track cue.time) {
-        <p>{{ cue.time }}: {{ cue.text }}</p>
-      }
-    </div>
   </figure>
+  <div class="visually-hidden">
+    <h3>Dialogue transcript: Monty Python guard instructions</h3>
+    @for (cue of transcript; track cue.time) {
+      <p>{{ cue.time }}: {{ cue.text }}</p>
+    }
+  </div>
   <div class="town-copy" [innerHTML]="afterClip"></div>
 </app-case-study>

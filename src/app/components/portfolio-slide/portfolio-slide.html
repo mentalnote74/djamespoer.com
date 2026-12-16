@@ -16,10 +16,10 @@
   @if (!hero()) {
     <a
       class="slide-destination"
-      routerLink="/work/djamespoer"
-      publicTrack
-      trackLocation="carousel"
-      trackSource="carousel"
+      [routerLink]="'/work/djamespoer'"
+      data-public-track
+      data-track-location="carousel"
+      data-track-source="carousel"
       aria-label="Explore djamespoer.com"
     ></a>
   }

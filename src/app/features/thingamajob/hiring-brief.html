@@ -24,7 +24,7 @@
         {{ tailoring() ? 'Building the résumé…' : 'Download résumé for this job (PDF)' }}
       </button>
     } @else if (sampleDate()) {
-      <a class="primary" href="/assets/resume/d-james-poer-resume.pdf" download publicTrack [trackSurface]="surface()">
+      <a class="primary" href="/assets/resume/d-james-poer-resume.pdf" download data-public-track [data-track-surface]="surface()">
         Download James's résumé (PDF)
       </a>
     }
@@ -34,11 +34,11 @@
         Copy link to this brief
       </button>
     }
-    <a [href]="email()" publicTrack [trackSurface]="surface()">
+    <a [href]="email()" data-public-track [data-track-surface]="surface()">
       {{ sampleDate() ? 'Email James' : 'Email James about this role' }}
     </a>
     @if (surface() === 'brief') {
-      <a routerLink="/thingamajob">Check a different job</a>
+      <a [routerLink]="'/thingamajob'">Check a different job</a>
     } @else if (canRestart()) {
       <button type="button" class="text" (click)="restart.emit()">
         <svg [appIcon]="icons.restart" class="action-icon" aria-hidden="true" focusable="false"></svg>
@@ -91,7 +91,7 @@
       See the work:
       @for (link of strength.evidence; track link.id; let first = $first) {
         @if (!first) { <span aria-hidden="true"> · </span> }
-        <a [routerLink]="link.href" publicTrack trackSource="thingamajob-brief">{{ link.label }}</a>
+        <a [routerLink]="link.href" data-public-track data-track-source="thingamajob-brief">{{ link.label }}</a>
       }
     </p>
   }

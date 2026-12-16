@@ -9,15 +9,15 @@ import {
   publicPath,
 } from './public-analytics';
 @Directive({
-  selector: 'a[publicTrack]',
+  selector: 'a[data-public-track]',
   host: { '(click)': 'activate($event)', '(auxclick)': 'activate($event)' },
 })
 export class PublicTrack {
-  readonly trackLocation = input<Location>('page-content');
-  readonly trackSource = input<Source>('page-content');
-  readonly trackSlide = input<Slide>();
+  readonly trackLocation = input<Location>('page-content', { alias: 'data-track-location' });
+  readonly trackSource = input<Source>('page-content', { alias: 'data-track-source' });
+  readonly trackSlide = input<Slide>(undefined, { alias: 'data-track-slide' });
   /** SCRUM-281: set on hiring-brief links so contact and résumé events say which brief. */
-  readonly trackSurface = input<BriefSurface>();
+  readonly trackSurface = input<BriefSurface>(undefined, { alias: 'data-track-surface' });
   private readonly anchor = inject<ElementRef<HTMLAnchorElement>>(ElementRef);
   private readonly document = inject(DOCUMENT);
   private readonly analytics = inject(PublicAnalytics);

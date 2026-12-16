@@ -2,7 +2,7 @@
   @case ('flex-hero') {
     @defer (on immediate; hydrate when active()) {
       <app-flex-hero-slide
-        slideVisualReady
+        data-slide-visual-ready
         (slideVisualReady)="ready.emit()"
         [active]="active()"
         [hero]="hero()"
@@ -13,7 +13,7 @@
   @case ('shady-white-van') {
     @defer (on immediate; hydrate on immediate) {
       <app-swv-slide
-        slideVisualReady
+        data-slide-visual-ready
         (slideVisualReady)="ready.emit()"
         [active]="active()"
         [hero]="hero()"
@@ -23,7 +23,7 @@
   @case ('big-dumb-bass') {
     @defer (on immediate; hydrate when active()) {
       <app-big-dumb-bass-slide
-        slideVisualReady
+        data-slide-visual-ready
         (slideVisualReady)="ready.emit()"
         [active]="active()"
         [hero]="hero()"
@@ -34,7 +34,7 @@
   @case ('the-tyranny-of-good-enough') {
     @defer (on immediate; hydrate when active()) {
       <app-tyranny-of-good-enough-slide
-        slideVisualReady
+        data-slide-visual-ready
         (slideVisualReady)="ready.emit()"
         [active]="active()"
         [hero]="hero()"
@@ -44,7 +44,7 @@
   @case ('tcc-pig') {
     @defer (on immediate; hydrate when active()) {
       <app-tcc-pig-slide
-        slideVisualReady
+        data-slide-visual-ready
         (slideVisualReady)="ready.emit()"
         [active]="active()"
         [hero]="hero()"
@@ -54,7 +54,7 @@
   @case ('perspective') {
     @if (slide().perspective; as kind) {
       <app-perspective-slide
-        slideVisualReady
+        data-slide-visual-ready
         (slideVisualReady)="ready.emit()"
         [homepageOptimized]="true"
         [active]="active()"
@@ -68,14 +68,14 @@
         <a
           class="slide-destination"
           [routerLink]="slide().destination"
-          publicTrack
-          trackLocation="carousel"
-          trackSource="carousel"
+          data-public-track
+          data-track-location="carousel"
+          data-track-source="carousel"
           aria-label="Explore Creative Town"
         ></a>
         <span class="slide-explore" aria-hidden="true">Explore</span>
       }
-      <picture slideVisualReady (slideVisualReady)="ready.emit()">
+      <picture data-slide-visual-ready (slideVisualReady)="ready.emit()">
         <source
           media="(max-width: 600px)"
           type="image/avif"
@@ -118,7 +118,7 @@
   @case ('thingamajob') {
     @defer (on immediate; hydrate when active()) {
       <app-thingamajob-slide
-        slideVisualReady
+        data-slide-visual-ready
         (slideVisualReady)="ready.emit()"
         [active]="active()"
       />
@@ -127,7 +127,7 @@
   @case ('exl') {
     @defer (on immediate; hydrate when active()) {
       <app-exl-lifepro-slide
-        slideVisualReady
+        data-slide-visual-ready
         (slideVisualReady)="ready.emit()"
         [active]="active()"
         [hero]="hero()"
@@ -137,7 +137,7 @@
   @case ('buildometer') {
     @defer (on immediate; hydrate when active()) {
       <app-buildometer-slide
-        slideVisualReady
+        data-slide-visual-ready
         (slideVisualReady)="ready.emit()"
         [active]="active()"
         [hero]="hero()"
@@ -147,7 +147,7 @@
   @case ('ips') {
     @defer (on immediate; hydrate when active()) {
       <app-ips-slide
-        slideVisualReady
+        data-slide-visual-ready
         (slideVisualReady)="ready.emit()"
         [active]="active()"
         [hero]="hero()"
@@ -160,7 +160,7 @@
            construction is not part of the bootstrap long task. -->
       @defer (on immediate; hydrate on idle) {
         <app-portfolio-slide [transitionAt]="transitionAt()"
-          slideVisualReady
+          data-slide-visual-ready
           (slideVisualReady)="ready.emit()"
           [active]="active()"
           [hero]="hero()"
@@ -170,7 +170,7 @@
     } @else {
       @defer (on immediate; hydrate when active()) {
         <app-portfolio-slide [transitionAt]="transitionAt()"
-          slideVisualReady
+          data-slide-visual-ready
           (slideVisualReady)="ready.emit()"
           [active]="active()"
           [hero]="hero()"
@@ -182,7 +182,7 @@
   @case ('sunset') {
     @defer (on immediate; hydrate when active()) {
       <app-djp-sunset-slide
-        slideVisualReady
+        data-slide-visual-ready
         (slideVisualReady)="ready.emit()"
         [active]="active()"
         [hero]="hero()"
@@ -193,7 +193,7 @@
   @case ('moonlight') {
     @defer (on immediate; hydrate when active()) {
       <app-djp-moonlight-slide
-        slideVisualReady
+        data-slide-visual-ready
         (slideVisualReady)="ready.emit()"
         [active]="active()"
         [hero]="hero()"
@@ -204,7 +204,7 @@
   @case ('blognostisphere') {
     @defer (on immediate; hydrate when active()) {
       <app-blognostisphere-slide
-        slideVisualReady
+        data-slide-visual-ready
         (slideVisualReady)="ready.emit()"
         [active]="active()"
         [hero]="hero()"

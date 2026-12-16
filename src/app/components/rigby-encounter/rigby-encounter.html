@@ -102,10 +102,10 @@
   }
   <span class="evidence-slot">
     <a
-      routerLink="/case-studies/tcc"
-      publicTrack
-      trackLocation="page-content"
-      trackSource="homepage"
+      [routerLink]="'/case-studies/tcc'"
+      data-public-track
+      data-track-location="page-content"
+      data-track-source="homepage"
       [style.visibility]="offer() || failed() ? 'visible' : 'hidden'"
       >Explore how research changed a product</a
     >

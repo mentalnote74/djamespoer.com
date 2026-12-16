@@ -82,10 +82,7 @@ describe('Thingamajob v2 poster-first slide', () => {
     expect(root.querySelector('a')).toBeNull();
     expect(root.querySelector('button')?.textContent?.trim()).toBe('Pause motion');
     expect(root.querySelector('button')?.getAttribute('aria-pressed')).toBe('false');
-    for (const image of motionImages()) {
-      expect(image.hasAttribute('src')).toBe(false);
-      expect(image.getAttribute('data-src')).toContain('/thingamajob-v2/');
-    }
+    expect(motionImages()).toHaveLength(0);
     const preloads = [...document.head.querySelectorAll('link[data-thingamajob-poster]')];
     expect(preloads).toHaveLength(2);
     expect(preloads.map((link) => link.getAttribute('media'))).toEqual([
@@ -140,7 +137,7 @@ describe('Thingamajob v2 poster-first slide', () => {
     await fixture.whenStable();
     intersect([{ isIntersecting: true } as IntersectionObserverEntry]);
     await fixture.whenStable();
-    for (const image of motionImages()) expect(image.hasAttribute('src')).toBe(false);
+    expect(motionImages()).toHaveLength(0);
     expect(document.getElementById('thingamajob-v2-motion')).toBeNull();
   });
 

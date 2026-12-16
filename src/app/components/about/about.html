@@ -10,10 +10,10 @@
       and product thinking overlap.
     </p>
     <p class="showcase-actions">
-      <a publicTrack class="showcase-action showcase-action--primary" routerLink="/resume"
+      <a data-public-track class="showcase-action showcase-action--primary" [routerLink]="'/resume'"
         >Get my résumé</a
       >
-      <a publicTrack class="showcase-action" routerLink="/work/exl">Enterprise work history</a>
+      <a data-public-track class="showcase-action" [routerLink]="'/work/exl'">Enterprise work history</a>
     </p>
   </div>
 
@@ -26,7 +26,7 @@
     <h2 id="about-receipts-heading">Receipts, not adjectives</h2>
     <ul class="receipts showcase-tiles">
       <li class="receipt showcase-tile">
-        <h3><a publicTrack routerLink="/case-studies/exl">Accessibility fixed at the source</a></h3>
+        <h3><a data-public-track [routerLink]="'/case-studies/exl'">Accessibility fixed at the source</a></h3>
         <p class="receipt__figure showcase-figure">~150 <span>lines of Sass</span></p>
         <p>
           Section 508 remediation pointed at roughly 1.5 million lines of generated HTML. I traced
@@ -35,7 +35,7 @@
         <p class="showcase-source">EXL / LifePRO · 2019–2023</p>
       </li>
       <li class="receipt showcase-tile">
-        <h3><a publicTrack routerLink="/case-studies/dr">The 15-minute month end</a></h3>
+        <h3><a data-public-track [routerLink]="'/case-studies/dr'">The 15-minute month end</a></h3>
         <p class="receipt__figure showcase-figure">
           15 min <span>month end, down from 2.5 days</span>
         </p>
@@ -46,7 +46,7 @@
         <p class="showcase-source">Dreyer &amp; Reinbold · 2011–2015</p>
       </li>
       <li class="receipt showcase-tile">
-        <h3><a publicTrack routerLink="/case-studies/tcc">Evidence instead of opinions</a></h3>
+        <h3><a data-public-track [routerLink]="'/case-studies/tcc'">Evidence instead of opinions</a></h3>
         <p class="receipt__figure showcase-figure">On site <span>with real users</span></p>
         <p>
           Conducted collaborative usability sessions with Oregon Department of Education staff. What
@@ -55,7 +55,7 @@
         <p class="showcase-source">TCC Software Solutions · 2015–2019</p>
       </li>
       <li class="receipt showcase-tile">
-        <h3><a publicTrack routerLink="/case-studies/ips">District policy, made predictable</a></h3>
+        <h3><a data-public-track [routerLink]="'/case-studies/ips'">District policy, made predictable</a></h3>
         <p class="receipt__figure showcase-figure">Policy → <span>working rules</span></p>
         <p>
           Translated Indianapolis Public Schools policy into PowerSchool validation and dependent
@@ -98,7 +98,7 @@
     </p>
     <ol class="about-timeline">
       <li>
-        <a publicTrack routerLink="/work/djamespoer">
+        <a data-public-track [routerLink]="'/work/djamespoer'">
           <span class="about-timeline__when">2026–Present</span>
           <span class="about-timeline__where">djamespoer.com</span>
           <span class="about-timeline__what"
@@ -107,7 +107,7 @@
         </a>
       </li>
       <li>
-        <a publicTrack routerLink="/work/exl">
+        <a data-public-track [routerLink]="'/work/exl'">
           <span class="about-timeline__when">2019–2023</span>
           <span class="about-timeline__where">EXL / LifePRO</span>
           <span class="about-timeline__what"
@@ -117,14 +117,14 @@
         </a>
       </li>
       <li>
-        <a publicTrack routerLink="/work/ips">
+        <a data-public-track [routerLink]="'/work/ips'">
           <span class="about-timeline__when">2019</span>
           <span class="about-timeline__where">Indianapolis Public Schools</span>
           <span class="about-timeline__what">UI Developer · PowerSchool custom development</span>
         </a>
       </li>
       <li>
-        <a publicTrack routerLink="/work/tcc">
+        <a data-public-track [routerLink]="'/work/tcc'">
           <span class="about-timeline__when">2015–2019</span>
           <span class="about-timeline__where">TCC Software Solutions</span>
           <span class="about-timeline__what"
@@ -133,7 +133,7 @@
         </a>
       </li>
       <li>
-        <a publicTrack routerLink="/work/dr">
+        <a data-public-track [routerLink]="'/work/dr'">
           <span class="about-timeline__when">2011–2015</span>
           <span class="about-timeline__where">Dreyer &amp; Reinbold</span>
           <span class="about-timeline__what"
@@ -148,19 +148,19 @@
     <h2 id="about-now-heading">Building now</h2>
     <ul class="showcase-keyed">
       <li>
-        <a publicTrack routerLink="/work/djamespoer">djamespoer.com</a>
+        <a data-public-track [routerLink]="'/work/djamespoer'">djamespoer.com</a>
         <span>A live Angular product with tested, versioned releases.</span>
       </li>
       <li>
-        <a publicTrack routerLink="/thingamajob">Thingamajob</a>
+        <a data-public-track [routerLink]="'/thingamajob'">Thingamajob</a>
         <span>An evidence-backed career tool prototype.</span>
       </li>
       <li>
-        <a publicTrack routerLink="/buildometer">Buildometer</a>
+        <a data-public-track [routerLink]="'/buildometer'">Buildometer</a>
         <span>Delivery progress measured from real project evidence.</span>
       </li>
       <li>
-        <a publicTrack routerLink="/case-studies/shady-white-van">Shady White Van</a>
+        <a data-public-track [routerLink]="'/case-studies/shady-white-van'">Shady White Van</a>
         <span>React, Three.js and Blender, with 26 van treatments.</span>
       </li>
     </ul>
@@ -172,14 +172,14 @@
       The résumé has the full history. The accessibility evidence shows how the work is verified.
     </p>
     <p class="showcase-actions">
-      <a publicTrack class="showcase-action showcase-action--primary" routerLink="/resume"
+      <a data-public-track class="showcase-action showcase-action--primary" [routerLink]="'/resume'"
         >Get my résumé</a
       >
-      <a publicTrack class="showcase-action" routerLink="/accessibility">Accessibility evidence</a>
-      <a publicTrack class="showcase-action" href="https://www.linkedin.com/in/djamespoer" rel="me"
+      <a data-public-track class="showcase-action" [routerLink]="'/accessibility'">Accessibility evidence</a>
+      <a data-public-track class="showcase-action" href="https://www.linkedin.com/in/djamespoer" rel="me"
         >LinkedIn</a
       >
-      <a publicTrack class="showcase-action" href="https://github.com/mentalnote74" rel="me"
+      <a data-public-track class="showcase-action" href="https://github.com/mentalnote74" rel="me"
         >GitHub</a
       >
     </p>

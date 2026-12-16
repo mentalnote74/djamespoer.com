@@ -97,8 +97,8 @@ describe('Big Dumb Bass complete artwork and visit lifecycle', () => {
     expect(root.querySelector('a')?.getAttribute('href')).toBe(
       '/blognostisphere/like-a-big-dumb-bass',
     );
-    expect(root.querySelector('a')?.getAttribute('trackSlide')).toBe('big-dumb-bass');
-    expect(root.querySelector('button')?.hasAttribute('publicTrack')).toBe(false);
+    expect(root.querySelector('a')?.getAttribute('data-track-slide')).toBe('big-dumb-bass');
+    expect(root.querySelector('button')?.hasAttribute('data-public-track')).toBe(false);
     expect(root.querySelector('.art')?.getAttribute('aria-hidden')).toBe('true');
   });
   it('retains the poster on decode rejection and does not retry the same selection', async () => {

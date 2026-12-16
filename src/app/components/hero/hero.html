@@ -39,18 +39,18 @@
       <div class="hero__actions">
         @if (carouselPresentation()) {
           <a
-            publicTrack
-            trackLocation="hero"
-            trackSource="hero"
+            data-public-track
+            data-track-location="hero"
+            data-track-source="hero"
             class="hero__button hero__button--secondary"
-            routerLink="/"
+            [routerLink]="'/'"
             >djamespoer.com — Home</a
           >
         }
         <a
-          publicTrack
-          trackLocation="hero"
-          trackSource="hero"
+          data-public-track
+          data-track-location="hero"
+          data-track-source="hero"
           class="hero__button hero__button--secondary"
           href="mailto:djamespoer@djamespoer.com"
         >
@@ -59,11 +59,11 @@
         </a>
 
         <a
-          publicTrack
-          trackLocation="hero"
-          trackSource="hero"
+          data-public-track
+          data-track-location="hero"
+          data-track-source="hero"
           class="hero__button hero__button--primary"
-          routerLink="/resume"
+          [routerLink]="'/resume'"
         >
           <svg
             [appIcon]="icons.download"

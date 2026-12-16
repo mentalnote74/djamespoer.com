@@ -2,7 +2,7 @@
   <h1>Product Journal</h1>
   <p>
     Daily notes on building and improving djamespoer.com.
-    <a routerLink="/buildometer">Open the Buildometer project instruments</a>.
+    <a [routerLink]="'/buildometer'">Open the Buildometer project instruments</a>.
   </p>
   @if (error()) {
     <p role="status">The journal could not be loaded.</p>
@@ -33,7 +33,7 @@
     } @else {
       <p>
         This journal date is not available.
-        <a routerLink="/product-journal">View the latest brief</a>.
+        <a [routerLink]="'/product-journal'">View the latest brief</a>.
       </p>
     }
   } @else {

@@ -64,7 +64,12 @@ export class Home {
     if (typeof first === 'string' || first?.tag !== 'section') return null;
     const [heading, ...children] = first.children;
     if (typeof heading === 'string' || heading?.tag !== 'h2') return null;
-    return { heading, body: [{ ...first, children }, ...rest] };
+    // The heading is rendered before the project gallery, so its continuation
+    // is a layout wrapper without its own section heading.
+    return {
+      heading,
+      body: [{ tag: 'div' as const, attrs: { class: first.attrs?.['class'], id: first.attrs?.['id'] }, children }, ...rest],
+    };
   });
   readonly intro = computed(() =>
     this.content().hasApplicationIntro ? this.content().intro : defaultHomeContent.intro,

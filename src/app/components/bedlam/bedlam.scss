@@ -16,7 +16,10 @@
   }
   &__mask {
     display: block; position: relative; z-index: 1; block-size: 100%;
-    mask: var(--bedlam-mask) var(--bedlam-mask-position, center) / var(--bedlam-mask-size, contain) no-repeat;
+    mask-image: var(--bedlam-mask);
+    mask-position: var(--bedlam-mask-position, center);
+    mask-size: var(--bedlam-mask-size, contain);
+    mask-repeat: no-repeat;
     background: var(--bedlam-foreground, var(--navigation-foreground, #111827));
   }
 }

@@ -78,11 +78,11 @@ describe('Tyranny of Good Enough slide', () => {
     expect(root.querySelector('a')?.getAttribute('href')).toBe(
       '/blognostisphere/the-tyranny-of-good-enough',
     );
-    expect(root.querySelector('a')?.getAttribute('trackSlide')).toBe('the-tyranny-of-good-enough');
+    expect(root.querySelector('a')?.getAttribute('data-track-slide')).toBe('the-tyranny-of-good-enough');
     expect(root.querySelector('h2')?.textContent).toBe('The Tyranny of Good Enough');
     expect(root.querySelector('button')?.classList.contains('slide-motion-control')).toBe(true);
     expect(document.querySelector('link[rel="preload"]')).toBeNull();
-    for (const image of motionImages()) expect(image.hasAttribute('src')).toBe(false);
+    expect(motionImages()).toHaveLength(0);
     expect(document.getElementById('tyranny-of-good-enough-motion')).toBeNull();
 
     intersect([{ isIntersecting: true } as IntersectionObserverEntry]);
@@ -116,7 +116,7 @@ describe('Tyranny of Good Enough slide', () => {
     expect(root.querySelector('a')).toBeNull();
     expect(root.querySelector('h1, h2')).toBeNull();
     expect(root.querySelector('.ge-poster img')?.getAttribute('loading')).toBe('lazy');
-    for (const image of motionImages()) expect(image.hasAttribute('src')).toBe(false);
+    expect(motionImages()).toHaveLength(0);
     expect(document.getElementById('tyranny-of-good-enough-motion')).toBeNull();
     expect(document.querySelector('link[rel="preload"]')).toBeNull();
   });

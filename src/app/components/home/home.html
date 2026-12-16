@@ -86,7 +86,7 @@
     }
     <nav class="profile-actions" aria-label="Portfolio actions">
       @for (action of profileActions(); track action.href) {
-        <a [class]="action.icon" publicTrack [href]="profileActionHref(action.href)" (click)="openCurrentWork($event, action.href)">
+        <a [class]="action.icon" data-public-track [href]="profileActionHref(action.href)" (click)="openCurrentWork($event, action.href)">
           <svg
             [appIcon]="
               action.icon === 'mail'

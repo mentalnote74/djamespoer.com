@@ -291,7 +291,7 @@
         }
       </ul>
       <p class="showcase-actions">
-        <a class="showcase-action" routerLink="/product-journal">Browse all journal entries</a>
+        <a class="showcase-action" [routerLink]="'/product-journal'">Browse all journal entries</a>
       </p>
     </section>
 
@@ -340,10 +340,10 @@
   <nav class="bm-next showcase-band editorial-wide" aria-label="After the Buildometer">
     <p class="bm-next__title">Every number here has a receipt.</p>
     <div class="showcase-actions">
-      <a class="showcase-action showcase-action--primary" routerLink="/product-journal"
+      <a class="showcase-action showcase-action--primary" [routerLink]="'/product-journal'"
         >Read the Product Journal</a
       >
-      <a class="showcase-action" routerLink="/">Back to the portfolio</a>
+      <a class="showcase-action" [routerLink]="'/'">Back to the portfolio</a>
     </div>
   </nav>
 </article>

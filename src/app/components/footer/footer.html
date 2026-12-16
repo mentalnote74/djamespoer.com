@@ -5,8 +5,8 @@
       @for (profile of socialProfiles; track profile.id) {
         @if (profile.url) {
           <a
-            publicTrack
-            trackLocation="footer"
+            data-public-track
+            data-track-location="footer"
             [href]="profile.url"
             target="_blank"
             rel="me noopener noreferrer"

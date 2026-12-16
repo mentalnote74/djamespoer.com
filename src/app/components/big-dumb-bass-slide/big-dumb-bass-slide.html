@@ -7,11 +7,11 @@
   @if (!hero()) {
     <a
       class="slide-destination"
-      routerLink="/blognostisphere/like-a-big-dumb-bass"
-      publicTrack
-      trackLocation="carousel"
-      trackSource="carousel"
-      trackSlide="big-dumb-bass"
+      [routerLink]="'/blognostisphere/like-a-big-dumb-bass'"
+      data-public-track
+      data-track-location="carousel"
+      data-track-source="carousel"
+      data-track-slide="big-dumb-bass"
       aria-label="Explore Like a Big Dumb Bass"
     ></a>
   }

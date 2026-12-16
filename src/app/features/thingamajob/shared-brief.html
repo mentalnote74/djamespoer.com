@@ -29,10 +29,10 @@
   }
   @case ('expired') {
     <p role="status">This brief is no longer available. Briefs last 90 days.</p>
-    <a routerLink="/thingamajob">Check a job yourself</a>
+    <a [routerLink]="'/thingamajob'">Check a job yourself</a>
   }
   @case ('unavailable') {
     <p role="status">This brief could not load. Please try again in a minute.</p>
-    <a routerLink="/thingamajob">Check a job yourself</a>
+    <a [routerLink]="'/thingamajob'">Check a job yourself</a>
   }
 }
