@@ -47,6 +47,12 @@ a.button-link {
     box-shadow: none;
   }
 }
+.icon-control {
+  inline-size: foundation.$control-target;
+  block-size: foundation.$control-target;
+  padding: 0;
+}
+
 .nav-menu-button {
   @include foundation.nav-menu-item;
   box-shadow: none;

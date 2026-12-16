@@ -15,6 +15,7 @@ import type { IconData } from '../../src/app/components/icon/icon';
 import { briefcaseBusinessIcon } from '../../src/app/components/icon/icons/briefcase-business';
 import { listChecksIcon } from '../../src/app/components/icon/icons/list-checks';
 import { mailIcon } from '../../src/app/components/icon/icons/mail';
+import { printerIcon } from '../../src/app/components/icon/icons/printer';
 import { chevronDownIcon } from '../../src/app/components/icon/icons/chevron-down';
 
 export interface ApplicationHomepageBucket {
@@ -52,7 +53,9 @@ function fitHtml(fit: ApplicationFit, scope: string): string {
   return '<summary' + scope + '>' + iconHtml(listChecksIcon, scope, 'action-icon') +
     '<h3' + scope + '>' + escapeHtml(fit.summary ?? defaultApplicationFitSummary) + '</h3>' +
     iconHtml(chevronDownIcon, scope, 'action-icon disclosure-chevron') +
-    '</summary><ul' + scope + ' class="disclosure-content">' + evidence.join('') + '</ul>';
+    '</summary><ul' + scope + ' class="disclosure-content">' + evidence.join('') + '</ul>' +
+    '<button type="button" class="icon-control home-profile__print home-profile__print--bottom" aria-label="Click to Print" title="Click to Print">' +
+    iconHtml(printerIcon, scope, 'action-icon') + '</button>';
 }
 
 function sectionHtml(section: ApplicationSection): string {

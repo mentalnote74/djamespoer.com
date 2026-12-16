@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { KeyboardIntent } from './../../services/keyboard-intent';
 import { HOMEPAGE_SLIDES } from '../../content/portfolio-slides';
 import { Thingamajob } from '../thingamajob/thingamajob';
@@ -40,6 +40,7 @@ import { CookiePreferencesService } from '../../features/cookie-preferences/cook
     HiddenCookie,
     Icon,
     PublicTrack,
+    NgTemplateOutlet,
   ],
   selector: 'app-home',
   templateUrl: './home.html',

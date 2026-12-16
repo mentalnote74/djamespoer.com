@@ -224,20 +224,6 @@ app-portfolio-carousel {
     var(--layout-gutter-inline),
     (100% - var(--layout-shell-max-inline-size)) / 2
   );
-  display: grid;
-  place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  border: 1px solid var(--control-border);
-  border-radius: 0.4rem;
-  color: var(--control-foreground);
-  background: var(--control-background);
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-  }
 }
 
 .home-editorial {
