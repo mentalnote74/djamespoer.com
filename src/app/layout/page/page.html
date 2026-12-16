@@ -7,8 +7,17 @@
   >
     <router-outlet
       #outlet="outlet"
-      (activate)="setLayout(outlet.activatedRoute.snapshot.data['layout'])"
+      (activate)="setRoute(outlet.activatedRoute.snapshot)"
     />
+    @if (pagePoll(); as poll) {
+      @for (entry of [poll]; track entry.path + ':' + entry.poll + ':' + entry.revision) {
+        @defer (on viewport; when keyboard.active()) {
+          <app-home-poll [name]="entry.poll" [revision]="entry.revision" [page]="entry.path" />
+        } @placeholder {
+          <div aria-hidden="true"></div>
+        }
+      }
+    }
     <app-hidden-cookie placement="page-end" />
   </div>
   @defer (when rigbyRequested()) {

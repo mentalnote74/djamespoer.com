@@ -1,0 +1,9 @@
+# Poll collection and owner reporting
+
+The public A–Z case study and homepage still send their existing GA4 events through the consent-aware client. The owner report uses a separate first-party aggregate collection so it can display placement and answer breakdowns without new GA4 custom dimensions. GA4 history does not backfill the first-party report.
+
+Poll definitions and immutable revisions live in `content/polls/definitions.json`. Assign at most one inline poll per public page in `content/polls/pages.json`, keyed by its canonical path with `poll` and `revision` fields. The existing homepage and A–Z experiments keep their own authored placements. Add questions and their fixed answer options to a new or existing definition. A changed question or option gets a new revision so previous counts retain their meaning. The page layout supplies the canonical route path to the shared poll component. It presents one question at a time. The first event for a configured poll automatically appears in **Poll reports** on the A–Z page. Report results group by public path, placement, definition, revision, question and option. There is no report registration step.
+
+The D1 migration adds daily aggregate counts. The browser skips collection for INTERNAL QA and when analytics is denied. Intake sends no account cookie, custom campaign URL, raw answer text or visitor ID. The report uses the existing Worker owner check and private no-store responses. The open disclosure refreshes on each open and currently shows the last 30 UTC dates. Counts are interactions, not unique people.
+
+Apply `server/auth/migrations/0003_polls.sql` to the existing accounts database before enabling the new collection in production. Use a local database to test writes. As the signed-in owner, open the A–Z page and expand **Poll reports**. Signed-out and member sessions cannot read the report.

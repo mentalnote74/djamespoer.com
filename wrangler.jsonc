@@ -47,7 +47,7 @@
   "assets": {
     "directory": "./dist/djamespoer/browser",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/c-*", "/thingamajob/brief/*", "/api/coffee", "/api/coffee/results/*", "/api/tip/*", "/api/auth/*", "/api/comments/*", "/api/nda", "/api/nda/*", "/non-disclosure-agreement", "/non-disclosure-agreement/", "/NDA", "/NDA/", "/coffee/thanks", "/coffee/cancelled", "/api/buildometer", "/api/buildometer/reports", "/api/buildometer/reports/*"],
+    "run_worker_first": ["/", "/c-*", "/thingamajob/brief/*", "/api/coffee", "/api/coffee/results/*", "/api/tip/*", "/api/auth/*", "/api/polls/*", "/api/comments/*", "/api/nda", "/api/nda/*", "/non-disclosure-agreement", "/non-disclosure-agreement/", "/NDA", "/NDA/", "/coffee/thanks", "/coffee/cancelled", "/api/buildometer", "/api/buildometer/reports", "/api/buildometer/reports/*"],
     "not_found_handling": "404-page",
     "html_handling": "drop-trailing-slash",
   },

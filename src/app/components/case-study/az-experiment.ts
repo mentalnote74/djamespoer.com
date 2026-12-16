@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
+import { PollTelemetry } from '../../services/poll-telemetry';
 import { PublicAnalytics } from '../../services/public-analytics';
 
 export type AzVersion = 'A' | 'Z';
@@ -11,6 +12,7 @@ const storageKey = 'portfolio.a-to-z.v1';
 export class AzExperiment {
   private readonly document = inject(DOCUMENT);
   private readonly analytics = inject(PublicAnalytics);
+  private readonly polls = inject(PollTelemetry);
   private readonly recorded = new Set<string>();
   private version?: AzVersion;
   private answer?: AzAnswer;
@@ -31,6 +33,11 @@ export class AzExperiment {
 
   seen(version: AzVersion): void {
     this.recordOnce('exposure', 'az_poll_exposure', version);
+    const key = 'first-party-exposure';
+    if (!this.recorded.has(key) && !this.get(key) && this.polls.send(this.pollEvent(version, ''))) {
+      this.recorded.add(key);
+      this.set(key, '1');
+    }
   }
 
   hasAnswered(): boolean {
@@ -39,6 +46,8 @@ export class AzExperiment {
 
   respond(version: AzVersion, answer: AzAnswer): boolean {
     if (this.hasAnswered()) return false;
+    this.seen(version);
+    this.polls.send(this.pollEvent(version, answer));
     this.answer = answer;
     this.set('answer', answer);
     this.analytics.track('az_poll_answer', { ...this.context(version), answer_id: answer });
@@ -50,6 +59,11 @@ export class AzExperiment {
     if (!this.analytics.track(event, this.context(version))) return;
     this.recorded.add(key);
     this.set(key, '1');
+  }
+
+  private pollEvent(version: AzVersion, option: string) {
+    return { poll: 'az-clarity', revision: '1', page: '/a-z',
+      placement: version === 'A' ? 'early' : 'late', question: 'clarity', option };
   }
 
   private context(version: AzVersion) {

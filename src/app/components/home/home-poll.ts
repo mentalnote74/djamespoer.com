@@ -1,49 +1,11 @@
 import { DOCUMENT } from '@angular/common';
-import { afterNextRender, Component, DestroyRef, ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, inject, Injector, input, signal, viewChild } from '@angular/core';
 import { Icon } from '../icon/icon';
 import { arrowRightIcon } from '../icon/icons/arrow-right';
 import { PublicAnalytics } from '../../services/public-analytics';
+import { pollDefinitions } from '../../content/polls';
+import { PollTelemetry } from '../../services/poll-telemetry';
 import { roleDimensions } from '../../content/campaign-path';
-
-const feedbackQuestions = [
-  {
-    id: 'helpfulness',
-    text: 'How well did this page help you find what you came for?',
-    answers: [
-      ['found', 'I found what I needed'],
-      ['some', 'I found some of what I needed'],
-      ['missing', 'I couldn’t find what I needed'],
-      ['browsing', 'I was just browsing'],
-    ],
-  },
-  {
-    id: 'audience',
-    text: 'What brought you to djp.c today?',
-    answers: [
-      ['recruiter', 'Recruiter or talent acquisition'],
-      ['hiring', 'Hiring manager or hiring team'],
-      ['tech', 'Fellow tech professional'],
-      ['friend', 'Friend of James'],
-      ['family', 'James’s family'],
-      ['project', 'Article, demo, or project visitor'],
-      ['other', 'Something else'],
-      ['undisclosed', 'Prefer not to say'],
-    ],
-  },
-] as const;
-
-const delightQuestions = [
-  {
-    id: 'delight-overuse',
-    text: 'Do you agree that “delight” is overused?',
-    answers: [['yes', 'Yes'], ['no', 'No'], ['somewhat', 'Somewhat']],
-  },
-  {
-    id: 'emoji-taste',
-    text: 'Do you think it is in poor taste to use a barfy face emoji on a professional portfolio being viewed by other UX professionals?',
-    answers: [['poor-taste', 'Poor Taste'], ['neutral', 'Neutral'], ['totally-appropriate', 'Totally Appropriate']],
-  },
-] as const;
 
 @Component({
   selector: 'app-home-poll',
@@ -52,13 +14,13 @@ const delightQuestions = [
     <section class="home-poll home-callout" [attr.aria-labelledby]="headingId">
       @if (questions[step()]; as question) {
         <h3 [id]="headingId" #heading tabindex="-1">
-          {{ step() === 1 ? 'Last question' : question.text }}
+          {{ step() > 0 && step() === questions.length - 1 ? 'Last question' : question.text }}
         </h3>
-        @if (step() === 1) {
+        @if (step() > 0 && step() === questions.length - 1) {
           <p [id]="questionId">{{ question.text }}</p>
         }
         <div class="campaign-actions" role="group"
-             [attr.aria-labelledby]="step() === 1 ? questionId : headingId">
+             [attr.aria-labelledby]="step() > 0 && step() === questions.length - 1 ? questionId : headingId">
           @for (answer of question.answers; track answer[0]) {
             <button type="button" (click)="answerQuestion(question.id, answer[0])">
               <svg [appIcon]="arrow" class="action-icon" aria-hidden="true" focusable="false"></svg>
@@ -80,11 +42,13 @@ const delightQuestions = [
   `,
 })
 export class HomePoll {
-  readonly view = input.required<string>();
-  readonly name = input<'homepage-feedback' | 'delight-feedback'>('homepage-feedback');
+  readonly view = input('default');
+  readonly page = input('/');
+  readonly revision = input('1');
+  readonly name = input('homepage-feedback');
 
   protected get questions() {
-    return this.name() === 'delight-feedback' ? delightQuestions : feedbackQuestions;
+    return pollDefinitions[this.name()]?.[this.revision()]?.questions ?? [];
   }
 
   protected get headingId() {
@@ -101,26 +65,50 @@ export class HomePoll {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroy = inject(DestroyRef);
   private readonly analytics = inject(PublicAnalytics);
+  private readonly polls = inject(PollTelemetry);
+  private readonly injector = inject(Injector);
+  private readonly seen = new Set<string>();
+  private observer?: IntersectionObserver;
 
   constructor() {
-    afterNextRender(() => {
-      const observer = new IntersectionObserver((entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        this.analytics.track('homepage_poll_exposure', this.context());
-        observer.disconnect();
-      });
-      observer.observe(this.host.nativeElement);
-      this.destroy.onDestroy(() => observer.disconnect());
+    afterNextRender(() => this.watchQuestion());
+    this.destroy.onDestroy(() => this.observer?.disconnect());
+  }
+
+  private watchQuestion(): void {
+    this.observer?.disconnect();
+    const question = this.questions[this.step()];
+    if (!question || typeof IntersectionObserver !== 'function') return;
+    this.observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      this.exposeQuestion(question.id);
+      this.observer?.disconnect();
     });
+    this.observer.observe(this.host.nativeElement);
+  }
+
+  private exposeQuestion(question: string): void {
+    if (this.seen.has(question)) return;
+    this.seen.add(question);
+    this.polls.send(this.pollEvent(question, ''));
+    if (this.step() === 0) this.analytics.track('homepage_poll_exposure', this.context());
+  }
+
+  private pollEvent(question: string, option: string) {
+    return { poll: this.name(), revision: this.revision(), page: this.page(),
+      placement: roleDimensions[this.view()] ?? 'default', question, option };
   }
 
   protected answerQuestion(questionId: string, answer: string): void {
     const question = this.questions[this.step()];
     if (question?.id !== questionId || !question.answers.some(([id]) => id === answer)) return;
+    this.exposeQuestion(question.id);
+    this.polls.send(this.pollEvent(question.id, answer));
     this.analytics.track('homepage_poll_answer', {
       ...this.context(), question_id: question.id, answer_id: answer,
     });
     this.step.update((step) => step + 1);
+    afterNextRender(() => this.watchQuestion(), { injector: this.injector });
     this.document.defaultView?.requestAnimationFrame(() => this.heading()?.nativeElement.focus());
   }
 

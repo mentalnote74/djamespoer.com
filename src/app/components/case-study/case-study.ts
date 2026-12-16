@@ -8,6 +8,7 @@ import { validateCaseStudy } from './case-study.validation';
 import { CaseStudy as CaseStudyContent } from './case-study.model';
 import { AzExperiment, type AzVersion } from './az-experiment';
 import { AzPoll } from './az-poll';
+import { AzReview } from './az-review';
 import { SlideHero } from '../slide-hero/slide-hero';
 
 /** Lines authored as a quoted question or statement read as pull quotes. */
@@ -21,7 +22,7 @@ const STAT_MAX_LENGTH = 48;
 const CONTENTS_THRESHOLD = 4;
 
 @Component({
-  imports: [PublicTrack, SlideHero, HiddenCookie, ArticleComments, AzPoll],
+  imports: [PublicTrack, SlideHero, HiddenCookie, ArticleComments, AzPoll, AzReview],
   selector: 'app-case-study',
   templateUrl: './case-study.html',
   styleUrl: './case-study.scss',

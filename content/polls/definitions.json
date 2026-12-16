@@ -1,0 +1,137 @@
+{
+  "az-clarity": {
+    "1": {
+      "title": "A–Z case study",
+      "questions": [
+        {
+          "id": "clarity",
+          "text": "How clear is what A–Z™ does?",
+          "answers": [
+            [
+              "clear",
+              "Clear"
+            ],
+            [
+              "somewhat_clear",
+              "Somewhat clear"
+            ],
+            [
+              "unclear",
+              "Unclear"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "homepage-feedback": {
+    "1": {
+      "title": "Homepage feedback",
+      "questions": [
+        {
+          "id": "helpfulness",
+          "text": "How well did this page help you find what you came for?",
+          "answers": [
+            [
+              "found",
+              "I found what I needed"
+            ],
+            [
+              "some",
+              "I found some of what I needed"
+            ],
+            [
+              "missing",
+              "I couldn’t find what I needed"
+            ],
+            [
+              "browsing",
+              "I was just browsing"
+            ]
+          ]
+        },
+        {
+          "id": "audience",
+          "text": "What brought you to djp.c today?",
+          "answers": [
+            [
+              "recruiter",
+              "Recruiter or talent acquisition"
+            ],
+            [
+              "hiring",
+              "Hiring manager or hiring team"
+            ],
+            [
+              "tech",
+              "Fellow tech professional"
+            ],
+            [
+              "friend",
+              "Friend of James"
+            ],
+            [
+              "family",
+              "James’s family"
+            ],
+            [
+              "project",
+              "Article, demo, or project visitor"
+            ],
+            [
+              "other",
+              "Something else"
+            ],
+            [
+              "undisclosed",
+              "Prefer not to say"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "delight-feedback": {
+    "1": {
+      "title": "Design systems feedback",
+      "questions": [
+        {
+          "id": "delight-overuse",
+          "text": "Do you agree that “delight” is overused?",
+          "answers": [
+            [
+              "yes",
+              "Yes"
+            ],
+            [
+              "no",
+              "No"
+            ],
+            [
+              "somewhat",
+              "Somewhat"
+            ]
+          ]
+        },
+        {
+          "id": "emoji-taste",
+          "text": "Do you think it is in poor taste to use a barfy face emoji on a professional portfolio being viewed by other UX professionals?",
+          "answers": [
+            [
+              "poor-taste",
+              "Poor Taste"
+            ],
+            [
+              "neutral",
+              "Neutral"
+            ],
+            [
+              "totally-appropriate",
+              "Totally Appropriate"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}
