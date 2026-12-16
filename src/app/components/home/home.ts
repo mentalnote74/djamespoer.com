@@ -131,12 +131,17 @@ export class Home {
   }
 
   printCard(): void {
-    this.document.defaultView?.print();
+    const window = this.document.defaultView;
+    if (!window) return;
+
+    // Open native disclosures before the browser takes its print snapshot.
+    this.expandPrintDetails();
+    window.print();
   }
 
   expandPrintDetails(): void {
     const disclosure = this.profileDisclosure()?.nativeElement;
-    if (!disclosure?.querySelector('.disclosure-content, app-hiring-brief, .answer')) return;
+    if (!disclosure?.querySelector('ul.disclosure-content, app-hiring-brief, .answer')) return;
 
     for (const details of [disclosure, ...disclosure.querySelectorAll('details')]) {
       if (details.open) continue;
