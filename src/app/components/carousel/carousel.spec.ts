@@ -388,7 +388,7 @@ describe('Carousel', () => {
     );
 
     expect(inactiveSlides).toHaveLength(fixture.componentInstance.labels().length - 1);
-    expect(inactiveSlides.every((slide) => slide.getAttribute('aria-hidden') === 'true')).toBe(
+    expect(inactiveSlides.every((slide) => !slide.hasAttribute('aria-hidden'))).toBe(
       true,
     );
     expect(inactiveSlides.every((slide) => slide.querySelector('button') !== null)).toBe(true);

@@ -28,7 +28,7 @@ describe('Creative Town approved video addition', () => {
     expect(video.getAttribute('tabindex')).toBeNull();
     expect(video.title).toContain('guards misunderstand instructions');
     expect(root.querySelector('figcaption')?.textContent).toBe(CREATIVE_TOWN_VIDEO_PARAGRAPH);
-    const alternative = root.querySelector('.town-video .visually-hidden')!;
+    const alternative = root.querySelector('.town-video + .visually-hidden')!;
     expect(alternative.hasAttribute('hidden')).toBe(false);
     expect(alternative.getAttribute('aria-hidden')).toBeNull();
     const lines = [...alternative.querySelectorAll('p')].map((p) => p.textContent?.trim());
