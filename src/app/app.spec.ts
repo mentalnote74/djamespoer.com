@@ -175,7 +175,7 @@ describe('App', () => {
     expect(main?.getAttribute('tabindex')).toBe('-1');
     expect(main?.querySelector('app-home')).not.toBeNull();
     const profileHeading = main?.querySelector('app-home .home-profile > h1');
-    expect(profileHeading?.firstChild?.textContent?.trim()).toBe('D. James Poer');
+    expect(profileHeading?.firstChild?.textContent?.trim()).toBe('James Poer');
     expect(profileHeading?.querySelector('small')?.textContent?.trim()).toBe(
       'Senior UX Engineer · Front-End Architect',
     );
