@@ -96,14 +96,14 @@
         color: #000;
       }
 
+      // Keep nested qualifications visible even when the browser prints a closed disclosure.
+      details::details-content {
+        content-visibility: visible;
+        block-size: auto;
+      }
+
       > details {
         border: 0;
-
-        // Show the contents in print while preserving the native disclosure state.
-        &::details-content {
-          content-visibility: visible;
-          block-size: auto;
-        }
 
         > summary {
           display: block;
