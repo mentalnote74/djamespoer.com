@@ -19,6 +19,7 @@ import { HomeContentTree } from './home-inline';
 import { Icon } from '../icon/icon';
 import { briefcaseBusinessIcon } from '../icon/icons/briefcase-business';
 import { fileTextIcon } from '../icon/icons/file-text';
+import { printerIcon } from '../icon/icons/printer';
 import { listChecksIcon } from '../icon/icons/list-checks';
 import { mailIcon } from '../icon/icons/mail';
 import { chevronDownIcon } from '../icon/icons/chevron-down';
@@ -43,6 +44,10 @@ import { CookiePreferencesService } from '../../features/cookie-preferences/cook
   selector: 'app-home',
   templateUrl: './home.html',
   styleUrl: './home.scss',
+  host: {
+    '(window:beforeprint)': 'expandPrintDetails()',
+    '(window:afterprint)': 'restorePrintDetails()',
+  },
 })
 export class Home {
   private readonly route = inject(ActivatedRoute);
@@ -75,6 +80,7 @@ export class Home {
   protected readonly fitSummary = defaultApplicationFitSummary;
   readonly fitWidgetOpened = signal(false);
   private readonly profileDisclosure = viewChild<ElementRef<HTMLDetailsElement>>('profileDisclosure');
+  private readonly closedPrintDetails = new Set<HTMLDetailsElement>();
   readonly portrait = computed(() => {
     const portrait = this.intro().portrait ?? defaultHomeContent.intro.portrait;
     if (!portrait) return null;
@@ -95,6 +101,7 @@ export class Home {
   readonly icons = {
     work: briefcaseBusinessIcon,
     resume: fileTextIcon,
+    print: printerIcon,
     contact: mailIcon,
     fit: listChecksIcon,
     hide: xIcon,
@@ -120,6 +127,26 @@ export class Home {
       if (restoredOpen || retry) disclosure.open = true;
       if (disclosure.open) this.fitWidgetOpened.set(true);
     });
+  }
+
+  printCard(): void {
+    this.document.defaultView?.print();
+  }
+
+  expandPrintDetails(): void {
+    const disclosure = this.profileDisclosure()?.nativeElement;
+    if (!disclosure?.querySelector('.disclosure-content, app-hiring-brief, .answer')) return;
+
+    for (const details of [disclosure, ...disclosure.querySelectorAll('details')]) {
+      if (details.open) continue;
+      this.closedPrintDetails.add(details);
+      details.open = true;
+    }
+  }
+
+  restorePrintDetails(): void {
+    for (const details of this.closedPrintDetails) details.open = false;
+    this.closedPrintDetails.clear();
   }
 
   profileActionHref(href: string): string {
