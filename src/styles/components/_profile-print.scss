@@ -29,16 +29,14 @@
     .page__content > :not(app-home),
     app-home > :not(:has(> .home-profile)),
     app-home > :has(> .home-profile) > :not(.home-profile),
-    .home-profile > :not(h1, h2, p, details:has(> ul.disclosure-content, app-hiring-brief, .answer)),
-    .home-profile > details:has(app-thingamajob) > summary,
-    .home-profile summary svg,
-    .home-profile__print,
-    .home-profile app-thingamajob #thingamajob > :not(app-jd-evaluation),
-    .home-profile app-jd-evaluation > :not(app-hiring-brief, .answer),
-    .home-profile app-hiring-brief .actions,
-    .home-profile app-hiring-brief .download-status,
-    .home-profile app-hiring-brief details > summary,
-    .home-profile .answer button {
+    .home-profile button,
+    .home-profile svg.action-icon,
+    .home-profile .profile-actions svg,
+    .home-profile .alternatives,
+    .home-profile textarea,
+    .home-profile input[type='url'],
+    .home-profile input[type='file'],
+    .home-profile app-hiring-brief details > summary {
       display: none !important;
     }
 
@@ -63,6 +61,52 @@
       color-scheme: light;
       border: 0;
       font: 11pt/1.4 system-ui, sans-serif;
+
+      > picture {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: 0;
+        inline-size: 5rem;
+      }
+
+      &:has(> picture) {
+        > h1, > h2, > p {
+          box-sizing: border-box;
+          padding-inline-end: 6rem;
+        }
+
+        > details {
+          margin-block-start: 1rem;
+        }
+      }
+
+      .print-posting:not(:empty) {
+        display: block !important;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      .profile-actions, .actions {
+        display: block;
+        margin-block: 0.75rem;
+      }
+
+      a, .profile-actions a, .actions a {
+        display: inline;
+        color: inherit;
+        background: transparent;
+        padding: 0;
+        border: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .profile-actions a, .actions a {
+        margin-inline-end: 0.75rem;
+      }
+
+      .profile-actions a[href^='mailto:']::after {
+        content: ' (' attr(href) ')';
+      }
 
       > h1 {
         display: block;
@@ -102,7 +146,8 @@
         block-size: auto;
       }
 
-      > details {
+      > details.disclosure[open] {
+        background: transparent;
         border: 0;
 
         > summary {

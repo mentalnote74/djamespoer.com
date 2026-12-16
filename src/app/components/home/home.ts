@@ -5,7 +5,7 @@ import { Thingamajob } from '../thingamajob/thingamajob';
 import { PortfolioCarousel } from '../portfolio-carousel/portfolio-carousel';
 import { PublicTrack } from '../../services/public-track';
 import { ModuleRecovery } from '../../services/module-recovery';
-import { afterNextRender, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { afterNextRender, afterRenderEffect, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { defaultHomeContent, type HomeContent } from '../../content/home-content';
@@ -81,6 +81,9 @@ export class Home {
   protected readonly fitSummary = defaultApplicationFitSummary;
   readonly fitWidgetOpened = signal(false);
   private readonly profileDisclosure = viewChild<ElementRef<HTMLDetailsElement>>('profileDisclosure');
+  private readonly fitWidget = viewChild('fitWidget');
+  private readonly fitError = viewChild('fitError');
+  private readonly printRequested = signal(false);
   private readonly closedPrintDetails = new Set<HTMLDetailsElement>();
   readonly portrait = computed(() => {
     const portrait = this.intro().portrait ?? defaultHomeContent.intro.portrait;
@@ -118,6 +121,21 @@ export class Home {
     }),
   );
   constructor() {
+    // A never-opened card has no widget yet. Wait for its deferred view to render.
+    afterRenderEffect(() => {
+      if (!this.printRequested()) return;
+      if (!this.content().applicationFit && !this.fitWidget() && !this.fitError()) return;
+      this.printRequested.set(false);
+      if (this.fitError()) {
+        // Leave the existing reload action visible instead of printing a partial card.
+        const disclosure = this.profileDisclosure()?.nativeElement;
+        if (disclosure) disclosure.open = true;
+        return;
+      }
+      this.expandPrintDetails();
+      this.document.defaultView?.print();
+    });
+
     // Native details can open before Angular handles its first toggle event.
     afterNextRender(() => {
       const disclosure = this.profileDisclosure()?.nativeElement;
@@ -131,17 +149,13 @@ export class Home {
   }
 
   printCard(): void {
-    const window = this.document.defaultView;
-    if (!window) return;
-
-    // Open native disclosures before the browser takes its print snapshot.
-    this.expandPrintDetails();
-    window.print();
+    if (!this.content().applicationFit) this.fitWidgetOpened.set(true);
+    this.printRequested.set(true);
   }
 
   expandPrintDetails(): void {
     const disclosure = this.profileDisclosure()?.nativeElement;
-    if (!disclosure?.querySelector('ul.disclosure-content, app-hiring-brief, .answer')) return;
+    if (!disclosure) return;
 
     for (const details of [disclosure, ...disclosure.querySelectorAll('details')]) {
       if (details.open) continue;

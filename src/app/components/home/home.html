@@ -69,11 +69,11 @@
           <svg [appIcon]="icons.show" class="action-icon disclosure-chevron" aria-hidden="true" focusable="false"></svg>
         </summary>
         @defer (when fitWidgetOpened()) {
-          <app-thingamajob />
+          <app-thingamajob #fitWidget />
         } @loading (after 150ms) {
           <div class="disclosure-content" role="status">Loading Thingamajob…</div>
         } @error {
-          <div class="disclosure-content">
+          <div #fitError class="disclosure-content">
             <p role="status">The widget couldn't load.</p>
             <button type="button" (click)="moduleRecovery.reloadHomepageFit()">
               <svg [appIcon]="icons.retry" class="action-icon" aria-hidden="true" focusable="false"></svg>

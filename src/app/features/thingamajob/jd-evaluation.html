@@ -58,6 +58,7 @@
           (drop)="drop($event)"
           aria-describedby="jd-help"
         ></textarea>
+        <p hidden class="print-posting">{{ jd() }}</p>
         <p id="jd-help" class="hint">You can also drop a document onto the box.</p>
       }
       @case ('url') {
@@ -73,6 +74,7 @@
           (input)="editUrl($event)"
           aria-describedby="url-help"
         />
+        <p hidden class="print-posting">{{ url() }}</p>
         <p id="url-help" class="hint">
           Use one specific posting. LinkedIn restricts automatic access to its postings. On a
           desktop, open the posting in LinkedIn and copy the full job description into
