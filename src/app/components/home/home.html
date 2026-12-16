@@ -100,6 +100,12 @@
         </a>
       }
     </nav>
+    <button type="button" class="home-profile__print" aria-label="Print" title="Print" (click)="printCard()">
+      <svg [appIcon]="icons.print" class="action-icon" aria-hidden="true" focusable="false"></svg>
+    </button>
+    <button type="button" class="home-profile__print home-profile__print--bottom" aria-label="Print" title="Print" (click)="printCard()">
+      <svg [appIcon]="icons.print" class="action-icon" aria-hidden="true" focusable="false"></svg>
+    </button>
   </section>
   @if (content().afterMe?.length) {
     <div
