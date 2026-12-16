@@ -28,12 +28,12 @@ function parseApplicationFit(value: unknown): ApplicationFit | null {
   const { jobTitle, summary, strengths } = value;
   if (!text(jobTitle, 110) || (summary !== undefined && !text(summary, 140)) ||
       !Array.isArray(strengths) ||
-      strengths.length === 0 || strengths.length > 32) return null;
+      strengths.length === 0 || strengths.length > 42) return null;
   const publicStrengths: ApplicationFit['strengths'] = [];
   for (const strength of strengths) {
     if (!record(strength)) return null;
     const { text: requirement, why, resumeSection } = strength;
-    if (!text(requirement, 180) || (why !== null && !text(why, 160)) ||
+    if (!text(requirement, 180) || (why !== null && !text(why, 312)) ||
         (resumeSection !== undefined && !text(resumeSection, 110))) return null;
     publicStrengths.push({ text: requirement, why, resumeSection });
   }
@@ -76,14 +76,14 @@ function inline(node: unknown): node is HomeNode {
 }
 
 function introAction(action: unknown): action is ApplicationIntro['actions'][number] {
-  return record(action) && text(action['label'], 40) && typeof action['href'] === 'string' &&
+  return record(action) && text(action['label'], 62) && typeof action['href'] === 'string' &&
     (action['icon'] === 'arrow' || action['icon'] === 'file' || action['icon'] === 'mail') &&
     (/^\/(?![\/\\])[^\\\s\u0000-\u001f]*$/.test(action['href']) ||
       action['href'] === 'mailto:djamespoer@djamespoer.com');
 }
 
 export function parseApplicationIntro(value: unknown): ApplicationIntro | null {
-  if (!record(value) || !text(value['title'], 110) || !text(value['subtitle'], 110) ||
+  if (!record(value) || !text(value['title'], 116) || !text(value['subtitle'], 116) ||
       !Array.isArray(value['children']) || value['children'].length === 0 || value['children'].length > 12 ||
       !value['children'].every(inline) || !Array.isArray(value['actions']) ||
       value['actions'].length < 2 || value['actions'].length > 3 ||
