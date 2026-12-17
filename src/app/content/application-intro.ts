@@ -33,7 +33,7 @@ function parseApplicationFit(value: unknown): ApplicationFit | null {
   for (const strength of strengths) {
     if (!record(strength)) return null;
     const { text: requirement, why, resumeSection } = strength;
-    if (!text(requirement, 180) || (why !== null && !text(why, 312)) ||
+    if (!text(requirement, 180) || (why !== null && !text(why)) ||
         (resumeSection !== undefined && !text(resumeSection, 110))) return null;
     publicStrengths.push({ text: requirement, why, resumeSection });
   }
@@ -64,8 +64,8 @@ function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function text(value: unknown, max: number): value is string {
-  return typeof value === 'string' && value.trim().length > 0 && value.length <= max;
+function text(value: unknown, max?: number): value is string {
+  return typeof value === 'string' && value.trim().length > 0 && (max === undefined || value.length <= max);
 }
 
 function inline(node: unknown): node is HomeNode {
