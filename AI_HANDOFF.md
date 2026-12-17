@@ -1,3 +1,7 @@
+## [Larry] 2026-12-17 Local carousel controls
+
+Previous, rotation and Next now overlay the lower left using the shared icon controls. Adjusted homepage slide copy and Explore placement. All 29 carousel tests passed. Local Chrome checks covered keyboard operation and the 11 default homepage slides at 13 widths from 320 to 1440 px. No production release or Lighthouse run.
+
 ## [Larry] 2026-12-15 Production homepage release
 
 PR #189 merged at 41823122 and Cloudflare Workers Builds passed. Production returned the seven expected homepage views with the root canonical and CSP, the self-canonical A–Z page, and the six Masterclass links. Fresh INTERNAL browser reads passed at 390, 768 and 1280. Morpheus serves the reserved role fallback before its approved record is loaded. James is running production Lighthouse. Employer publishing and legacy aliases were excluded from the release.

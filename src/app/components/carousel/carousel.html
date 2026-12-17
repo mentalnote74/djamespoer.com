@@ -55,19 +55,24 @@
     @if (showPreviousNext() || showPausePlay()) {
       <div class="carousel__controls" aria-label="Carousel controls" role="group">
         @if (showPreviousNext()) {
-          <button type="button" aria-label="Previous slide" (click)="showPreviousSlide()">
+          <button
+            type="button"
+            class="icon-control"
+            aria-label="Previous slide"
+            (click)="showPreviousSlide()"
+          >
             <svg
               [appIcon]="icons.chevronLeft"
               class="action-icon"
               aria-hidden="true"
               focusable="false"
-            ></svg
-            ><span class="carousel__control-label">Previous</span>
+            ></svg>
           </button>
         }
         @if (showPausePlay()) {
           <button
             type="button"
+            class="icon-control"
             aria-describedby="carousel-rotation-status"
             [attr.aria-label]="
               isPlaying() ? 'Pause automatic slide rotation' : 'Play automatic slide rotation'
@@ -90,13 +95,16 @@
                 focusable="false"
               ></svg>
             }
-            <span class="carousel__control-label">{{ isPlaying() ? 'Pause' : 'Play' }}</span>
           </button>
         }
         @if (showPreviousNext()) {
-          <button type="button" aria-label="Next slide" (click)="showNextSlide()">
-            <span class="carousel__control-label">Next</span
-            ><svg
+          <button
+            type="button"
+            class="icon-control"
+            aria-label="Next slide"
+            (click)="showNextSlide()"
+          >
+            <svg
               [appIcon]="icons.chevronRight"
               class="action-icon"
               aria-hidden="true"
