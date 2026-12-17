@@ -320,7 +320,7 @@ describe('Carousel', () => {
     rotationControl()?.click();
     fixture.detectChanges();
     expect(component.isPlaying()).toBe(false);
-    expect(rotationControl()?.textContent?.trim()).toBe('Play');
+    expect(rotationControl()?.getAttribute('aria-label')).toBe('Play automatic slide rotation');
 
     vi.advanceTimersByTime(CAROUSEL_INTERVAL_MS);
     expect(component.currentIndex()).toBe(0);
@@ -328,7 +328,7 @@ describe('Carousel', () => {
     rotationControl()?.click();
     fixture.detectChanges();
     expect(component.isPlaying()).toBe(true);
-    expect(rotationControl()?.textContent?.trim()).toBe('Pause');
+    expect(rotationControl()?.getAttribute('aria-label')).toBe('Pause automatic slide rotation');
 
     vi.advanceTimersByTime(CAROUSEL_INTERVAL_MS);
     expect(component.currentIndex()).toBe(1);
@@ -388,9 +388,7 @@ describe('Carousel', () => {
     );
 
     expect(inactiveSlides).toHaveLength(fixture.componentInstance.labels().length - 1);
-    expect(inactiveSlides.every((slide) => !slide.hasAttribute('aria-hidden'))).toBe(
-      true,
-    );
+    expect(inactiveSlides.every((slide) => !slide.hasAttribute('aria-hidden'))).toBe(true);
     expect(inactiveSlides.every((slide) => slide.querySelector('button') !== null)).toBe(true);
   });
 

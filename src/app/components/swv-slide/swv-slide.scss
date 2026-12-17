@@ -19,10 +19,10 @@ iframe {
 }
 .copy {
   position: absolute;
-  inset: auto auto 0.75rem 0.75rem;
+  inset: auto 0.75rem 0.75rem auto;
   display: grid;
   gap: 0.5rem;
-  justify-items: start;
+  justify-items: end;
 }
 h2 {
   margin: 0;
@@ -31,8 +31,13 @@ h2 {
 }
 @media (max-width: 600px) {
   .copy {
-    inset: auto auto 0.5rem 0.5rem;
-    gap: 0.25rem;
+    inset: 0.5rem;
+    align-content: space-between;
+    gap: 0;
+
+    h2 {
+      justify-self: start;
+    }
   }
 }
 @media (forced-colors: active) {

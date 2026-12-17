@@ -4,17 +4,6 @@
   display: block;
 }
 
-@media (max-width: 600px) {
-  .carousel__control-label {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
 .carousel {
   padding-block-start: var(--carousel-padding-start, clamp(3rem, 8vw, 6rem));
   padding-block-end: var(--carousel-padding-end, clamp(3rem, 8vw, 6rem));
@@ -32,6 +21,8 @@
   }
 
   &__viewport {
+    grid-area: 1 / 1;
+    isolation: isolate;
     position: relative;
     min-block-size: var(--carousel-min-height, 12rem);
     border: 1px solid var(--panel-border);
@@ -68,7 +59,15 @@
     }
   }
 
-  &__controls,
+  // Share the viewport cell so indicators and keyboard status stay below the slide.
+  &__controls {
+    grid-area: 1 / 1;
+    place-self: end start;
+    z-index: 1;
+    display: flex;
+    gap: 0.375rem;
+  }
+
   &__indicators {
     display: flex;
     flex-wrap: wrap;
@@ -102,15 +101,6 @@
 
 @include foundation.at-or-below('controls-grid') {
   .carousel {
-    &__controls {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-
-      button {
-        min-inline-size: 0;
-      }
-    }
-
     &__indicators {
       justify-content: space-between;
     }

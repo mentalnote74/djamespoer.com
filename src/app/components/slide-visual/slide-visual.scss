@@ -6,7 +6,7 @@
   position: relative;
   .slide-explore {
     position: absolute;
-    inset: auto auto 0.75rem 0.75rem;
+    inset: auto 0.75rem 0.75rem auto;
     z-index: 6;
   }
 }

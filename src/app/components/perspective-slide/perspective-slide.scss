@@ -99,6 +99,26 @@ a:focus-visible {
   }
 }
 
+@media (max-width: 600px) {
+  .slide-copy:has(.slide-explore) {
+    display: flex;
+    justify-content: start;
+    padding: 0.125rem 3.25rem 0 0.625rem;
+
+    h2 {
+      align-self: start;
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    p {
+      font-size: 0.8125rem;
+      line-height: 1.1;
+      margin: 0;
+    }
+  }
+}
+
 @container (max-width: 30rem) {
   .artwork-slide::after {
     background: linear-gradient(90deg, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.6));
