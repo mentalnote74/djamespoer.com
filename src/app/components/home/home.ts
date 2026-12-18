@@ -44,7 +44,7 @@ import { CookiePreferencesService } from '../../features/cookie-preferences/cook
   ],
   selector: 'app-home',
   templateUrl: './home.html',
-  styleUrl: './home.scss',
+  styleUrls: ['./home.scss', './portrait.scss'],
   host: {
     '(window:beforeprint)': 'expandPrintDetails()',
     '(window:afterprint)': 'restorePrintDetails()',

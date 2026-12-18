@@ -98,6 +98,7 @@ export function startLivingTheme(
     clearTokens();
     root.setAttribute('data-theme', anchor);
   };
+  const portrait = () => document.querySelector<HTMLElement>('.living-portrait');
   const tick = () => {
     if (stopped) return;
     // Only the local review server injects controls. Public origins cannot seek this clock.
@@ -111,6 +112,17 @@ export function startLivingTheme(
       return;
     }
     lastElapsed = elapsed;
+    const layers = portrait();
+    if (layers) {
+      if (motion.matches) layers.removeAttribute('style');
+      else {
+        const { youth, night, sun } = portraitMix(frame);
+        layers.style.setProperty('--youth', String(youth));
+        layers.style.setProperty('--night', String(night));
+        layers.style.setProperty('--sun', String(sun));
+        layers.style.setProperty('--face', 'url("/assets/headshot/younger.webp")');
+      }
+    }
     if (frame.from === 'rum-runner' && !frame.wipe) {
       if (clock) root.dataset['skyStreakProgress'] = String(sunriseStreakProgress(frame));
       else root.dataset['skySunriseAt'] = String(window.performance.now() + frame.remainingMs);
@@ -183,6 +195,7 @@ export function startLivingTheme(
   tick();
   return () => {
     stopped = true;
+    portrait()?.removeAttribute('style');
     window.clearTimeout(timer);
     transition?.skipTransition();
     motion.removeEventListener('change', changedMotion);
@@ -192,4 +205,15 @@ export function startLivingTheme(
     delete root.dataset['themeWipe'];
     root.style.removeProperty('--theme-wipe-duration');
   };
+}
+
+export function portraitMix(frame: ReturnType<typeof livingFrame>) {
+  const phase = livingAnchors.indexOf(frame.from);
+  // Hold age across the two short wipes. Only light changes at those boundaries.
+  const youth = [0, 0, 1, 1, 0.79, 0.52, 0.22, 0];
+  const night = [0, 0.42, 1, 0, 0.32, 0.06, 0.21, 0];
+  const sun = [0.8, 0, 0, 1, 0.25, 0.05, 0.5, 0.8];
+  const mix = (values: number[]) =>
+    values[phase] + (values[phase + 1] - values[phase]) * frame.progress;
+  return { youth: mix(youth), night: mix(night), sun: mix(sun) };
 }

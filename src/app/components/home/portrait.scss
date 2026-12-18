@@ -1,0 +1,50 @@
+.living-portrait {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--surface-radius, 0.65rem);
+  pointer-events: none;
+  --youth: 0;
+  --night: 0;
+  --sun: 0;
+
+  > span {
+    position: absolute;
+    inset: 0;
+    transition: opacity 1s linear;
+  }
+  .skin, .beard {
+    background: var(--face, none) center / cover;
+  }
+  .skin {
+    z-index: 1;
+    mask-image: radial-gradient(ellipse 33% 29% at 49% 34%, black 67%, transparent);
+    opacity: clamp(0, var(--youth) * 1.2, 1);
+  }
+  .beard {
+    z-index: 2;
+    mask-image: radial-gradient(ellipse 32% 27% at 49% 58%, black 77%, transparent);
+    opacity: clamp(0, var(--youth) * 1.6 - 0.6, 1);
+  }
+  .ink {
+    z-index: 3;
+    background: linear-gradient(125deg, #00edf4, #5832be 56%, #ff3c83);
+    mix-blend-mode: color;
+    opacity: var(--night);
+  }
+  .print {
+    z-index: 4;
+    background: radial-gradient(#171139 25%, transparent 34%) 0 0 / 4px 4px;
+    mix-blend-mode: multiply;
+    opacity: clamp(0, var(--night) * 0.85 - 0.3, 0.55);
+  }
+  .light {
+    z-index: 5;
+    background: linear-gradient(45deg, #e52350, transparent 52%, #ffa636);
+    mix-blend-mode: screen;
+    opacity: calc(var(--sun) * 0.8);
+  }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active), print {
+  .living-portrait { display: none; }
+}
