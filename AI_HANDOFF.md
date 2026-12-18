@@ -1,3 +1,7 @@
+## [Larry] 2026-12-17 Living homepage portrait
+
+SCRUM-391 official headshot remains the fallback. Dusk to Dusk blends an AI-generated younger interpretation with independent skin, beard, ink, print and light layers. Local INTERNAL review at 390, 768 and 1280 passed, as did the production build and 17 living theme tests. Fast-forward controls are local only. Production Lighthouse remains with James.
+
 ## [Larry] 2026-12-17 Local carousel controls
 
 Previous, rotation and Next now overlay the lower left using the shared icon controls. Adjusted homepage slide copy and Explore placement. All 29 carousel tests passed. Local Chrome checks covered keyboard operation and the 11 default homepage slides at 13 widths from 320 to 1440 px. No production release or Lighthouse run.
