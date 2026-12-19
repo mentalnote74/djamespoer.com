@@ -5,4 +5,43 @@
     >
   </nav>
   <div class="swv-copy" [innerHTML]="body"></div>
+  <!-- SCRUM-411: the same stand shadywhitevan.rocks makes on its homepage (SWV-74, SWV-75).
+       Giving is a plain link out to IJM, so no payment code loads here. -->
+  <aside class="home-callout swv-stand" aria-labelledby="swv-stand-heading">
+    <h2 id="swv-stand-heading">Not around here. Not ever.</h2>
+    <p>
+      Shady White Van condemns human trafficking and the sexual abuse of children, completely and
+      without a punchline.
+    </p>
+    <p>
+      The name is a joke. This isn't. Anyone who uses the site to exploit a child or traffic a
+      person gets reported to the National Center for Missing &amp; Exploited Children and the FBI,
+      with everything we have on them.
+    </p>
+    <p>If you or someone you know needs help:</p>
+    <ul>
+      <li>In immediate danger: call <a href="tel:911">911</a> or your local emergency number.</li>
+      <li>
+        National Human Trafficking Hotline: call <a href="tel:+18883737888">1-888-373-7888</a> or
+        text <a href="sms:233733">233733</a>, any time.
+      </li>
+      <li>
+        Report child sexual exploitation to the
+        <a href="https://report.cybertip.org/">NCMEC CyberTipline</a> or call
+        <a href="tel:+18008435678">1-800-843-5678</a>.
+      </li>
+      <li>Report a federal crime to the FBI at <a href="https://tips.fbi.gov/">tips.fbi.gov</a>.</li>
+    </ul>
+    <p>
+      Help end it. International Justice Mission is a Christian organization that rescues people
+      from trafficking and protects children from sexual abuse around the world. You give on IJM's
+      own site; Shady White Van never sees or touches the money.
+    </p>
+    <p>
+      <a class="showcase-action" href="https://www.ijm.org/give">
+        <svg [appIcon]="heart" class="action-icon" aria-hidden="true" focusable="false"></svg>
+        Give to IJM
+      </a>
+    </p>
+  </aside>
 </app-case-study>
