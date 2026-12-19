@@ -8,3 +8,20 @@
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
+// The stand reuses the shared callout panel; only its spacing is local.
+.swv-stand {
+  margin-block-start: clamp(2.5rem, 6vw, 4rem);
+
+  h2 {
+    margin-block-start: 0;
+  }
+
+  // a phone number broken across lines is hard to read and to dial
+  a[href^='tel:'] {
+    white-space: nowrap;
+  }
+
+  > :last-child {
+    margin-block-end: 0;
+  }
+}
