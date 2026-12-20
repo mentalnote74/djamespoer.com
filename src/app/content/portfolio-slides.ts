@@ -44,9 +44,10 @@ const HERO_COPY: Record<SlideVisualKind, HeroCopyZone> = {
   exl: LEFT,
   buildometer: LEFT,
   ips: LEFT,
-  conservatory: { ...LEFT, mobileWidth: 65 },
-  sunset: { ...LEFT, mobileWidth: 65, mobileAlignment: 'end' },
-  moonlight: { ...LEFT, mobileWidth: 65, mobileAlignment: 'end' },
+  // Full width, so the one-word title never breaks.
+  conservatory: { ...LEFT, width: 100, mobileWidth: 100 },
+  sunset: { ...LEFT, width: 100, mobileWidth: 100, mobileAlignment: 'end' },
+  moonlight: { ...LEFT, width: 100, mobileWidth: 100, mobileAlignment: 'end' },
   blognostisphere: {
     ...LEFT,
     width: 65,

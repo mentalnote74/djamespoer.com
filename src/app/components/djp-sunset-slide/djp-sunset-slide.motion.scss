@@ -93,7 +93,6 @@
   }
   .djp-beach h2 {
     font-size: clamp(0.85rem, 3.8cqi, 1.2rem);
-    max-width: calc(100% - 125px);
     margin: 0;
   }
   .djp-beach p {
@@ -163,7 +162,6 @@
     padding: 0.5rem;
     background: linear-gradient(#06131ae8, transparent 65%);
   }
-  .djp-beach h2,
   .djp-beach p {
     max-width: calc(100% - 125px);
   }

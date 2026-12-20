@@ -33,6 +33,12 @@
     pointer-events: none;
   }
 }
+// "djamespoer.com" is one word, so it always stays on one line.
+:is(.djp-conservatory, .djp-beach) > .slide-surface__copy > h2 {
+  inline-size: 100%;
+  text-align: start;
+  white-space: nowrap;
+}
 .slide-surface .slide-explore {
   display: inline-flex;
   align-items: center;
