@@ -9,7 +9,7 @@ const employerRecord = (code: string) => JSON.stringify({
   intro: {
     title: 'A tailored introduction',
     subtitle: 'Front-End Architect',
-    children: ['Here is the work that matches your role.'],
+    children: ['Here is the work that matches ', { tag: 'strong', children: ['your role'] }, '.', 'Here is how I would start.'],
     actions: [
       { label: 'Explore the proof', href: '/work/djamespoer', icon: 'arrow' },
       { label: 'Email me', href: 'mailto:djamespoer@djamespoer.com', icon: 'mail' },
@@ -52,6 +52,8 @@ describe('PageMeCard', () => {
     expect(root.textContent).toContain('A tailored introduction');
     expect(root.querySelector('.profile-actions a')?.getAttribute('href'))
       .toBe('/work/djamespoer?campaign=c-first1');
+    expect(Array.from(root.querySelectorAll('.home-profile > p:not(.home-profile__subtitle)'), p => p.textContent?.trim()))
+      .toEqual(['Here is the work that matches your role.', 'Here is how I would start.']);
     expect(load).not.toHaveBeenCalled();
   });
 

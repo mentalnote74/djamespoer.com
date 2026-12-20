@@ -1,7 +1,7 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { afterNextRender, afterRenderEffect, Component, computed, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { applicationProofActions, defaultApplicationFitSummary } from '../../content/application-intro';
+import { applicationProofActions, defaultApplicationFitSummary, introParagraphs } from '../../content/application-intro';
 import { campaignDestination, localCampaignHref } from '../../content/campaign-path';
 import { defaultHomeContent, type HomeContent } from '../../content/home-content';
 import { SITE_ORIGIN } from '../../content/public-pages';
@@ -56,6 +56,7 @@ export class MeCard {
   readonly intro = computed(() =>
     this.content().hasApplicationIntro ? this.content().intro : defaultHomeContent.intro,
   );
+  readonly paragraphs = computed(() => introParagraphs(this.intro().children));
   readonly profileActions = computed(() => {
     const content = this.content();
     const actions = this.intro().actions;

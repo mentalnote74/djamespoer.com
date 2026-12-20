@@ -13,6 +13,23 @@ export function applicationProofActions(actions: ApplicationIntro['actions']): A
     icon !== 'file' && !/^\/(?:resume(?:[/?#]|$)|assets\/resume\/)/.test(href));
 }
 
+/**
+ * Splits an introduction into its paragraphs. Records write each paragraph as its own string,
+ * so two strings in a row start a new paragraph unless a space already joins them.
+ */
+export function introParagraphs(children: readonly HomeNode[]): HomeNode[][] {
+  const paragraphs: HomeNode[][] = [];
+  let previous: HomeNode | undefined;
+  for (const node of children) {
+    const startsParagraph = previous === undefined ||
+      (typeof previous === 'string' && typeof node === 'string' && /\S$/.test(previous) && /^\S/.test(node));
+    if (startsParagraph) paragraphs.push([node]);
+    else paragraphs[paragraphs.length - 1].push(node);
+    previous = node;
+  }
+  return paragraphs;
+}
+
 export interface ApplicationFit {
   jobTitle: string;
   summary?: string;
