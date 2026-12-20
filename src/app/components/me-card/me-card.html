@@ -14,7 +14,9 @@
   </h2>
   <p class="home-profile__subtitle">{{ card.title === identity.title ? card.subtitle : card.title }}</p>
 }
-<p [appHomeContent]="card.children"></p>
+@for (paragraph of paragraphs(); track $index) {
+  <p [appHomeContent]="paragraph"></p>
+}
 @if (portrait(); as headshot) {
   <picture>
     @if (headshot.avif) {

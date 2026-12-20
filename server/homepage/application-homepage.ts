@@ -4,6 +4,7 @@ import {
   applicationRecordMaxBytes,
   applicationSlots,
   defaultApplicationFitSummary,
+  introParagraphs,
   parseApplicationHomepage,
   type ApplicationFit,
   type ApplicationSection,
@@ -118,6 +119,7 @@ export async function applicationHomepageResponse(
     if (page.intro) {
       const intro = page.intro;
       const fit = page.fit;
+      const [firstParagraph, ...laterParagraphs] = introParagraphs(intro.children).map(inlineHtml);
       let scope = '';
       rewrite
         // The card's own children carry its style scope; the section carries the homepage's.
@@ -130,8 +132,10 @@ export async function applicationHomepageResponse(
         } })
         .on('.home-profile > .home-profile__subtitle', { element: heading =>
           heading.setInnerContent(intro.title === PROFESSIONAL_NAME ? intro.subtitle : intro.title) })
-        .on('.home-profile > p', { element: paragraph =>
-          paragraph.setInnerContent(inlineHtml(intro.children), { html: true }) })
+        .on('.home-profile > p', { element: paragraph => {
+          paragraph.setInnerContent(firstParagraph, { html: true });
+          paragraph.after(laterParagraphs.map(html => '<p' + scope + '>' + html + '</p>').join(''), { html: true });
+        } })
         .on('.home-profile > .disclosure', { element: disclosure => {
           if (fit) disclosure.setInnerContent(fitHtml(fit, scope), { html: true });
         } })
