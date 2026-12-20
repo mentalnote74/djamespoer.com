@@ -270,3 +270,27 @@ test('Worker never serves SPA HTML or exposes binding/provider errors', async ()
     db.close();
   }
 });
+
+
+test('protected QA evaluator requires the configured TEST owner before revealing runtime version', async () => {
+  const { db, env } = fixture();
+  Object.assign(env, {
+    TEST_BOOTSTRAP_ENABLED: 'true', JD_HARNESS_ENABLED: 'true',
+    TEST_REFERENCE_WORKSPACE: 'workspace-one', CF_VERSION_METADATA: { id: 'version-fixture' },
+  });
+  const url = 'https://api-test.djamespoer.com/test/thingamajob/version';
+  try {
+    assert.equal((await worker.fetch(new Request(url), env)).status, 403);
+    const other = await request('one', 'two');
+    assert.equal((await worker.fetch(new Request(url, { headers: other.headers }), env)).status, 403);
+    const owner = await request('one', 'one');
+    const result = await worker.fetch(new Request(url, { headers: owner.headers }), env);
+    assert.equal(result.status, 200);
+    assert.deepEqual(await result.json(), { policyVersion: 'canonical-jd-v12', workerVersion: 'version-fixture', internal: true });
+    assert.equal((await worker.fetch(new Request(url, { headers: owner.headers }), {
+      ...env, TEST_BOOTSTRAP_ENABLED: 'false',
+    })).status, 404);
+  } finally {
+    db.close();
+  }
+});
