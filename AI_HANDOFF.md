@@ -1,3 +1,7 @@
+## [Claude] 2026-12-20 Me card on every page
+
+SCRUM-412. The homepage card is now the shared `MeCard` component. Every other page shows it at the end of the content through `PageMeCard`, loaded on scroll or first key press. The existing `campaign` routing picks the content: an employer's card follows the visitor, and pages without a code get the default card with Thingamajob in the collapse. `/thingamajob` shows the card without a collapse. After a full page load the employer's record is read from that employer's page. Off the homepage, Ctrl+P still prints the page and only the card's own button prints the card. Production Lighthouse remains with James.
+
 ## [Claude] 2026-12-19 Homepage portrait rolled back to static
 
 James directed the rollback of PR #213 (SCRUM-391). The homepage shows the plain headshot again; the portrait layers, their styles, `younger.webp` and the portrait hooks in `living-theme.ts` are removed. The Dusk to Dusk theme itself is unchanged. Reason: James's desktop Lighthouse run on an employer card scored Performance 95, with about 177 ms of blocking time, mostly one unattributed 210 ms task. The portrait is the suspect, not a proven cause. James's next Lighthouse run decides it.

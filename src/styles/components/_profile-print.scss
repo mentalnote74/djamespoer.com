@@ -11,22 +11,27 @@
 }
 
 @media print {
-  html:has(app-home .home-profile),
-  body:has(app-home .home-profile) {
+  // Off the homepage the card prints only from its own button; Ctrl+P prints the page.
+  html:not([data-print-card]) app-page-me-card {
+    display: none;
+  }
+
+  html:is(:has(app-home .home-profile), [data-print-card]),
+  html:is(:has(app-home .home-profile), [data-print-card]) body {
     color-scheme: light;
     color: #000;
     background: #fff;
     min-block-size: 0;
   }
 
-  body:has(app-home .home-profile) {
+  html:is(:has(app-home .home-profile), [data-print-card]) body {
     &::before,
     &::after,
     > :not(app-root),
     app-root > :not(app-page),
     app-page > :not(main),
     main > :not(.page__content),
-    .page__content > :not(app-home),
+    .page__content > :not(app-home, app-page-me-card),
     app-home > :not(:has(> .home-profile)),
     app-home > :has(> .home-profile) > :not(.home-profile),
     .home-profile button,
@@ -45,6 +50,7 @@
     main,
     .page__content,
     app-home,
+    app-page-me-card,
     app-home > :has(> .home-profile),
     .home-profile {
       display: block;
@@ -108,20 +114,20 @@
         content: ' (' attr(href) ')';
       }
 
-      > h1 {
+      > .home-profile__name {
         display: block;
         font: 700 22pt/1.15 system-ui, sans-serif;
       }
 
-      > h1 > small {
+      > .home-profile__name > small {
         font-size: 12pt;
       }
 
-      > h2 {
+      > .home-profile__subtitle {
         font-size: 14pt;
       }
 
-      > h2,
+      > .home-profile__subtitle,
       > p,
       details {
         margin-block-start: 0.65rem;

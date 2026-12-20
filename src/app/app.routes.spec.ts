@@ -191,9 +191,9 @@ describe('Work routes', () => {
       const root = harness.routeNativeElement!;
       expect(root.querySelector('.home-profile h2')?.textContent?.trim()).toBe('A tailored introduction');
       expect([...root.querySelectorAll('.profile-actions a')].map(link => link.getAttribute('href')))
-        .toEqual(['/work/djamespoer', 'mailto:djamespoer@djamespoer.com']);
+        .toEqual(['/work/djamespoer?campaign=c-resumeqa', 'mailto:djamespoer@djamespoer.com']);
       await harness.navigateByUrl('/c-r4v8');
-      expect(harness.routeNativeElement?.querySelector('.profile-actions a[href="/resume"]')).not.toBeNull();
+      expect(harness.routeNativeElement?.querySelector('.profile-actions a[href="/resume?campaign=c-r4v8"]')).not.toBeNull();
     } finally {
       payload.remove();
     }

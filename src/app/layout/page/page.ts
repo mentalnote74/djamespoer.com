@@ -2,16 +2,19 @@ import { afterNextRender, Component, computed, DestroyRef, inject, makeStateKey,
 import { RigbyPreferences } from '../../features/cookie-preferences/rigby-preferences';
 import { RigbyGuide } from '../../features/cookie-hunt/rigby-guide';
 import { HiddenCookie } from '../../features/cookie-hunt/hidden-cookie';
-import { RouterOutlet, type ActivatedRouteSnapshot } from '@angular/router';
+import { Router, RouterOutlet, type ActivatedRouteSnapshot } from '@angular/router';
 import { HomePoll } from '../../components/home/home-poll';
 import { pagePolls } from '../../content/polls';
+import { PageMeCard } from '../../components/me-card/page-me-card';
+import { campaignCode } from '../../content/campaign-path';
+import { SITE_ORIGIN } from '../../content/public-pages';
 import { KeyboardIntent } from '../../services/keyboard-intent';
 
 const RIGBY_STARTUP_DELAY_MS = 20_000;
 const INITIAL_LAYOUT = makeStateKey<boolean>('page-independent-layout');
 
 @Component({
-  imports: [RouterOutlet, RigbyGuide, HiddenCookie, HomePoll],
+  imports: [RouterOutlet, RigbyGuide, HiddenCookie, HomePoll, PageMeCard],
   selector: 'app-page',
   styleUrl: './page.scss',
   templateUrl: './page.html',
@@ -22,7 +25,10 @@ export class Page {
   private readonly rigby = inject(RigbyPreferences);
   private readonly destroy = inject(DestroyRef);
   protected readonly keyboard = inject(KeyboardIntent);
-  private readonly pagePath = signal('/');
+  private readonly router = inject(Router);
+  /** The homepage code the site's campaign routing is carrying for this visitor. */
+  protected readonly campaign = signal<string | undefined>(undefined);
+  protected readonly pagePath = signal('/');
   protected readonly pagePoll = computed(() => {
     const path = this.pagePath();
     const assignment = pagePolls[path];
@@ -47,6 +53,8 @@ export class Page {
   }
 
   setRoute(snapshot: ActivatedRouteSnapshot): void {
+    const url = this.router.currentNavigation()?.finalUrl?.toString() ?? this.router.url;
+    this.campaign.set(campaignCode(new URL(url, SITE_ORIGIN)));
     this.pagePath.set('/' + snapshot.pathFromRoot.flatMap(route => route.url.map(segment => segment.path)).join('/'));
     const independent = snapshot.data['layout'] === 'independent';
     this.independentLayout.set(independent);
