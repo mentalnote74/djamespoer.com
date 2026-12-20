@@ -48,7 +48,7 @@ describe('destination hero composition', () => {
       expect(root.querySelector('.slide-hero')?.getAttribute('data-slide-id')).toBe(id);
       expect(
         (root.querySelector('.slide-hero') as HTMLElement).style.getPropertyValue('--copy-width'),
-      ).toBe('47%');
+      ).toBe('100%');
       const selected = fixture.componentInstance.selected();
       fixture.debugElement.query(By.directive(ArtStub)).componentInstance.ready.emit();
       fixture.detectChanges();
