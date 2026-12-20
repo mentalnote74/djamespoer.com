@@ -10,7 +10,7 @@ import {
 } from '../../src/app/content/application-intro';
 import type { HomeNode } from '../../src/app/content/home-content';
 import { PROFESSIONAL_NAME, SITE_ORIGIN } from '../../src/app/content/public-pages';
-import { homepageApplicationFallbacks, homepageCanonicalPath, publishedHomepageCampaigns } from '../../src/app/content/campaign-path';
+import { campaignDestination, homepageApplicationFallbacks, homepageCanonicalPath, localCampaignHref, publishedHomepageCampaigns } from '../../src/app/content/campaign-path';
 import type { IconData } from '../../src/app/components/icon/icon';
 import { briefcaseBusinessIcon } from '../../src/app/components/icon/icons/briefcase-business';
 import { listChecksIcon } from '../../src/app/components/icon/icons/list-checks';
@@ -109,13 +109,20 @@ export async function applicationHomepageResponse(
       // The fallback route has different hydration data. Start Angular from the employer path.
       .on('app-root', { element: root => root.setAttribute('data-application-homepage', '') });
 
+    // Links keep the employer's code, as they do once Angular starts.
+    const cardHref = (href: string) =>
+      href.startsWith('#') ? route + href
+        : href.startsWith('/') ? localCampaignHref(campaignDestination(url, new URL(href, url)))
+        : href;
+
     if (page.intro) {
       const intro = page.intro;
       const fit = page.fit;
       let scope = '';
       rewrite
-        .on('.home-profile', { element(profile) {
-          const attribute = Array.from(profile.attributes).find(([name]) => /^_ngcontent-[a-z0-9-]+$/i.test(name));
+        // The card's own children carry its style scope; the section carries the homepage's.
+        .on('.home-profile > h1', { element(heading) {
+          const attribute = Array.from(heading.attributes).find(([name]) => /^_ngcontent-[a-z0-9-]+$/i.test(name));
           if (attribute) scope = ' ' + attribute[0];
         } })
         .on('.home-profile h1 small', { element: title => {
@@ -130,7 +137,7 @@ export async function applicationHomepageResponse(
         } })
         .on('.home-profile > .profile-actions', { element: nav => {
           const actions = applicationProofActions(intro.actions).map(({ href, label, icon }) =>
-            '<a' + scope + ' class="' + icon + '" href="' + escapeHtml(href.startsWith('#') ? route + href : href) + '">' +
+            '<a' + scope + ' class="' + icon + '" href="' + escapeHtml(cardHref(href)) + '">' +
             iconHtml(icon === 'mail' ? mailIcon : briefcaseBusinessIcon, scope) +
             ' ' + escapeHtml(label) + '</a>',
           );

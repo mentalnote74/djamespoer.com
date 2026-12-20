@@ -1,0 +1,5 @@
+// Holds the card's closed height while an employer's record loads, so the footer stays put.
+:host {
+  display: block;
+  min-block-size: var(--me-card-reserved-block-size);
+}

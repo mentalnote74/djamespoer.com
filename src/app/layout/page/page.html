@@ -9,6 +9,14 @@
       #outlet="outlet"
       (activate)="setRoute(outlet.activatedRoute.snapshot)"
     />
+    @if (!independentLayout()) {
+      <!-- The homepage has its own card at the top (SCRUM-412). -->
+      @defer (on viewport; when keyboard.active()) {
+        <app-page-me-card [code]="campaign()" [page]="pagePath()" />
+      } @placeholder {
+        <div class="me-card-slot" aria-hidden="true"></div>
+      }
+    }
     @if (pagePoll(); as poll) {
       @for (entry of [poll]; track entry.path + ':' + entry.poll + ':' + entry.revision) {
         @defer (on viewport; when keyboard.active()) {

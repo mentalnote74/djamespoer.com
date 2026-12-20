@@ -14,6 +14,23 @@ main {
   padding-block: clamp(0.75rem, 2vw, 1.5rem) clamp(1.5rem, 3vw, 2rem);
 }
 
+// Keep in step with the closed default card so revealing it doesn't move the footer.
+.page__content {
+  --me-card-reserved-block-size: 34rem;
+
+  @media (min-width: 480px) {
+    --me-card-reserved-block-size: 20rem;
+  }
+
+  @media (min-width: 800px) {
+    --me-card-reserved-block-size: 16rem;
+  }
+}
+
+.me-card-slot {
+  min-block-size: var(--me-card-reserved-block-size);
+}
+
 .page__content--independent {
   padding-block: 0;
 }
