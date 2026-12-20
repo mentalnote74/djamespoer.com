@@ -1,56 +1,56 @@
 // Generated snapshot. Do not edit dates independently.
 import type { ScrumBrief } from './brief.model';
 export const DAILY_SCRUM_BRIEF: ScrumBrief = {
-  "date": "2026-12-18",
+  "date": "2026-12-20",
   "sections": [
     {
       "heading": "Buildometer reconciliation (system receipt)",
       "paragraphs": [
-        "djamespoer.com known scope (Jira SCRUM): 784 shipped / 1138 total; 354 remaining (68.9%).",
-        "Progress observed at 2026-12-13T15:01:14.835Z. Last checked 2026-12-18T15:01:24.281Z. Status: checked. Recalculated from Jira; no change since the last observation."
+        "djamespoer.com known scope (Jira SCRUM): 786 shipped / 1140 total; 354 remaining (68.9%).",
+        "Progress observed at 2026-12-20T15:01:35.154Z. Last checked 2026-12-20T15:01:35.186Z. Status: observed. Recalculated from Jira and recorded a new observation."
       ]
     },
     {
       "heading": "Recently shipped",
       "paragraphs": [
-        "SWV’s mobile motion-control defect is fixed in production: the van’s pause control now appears on every screen, with a 44-pixel icon button on phones and its accessible name retained. The same release adds first-focus skip navigation, consistent focus rings and a real accessible 404 response. Test, lint and build checks passed; the release receipt records zero axe violations across eight pages at two widths. The live version is 2026.12.17-2.",
-        "The portfolio’s carousel controls now overlay the lower-left corner while retaining accessible names and 44-pixel targets. The release reports 29 carousel tests, keyboard checks and inspection of eleven slides at thirteen viewport widths. A separate deployed portrait enhancement follows the Dusk-to-Dusk theme clock while retaining the official static portrait for reduced motion, forced colors and print. Current production matches GitHub main at 65cc2d0, version 2026.12.17-4, with successful test, tag and Cloudflare build checks."
+        "SWV’s analytics performance release now defers Google and Cloudflare scripts until interaction or an eight-second quiet window, then loads them on idle. Consent is rechecked before Google loads. The accepted tradeoff is that very short visits without interaction may go uncounted. Controlled request interception verified regional consent behavior and that the shared internal-traffic marker suppresses both collectors without sending test hits. The release receipt reports 100 in every Lighthouse category on every audited page, mobile and desktop, with zero measured blocking time. Production reports 2026.12.19-2 at 68183b3.",
+        "The earlier SWV motion and accessibility release also received its owed clean full rescan, passing all categories across the audited pages. That closes the contaminated-measurement follow-up reported in the previous brief. James selected International Justice Mission as the giving destination; the verified external link and privacy disclosure shipped on SWV, with the approved stand subsequently added to the portfolio’s SWV case study. These releases establish the destination and presentation, not donation volume or social impact."
       ]
     },
     {
-      "heading": "Validated and learned",
+      "heading": "Corrections and reliability",
       "paragraphs": [
-        "SWV’s after-release audit scored 100 for accessibility, best practices, SEO and agentic browsing on all seven audited pages, with desktop performance also 100. Mobile performance failed the gate during a scan whose CPU benchmark was roughly half the baseline. Alternating old and new builds on the same machine showed no release-attributable difference on the sampled homepage and contact page. This supports an environmental explanation for that sample, while a clean full-gate rescan remains owed. The team’s next measurement must record machine conditions rather than treating contaminated scores as a code regression or waiving the gate.",
-        "Historical delivery review found that a closed deployment-screenshot story had never implemented its proposed per-release evidence ritual. Later deployment-history refresh and Lighthouse benchmarks prove separate capabilities, not that missing ritual. This matters for both portfolio claims and progress reporting: a Done label can record a scope decision rather than a shipped accomplishment."
+        "The portfolio’s living portrait was rolled back to the official static headshot; the Dusk-to-Dusk theme itself remains. Current production matches main at da73f73, version 2026.12.19-2, with successful test, tag and Cloudflare build checks. The rollback is a changed product state and should not be described as a continuing animated-portrait feature.",
+        "December 19’s brief was not published. The existing publisher stopped because Jira contained zero same-day authored payloads; today’s full comment read confirms that absence, and the live journal still ends December 18. The failure protected history from invented content but exposed a missed authoring handoff. Today’s separate dated brief resumes the established path without backdating or rewriting prior entries."
       ]
     },
     {
-      "heading": "Current focus and blockers",
+      "heading": "Current focus and learning",
       "paragraphs": [
-        "Application work now has a shared exact-requisition screening record so different agents can recognize the same closed, duplicate or held role across different listing URLs. Initial populated records and cross-lane pointers are verified; automatic reconciliation and measurable search savings are not. This morning’s team receipt independently matched one confirmed submission after an earlier upload hold, superseding that hold without counting a second send. The broader queue still contains qualification and operator-access holds, and the stated throughput goal has not been demonstrated.",
-        "One protected evaluation failed before the provider with a lookup-prompt budget limit; no résumé checkpoint or owner report exists for that attempt. Larry owns technical correction, and the record explicitly preserves the application and forbids blind regeneration. Separately, a real editorial-feedback intake receipt establishes private feedback capture, while approved-guidance loading and same-input or held-out improvement remain unverified. A target-role heading correction was classified as presentation guidance rather than a new career fact or demonstrated reasoning defect.",
-        "Creative and utility plans remain scoped to their owning work. SWV’s charitable-giving destination is still blocked on a verified working route. Carousel narrow-screen wrapping has fresh screenshot evidence for the existing repair. These unresolved items should remain visible alongside the shipped accessibility and presentation changes."
+        "Protected application work continues through explicit operator handoffs, exact-requisition screening and retained-artifact recovery. The latest record preserves the original operator’s released evaluation window while awaiting its accepted reference or a confirmed no-start handback; blank tracker cells alone do not prove that processing never began. A separate artifact-recovery case remains held for access to the existing PDF and owner report, with regeneration prohibited. These controls prevent parallel starts and replacement artifacts from obscuring what actually happened.",
+        "Rejection reviews now have a consolidated owner-decision list and six proposed offline regression checks for Monday. They separate missing or unapproved facts from retrieval, ranking and editorial misses, and preserve distinctions between different requisitions at the same employer. No canonical truth promotion, live rerun or improvement claim follows from the proposal. The current work is to test the retained examples and obtain the required individual fact decisions.",
+        "Historical evidence reconciliation continues to distinguish deployed capabilities from superseded or unimplemented acceptance criteria. It strengthened the deployment-history refresh’s production source chain while keeping complete provider parity, screen-reader coverage and current grid placement open. This improves the reliability of portfolio claims; it does not create new releases or justify duplicate accomplishment credit."
       ]
     },
     {
       "heading": "Progress and next",
       "paragraphs": [
-        "The published known-SCRUM-scope Buildometer remains 784 of 1,138 points, 68.9%, with 354 remaining. Its observation is December 13 at 10:01 AM Eastern; the December 17 reconciliation recorded no change. Today’s 8:56 AM saved-ledger arithmetic and comparison of all 258 members with current Jira estimates and completion status found the continuing SCRUM-130 estimate mismatch. This partial check does not establish a new progress observation or complete cross-program reconciliation, and its recorded completed total should not be read as independently audited shipment of every closed story. Yesterday’s existing brief publisher succeeded.",
-        "Next, complete SWV’s clean quality rescan, resolve the evaluation-budget failure through an authorized recovery contract, and close the current operator and qualification handoffs before claiming higher application throughput. Larry coordinates delivery and the technical recovery, Claude leads SWV verification, and Dottie retains final application audit, submission and receipt ownership."
+        "The published known-SCRUM-scope Buildometer remains 784 of 1,138 points, 68.9%, with 354 remaining. Its progress observation is December 13 at 10:01 AM Eastern; its last published reconciliation check is December 18. Today’s 8:58 AM saved-ledger arithmetic and comparison of all 258 members with current Jira estimates and completion status found the continuing SCRUM-130 estimate mismatch. This partial check neither appends a new observation nor establishes complete cross-program progress or independently audited shipment of every closed story.",
+        "Next, complete today’s canonical authoring-to-publication handoff, resolve the existing application operator and artifact dependencies without duplicate calls, and run the bounded offline review packet when its owners return. Dottie retains final application and receipt ownership; the recorded Larry relay is queued for Monday rather than treated as acknowledged. SWV’s latest verified performance and analytics behavior provide a completed release baseline for subsequent work."
       ]
     }
   ],
   "provenance": {
-    "sourceCommit": "65cc2d0264e3d9abe1a8bcc3d589ba6fecd36d48",
-    "generatorCommit": "65cc2d0264e3d9abe1a8bcc3d589ba6fecd36d48",
-    "evidenceSha256": "f2c58d02babf3dd11f851262233f7715efe236c5842e9ddcffa07a59a431248b",
+    "sourceCommit": "da73f73168ab7e6e2471c2cf566f2e32a447d9fc",
+    "generatorCommit": "da73f73168ab7e6e2471c2cf566f2e32a447d9fc",
+    "evidenceSha256": "282bd2a204a05da4515163ac11c4e2bfaa3d556d4ea6a3d5f81dfc99af3c28bc",
     "method": "ChatGPT-authored Jira publication payload copied unchanged; optional canonical reconciliation system receipt precedes authored sections.",
     "reportingWindow": {
-      "after": "2026-12-17T09:02:34.144-0500",
-      "cutoff": "2026-12-18T08:57:54.141-0500"
+      "after": "2026-12-18T08:57:54.141-0500",
+      "cutoff": "2026-12-20T08:59:33.792-0500"
     },
     "sources": [
-      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=11824",
+      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=12260",
       "https://djamespoer.com/data/buildometer-reconciliation.json"
     ]
   }
