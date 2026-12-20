@@ -1,3 +1,7 @@
+## [Claude] 2026-12-19 Homepage portrait rolled back to static
+
+James directed the rollback of PR #213 (SCRUM-391). The homepage shows the plain headshot again; the portrait layers, their styles, `younger.webp` and the portrait hooks in `living-theme.ts` are removed. The Dusk to Dusk theme itself is unchanged. Reason: James's desktop Lighthouse run on an employer card scored Performance 95, with about 177 ms of blocking time, mostly one unattributed 210 ms task. The portrait is the suspect, not a proven cause. James's next Lighthouse run decides it.
+
 ## [Larry] 2026-12-17 Living homepage portrait
 
 SCRUM-391 official headshot remains the fallback. Dusk to Dusk blends an AI-generated younger interpretation with independent skin, beard, ink, print and light layers. Local INTERNAL review at 390, 768 and 1280 passed, as did the production build and 17 living theme tests. Fast-forward controls are local only. Production Lighthouse remains with James.

@@ -67,13 +67,11 @@ app-portfolio-carousel {
   border-color: var(--control-border, currentColor);
   border-radius: var(--surface-radius, 0.65rem);
 
-  > :is(.profile-art, app-project-mark) {
+  > :is(picture, app-project-mark) {
     grid-column: 1;
     grid-row: 1 / 4;
   }
-  .profile-art {
-    position: relative;
-    align-self: start;
+  picture {
     inline-size: 5.5rem;
 
     img {
@@ -194,7 +192,7 @@ app-portfolio-carousel {
   .home-profile {
     grid-template-columns: auto minmax(0, 1fr) auto;
 
-    .profile-art {
+    picture {
       inline-size: 9rem;
     }
     > h1 {
