@@ -24,23 +24,35 @@
         [class.resume-choices__general]="resume.summary"
         [style.--turn]="index * hueStep"
       >
-        <h3>
-          <a data-public-track [href]="resume.href" download>{{ resume.title }}</a>
-        </h3>
+        <h3 [id]="'resume-' + index">{{ resume.title }}</h3>
         <p>
           {{ resume.pages }} pages.
           {{ resume.summary ?? 'Written for ' + resume.title + ' roles.' }}
         </p>
-        <span class="resume-choices__action">Download PDF <span aria-hidden="true">↓</span></span>
+        <!-- Named "Download PDF" plus the card title, so each of the eight is distinct. -->
+        <a
+          class="resume-choices__action"
+          data-public-track
+          [href]="resume.href"
+          download
+          [id]="'resume-action-' + index"
+          [attr.aria-labelledby]="'resume-action-' + index + ' resume-' + index"
+        >
+          <svg [appIcon]="icons.download" aria-hidden="true" focusable="false"></svg>
+          Download PDF
+        </a>
       </li>
     }
     <li class="showcase-tile resume-choices__general" [style.--turn]="resumes.length * hueStep">
-      <h3><a data-public-track [routerLink]="'/thingamajob'">Custom Resume</a></h3>
+      <h3>Custom Resume</h3>
       <p>
         Have a specific position in mind? Use Thingamajob to create a job-targeted résumé based on
         the job description and my verified experience.
       </p>
-      <span class="resume-choices__action">Open Thingamajob <span aria-hidden="true">→</span></span>
+      <a class="resume-choices__action" data-public-track [routerLink]="'/thingamajob'">
+        <svg [appIcon]="icons.custom" aria-hidden="true" focusable="false"></svg>
+        Open Thingamajob
+      </a>
     </li>
   </ul>
   <app-hidden-cookie />

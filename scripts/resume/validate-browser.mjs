@@ -79,7 +79,7 @@ try {
     await load();
     const choices = await page.$$eval('app-resume a', (as) =>
       as.map((a) => ({
-        label: a.textContent.trim(),
+        label: a.closest('li').querySelector('h3').textContent.trim(),
         href: a.getAttribute('href'),
         download: a.hasAttribute('download'),
       })),

@@ -1,3 +1,5 @@
+@use '../../../styles/abstracts' as foundation;
+
 :host(.home-profile) {
   position: relative;
   display: grid;
@@ -85,28 +87,7 @@
   gap: clamp(0.35rem, 1.5vw, 0.75rem);
 
   a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    min-block-size: 2.75rem;
-    padding-inline: clamp(0.35rem, 1.5vw, 1rem);
-    border: 1px solid currentColor;
-    border-radius: 0.4rem;
-    color: var(--action-accent);
-    text-decoration: none;
-  }
-  a:hover {
-    text-decoration: underline;
-  }
-  a:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
-  }
-  svg {
-    flex: none;
-    inline-size: 1rem;
-    block-size: 1rem;
+    @include foundation.accent-action;
   }
   // Keep the theme hue and use bounded lightness for legibility against the dark card.
   .arrow {
