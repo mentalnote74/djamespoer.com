@@ -1,0 +1,17 @@
+{
+  "versions": [
+    { "title": "Senior Front-End Engineer", "pages": 2, "href": "/assets/resume/roles/D-James-Poer-Senior-Front-End-Engineer-Resume-v3.pdf", "assetId": "front-end-engineer-v3" },
+    { "title": "Front-End Architect", "pages": 2, "href": "/assets/resume/roles/D-James-Poer-Front-End-Architect-Resume-v3.pdf", "assetId": "front-end-architect-v3" },
+    { "title": "Design Engineer", "pages": 2, "href": "/assets/resume/roles/D-James-Poer-Design-Engineer-Resume-v3.pdf", "assetId": "design-engineer-v3" },
+    { "title": "Design Systems Engineer", "pages": 2, "href": "/assets/resume/roles/D-James-Poer-Design-Systems-Engineer-Resume-v3.pdf", "assetId": "design-systems-v3" },
+    { "title": "Senior UX Engineer", "pages": 2, "href": "/assets/resume/roles/D-James-Poer-Senior-UX-Engineer-Resume-v3.pdf", "assetId": "ux-engineer-v3" },
+    { "title": "Accessibility Engineer", "pages": 2, "href": "/assets/resume/roles/D-James-Poer-Accessibility-Engineer-Resume-v3.pdf", "assetId": "accessibility-engineer-v3" },
+    {
+      "title": "Full Career Spectrum",
+      "pages": 5,
+      "href": "/assets/resume/d-james-poer-comprehensive.pdf",
+      "assetId": "public-comprehensive",
+      "summary": "A detailed account of my current projects, career history, technical work, and accomplishments."
+    }
+  ]
+}

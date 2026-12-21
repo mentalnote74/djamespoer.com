@@ -8,6 +8,7 @@ import {
   Slide,
   publicPath,
 } from './public-analytics';
+import { resumeAsset } from '../content/resume-versions';
 @Directive({
   selector: 'a[data-public-track]',
   host: { '(click)': 'activate($event)', '(auxclick)': 'activate($event)' },
@@ -31,12 +32,12 @@ export class PublicTrack {
         source = this.trackSource(),
         surface = this.trackSurface();
       const page = this.document.location.pathname;
+      // The retired short form keeps its id for links already sent; every
+      // listed version (SCRUM-381) reports its own role and version id.
       const resume =
         target.pathname === '/assets/resume/d-james-poer-resume.pdf'
           ? 'public-current'
-          : target.pathname === '/assets/resume/d-james-poer-comprehensive.pdf'
-            ? 'public-comprehensive'
-            : null;
+          : resumeAsset(target.pathname);
       if (target.protocol === 'mailto:') {
         if (surface) this.analytics.track('brief_contact', { location, surface }, page);
         else this.analytics.track('contact_click', { location, contact_method: 'email' }, page);

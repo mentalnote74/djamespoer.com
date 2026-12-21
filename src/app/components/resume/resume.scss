@@ -11,6 +11,20 @@
   padding: 0;
   margin-block: 2rem;
 
+  // Wide: role versions three across, the two general picks (Full Career
+  // Spectrum and Custom) as an even pair underneath, so no row is left ragged.
+  @container (width > 52rem) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+
+    > li {
+      grid-column: span 2;
+    }
+
+    > .resume-choices__general {
+      grid-column: span 3;
+    }
+  }
+
   &__action {
     margin-block-start: auto;
     padding-block-start: 1rem;

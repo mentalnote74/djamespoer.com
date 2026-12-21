@@ -25,6 +25,7 @@ const mime = {
   '.woff2': 'font/woff2',
   '.pdf': 'application/pdf',
 };
+const { versions } = JSON.parse(await readFile(resolve('content/resume/versions.json'), 'utf8'));
 const hash = (b) => createHash('sha256').update(b).digest('hex');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 try {
@@ -78,14 +79,13 @@ try {
     await load();
     const choices = await page.$$eval('app-resume a', (as) =>
       as.map((a) => ({
-        label: a.querySelector('strong').textContent,
+        label: a.textContent.trim(),
         href: a.getAttribute('href'),
         download: a.hasAttribute('download'),
       })),
     );
     assert.deepEqual(choices, [
-      { label: 'Short Form Resume', href: '/assets/resume/d-james-poer-resume.pdf', download: true },
-      { label: 'Long Form Resume', href: '/assets/resume/d-james-poer-comprehensive.pdf', download: true },
+      ...versions.map((v) => ({ label: v.title, href: v.href, download: true })),
       { label: 'Custom Resume', href: '/thingamajob', download: false },
     ]);
     assert.equal(await page.$$eval('main', (n) => n.length), 1);
@@ -97,12 +97,12 @@ try {
     await page.screenshot({ path: resolve(out, `selector-${width}.png`), fullPage: true });
     const links = await page.$$('app-resume a');
     await links[0].focus();
-    await page.keyboard.press('Tab');
-    assert(await links[1].evaluate((n) => n === document.activeElement));
-    await page.keyboard.press('Tab');
-    assert(await links[2].evaluate((n) => n === document.activeElement));
+    for (let index = 1; index < links.length; index++) {
+      await page.keyboard.press('Tab');
+      assert(await links[index].evaluate((n) => n === document.activeElement));
+    }
     receipt.checks.push(
-      `${width}px: three native choices, one main, no overflow, Tab order, axe 0`,
+      `${width}px: ${versions.length + 1} native choices, one main, no overflow, Tab order, axe 0`,
     );
   }
   const cdp = await browser.target().createCDPSession();
@@ -123,20 +123,19 @@ try {
       };
       cdp.on('Browser.downloadProgress', cb);
     });
-  for (const [index, name, id] of [
-    [0, 'd-james-poer-resume.pdf', 'public-current'],
-    [1, 'd-james-poer-comprehensive.pdf', 'public-comprehensive'],
-  ]) {
+  for (const [index, version] of versions.entries()) {
+    const name = version.href.split('/').pop(),
+      id = version.assetId;
     const links = await page.$$('app-resume a');
     const done = complete();
-    if (index === 1) {
+    if (index % 2) {
       await links[index].focus();
       await page.keyboard.press('Enter');
     } else await links[index].click();
     await done;
     await sleep(250);
     const actual = await readFile(resolve(out, name)),
-      expected = await readFile(resolve('public/assets/resume', name));
+      expected = await readFile(resolve('public' + version.href));
     assert.equal(hash(actual), hash(expected));
     const matching = (await events()).filter(
       (e) => e[1] === 'resume_download' && e[2].resume_id === id,
@@ -151,7 +150,7 @@ try {
     });
   }
   const links = await page.$$('app-resume a');
-  await links[2].focus();
+  await links[versions.length].focus();
   await page.keyboard.press('Enter');
   await page.waitForSelector('app-thingamajob-product');
   assert.equal(new URL(page.url()).pathname, '/thingamajob');

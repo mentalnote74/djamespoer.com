@@ -1,4 +1,5 @@
 import { roleDimensions } from '../content/campaign-path';
+import { RESUME_VERSIONS } from '../content/resume-versions';
 import { COOKIE_TRAIL } from '../features/cookie-hunt/cookie-trail';
 import { PORTFOLIO_SLIDES } from '../content/portfolio-slides';
 import { MAX_WPM, MIN_WPM, WPM_STEP } from '../components/speed-reader/engine/speed';
@@ -26,7 +27,11 @@ const sources = [
   'footer',
 ];
 const employers = ['djamespoer', 'exl', 'ips', 'tcc', 'dr'];
-const resumeAssets = ['public-current', 'public-comprehensive', 'tailored'];
+const resumeAssets = [
+  'public-current',
+  'tailored',
+  ...RESUME_VERSIONS.map(version => version.assetId),
+];
 const briefSurfaces = ['widget', 'brief', 'sample'];
 // Every speed the Speedreader slider can produce, and nothing else.
 const readingSpeeds = Array.from(

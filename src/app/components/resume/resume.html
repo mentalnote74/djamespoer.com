@@ -14,33 +14,27 @@
   </p>
   <p>Call it <em>simplexity</em>: the art of making complicated things feel effortless.</p>
   <p>
-    Want the highlights, the whole story, or something tailored to your opportunity? Three résumés.
-    Your choice.
+    Want the version written for your role, the full career spectrum, or something tailored to your
+    opportunity? Your choice.
   </p>
-  <ul class="resume-choices showcase-tiles showcase-tiles--three editorial-wide">
-    <li class="showcase-tile">
-      <h3>
-        <a data-public-track href="/assets/resume/d-james-poer-resume.pdf" download>Short Form Resume</a>
-      </h3>
-      <p>
-        3 pages. A focused overview of my current software projects, professional experience,
-        technical skills, and key accomplishments.
-      </p>
-      <span class="resume-choices__action">Download PDF <span aria-hidden="true">↓</span></span>
-    </li>
-    <li class="showcase-tile">
-      <h3>
-        <a data-public-track href="/assets/resume/d-james-poer-comprehensive.pdf" download
-          >Long Form Resume</a
-        >
-      </h3>
-      <p>
-        5 pages. A detailed account of my current projects, career history, technical work, and
-        accomplishments, with additional context beyond the short form.
-      </p>
-      <span class="resume-choices__action">Download PDF <span aria-hidden="true">↓</span></span>
-    </li>
-    <li class="showcase-tile">
+  <ul class="resume-choices showcase-tiles editorial-wide">
+    @for (resume of resumes; track resume.href; let index = $index) {
+      <li
+        class="showcase-tile"
+        [class.resume-choices__general]="resume.summary"
+        [style.--turn]="index * hueStep"
+      >
+        <h3>
+          <a data-public-track [href]="resume.href" download>{{ resume.title }}</a>
+        </h3>
+        <p>
+          {{ resume.pages }} pages.
+          {{ resume.summary ?? 'Written for ' + resume.title + ' roles.' }}
+        </p>
+        <span class="resume-choices__action">Download PDF <span aria-hidden="true">↓</span></span>
+      </li>
+    }
+    <li class="showcase-tile resume-choices__general" [style.--turn]="resumes.length * hueStep">
       <h3><a data-public-track [routerLink]="'/thingamajob'">Custom Resume</a></h3>
       <p>
         Have a specific position in mind? Use Thingamajob to create a job-targeted résumé based on
