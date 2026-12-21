@@ -1,0 +1,32 @@
+@use 'foundations';
+
+// The outlined, theme-colored action button first used on the Me card.
+// Each host sets --action-accent to a readable color for its own surface;
+// the icon leads the label and inherits that color.
+@mixin accent-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-block-size: foundations.$control-target;
+  padding-inline: clamp(0.35rem, 1.5vw, 1rem);
+  border: 1px solid currentColor;
+  border-radius: 0.4rem;
+  color: var(--action-accent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  svg {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+}

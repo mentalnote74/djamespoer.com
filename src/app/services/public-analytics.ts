@@ -65,8 +65,11 @@ export type ShareNetwork = 'native' | 'linkedin' | 'bluesky' | 'x' | 'facebook' 
 type Employer = 'djamespoer' | 'exl' | 'ips' | 'tcc' | 'dr';
 /** SCRUM-281: where a hiring brief is shown. The live widget, a shared brief page, or the sample. */
 export type BriefSurface = 'widget' | 'brief' | 'sample';
-/** The approved static résumés, plus the per-job PDF the brief builds. */
-type ResumeAsset = 'public-current' | 'public-comprehensive' | 'tailored';
+/**
+ * The retired short form, each /resume version's id from content/resume/versions.json,
+ * or the per-job PDF the brief builds. The event allowlist holds the exact values.
+ */
+type ResumeAsset = string;
 type Common = { location: Location };
 type HomepagePollContext = Common & {
   view_id: string;

@@ -11,14 +11,34 @@
   padding: 0;
   margin-block: 2rem;
 
-  &__action {
-    margin-block-start: auto;
-    padding-block-start: 1rem;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+  // Room above each button once the card text ends.
+  > li > p {
+    margin-block-end: 1.25rem;
   }
 
-  li:hover &__action {
-    text-decoration-thickness: foundation.$link-hover-thickness;
+  // Wide: role versions three across, the two general picks (Full Career
+  // Spectrum and Custom) as an even pair underneath, so no row is left ragged.
+  @container (width > 52rem) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+
+    > li {
+      grid-column: span 2;
+    }
+
+    > .resume-choices__general {
+      grid-column: span 3;
+    }
+  }
+
+  // The Me card's button, colored from the card's own accent hue at the
+  // same readable lightness the tile figures use.
+  &__action {
+    @include foundation.accent-action;
+    --action-accent: light-dark(
+      oklch(from var(--tile) 0.42 0.14 h),
+      oklch(from var(--tile) 0.84 0.12 h)
+    );
+    align-self: start;
+    margin-block-start: auto;
   }
 }

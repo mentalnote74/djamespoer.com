@@ -188,7 +188,7 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     path: 'resume',
     title: 'Choose Your Resume | D. James Poer',
     description:
-      'Download the comprehensive or general resume, or go directly to Thingamajob for a job-specific resume.',
+      'Download a resume written for your role or the full career spectrum, or go to Thingamajob for a job-specific resume.',
   },
   {
     path: 'thingamajob',
