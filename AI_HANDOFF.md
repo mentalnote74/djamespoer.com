@@ -1,3 +1,7 @@
+## [Claude] 2026-12-20 Every résumé version on /resume
+
+SCRUM-381. `/resume` now lists the six role résumés, Full Career Spectrum (the former long form) and Custom (Thingamajob) for every visitor, with no role preselection. The list is `content/resume/versions.json`; the page, download analytics and the event allowlist read it. Each card takes its own evenly spaced theme hue, and its button uses the shared `accent-action` mixin (moved out of the Me card). James directed release before the approved PDFs were added: the six role buttons point at `public/assets/resume/roles/` files that don't exist yet. Next: add Dottie's six approved v3 PDFs (SCRUM-381 c12482) after matching their SHA-256 hashes, then run `scripts/resume/validate-browser.mjs`. Production testing is with James.
+
 ## [Claude] 2026-12-20 Me card on every page
 
 SCRUM-412. The homepage card is now the shared `MeCard` component. Every other page shows it at the end of the content through `PageMeCard`, loaded on scroll or first key press. The existing `campaign` routing picks the content: an employer's card follows the visitor, and pages without a code get the default card with Thingamajob in the collapse. `/thingamajob` shows the card without a collapse. After a full page load the employer's record is read from that employer's page. Off the homepage, Ctrl+P still prints the page and only the card's own button prints the card. Production Lighthouse remains with James.
