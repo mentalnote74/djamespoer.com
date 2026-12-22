@@ -29,5 +29,5 @@ jobs:
       - run: node --test scripts/articles/canonical.test.mjs
       - run: npx ng test --watch=false
       # SCRUM-252: the auth Worker's required security tests (real schema on node:sqlite).
-      - run: node --test server/auth/auth.test.mjs server/comments/comments.test.mjs server/nda/nda.test.mjs server/grok-relay/worker.test.mjs
+      - run: node --test server/auth/auth.test.mjs server/comments/comments.test.mjs server/nda/nda.test.mjs server/grok-relay/worker.test.mjs server/grok-relay/prep.test.mjs
       - run: node --import ./scripts/node-ts-resolve.mjs --test server/thingamajob/jd-evaluation.test.mjs
