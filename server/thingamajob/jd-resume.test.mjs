@@ -476,6 +476,20 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
     assert.equal((await fetch(new Request(ownUrl + '/feedback', { headers: auth }), scoutEnv)).status, 404);
     assert.equal((await fetch(new Request(ownUrl, { method: 'POST', headers: auth }), scoutEnv)).status, 405);
     assert.equal((await fetch(new Request(ownUrl, { headers: { Authorization: 'Bearer ' + prodToken } }), scoutEnv)).status, 401);
+
+    // Grok and Dottie read the exact LoT snapshot the evaluator pinned.
+    const grokLot = await fetch(new Request(scoutUrl + '/lot', { headers: auth }), scoutEnv);
+    assert.equal(grokLot.status, 200);
+    const lot = await grokLot.json();
+    assert.equal(lot.truthDigest, reportData.truthDigest);
+    assert.equal(lot.factCount, lot.facts.length);
+    assert.ok(Array.isArray(lot.privateEvaluatorNotes));
+    const dottieLot = await fetch(new Request(prodEndpoint + '/lot', dottieAuth), scoutEnv);
+    assert.equal(dottieLot.status, 200);
+    assert.equal((await dottieLot.json()).truthDigest, lot.truthDigest);
+    assert.equal((await fetch(new Request(prodEndpoint + '/lot', { headers: auth }), scoutEnv)).status, 401);
+    assert.equal((await fetch(new Request(scoutUrl + '/lot', { method: 'POST', headers: auth }), scoutEnv)).status, 405);
+    assert.equal((await fetch(new Request(scoutUrl + '/lot'), scoutEnv)).status, 401);
   }
 
   function card(company) {
