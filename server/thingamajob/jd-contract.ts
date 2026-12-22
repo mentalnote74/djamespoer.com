@@ -199,11 +199,62 @@ function validatedPublicWhy(
 }
 
 /** Literal references and conservative outcome guards; semantic reasoning is model-assisted. */
+// Deterministic guard for the named frameworks implicated by SCRUM-367. The extraction
+// prompt requires all named technologies, including those outside this guard.
+const guardedFrameworks = [
+  /\bReact(?:\.js|JS)?\b(?!\s+Native\b)(?!\s+to\b)/i,
+  /\bNext(?:\.js|JS)\b/i,
+] as const;
+
+function checkNamedFrameworkCoverage(jd: string, rows: EvaluatedRequirement[], allowUnknown: boolean) {
+  for (const line of jd.split('\n')) {
+    // Preserve true alternatives and leave descriptive product/stack mentions to extraction.
+    const hasAlternative = allowUnknown
+      ? /\b(?:React(?:\.js|JS)?|Next(?:\.js|JS))(?:\s+\d+(?:\.\d+)*)?\s+(?:or|and\/or)\s+(?:React(?:\.js|JS)?|Next(?:\.js|JS))\b/i.test(line)
+      : /\bor\b|\band\/or\b/i.test(line);
+    const qualification = /\b(proficien\w*|experience|skills?|using|build\w*|develop\w*|requir\w*|familiar\w*|knowledge|expert\w*)\b/i.test(line);
+    const productionDelivery = allowUnknown && /\bship\w*\b.*\bproduction\b/i.test(line);
+    if (hasAlternative || (!qualification && !productionDelivery)) continue;
+    const named = guardedFrameworks.filter((framework) => framework.test(line));
+    for (const framework of named) {
+      const checked = rows.some((row) =>
+        isQualificationRequirement(row) &&
+        line.trim().includes(row.jdQuote.trim()) &&
+        framework.test(row.jdQuote) &&
+        framework.test(row.requirement) &&
+        named.every((other) => other === framework || !other.test(row.requirement)),
+      );
+      if (checked) continue;
+      if (!allowUnknown || rows.length >= 60) throw new EvaluationUnavailable('named_framework_coverage');
+      const requirement = line.match(framework)?.[0];
+      if (!requirement) throw new EvaluationUnavailable('named_framework_coverage');
+      for (const row of rows) {
+        if (row.outcome !== 'MET' || !line.includes(row.jdQuote) || !framework.test(row.requirement)) continue;
+        row.outcome = 'UNKNOWN';
+        row.basis = 'insufficient_evidence';
+        row.reasoning = 'This combined requirement was not independently verified for every named framework.';
+        row.evidence = row.evidence.map((e) => ({ ...e, relation: 'context' }));
+        row.publicWhy = null;
+      }
+      let id = 'framework-unknown-' + (rows.length + 1);
+      while (rows.some((row) => row.id === id)) id += '-x';
+      rows.push({
+        id, requirement, jdQuote: line.trim(), importance: 'unspecified', currentEvidenceRequired: false,
+        outcome: 'UNKNOWN', kind: 'professional_qualification', basis: 'insufficient_evidence',
+        materialGaps: [], reasoning: 'The evaluation did not independently verify this named framework.',
+        evidence: [], question: null, publicWhy: null,
+      });
+    }
+  }
+}
+
+/** Literal references and conservative outcome guards; semantic reasoning is model-assisted. */
 export function validateEvaluation(
   value: unknown,
   jd: string,
   truths: EvaluationTruth[],
   context: EvaluationContext = incompleteInventory,
+  lookupOnly = false,
 ): RoleEvaluation {
   const rows = record(value)['requirements'];
   if (!Array.isArray(rows) || !rows.length || rows.length > 60)
@@ -372,6 +423,7 @@ export function validateEvaluation(
     result.publicWhy = validatedPublicWhy(r['publicWhy'], result, truths);
     return result;
   });
+  if (lookupOnly) checkNamedFrameworkCoverage(jd, requirements, true);
   // Missing routine logistics is neither a career gap nor an invitation to ask
   // the owner whether they want the very employment arrangement being evaluated.
   // Keep the honest internal UNKNOWN; never fabricate availability or willingness.

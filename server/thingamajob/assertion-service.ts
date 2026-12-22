@@ -152,8 +152,76 @@ export async function createProposal(
   unknownLink?: { unknownId: string; answerId: string; expectedVersion: number },
   correctionTarget?: string,
 ) {
-  await recheckWorkspace(scope);
-  const authorization = mutationAuthorization(scope, 'owner');
+  return submitProposal(request, database, {
+    ...scope,
+    check: () => recheckWorkspace(scope),
+    authorization: mutationAuthorization(scope, 'owner'),
+    checkEvidence: (sourceId) => evidenceMetadata(database, scope, sourceId),
+    receipt: (id) => getProposal(database, scope, id),
+  }, unknownLink, correctionTarget);
+}
+
+type ProposalAuthority<T extends { proposalId: string }> = {
+  workspaceId: string;
+  actorId: string;
+  check(): Promise<void>;
+  authorization: { sql: string; bindings: readonly (string | number)[] };
+  checkEvidence(sourceId: string): Promise<unknown>;
+  receipt(id: string): Promise<T>;
+};
+
+/** Called only by the verified Dottie TEST feedback route with server-bound IDs. */
+export async function createDottieProposal(
+  request: Request,
+  database: IdentityDatabase,
+  workspaceId: string,
+  actorId: string,
+) {
+  identifier(workspaceId);
+  identifier(actorId);
+  const authorization = {
+    sql: `EXISTS (
+      SELECT 1 FROM thingamajob_actors a
+      JOIN thingamajob_memberships m ON m.actor_id=a.actor_id
+      JOIN thingamajob_workspaces w ON w.workspace_id=m.workspace_id
+      WHERE a.actor_id=? AND w.workspace_id=? AND a.issuer='thingamajob:dottie:test'
+      AND a.active=1 AND m.active=1 AND w.active=1 AND a.actor_id<>w.owner_actor_id
+    )`,
+    bindings: [actorId, workspaceId],
+  };
+  const check = async () => {
+    if (!(await database.prepare('SELECT 1 WHERE ' + authorization.sql)
+      .bind(...authorization.bindings).first())) throw new AccessDenied();
+  };
+  return submitProposal(request, database, {
+    workspaceId, actorId, check, authorization,
+    async checkEvidence(sourceId) {
+      if (!(await database.prepare(
+        `SELECT 1 FROM thingamajob_evidence e JOIN thingamajob_originals o
+         ON o.workspace_id=e.workspace_id AND o.source_id=e.source_id AND o.version=e.version
+         WHERE e.workspace_id=? AND e.source_id=?`,
+      ).bind(workspaceId, sourceId).first())) throw new AccessDenied();
+    },
+    async receipt(id) {
+      await check();
+      const row = await database.prepare(
+        'SELECT disposition FROM thingamajob_proposals WHERE workspace_id=? AND proposal_id=? AND proposer_actor_id=?',
+      ).bind(workspaceId, id, actorId).first<{ disposition: string }>();
+      if (!row) throw new AccessDenied();
+      return { proposalId: id, reviewDisposition: row.disposition };
+    },
+  });
+}
+
+async function submitProposal<T extends { proposalId: string }>(
+  request: Request,
+  database: IdentityDatabase,
+  scope: ProposalAuthority<T>,
+  unknownLink?: { unknownId: string; answerId: string; expectedVersion: number },
+  correctionTarget?: string,
+) {
+  await scope.check();
+  const { authorization } = scope;
   const input = object(await payload(request), [
     'statement',
     'proposerAttribution',
@@ -177,7 +245,7 @@ export async function createProposal(
     .sort((a, b) => a.sourceId.localeCompare(b.sourceId));
   if (new Set(evidence.map((e) => e.sourceId)).size !== evidence.length)
     throw new AssertionInputError();
-  for (const item of evidence) await evidenceMetadata(database, scope, item.sourceId);
+  for (const item of evidence) await scope.checkEvidence(item.sourceId);
   const requestKey = identifier(request.headers.get('Idempotency-Key'));
   const hash = await fingerprint({
     statement,
@@ -187,7 +255,7 @@ export async function createProposal(
     ...(correctionTarget ? { correctionTarget, correctionReason } : {}),
   });
   async function replay() {
-    await recheckWorkspace(scope);
+    await scope.check();
     const existing = await database
       .prepare(
         'SELECT proposal_id,fingerprint FROM thingamajob_proposals WHERE workspace_id=? AND request_key=?',
@@ -196,7 +264,7 @@ export async function createProposal(
       .first<{ proposal_id: string; fingerprint: string }>();
     if (!existing) return null;
     if (existing.fingerprint !== hash) throw new ReviewConflict();
-    return { ...(await getProposal(database, scope, existing.proposal_id)), replayed: true };
+    return { ...(await scope.receipt(existing.proposal_id)), replayed: true };
   }
   const existing = await replay();
   if (existing) return existing;
@@ -288,7 +356,7 @@ export async function createProposal(
     if (winner) return winner;
     throw new Error('Proposal unavailable');
   }
-  return { ...(await getProposal(database, scope, id)), replayed: false };
+  return { ...(await scope.receipt(id)), replayed: false };
 }
 
 export async function reviewProposal(

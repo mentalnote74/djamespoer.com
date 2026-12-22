@@ -56,3 +56,157 @@ First live check, once that setup exists: through an authenticated human session
 Local verification: 28/28 identity/entry tests and strict TypeScript check pass. Entry tests use real signed fictional JWTs and the actual identity SQL in SQLite, not deployed Access/D1. No live integration success is claimed. The accepted entry checkpoint installed no new packages.
 
 The next runtime setup slice adds pinned development-only Wrangler 4.150.0 and a separate test/live configuration template, with workers.dev/preview URLs disabled and no static assets. Its bundle-only dry run passes (39.15 KiB / 10.85 KiB gzip). Actual deployment/Access/D1/owner setup remains blocked on operator configuration; no Cloudflare resource or policy has been changed. See [runtime-setup.md](runtime-setup.md). R2, broader schemas, writes/retry/reconciliation and the rest of SCRUM-81 remain deferred.
+
+## Dottie résumé API pilot
+
+The pilot is restricted to the TEST Worker at `https://api-test.djamespoer.com`.
+Bind a dedicated, private TEST R2 bucket as `DOTTIE_RESUMES`, with an R2
+lifecycle rule expiring `dottie-resumes/v1/` objects after seven days. Use a
+random 32-byte base64url value for the `THINGAMAJOB_DOTTIE_TOKEN` Worker
+secret and inject it through Dottie's approved secret store. The client
+also needs the TEST host's approved machine access if Cloudflare Access
+protects the route. Leave public sharing and alternate worker hosts disabled.
+
+- `POST /api/thingamajob/test/v1/resumes` accepts a JSON posting
+  (`{"method":"text","text":"..."}`), a public HTTPS posting URL
+  (`{"method":"url","url":"..."}`), or a multipart document under `file`
+  (TXT, Markdown, HTML or DOCX, up to 1 MB).
+- Every request needs `Authorization: Bearer <secret>`. For POST, generate
+  and persist a v4 UUID as `Idempotency-Key` before sending. Use one key per
+  exact requisition input. It is the stable evaluation and download ID.
+- Optional `X-Thingamajob-Campaign-Tag` accepts an approved opaque v4 UUID for
+  the requisition. Keep its mapping private. The PDF carries the tag in
+  `utm_content=header-site.<tag>` and the evaluation ID in `utm_term`.
+  The fixed destination is `https://djamespoer.com/`, with
+  `utm_source=dottie`, `utm_medium=resume`, and `utm_campaign=job-search`.
+- Success is an actual PDF attachment with `X-Thingamajob-Resume-Id`.
+  If POST times out or returns a recoverable error, call
+  `GET /api/thingamajob/test/v1/resumes/<id>` with the same credential.
+  Recoverable JSON errors carry `evaluationId`, `downloadPath` and
+  `retryable`. GET can finalize an already validated PDF checkpoint after a
+  delivery failure and all successful GETs return the committed bytes. GET
+  never calls the evaluator, résumé model or Library of Truth. A pending
+  result returns 409. If GET returns 404 and POST reported a pre-generation
+  transient failure, retry POST with the same key, body and tag. A terminal
+  422 or 409 needs review. Never open a new evaluation automatically.
+- Use the fictional upload, mocked model and R2 adapter in
+  `jd-resume.test.mjs` for a local regression check. A live pilot must
+  independently compare the exact JD and actual PDF with Dottie's already
+  pinned and verified canonical snapshot. Hold employer release if the audit
+  cannot match scope, dates, durations and supported required evidence.
+
+The private pilot bucket stores PDF bytes, validated content and campaign
+metadata for recovery. It also stores the matching owner report separately.
+There is no public brief, raw provider output, or public report route.
+
+### Dottie feedback on a generated PDF
+
+After inspecting a completed PDF, send
+`POST /api/thingamajob/test/v1/resumes/<evaluationId>/feedback` using Dottie's
+existing bearer credential, `Content-Type: application/json`, and a **new**
+v4 UUID as `Idempotency-Key` for this feedback note. Use the original PDF's
+`X-Thingamajob-Resume-Id` as `evaluationId`.
+
+```json
+{
+  "feedback": "The exported project bullet named the wrong employer. I corrected the employer before submitting.",
+  "corrections": [
+    {"original": "Built the dashboard at Cedar Studio.", "corrected": "Built the dashboard at Maple Works."}
+  ]
+}
+```
+
+`feedback` is required (1–4,000 characters). `corrections` is optional (up to
+12 entries of up to 1,000 characters per field). Use an empty `original` for
+an addition or an empty `corrected` for a removal. Send short changed excerpts
+and the reasoning needed to reproduce the issue. Keep contact details, full
+résumés and postings, and private source IDs out of feedback. Total JSON is
+limited to 16 KB.
+
+A 201 confirms a new note. Retrying the same note with the same key returns 200.
+Using that key with different content returns 409. Send another note with a new
+key for follow-up corrections. The response contains the evaluation and feedback IDs, and proposal receipts
+when `LoT proposals` was supplied. Missing, expired and unfinished PDFs cannot accept feedback.
+
+For tuning review, an authorized operator can read the private TEST bucket under
+`dottie-resumes/v1/<evaluationId>/feedback/<feedbackId>.json`. Notes share the
+pilot's seven-day object lifecycle. Résumé edit notes are collected for manual
+tuning and never enter GA, the model input or the generated PDF.
+
+### Private owner report and LoT proposals
+
+For a newly generated and committed PDF, Dottie can fetch
+`GET /api/thingamajob/test/v1/resumes/<evaluationId>/owner-report` behind the
+same TEST Access policy and bearer credential. The route checks the run's
+server-bound workspace and returns the normalized posting, canonical snapshot
+digest and validated evaluation with its original evidence and gap findings.
+It reads only the saved private report and PDF existence. It does not call
+the model, read D1 or refresh the LoT. Older PDFs without a saved report
+cannot reconstruct one. Report findings are not embedded in the PDF.
+Compare the digest to the pinned snapshot before the private audit.
+
+The optional JSON field **`LoT proposals`** on the feedback POST accepts up
+to four single-claim entries using a pre-registered evidence ID and locator:
+
+```json
+{
+  "feedback": "Fictional résumé editing note.",
+  "LoT proposals": [
+    {
+      "statement": "A fictional accessibility prototype exercised a form flow.",
+      "sourceId": "existing-test-evidence-id",
+      "locator": "Fictional evidence, page 1",
+      "jamesContribution": "Reviewed keyboard interaction.",
+      "agentContribution": "Implemented the prototype.",
+      "stage": "prototype"
+    }
+  ]
+}
+```
+
+The stage must be `planned`, `prototype` or `shipped`. It remains part of the
+proposed statement. Source evidence must already exist in the configured TEST
+workspace. Provision and bind a dedicated active non-owner member actor with
+issuer `thingamajob:dottie:test` as `DOTTIE_LOT_PROPOSER_ACTOR` using the
+existing operator-controlled TEST database. The route uses the fixed
+`TEST_REFERENCE_WORKSPACE`. A human owner or another workspace's evidence
+cannot be used to grant this pilot proposal authority.
+
+The existing owner review sees the proposed claim, its source/locator,
+James and agent attributions, and the linked evaluation ID. Only the existing
+owner decision can accept, correct or reject it. The feedback object retains
+the edit notes and a digest for idempotency. Original proposal content goes
+directly to the existing pending proposal model. A retry with the same
+feedback key and body reuses the same proposal IDs. If a batch stops partway,
+the response includes the completed receipts and retry resumes with the
+same key. Pending proposals do not alter canonical claims, trigger a snapshot
+refresh or appear in the employer PDF.
+
+The proposal shape is shared by agent adapters through
+`agent-lot-proposals.ts`. The adapter supplies trusted agent identity and an
+optional source-run reference. Only a résumé feedback adapter needs a résumé
+evaluation ID. Other agent feeds can submit to the same existing LoT proposal
+and owner-review model using their own scoped identity and source reference.
+Enabling a client requires configuring its authorization separately.
+
+### Private evaluator guidance
+
+Use an existing reviewed LoT claim with the current usage marked
+`private_only`. After owner approval, configure the TEST Worker's
+`JD_PRIVATE_GUIDANCE` secret with an array of approved mappings. For example,
+`[{"proposalId":"<private-proposal-id>","revision":2,"rule":"shipped_evidence"}]`.
+The reference workspace and exact usage revision are checked on every new
+evaluation. A superseded claim or changed usage revision stops steering.
+Unmapped `private_only` items remain excluded.
+
+Supported rules are `shipped_evidence`, `precise_attribution` and
+`transferable_evidence`. They steer which verified evidence the evaluator
+considers and presents. The provider receives fixed wording and the normal
+canonical evidence, without the note text or private ID. Neither the rule
+nor the note supplies a candidate fact or relaxes evidence requirements.
+
+The note is shown separately on the owner review and on an authorized
+Dottie owner report for its matching run. The Dottie report keeps the notes
+used for that run, separate from the PDF. Public results, shared cards,
+résumé generation, diagnostics and LoT evidence exports do not carry note
+text. No private record is enabled until the approved mapping is configured.
