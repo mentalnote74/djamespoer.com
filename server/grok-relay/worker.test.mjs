@@ -11,6 +11,7 @@ const env = {
   GROK_WAKE_KEY: 'test-key',
   SLUDGE_WAKE_URL: 'https://api.anthropic.test/v1/claude_code/routines/trig/fire',
   SLUDGE_WAKE_KEY: 'sludge-token',
+  CHAIR_WAKE_KEY: 'chair-key',
 };
 const seats = JSON.parse(env.ROSTER);
 
@@ -111,4 +112,19 @@ test('skips an agent whose secrets are not set', async (t) => {
   await relay.fetch(slackRequest({ type: 'event_callback', event }), withoutSludge, context);
   await settle();
   assert.equal(calls.length, 0);
+});
+
+test('Thingamajob wakes a chair through the roster', async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => { calls.push({ url, init }); return new Response('ok'); });
+  const post = (key, chair = 'UX') => relay.fetch(new Request('https://relay.test/wake/' + chair, {
+    method: 'POST', headers: { Authorization: 'Bearer ' + key }, body: JSON.stringify({ evaluationId: 'e1' }),
+  }), env, capture().context);
+  assert.equal((await post('wrong')).status, 401);
+  assert.equal((await post('chair-key', 'QA')).status, 404);
+  assert.equal(calls.length, 0);
+  assert.equal((await post('chair-key')).status, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, env.GROK_WAKE_URL);
+  assert.deepEqual(JSON.parse(calls[0].init.body), { evaluationId: 'e1', chair: 'UX' });
 });
