@@ -196,12 +196,88 @@ export function validateResume(
     (education.test(excerpt) ? degrees : selectedEvidence).push(excerpt);
     displayed.push(excerpt);
   }
-  if (!roles.length && !selectedEvidence.length) throw new EvaluationUnavailable('resume_unsupported');
+  if (!roles.length && !selectedEvidence.length && !degrees.length) throw new EvaluationUnavailable('resume_unsupported');
   return {
     headline, summary, skills, roles,
     education: [...new Set(degrees)],
     selectedEvidence: [...new Set(selectedEvidence)],
   };
+}
+
+const employmentHeadings = [
+  /^James works on (?<employer>djamespoer\.com) as (?<title>[^,]+),/i,
+  /^James worked at (?<employer>EXL \/ LifePRO) .+?; the canonical employer title was (?<title>[^,;]+)(?:[,;.]|$)/i,
+  /^James worked at (?<employer>TCC Software Solutions) .+?; source title variants include (?<title>.+?) within that one employment period\./i,
+];
+const sourceNote = /\b(?:canonical|source (?:title|note|material|record|wording)|earlier resume material|regression fixture|supported by|the (?:owner|candidate) (?:states|reports)|rather than)\b/i;
+const currentAngular = /\bAngular\s+22\b/i;
+const resumeSkillLabels = [/\bReact(?:\.js|JS)?\b(?!\s+Native\b)(?!\s+to\b)/i,
+  /\bNext(?:\.js|JS)\b/i, /\bTypeScript\b/i, /\bJavaScript\b/i, /\bRxJS\b/i,
+  /\bNgRx\b/i, /\bSection\s+508\b/i, /\bWCAG(?:\s+\d+(?:\.\d+)?)?\b/i];
+
+function verifiedEmployment(truths: EvaluationTruth[]) {
+  return employmentHeadings.flatMap((pattern) => {
+    const fact = truths.find(({ statement }) => pattern.test(statement) && statement.match(employmentRange)?.length === 1);
+    const fields = fact?.statement.match(pattern)?.groups;
+    const dates = fact?.statement.match(employmentRange)?.[0];
+    return fact && dates && fields?.['employer'] && fields['title']
+      ? [{ fact, dates, employer: fields['employer'], title: fields['title'], bullets: [] as string[] }] : [];
+  });
+}
+
+function employerBullet(statement: string) {
+  const excerpt = statement.split(/;\s*/)[0]
+    .replace(/^James(?: Poer)?\s+/i, '')
+    .replace(/\s+rather than\b.*$/i, '')
+    .trim();
+  return !excerpt || sourceNote.test(excerpt) || internalAssessment.test(excerpt)
+    ? '' : excerpt[0].toUpperCase() + excerpt.slice(1);
+}
+
+/** Resolve the evaluator's verified IDs locally. Keep unscoped claims out of employer headings. */
+export function assembleResumeFromRefs(
+  truths: EvaluationTruth[], requirements: EvaluatedRequirement[], posting = '', requireWorkHistory = false,
+) {
+  const supported = requirements.filter((requirement) => requirement.outcome === 'MET'
+    && requirement.kind === 'professional_qualification');
+  const required = supported.filter(({ importance }) => importance === 'required');
+  const selected = required.length ? required : supported.slice(0, 6).map((requirement) => ({
+    ...requirement, importance: 'required' as const,
+  }));
+  const degree = resumeEvidence(truths).find(({ statement }) => education.test(statement) && statement.length <= 400);
+  const facts = degree ? [{ text: degree.statement, refs: [degree.truthId] }] : [];
+  const available = resumeEvidence(truths);
+  const resume = validateResume({ education: facts }, available, selected);
+  const employment = verifiedEmployment(available);
+  if (requireWorkHistory && employment.length !== employmentHeadings.length)
+    throw new EvaluationUnavailable('resume_employment_coverage');
+  resume.roles = employment.map(({ employer, title, dates, bullets }) => ({
+    employer, title: requireWorkHistory && employer.toLowerCase() === 'djamespoer.com' ? 'Owner' : title,
+    dates, bullets,
+  }));
+
+  const angular = /\bAngular\b/i.test(posting) && available.find(({ statement }) =>
+    currentAngular.test(statement) && /\bproduction\b/i.test(statement) && /djamespoer\.com/i.test(statement));
+  const angularBullet = angular ? employerBullet(angular.statement) : '';
+  if (angularBullet) {
+    const owner = resume.roles.find(({ employer }) => employer === 'djamespoer.com');
+    if (owner) owner.bullets.push(angularBullet);
+    resume.skills.push('Angular 22');
+  }
+  const availableById = new Map(available.map((fact) => [fact.truthId, fact.statement]));
+  const positiveEvidence = (skill: RegExp) => selected.filter(({ requirement }) => skill.test(requirement)).flatMap(({ evidence }) => evidence).filter(({ truthId, quote, relation }) =>
+    relation === 'meets' && availableById.get(truthId)?.includes(quote) && Boolean(employerBullet(quote)));
+  for (const skill of resumeSkillLabels) {
+    if (!skill.test(posting)) continue;
+    const verified = positiveEvidence(skill).map(({ quote }) => quote.match(skill)?.[0]).find(Boolean);
+    if (verified && !resume.skills.some((item) => norm(item) === norm(verified))) resume.skills.push(verified);
+  }
+  resume.selectedEvidence = [...new Set((resume.selectedEvidence ?? []).map(employerBullet).filter(Boolean))]
+    .filter((bullet) => bullet !== angularBullet);
+  resume.education = [...new Set((resume.education ?? []).map(employerBullet).filter(Boolean))];
+  if (!resume.selectedEvidence.length && !resume.education.length && !angularBullet)
+    throw new EvaluationUnavailable('resume_coverage');
+  return resume;
 }
 
 /** One structured call through the existing Responses API pattern. */
@@ -239,7 +315,10 @@ export async function composeResume(
   });
   const requestId = response.headers.get('x-request-id')?.slice(0, 100) ?? null;
   if (!response.ok) {
-    const metadata = { httpStatus: response.status, requestId, model };
+    const failure = await response.json().catch(() => null) as { error?: { code?: unknown } } | null;
+    const code = failure?.error?.code;
+    const providerCode = typeof code === 'string' && /^[a-z0-9_-]{1,80}$/i.test(code) ? code : null;
+    const metadata = { httpStatus: response.status, requestId, model, providerCode };
     await audit?.(metadata, null);
     throw new EvaluationUnavailable('provider_http', metadata);
   }

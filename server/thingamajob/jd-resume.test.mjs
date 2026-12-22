@@ -95,7 +95,10 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
     outcome: 'NOT MET', basis: 'explicit_incompatibility',
     materialGaps: ['Production Rust delivery'], reasoning: 'The fictional record explicitly establishes the gap.',
   };
-  const evaluate = t.mock.fn(async () => ({ requirements: [...requirements, unmet] }));
+  const evaluate = t.mock.fn(async (_jd, _facts, _context, audit) => {
+    if (audit) await audit({ model: 'gpt-6-luna', inputTokens: 430, outputTokens: 80, cacheWriteTokens: 400 });
+    return { requirements: [...requirements, unmet] };
+  });
   const { fetch } = createWorker(undefined, { evaluate });
   const token = 'a'.repeat(43);
   const limits = { limit: async () => ({ success: true }) };
@@ -104,8 +107,13 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
     bind: () => ({
       first: async () => sql.includes('claim.statement,')
         ? { result: JSON.stringify(notes) }
-        : { truths: JSON.stringify([...facts, {
-          truthId: 'rust-gap', statement: 'No production Rust delivery', state: 'accepted', qualifications: [],
+        : { truths: JSON.stringify([...facts,
+          ...[
+    ['owner', 'James works on djamespoer.com as Product Owner, 2026–Present, remotely.'],
+    ['past-a', 'James worked at EXL / LifePRO from October 2019 to April 2023; the canonical employer title was Engineer, while other wording describes the work.'],
+    ['past-b', 'James worked at TCC Software Solutions from May 2015 to June 2019; source title variants include Developer and UX Developer within that one employment period.'],
+          ].map(([truthId, statement]) => ({ truthId, statement, state: 'accepted', qualifications: [] })),
+          { truthId: 'rust-gap', statement: 'No production Rust delivery', state: 'accepted', qualifications: [],
         }]) },
     }),
   }));
@@ -191,7 +199,7 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   const prodToken = 'p'.repeat(43);
   const prodEnv = {
     ...env,
-    DOTTIE_DATA_MODE: 'PROD',
+    DOTTIE_DATA_MODE: 'PROD', DOTTIE_EVALUATION_MODE: 'lookup-luna',
     DOTTIE_PROD_ORIGIN: new URL(endpoint).origin,
     THINGAMAJOB_DOTTIE_PROD_TOKEN: prodToken,
   };
@@ -318,9 +326,18 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
       },
     },
   };
+  assert.equal((await fetch(prodHealth(prodToken), { ...managedEnv, DOTTIE_EVALUATION_MODE: undefined })).status, 503);
   const health = await fetch(prodHealth(prodToken), managedEnv);
   assert.equal(health.status, 200);
-  const { truthDigest } = await health.json();
+  const { truthDigest, evaluationMode, evaluationModel, writingModel } = await health.json();
+  assert.deepEqual([evaluationMode, evaluationModel, writingModel], ['lookup-luna', 'gpt-6-luna', 'local']);
+  managedEnv.IDENTITY_DB = { prepare: sql => {
+    if (sql.includes('thingamajob_lot_lookup_revision')) return { bind: () => ({ first: async () => ({ digest: truthDigest }) }) };
+    if (sql.includes('thingamajob_lot_lookup_fts')) return { bind: () => ({ first: async () => ({
+      matches: JSON.stringify([{ ids: ['current','degree','rust-gap'], weight: 1 }]),
+    }) }) };
+    return prepare(sql);
+  } };
   const postingDigest = Array.from(
     new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(posting))),
     byte => byte.toString(16).padStart(2, '0'),
@@ -343,6 +360,8 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   assert.notEqual(alpha.applicationId, beta.applicationId);
   assert.notEqual(alpha.evaluationId, beta.evaluationId);
   assert.notEqual(alpha.liveUrl, beta.liveUrl);
+  for (const application of [alpha, beta])
+    assert.equal(application.liveUrl, 'https://djamespoer.com/' + application.code);
   await call({ ...reserve, postingDigest: '0'.repeat(64) }, 409);
   const read = application => call({ action: 'read', applicationId: application.applicationId });
   assert.equal((await read(alpha)).card.intro, null);
@@ -356,7 +375,24 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
     }, body: JSON.stringify({ method: 'text', text: posting }),
   });
   for (const application of [alpha, beta]) {
-    const generated = await fetch(generate(application), managedEnv);
+    const exhausted = { ...managedEnv, JD_HARNESS_LIMIT: { limit: async () => ({ success: false }) } };
+    const team = { ...exhausted, TEAM_GENERATION_OVERRIDE: 'true' };
+    const spoof = generate(application);
+    spoof.headers.set('X-Team-Generation-Override', 'true');
+    assert.equal((await fetch(spoof, exhausted)).status, 429);
+    const unauthorized = generate(application);
+    unauthorized.headers.delete('Authorization');
+    assert.equal((await fetch(unauthorized, team)).status, 401);
+    const unmanaged = generate(application);
+    unmanaged.headers.delete('X-Thingamajob-Managed-Application');
+    assert.equal((await fetch(unmanaged, team)).status, 429);
+    assert.equal((await fetch(generate({ evaluationId: crypto.randomUUID() }), team)).status, 409);
+    assert.equal((await fetch(generate(application), { ...team, JD_CLIENT_LIMIT: exhausted.JD_HARNESS_LIMIT })).status, 429);
+    for (const mode of [undefined, 'standard']) {
+      const blocked = await fetch(generate(application), { ...team, DOTTIE_EVALUATION_MODE: mode });
+      assert.equal(blocked.status, 503);
+    }
+    const generated = await fetch(generate(application), team);
     assert.equal(generated.status, 200);
     const savedPdf = await PDFDocument.load(await generated.arrayBuffer());
     const annotation = savedPdf.getPage(0).node.Annots().lookup(0, PDFDict);
@@ -368,11 +404,65 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
     const report = await (await fetch(new Request(prodEndpoint + '/' + application.evaluationId + '/owner-report', {
       headers: { Authorization: 'Bearer ' + prodToken },
     }), managedEnv)).json();
+    assert.equal(report.lookup.mode, 'lookup-luna');
+    assert.equal(report.usage.evaluation.model, 'gpt-6-luna');
+    assert.equal(report.usage.evaluation.cacheWriteTokens, 400);
+    assert.equal(report.usage.writing.model, 'local');
+    assert.equal(report.usage.writing.totalTokens, 0);
     assert.equal(report.applicationId, application.applicationId);
     assert.equal(report.portfolioUrl, application.liveUrl);
   }
   assert.equal(evaluate.mock.callCount(), 3);
-  assert.equal(provider.mock.callCount(), 3);
+  assert.equal(provider.mock.callCount(), 1); // TEST only. PROD never pays for writing.
+
+  {
+    // The scouting credential cannot read existing artifacts or alter an application.
+    const scoutToken = 'c'.repeat(64);
+    const scoutEnv = { ...managedEnv, THINGAMAJOB_GROK_SHA256: Buffer.from(
+      await crypto.subtle.digest('SHA-256', new TextEncoder().encode(scoutToken)),
+    ).toString('hex') };
+    const scoutUrl = prodEndpoint + '/grok/reports';
+    const requestKey = crypto.randomUUID();
+    const scout = (body, id = requestKey, secret = scoutToken) => new Request(scoutUrl, {
+      method: 'POST', headers: { Authorization: 'Bearer ' + secret, 'Idempotency-Key': id,
+        'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    const auth = { Authorization: 'Bearer ' + scoutToken };
+    for (const url of [prodEndpoint + '/health', prodEndpoint + '/' + alpha.evaluationId,
+      prodEndpoint + '/' + alpha.evaluationId + '/owner-report']) {
+      assert.equal((await fetch(new Request(url, { headers: auth }), scoutEnv)).status, 401);
+    }
+    for (const url of [prodEndpoint, prodEndpoint + '/application', prodEndpoint + '/' + alpha.evaluationId + '/feedback']) {
+      assert.equal((await fetch(new Request(url, { method: 'POST', headers: auth }), scoutEnv)).status, 401);
+    }
+    assert.equal((await fetch(scout({ text: posting }), managedEnv)).status, 404);
+    assert.equal((await fetch(scout({ text: posting }, requestKey, prodToken), scoutEnv)).status, 401);
+    assert.equal((await fetch(scout({ text: posting, applicationId: alpha.applicationId }), scoutEnv)).status, 400);
+    assert.equal((await fetch(scout({ text: posting }, 'bad'), scoutEnv)).status, 400);
+    assert.equal((await fetch(new Request(scoutUrl, { headers: auth }), scoutEnv)).status, 405);
+    const first = await fetch(scout({ text: posting }), scoutEnv);
+    assert.equal(first.status, 202);
+    const result = await first.json();
+    assert.deepEqual(Object.keys(result), ['evaluationId']);
+    assert.notEqual(result.evaluationId, alpha.evaluationId);
+    for (const key of [requestKey, crypto.randomUUID()]) {
+      const retry = await fetch(scout({ text: posting }, key), scoutEnv);
+      assert.deepEqual(await retry.json(), result);
+    }
+    assert.equal((await fetch(scout({ text: posting + ' Additional duties.' }), scoutEnv)).status, 409);
+    assert.equal(evaluate.mock.callCount(), 4);
+    assert.equal(provider.mock.callCount(), 1);
+    const privateUrl = prodEndpoint + '/' + result.evaluationId;
+    const dottieAuth = { headers: { Authorization: 'Bearer ' + prodToken } };
+    const reportResponse = await fetch(new Request(privateUrl + '/owner-report', dottieAuth), scoutEnv);
+    assert.equal(reportResponse.status, 200);
+    const reportData = await reportResponse.json();
+    assert.equal(reportData.jobDescription, posting);
+    assert.ok(reportData.applicationId);
+    assert.equal((await read(reportData)).liveUrl, reportData.portfolioUrl);
+    assert.equal((await fetch(new Request(privateUrl, dottieAuth), scoutEnv)).status, 200);
+    assert.equal((await fetch(new Request(privateUrl, { headers: auth }), scoutEnv)).status, 401);
+  }
 
   function card(company) {
     return {
@@ -401,10 +491,44 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
     assert.equal(result.liveUrl, application.liveUrl);
     return result;
   };
+  const reserved = await read(alpha);
+  const draft = card('Alpha Example');
+  const firstPreview = { action: 'preview', applicationId: alpha.applicationId, expectedRevision: 0, card: draft };
+  draft.fit.strengths[0].why = 'Example proof. '.repeat(128);
+  const accepted = await call(firstPreview);
+  assert.match(accepted.previewHash, /^[a-f0-9]{64}$/);
+  assert.equal(accepted.card.fit.strengths[0].why, draft.fit.strengths[0].why);
+  assert.deepEqual(await read(alpha), reserved);
+  draft.fit.strengths[0].why = '   ';
+  await call(firstPreview, 422);
+  draft.fit.strengths[0].why = 'x'.repeat(16384);
+  await call(firstPreview, 422);
+  assert.deepEqual(await read(alpha), reserved);
+
   await publish(alpha, 0, card('Alpha Example'));
   await publish(beta, 0, card('Beta Example'));
   assert.equal((await read(alpha)).card.intro.title, 'Evidence for Alpha Example');
   assert.equal((await read(beta)).card.intro.title, 'Evidence for Beta Example');
+  // Exercise the production transport as well as the injected evaluation fixture.
+  const rejected = await call({ ...reserve, requestKey: crypto.randomUUID(), fallback: 'c-k7m2' });
+  const production = createWorker();
+  const start = provider.mock.callCount();
+  provider.mock.mockImplementation(async () => Response.json({
+    status: 'incomplete', model: 'gpt-6-luna', usage: { input_tokens: 500, output_tokens: 50 },
+  }));
+  assert.equal((await production.fetch(generate(rejected), managedEnv)).status, 422);
+  const failureReport = await production.fetch(new Request(prodEndpoint + '/' + rejected.evaluationId + '/owner-report',
+    { headers: { Authorization: 'Bearer ' + prodToken } }), managedEnv);
+  assert.equal(failureReport.status, 409);
+  const failed = await failureReport.json();
+  assert.equal(failed.usage.evaluation.inputTokens, 500);
+  assert.equal(failed.usage.writing.totalTokens, 0);
+  await production.fetch(generate(rejected), managedEnv);
+  assert.equal(provider.mock.callCount(), start + 1);
+  const sent = JSON.parse(provider.mock.calls[start].arguments[1].body);
+  assert.equal(sent.model, 'gpt-6-luna');
+  assert.equal(sent.max_output_tokens, 8192);
+  assert.ok(JSON.parse(sent.input).canonicalTruths.length <= 3);
   const publicCard = (await read(alpha)).card;
   provider.mock.mockImplementation(async (url, options) => {
     assert.equal(url, alpha.liveUrl);
@@ -417,6 +541,26 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   assert.match((await call(verification)).pdfSha256, /^[a-f0-9]{64}$/);
   await call({ ...verification, websiteUrl: beta.liveUrl }, 422);
   await call({ ...verification, evaluationId: beta.evaluationId }, 409);
+  // Replay a previously stored, tagged artifact and confirm only the approved code gets a cached correction.
+  const { applicationPdf } = await import('./dottie-application.ts');
+  const savedKey = 'dottie-resumes/v1/prod/' + alpha.evaluationId + '/resume.pdf';
+  const stored = await bucket.get(savedKey);
+  const taggedPdf = await PDFDocument.load(await stored.arrayBuffer());
+  const taggedAnnotation = taggedPdf.getPage(0).node.Annots().lookup(0, PDFDict);
+  const tagged = alpha.liveUrl + '?utm_source=dottie&utm_medium=resume&utm_campaign=job-search';
+  taggedAnnotation.lookup(PDFName.of('A'), PDFDict).set(PDFName.of('URI'), PDFString.of(tagged));
+  const originalTaggedBytes = await taggedPdf.save();
+  objects.set(savedKey, originalTaggedBytes);
+  const legacyEvaluation = { ...alpha, liveUrl: tagged };
+  assert.deepEqual(new Uint8Array(await (await applicationPdf(bucket, savedKey, legacyEvaluation, [beta.code])).arrayBuffer()),
+    originalTaggedBytes);
+  const repaired = await applicationPdf(bucket, savedKey, legacyEvaluation, [alpha.code]);
+  const repairedPdf = await PDFDocument.load(await repaired.arrayBuffer());
+  assert.equal(repairedPdf.getPage(0).node.Annots().lookup(0, PDFDict)
+    .lookup(PDFName.of('A'), PDFDict).lookup(PDFName.of('URI'), PDFString).decodeText(), alpha.liveUrl);
+  assert.deepEqual(objects.get(savedKey), originalTaggedBytes);
+  assert.deepEqual(await (await applicationPdf(bucket, savedKey, legacyEvaluation, [alpha.code])).arrayBuffer(),
+    await repaired.arrayBuffer());
   const revised = await call({ ...reserve, requestKey: crypto.randomUUID(), applicationId: alpha.applicationId });
   assert.notEqual(revised.evaluationId, alpha.evaluationId);
   assert.equal(revised.liveUrl, alpha.liveUrl);
@@ -457,4 +601,58 @@ test('PDF keeps wrapped bullets and their role on the same page where possible',
       assert.match(page, new RegExp('START' + index + row + ' .* END' + index + row));
     }
   }
+});
+
+test('private failure markers distinguish provider limits, timeouts and validation without payloads', async () => {
+  const { resumeFailureMarker } = await import('./jd-harness.ts');
+  const { EvaluationUnavailable } = await import('./jd-contract.ts');
+  const e = new EvaluationUnavailable('provider_http', { httpStatus: 429, providerCode: 'insufficient_quota', requestId: 'omit' });
+  assert.deepEqual(resumeFailureMarker('compose', e, 850), {failed: true, stage: 'compose', code: 'provider_http', elapsedMs: 850, httpStatus: 429, providerCode: 'insufficient_quota'});
+  assert.equal(resumeFailureMarker('evaluate', new DOMException('secret','TimeoutError'), 4).code, 'provider_timeout');
+  assert.equal(resumeFailureMarker('verify_resume', new EvaluationUnavailable('resume_coverage'), 2).code, 'resume_coverage');
+  assert.deepEqual(resumeFailureMarker('context', new Error('D1 quota private'), 1), {failed:true, stage:'context', elapsedMs:1, code:'database_limit'});
+  assert.equal(JSON.stringify(resumeFailureMarker('compose', new EvaluationUnavailable('secret text', {providerCode:'secret'}), 1)).includes('secret'), false);
+});
+
+test('local résumé assembly resolves verified matches and omits uncited and private assertions', async () => {
+  const { assembleResumeFromRefs, renderResumePdf } = await import('./jd-resume.ts');
+  const fact = (truthId, statement) => ({ truthId, statement, state: 'accepted', qualifications: [] });
+  const supplied = [fact('evidence', 'Shipped a customer dashboard.'),
+    fact('degree', 'Bachelor of Science in Computer Science.'),
+    fact('other', 'Unrelated inventory.'), fact('gap', 'Production Rust not met.')];
+  const resume = assembleResumeFromRefs(supplied, [
+    { kind: 'professional_qualification', importance: 'required', outcome: 'MET',
+      evidence: [{ truthId: 'evidence', relation: 'meets', quote: supplied[0].statement }] },
+    { kind: 'professional_qualification', importance: 'required', outcome: 'NOT MET',
+      evidence: [{ truthId: 'gap', relation: 'contradicts', quote: supplied[3].statement }] },
+  ]);
+  assert.deepEqual(resume.selectedEvidence, [supplied[0].statement]);
+  assert.deepEqual(resume.education, [supplied[1].statement]);
+  assert.doesNotMatch(JSON.stringify(resume), /Rust|Unrelated|truthId/);
+});
+
+
+test('the James résumé restores dated employment and current Angular without printing source notes', async () => {
+  const { assembleResumeFromRefs, renderResumePdf } = await import('./jd-resume.ts');
+  const fact = (truthId, statement) => ({ truthId, statement, state: 'accepted', qualifications: [] });
+  const employment = [
+    fact('current', 'James works on djamespoer.com as Product Owner, 2026–Present, remotely.'),
+    fact('past-a', 'James worked at EXL / LifePRO from October 2019 to April 2023; the canonical employer title was Engineer, while other wording describes the work.'),
+    fact('past-b', 'James worked at TCC Software Solutions from May 2015 to June 2019; source title variants include Developer and UX Developer within that one employment period.'),
+  ];
+  const angular = fact('angular', 'James built djamespoer.com as a production Angular 22 application rather than a static template.');
+  const requirements = [{ kind: 'professional_qualification', importance: 'required', outcome: 'MET',
+    evidence: [{ truthId: 'angular', quote: angular.statement, relation: 'meets' }] }];
+  const access = fact('508', 'James validated Section 508 keyboard access in a shipped form.');
+  requirements.push({ ...requirements[0], requirement: 'Validate Section 508 compliance', evidence: [{ truthId: '508', quote: access.statement, relation: 'meets' }] });
+  const resume = assembleResumeFromRefs([...employment, angular, access], requirements, 'Build Angular applications under Section 508.', true);
+  assert.deepEqual(resume.roles.map(({ title }) => title), ['Owner', 'Engineer', 'Developer and UX Developer']);
+  assert.deepEqual(resume.roles.map(({ dates }) => dates), ['2026–Present', 'October 2019 to April 2023', 'May 2015 to June 2019']);
+  assert.deepEqual(resume.skills, ['Angular 22', 'Section 508']);
+  assert.doesNotMatch(JSON.stringify(resume), /rather than|source title|canonical employer/i);
+  const pdf = await PDFDocument.load(await renderResumePdf(resume, { source: 'dottie', resumeId: crypto.randomUUID() }));
+  const text = pdf.getPages().map(drawnText).join(' ');
+  assert.match(text, /Owner \x97 djamespoer\.com/);
+  assert.doesNotMatch(text, /Product Owner/);
+  assert.throws(() => assembleResumeFromRefs([angular], requirements, 'Angular', true));
 });

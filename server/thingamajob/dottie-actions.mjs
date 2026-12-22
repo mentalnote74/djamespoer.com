@@ -144,7 +144,10 @@ export function makeActions({ authorize, loadSecrets, transport, dataMode = 'TES
       const proof = await jsonResult(response, input.fromTruthDigest === undefined ? 4096 : maxPdfSize);
       if (proof.dataMode !== 'PROD' || typeof proof.truthDigest !== 'string' || !/^[a-f0-9]{64}$/.test(proof.truthDigest))
         throw new Error('Invalid production workspace response');
-      return { status: 'ok', dataMode, truthDigest: proof.truthDigest, nonce: input.nonce, ...(proof.sync && { sync: proof.sync }) };
+      return { status: 'ok', dataMode, truthDigest: proof.truthDigest, nonce: input.nonce,
+        ...(proof.evaluationMode === 'lookup-luna' && { evaluationMode: proof.evaluationMode,
+          evaluationModel: proof.evaluationModel, writingModel: proof.writingModel }),
+        ...(proof.sync && { sync: proof.sync }) };
     }
     if (production && name === 'thingamajob_test_generate') {
       if (response.headers.get('Content-Type')?.split(';', 1)[0] === 'application/pdf'

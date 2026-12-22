@@ -23,7 +23,10 @@ export function openAiReasoner(
   key: string,
   model: string,
   transport: typeof fetch = fetch,
+  lookupOnly = false,
 ): JdReasoner {
+  if (lookupOnly && model !== 'gpt-6-luna') throw new EvaluationUnavailable('lookup_model');
+  let requested = false;
   return {
     async evaluate(jd, truths, context = incompleteInventory, audit, guidance = []) {
       // Request-local refs avoid copying UUIDs through model output. The provider
@@ -39,7 +42,7 @@ export function openAiReasoner(
         Object.assign(
           {},
           schema.properties.requirements.items.properties.evidence.items.properties.truthId,
-          { enum: [...references.keys()] },
+          { ...(references.size && { enum: [...references.keys()] }) },
         );
       schema.properties.requirements.items.properties.jdQuote = Object.assign(
         {},
@@ -50,36 +53,43 @@ export function openAiReasoner(
         schema.properties.requirements.items.properties.evidence.items.properties,
         'quote',
       );
+      if (!references.size) Object.assign(schema.properties.requirements.items.properties.evidence, { maxItems: 0 });
       schema.properties.requirements.items.properties.evidence.items.required = [
         'truthId',
         'relation',
       ];
+      const requestBody = JSON.stringify({
+        model,
+        instructions:
+          evaluationInstructions + guidanceInstructions(guidance) +
+          (lookupOnly ? '\nYou have a short list of candidate facts, not the full record. A missing fact is UNKNOWN. Check each clause of compound requirements independently. Do not generalize a narrow safeguard into broad security experience, a browser check into an automated test suite, or overlapping roles into extra years. Return no more than two citations per row and one short reasoning sentence.' : '') +
+          '\nTransport binding: jobDescription is supplied as sourceLines. In jdQuote, select the jN source-line reference that contains the criterion. In evidence, select a tN truth reference and relation; do not reproduce a quote. The server resolves the chosen source line and canonical statement verbatim. These reference fields are constrained by the schema. Keep all substantive evaluation rules above.',
+        input: JSON.stringify({
+          canonicalTruths: truths.map((t, i) => ({ ...t, truthId: 't' + (i + 1) })),
+          evaluationContext: context,
+          jobDescription: { sourceLines },
+        }),
+        store: false,
+        reasoning: { effort: 'low' },
+        max_output_tokens: lookupOnly ? 8192 : 12000,
+        text: {
+          format: {
+            type: 'json_schema',
+            name: 'canonical_jd_evaluation',
+            strict: true,
+            schema,
+          },
+        },
+      });
+      if (lookupOnly && new TextEncoder().encode(requestBody).length > 64_000)
+        throw new EvaluationUnavailable('lookup_prompt_budget');
+      if (lookupOnly && requested) throw new EvaluationUnavailable('lookup_call_budget');
+      requested = true;
       const response = await transport('https://api.openai.com/v1/responses', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(120000),
-        body: JSON.stringify({
-          model,
-          instructions:
-            evaluationInstructions + guidanceInstructions(guidance) +
-            '\nTransport binding: jobDescription is supplied as sourceLines. In jdQuote, select the jN source-line reference that contains the criterion. In evidence, select a tN truth reference and relation; do not reproduce a quote. The server resolves the chosen source line and canonical statement verbatim. These reference fields are constrained by the schema. Keep all substantive evaluation rules above.',
-          input: JSON.stringify({
-            evaluationContext: context,
-            jobDescription: { sourceLines },
-            canonicalTruths: truths.map((t, i) => ({ ...t, truthId: 't' + (i + 1) })),
-          }),
-          store: false,
-          reasoning: { effort: 'low' },
-          max_output_tokens: 12000,
-          text: {
-            format: {
-              type: 'json_schema',
-              name: 'canonical_jd_evaluation',
-              strict: true,
-              schema,
-            },
-          },
-        }),
+        body: requestBody,
       });
       const requestId = response.headers.get('x-request-id')?.slice(0, 100) ?? null;
       if (!response.ok) {
@@ -117,7 +127,7 @@ export function openAiReasoner(
           input_tokens?: number;
           output_tokens?: number;
           total_tokens?: number;
-          input_tokens_details?: { cached_tokens?: number };
+          input_tokens_details?: { cached_tokens?: number; cache_write_tokens?: number; cache_write_tokens_details?: { ttl_30m_tokens?: number; ttl_12h_tokens?: number } };
           output_tokens_details?: { reasoning_tokens?: number };
         };
         output?: { type: string; content?: { type: string; text?: string }[] }[];
@@ -132,6 +142,9 @@ export function openAiReasoner(
         outputTokens: body.usage?.output_tokens ?? null,
         totalTokens: body.usage?.total_tokens ?? null,
         cachedInputTokens: body.usage?.input_tokens_details?.cached_tokens ?? null,
+        cacheWriteTokens: body.usage?.input_tokens_details?.cache_write_tokens ?? null,
+        cacheWrite30mTokens: body.usage?.input_tokens_details?.cache_write_tokens_details?.ttl_30m_tokens ?? null,
+        cacheWrite12hTokens: body.usage?.input_tokens_details?.cache_write_tokens_details?.ttl_12h_tokens ?? null,
         reasoningTokens: body.usage?.output_tokens_details?.reasoning_tokens ?? null,
       };
       // Capture the paid response/usage before reference mapping, parsing or app validation.

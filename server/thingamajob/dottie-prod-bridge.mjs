@@ -1,12 +1,15 @@
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { open, readFile } from 'node:fs/promises';
-import { isAbsolute } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { promisify } from 'node:util';
 import { makeActions, privateResumeUriPrefix } from './dottie-actions.mjs';
 import { fixtureTools } from './dottie-fixture-bridge.mjs';
 
 const execute = promisify(execFile);
+const credentialShell = process.platform === 'win32'
+  ? join(process.env.SystemRoot ?? 'C:/Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
+  : 'pwsh';
 const digest = { type: 'string', pattern: '^[a-f0-9]{64}$' };
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const privateId = { type: 'string', pattern: uuid.source };
@@ -81,7 +84,7 @@ export function createProductionBridge(credentialReader, oneRunGate, dependencie
     dataMode: 'PROD',
     authorize: (candidate) => candidate === context,
     loadSecrets: dependencies.loadSecrets ?? (async () => {
-      const { stdout } = await execute('pwsh', ['-NoLogo', '-NoProfile', '-NonInteractive', '-File', credentialReader],
+      const { stdout } = await execute(credentialShell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-File', credentialReader],
         { windowsHide: true, timeout: 10_000, maxBuffer: 16_384 });
       return JSON.parse(stdout);
     }),

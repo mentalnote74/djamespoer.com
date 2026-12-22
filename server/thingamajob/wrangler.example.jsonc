@@ -2,6 +2,7 @@
   "$schema": "../../node_modules/wrangler/config-schema.json",
   // Copy to ignored wrangler.private.jsonc; replace every REPLACE value privately.
   "main": "worker.ts",
+  "build": { "command": "node --test server/thingamajob/dottie-cost-check.mjs" },
   "compatibility_date": "2026-10-13",
   "workers_dev": false,
   "preview_urls": false,
@@ -30,7 +31,8 @@
         },
       ],
       // OPENAI_API_KEY is a TEST runtime secret, never a build/browser variable.
-      "vars": { "JD_EVALUATION_MODEL": "gpt-5.6-sol" },
+      // Set true only for authenticated, reserved PROD team generation.
+      "vars": { "JD_EVALUATION_MODEL": "gpt-5.6-sol", "DOTTIE_EVALUATION_MODE": "lookup-luna", "TEAM_GENERATION_OVERRIDE": "false" },
       "assets": {
         "binding": "TEST_UI",
         "directory": "../../dist/thingamajob-runtime/browser",
