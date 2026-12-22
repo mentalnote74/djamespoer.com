@@ -666,10 +666,35 @@ async function grokReport(request: Request, env: JdHarnessEnvironment, reasoner?
   }
 }
 
+// The exact canonical Library of Truth snapshot the evaluator uses, with the
+// same digest stamped on every report, plus the private steering notes.
+// For James's own agents only (Grok, Dottie). Private material is marked and
+// must never be disclosed publicly.
+async function lotSnapshot(env: JdHarnessEnvironment): Promise<Response> {
+  if (!env.TEST_REFERENCE_WORKSPACE) return reply(503, { error: 'Retry later.' });
+  try {
+    const facts = await snapshot(env);
+    const privateNotes = await privateEvaluatorNotes(env.IDENTITY_DB, env, env.TEST_REFERENCE_WORKSPACE);
+    return reply(200, {
+      truthDigest: await canonicalInventoryDigest(facts),
+      factCount: facts.length,
+      disclosure: 'Internal use by James\'s agents only. privateEvaluatorNotes are private steering: use them to guide work, never disclose them publicly or quote them in applications.',
+      facts,
+      privateEvaluatorNotes: privateNotes,
+    });
+  } catch {
+    return reply(503, { error: 'Retry later.' });
+  }
+}
+
 // Grok reads back only evaluations Grok started: GET {id} for the PDF and
 // GET {id}/owner-report for the private report. Reuses Dottie's read path
 // server-side; Dottie's credential never leaves the Worker.
 async function grokReadBack(request: Request, env: JdHarnessEnvironment, reasoner: JdReasoner | undefined, rest: string): Promise<Response> {
+  if (rest === 'lot') {
+    if (request.method !== 'GET') return reply(405, { error: 'Use GET.' });
+    return lotSnapshot(env);
+  }
   const [evaluationId, action, ...extra] = rest.split('/');
   if (!uuid(evaluationId) || extra.length || (action !== undefined && action !== 'owner-report'))
     return reply(404, { error: 'Not found' });
@@ -751,10 +776,11 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
   const [resumeId, action, ...extra] = pathname.slice(dottiePath.length + 1).split('/');
   const feedback = action === 'feedback' && !extra.length;
   const ownerReport = action === 'owner-report' && !extra.length;
+  const lotRead = prod && pathname === dottiePath + '/lot';
   if (!generation && action !== undefined && !feedback && !ownerReport)
     return reply(404, { error: 'Not found' });
   const method = generation || feedback || publisher ? 'POST' : 'GET';
-  const pdfLookup = prod && !generation && !health && !publisher && action === undefined;
+  const pdfLookup = prod && !generation && !health && !publisher && !lotRead && action === undefined;
   const metadataOnly = pdfLookup && request.method === 'HEAD';
   if (request.method !== method && !metadataOnly) {
     const response = reply(405, { error: 'Use ' + method + '.' });
@@ -776,6 +802,11 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
   const repairedCodes = prod ? (env.DOTTIE_CLEAN_LINK_REPAIR_CODES ?? '').split(',') : [];
   if (publisher) return applicationAction(request, env.DOTTIE_RESUMES, env.HOMEPAGE_APPLICATIONS,
     async truthDigest => truthDigest === await canonicalInventoryDigest(await snapshot(env)), repairedCodes);
+
+  if (prod && pathname === dottiePath + '/lot') {
+    if (request.method !== 'GET') return reply(405, { error: 'Use GET.' });
+    return lotSnapshot(env);
+  }
 
   if (health) {
     try {
