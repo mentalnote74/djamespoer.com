@@ -78,6 +78,8 @@ export default {
     if (event && wakeUp) {
       // Answer Slack at once; the wake-up call finishes in the background.
       context.waitUntil(wake(env, wakeUp, envelope.event_id ?? '', event));
+    } else if (event) {
+      console.log(`skip ${event.type}${event.subtype ? '/' + event.subtype : ''}`);
     }
     return new Response('ok');
   },
@@ -87,12 +89,24 @@ export function whoToWake(event: SlackEvent): WakeUp | null {
   if (event.type === 'app_mention') return { agent: 'grok', reason: 'mention' };
   if (event.type !== 'message' || event.subtype) return null;
 
-  const recipient = handoffRecipient.exec(event.text ?? '');
+  const text = plainText(event.text ?? '');
+  const recipient = handoffRecipient.exec(text);
   if (!recipient) return null;
   const [, chair, agentTag] = recipient;
   if (agentTag === 'gk') return { agent: 'grok', reason: 'handoff' };
   if (chair === 'BD' && agentTag === 'cl') return { agent: 'sludge', reason: 'handoff' };
   return null;
+}
+
+// Slack escapes ">" as "&gt;" and auto-links tags that look like web
+// addresses ("PM.cl" -> "<http://PM.cl|PM.cl>"), so undo both before matching.
+export function plainText(slackText: string): string {
+  return slackText
+    .replace(/<[^<>|]+\|([^<>]+)>/g, '$1')
+    .replace(/<([^<>]+)>/g, '$1')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&amp;', '&');
 }
 
 async function wake(env: RelayEnvironment, wakeUp: WakeUp, eventId: string, event: SlackEvent): Promise<void> {
@@ -109,16 +123,17 @@ async function wake(env: RelayEnvironment, wakeUp: WakeUp, eventId: string, even
   };
 
   if (wakeUp.agent === 'grok' && env.GROK_WEBHOOK_URL && env.GROK_WEBHOOK_KEY) {
-    await fetch(env.GROK_WEBHOOK_URL.trim(), {
+    const response = await fetch(env.GROK_WEBHOOK_URL.trim(), {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + env.GROK_WEBHOOK_KEY.trim(), 'Content-Type': 'application/json' },
       body: JSON.stringify(message),
     });
+    logWake(wakeUp, response);
   }
 
   // Claude cloud task API trigger: the text arrives in the run's prompt.
   if (wakeUp.agent === 'sludge' && env.SLUDGE_FIRE_URL && env.SLUDGE_FIRE_TOKEN) {
-    await fetch(env.SLUDGE_FIRE_URL.trim(), {
+    const response = await fetch(env.SLUDGE_FIRE_URL.trim(), {
       method: 'POST',
       headers: {
         Authorization: 'Bearer ' + env.SLUDGE_FIRE_TOKEN.trim(),
@@ -128,7 +143,13 @@ async function wake(env: RelayEnvironment, wakeUp: WakeUp, eventId: string, even
       },
       body: JSON.stringify({ text: JSON.stringify(message) }),
     });
+    logWake(wakeUp, response);
   }
+}
+
+// One line per wake-up in Workers Logs: who, why, and the endpoint's answer.
+function logWake(wakeUp: WakeUp, response: Response): void {
+  console.log(`wake ${wakeUp.agent} (${wakeUp.reason}): HTTP ${response.status}`);
 }
 
 // Slack signs each request: HMAC-SHA256 of "v0:<timestamp>:<body>" with the
