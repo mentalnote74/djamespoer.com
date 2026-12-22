@@ -570,12 +570,12 @@ const grokPath = '/api/thingamajob/prod/v1/resumes/grok/reports';
 
 // The scout can initiate one managed report, never select an existing application
 // or forward a URL, headers, response body or credentials into another operation.
-async function grokReport(request: Request, env: JdHarnessEnvironment, reasoner?: JdReasoner) {
-  const { origin, search } = new URL(request.url);
+async function grokReport(request: Request, env: JdHarnessEnvironment, reasoner?: JdReasoner): Promise<Response> {
+  const { origin, search, pathname } = new URL(request.url);
   const expected = env.THINGAMAJOB_GROK_SHA256;
   if (env.DOTTIE_DATA_MODE !== 'PROD' || origin !== env.DOTTIE_PROD_ORIGIN ||
       !expected || !/^[a-f0-9]{64}$/.test(expected)) return reply(404, { error: 'Unavailable' });
-  if (request.method !== 'POST') return reply(405, { error: 'POST only' });
+  if (pathname === grokPath && request.method !== 'POST') return reply(405, { error: 'POST only' });
   const supplied = /^Bearer ([a-f0-9]{64})$/i.exec(request.headers.get('Authorization') ?? '')?.[1];
   if (!supplied || supplied === env.THINGAMAJOB_DOTTIE_PROD_TOKEN) return unauthorizedBot();
   const digest = await tokenDigest(supplied);
@@ -583,6 +583,7 @@ async function grokReport(request: Request, env: JdHarnessEnvironment, reasoner?
   for (let i = 0; i < digest.length; i++)
     diff |= digest[i] ^ parseInt(expected.slice(i * 2, i * 2 + 2), 16);
   if (diff) return unauthorizedBot();
+  if (pathname !== grokPath) return grokReadBack(request, env, reasoner, pathname.slice(grokPath.length + 1));
   const key = request.headers.get('Idempotency-Key');
   if (!uuid(key) || search || request.headers.get('Content-Type')?.split(';')[0].trim() !== 'application/json')
     return reply(400, { error: 'Use JSON and a stable UUID v4 Idempotency-Key.' });
@@ -625,7 +626,11 @@ async function grokReport(request: Request, env: JdHarnessEnvironment, reasoner?
     const { requestKey } = decode(await record.arrayBuffer());
     const receipt = index + '/receipt';
     const prior = await bucket.get(receipt);
-    if (prior) return reply(202, { evaluationId: decode(await prior.arrayBuffer()).evaluationId });
+    if (prior) {
+      const evaluationId = decode(await prior.arrayBuffer()).evaluationId;
+      await bucket.put(root + 'evaluations/' + evaluationId, encode({ postingDigest }), createOnly);
+      return reply(202, { evaluationId });
+    }
     const truthDigest = await canonicalInventoryDigest(await snapshot(env));
     const { evaluationId } = await reserveApplication(bucket, registry, {
       requestKey, fallback: null, postingDigest, truthDigest,
@@ -653,10 +658,35 @@ async function grokReport(request: Request, env: JdHarnessEnvironment, reasoner?
     // Only the opaque ID crosses the boundary. Dottie checks readiness and
     // recovers a saved checkpoint if delivery was interrupted.
     await bucket.put(receipt, encode({ evaluationId }), createOnly);
+    // Marks the evaluation as Grok's own, so Grok may read it back for Prep QA.
+    await bucket.put(root + 'evaluations/' + evaluationId, encode({ postingDigest }), createOnly);
     return reply(202, { evaluationId });
   } catch {
     return unavailable();
   }
+}
+
+// Grok reads back only evaluations Grok started: GET {id} for the PDF and
+// GET {id}/owner-report for the private report. Reuses Dottie's read path
+// server-side; Dottie's credential never leaves the Worker.
+async function grokReadBack(request: Request, env: JdHarnessEnvironment, reasoner: JdReasoner | undefined, rest: string): Promise<Response> {
+  const [evaluationId, action, ...extra] = rest.split('/');
+  if (!uuid(evaluationId) || extra.length || (action !== undefined && action !== 'owner-report'))
+    return reply(404, { error: 'Not found' });
+  if (request.method !== 'GET') return reply(405, { error: 'Use GET.' });
+  const bucket = env.DOTTIE_RESUMES;
+  const credential = env.THINGAMAJOB_DOTTIE_PROD_TOKEN;
+  if (!bucket || !credential || !env.TEST_REFERENCE_WORKSPACE)
+    return reply(503, { error: 'Retry later.' });
+  const id = evaluationId.toLowerCase();
+  const own = await bucket.get('grok-intake/v1/' + env.TEST_REFERENCE_WORKSPACE + '/evaluations/' + id);
+  if (!own) return reply(404, { error: 'No result for this evaluation ID.' });
+  const { origin } = new URL(request.url);
+  const internal = new Request(origin + dottieProdPath + '/' + id + (action ? '/' + action : ''), {
+    method: 'GET',
+    headers: { Authorization: 'Bearer ' + credential },
+  });
+  return botResume(internal, env, reasoner);
 }
 
 const dottieTestPath = '/api/thingamajob/test/v1/resumes';
@@ -686,7 +716,7 @@ export function resumeFailureMarker(stage: 'context' | 'evaluate' | 'verify_eval
 
 export function isDottieResume(request: Request) {
   const { pathname } = new URL(request.url);
-  return pathname === grokPath || matchesDottiePath(pathname, dottieTestPath) || matchesDottiePath(pathname, dottieProdPath);
+  return matchesDottiePath(pathname, grokPath) || matchesDottiePath(pathname, dottieTestPath) || matchesDottiePath(pathname, dottieProdPath);
 }
 
 type DottieRequest = {
@@ -704,7 +734,7 @@ const createOnly = { onlyIf: { etagDoesNotMatch: '*' } };
 
 export async function botResume(request: Request, env: JdHarnessEnvironment, reasoner?: JdReasoner) {
   const { origin, pathname } = new URL(request.url);
-  if (pathname === grokPath) return grokReport(request, env, reasoner);
+  if (matchesDottiePath(pathname, grokPath)) return grokReport(request, env, reasoner);
   const prod = matchesDottiePath(pathname, dottieProdPath);
   const dataMode: DottieDataMode = prod ? 'PROD' : 'TEST';
   const dottiePath = prod ? dottieProdPath : dottieTestPath;
