@@ -72,6 +72,9 @@ test('routes each handoff to the agent it names', () => {
   assert.equal(agent('S1|DJPC|384|TL.gk>BD.cl|RJ|c12760'), 'sludge');
   assert.equal(agent('S1|DJPC|384|TL.gk>PM.cl|BL|c12761'), null);
   assert.equal(agent('S1|DJPC|384|TL.gk>QA.dt|HO|c12762'), null);
+  assert.equal(agent('S1|DJPC|413|PM.cl&gt;TL.gk|IN|test'), 'grok');
+  assert.equal(agent('S1|DJPC|413|<http://PM.cl|PM.cl>&gt;TL.gk|IN|test'), 'grok');
+  assert.equal(agent('S1|DJPC|384|<http://TL.gk|TL.gk>&gt;<http://BD.cl|BD.cl>|RJ|c1'), 'sludge');
   assert.equal(agent('lunch?'), null);
   assert.equal(agent('S1|DJPC|384|BD.cl>TL.gk|HO|c1', { subtype: 'message_changed' }), null);
 });
