@@ -462,6 +462,20 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
     assert.equal((await read(reportData)).liveUrl, reportData.portfolioUrl);
     assert.equal((await fetch(new Request(privateUrl, dottieAuth), scoutEnv)).status, 200);
     assert.equal((await fetch(new Request(privateUrl, { headers: auth }), scoutEnv)).status, 401);
+
+    // Grok reads back only its own evaluations, through its own route.
+    const ownUrl = scoutUrl + '/' + result.evaluationId;
+    const ownPdf = await fetch(new Request(ownUrl, { headers: auth }), scoutEnv);
+    assert.equal(ownPdf.status, 200);
+    assert.equal(ownPdf.headers.get('Content-Type'), 'application/pdf');
+    const ownReport = await fetch(new Request(ownUrl + '/owner-report', { headers: auth }), scoutEnv);
+    assert.equal(ownReport.status, 200);
+    assert.equal((await ownReport.json()).jobDescription, posting);
+    assert.equal((await fetch(new Request(scoutUrl + '/' + alpha.evaluationId, { headers: auth }), scoutEnv)).status, 404);
+    assert.equal((await fetch(new Request(scoutUrl + '/' + alpha.evaluationId + '/owner-report', { headers: auth }), scoutEnv)).status, 404);
+    assert.equal((await fetch(new Request(ownUrl + '/feedback', { headers: auth }), scoutEnv)).status, 404);
+    assert.equal((await fetch(new Request(ownUrl, { method: 'POST', headers: auth }), scoutEnv)).status, 405);
+    assert.equal((await fetch(new Request(ownUrl, { headers: { Authorization: 'Bearer ' + prodToken } }), scoutEnv)).status, 401);
   }
 
   function card(company) {
