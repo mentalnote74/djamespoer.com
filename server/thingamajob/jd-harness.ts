@@ -42,11 +42,13 @@ export interface JdHarnessEnvironment
   THINGAMAJOB_DOTTIE_TOKEN?: string;
   THINGAMAJOB_DOTTIE_PROD_TOKEN?: string;
   THINGAMAJOB_GROK_SHA256?: string;
-  // Hunt (Sludge) may submit job descriptions to the Grok intake, nothing else.
-  THINGAMAJOB_SLUDGE_SHA256?: string;
-  // Grok Bot's webhook. A finished report that Hunt submitted wakes Grok here.
-  GROK_WEBHOOK_URL?: string;
-  GROK_WEBHOOK_KEY?: string;
+  // Whoever sits in the Hunt chair may submit job descriptions to the Prep
+  // intake, nothing else.
+  THINGAMAJOB_HUNT_SHA256?: string;
+  // The Prep chair's wake-up webhook (today Grok Bot's). A finished report
+  // that Hunt submitted wakes Prep here.
+  PREP_WAKE_URL?: string;
+  PREP_WAKE_KEY?: string;
   DOTTIE_DATA_MODE?: 'TEST' | 'PROD';
   DOTTIE_CLEAN_LINK_REPAIR_CODES?: string;
   DOTTIE_PROD_ORIGIN?: string;
@@ -584,12 +586,13 @@ async function grokReport(request: Request, env: JdHarnessEnvironment, reasoner?
   const supplied = /^Bearer ([a-f0-9]{64})$/i.exec(request.headers.get('Authorization') ?? '')?.[1];
   if (!supplied || supplied === env.THINGAMAJOB_DOTTIE_PROD_TOKEN) return unauthorizedBot();
   const digest = await tokenDigest(supplied);
-  const submitter = matchesDigest(digest, expected) ? 'grok'
-    : matchesDigest(digest, env.THINGAMAJOB_SLUDGE_SHA256) ? 'sludge' : null;
+  // The intake route and its "grok" names predate chairs: it is the Prep chair's.
+  const submitter = matchesDigest(digest, expected) ? 'prep'
+    : matchesDigest(digest, env.THINGAMAJOB_HUNT_SHA256) ? 'hunt' : null;
   if (!submitter) return unauthorizedBot();
   if (pathname !== grokPath) {
-    // Hunt submits only; reading reports back stays Grok's.
-    if (submitter !== 'grok') return unauthorizedBot();
+    // Hunt submits only; reading reports back stays Prep's.
+    if (submitter !== 'prep') return unauthorizedBot();
     return grokReadBack(request, env, reasoner, pathname.slice(grokPath.length + 1));
   }
   const key = request.headers.get('Idempotency-Key');
@@ -668,11 +671,11 @@ async function grokReport(request: Request, env: JdHarnessEnvironment, reasoner?
     await bucket.put(receipt, encode({ evaluationId }), createOnly);
     // Marks the evaluation as Grok's own, so Grok may read it back for Prep QA.
     await bucket.put(root + 'evaluations/' + evaluationId, encode({ postingDigest }), createOnly);
-    // A finished report that Hunt submitted wakes Grok directly, so Grok
+    // A finished report that Hunt submitted wakes Prep directly, so Prep
     // spends nothing on Slack or on fetching the posting.
     const finished = !!(await bucket.get(prefix + 'resume.json'));
-    const grokWoken = submitter === 'sludge' && finished && await wakeGrok(env, origin, evaluationId);
-    return reply(202, { evaluationId, ...(submitter === 'sludge' && { grokWoken }) });
+    const prepWoken = submitter === 'hunt' && finished && await wakePrep(env, origin, evaluationId);
+    return reply(202, { evaluationId, ...(submitter === 'hunt' && { prepWoken }) });
   } catch {
     return unavailable();
   }
@@ -686,17 +689,18 @@ function matchesDigest(digest: Uint8Array, expected: string | undefined): boolea
   return diff === 0;
 }
 
-// Calls Grok Bot's webhook with only the evaluation ID and where to read it.
-// A failed wake never fails the submission; Hunt's handoff still names the ID.
-async function wakeGrok(env: JdHarnessEnvironment, origin: string, evaluationId: string): Promise<boolean> {
-  if (!env.GROK_WEBHOOK_URL || !env.GROK_WEBHOOK_KEY) return false;
+// Calls the Prep chair's webhook with only the evaluation ID and where to read
+// it. A failed wake never fails the submission; Hunt's handoff names the ID.
+async function wakePrep(env: JdHarnessEnvironment, origin: string, evaluationId: string): Promise<boolean> {
+  if (!env.PREP_WAKE_URL || !env.PREP_WAKE_KEY) return false;
   const reports = origin + grokPath;
   try {
-    const response = await fetch(env.GROK_WEBHOOK_URL.trim(), {
+    const response = await fetch(env.PREP_WAKE_URL.trim(), {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + env.GROK_WEBHOOK_KEY.trim(), 'Content-Type': 'application/json' },
+      headers: { Authorization: 'Bearer ' + env.PREP_WAKE_KEY.trim(), 'Content-Type': 'application/json' },
       body: JSON.stringify({
         source: 'thingamajob',
+        chair: 'Prep',
         reason: 'report-ready',
         evaluationId,
         pdf: reports + '/' + evaluationId,

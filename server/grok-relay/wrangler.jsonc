@@ -6,5 +6,8 @@
   "compatibility_date": "2026-10-13",
   "workers_dev": true,
   "preview_urls": false,
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Who sits in each chair. Swap an agent here; its endpoint lives in the
+  // <AGENT>_WAKE_URL and <AGENT>_WAKE_KEY secrets.
+  "vars": { "ROSTER": "{\"UX\":\"grok\",\"TL\":\"grok\",\"BD\":\"sludge\",\"mention\":\"grok\"}" }
 }
