@@ -9,5 +9,7 @@
   "observability": { "enabled": true },
   // Who sits in each chair. Swap an agent here; its endpoint lives in the
   // <AGENT>_WAKE_URL and <AGENT>_WAKE_KEY secrets.
-  "vars": { "ROSTER": "{\"UX\":\"grok\",\"TL\":\"grok\",\"BD\":\"sludge\",\"mention\":\"grok\"}" }
+  // The Prep chair (UX) is empty on purpose: Prep runs on manual batons until
+  // the READY/REWORK trigger is released (SCRUM-413 c12879).
+  "vars": { "ROSTER": "{\"BD\":\"sludge\"}" }
 }
