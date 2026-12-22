@@ -1,20 +1,26 @@
-// Wakes Grok when #team needs it.
+// Wakes the right agent when #team needs it.
 //
-// Slack sends events for the Grok app here. When Grok is @mentioned, or a
-// Slackenese line hands Grok the baton (">TL.gk|" or ">UX.gk|"), this Worker
-// forwards a short summary to Grok Bot's routine webhook, which starts a run.
-// Nothing else is stored or forwarded.
+// Slack sends every #team message here (the Grok app is in the channel). When
+// a Slackenese line hands an agent the baton, or Grok is @mentioned, this
+// Worker calls that agent's wake-up endpoint so it starts within seconds.
+// #team stays the record and the fallback. Nothing is stored.
+//
+//   ">TL.gk|" or ">UX.gk|", or an @Grok mention  -> Grok Bot routine webhook
+//   ">BD.cl|"                                     -> Sludge's cloud task API trigger
+//
+// An agent whose secrets are not set is skipped.
 
 export interface RelayEnvironment {
   SLACK_SIGNING_SECRET: string;
-  GROK_WEBHOOK_URL: string;
-  GROK_WEBHOOK_KEY: string;
+  GROK_WEBHOOK_URL?: string;
+  GROK_WEBHOOK_KEY?: string;
+  SLUDGE_FIRE_URL?: string;
+  SLUDGE_FIRE_TOKEN?: string;
 }
 
 interface SlackEvent {
   type: string;
   subtype?: string;
-  bot_id?: string;
   channel?: string;
   user?: string;
   text?: string;
@@ -29,13 +35,24 @@ interface SlackEnvelope {
   event?: SlackEvent;
 }
 
+export type Agent = 'grok' | 'sludge';
+
+interface WakeUp {
+  agent: Agent;
+  reason: 'mention' | 'handoff';
+}
+
 const maxSignatureAgeSeconds = 5 * 60;
 
-// A Slackenese line addressed to Grok, e.g. "S1|DJPC|384|BD.cl>TL.gk|HO|c12753".
-const handoffToGrok = /\|[A-Z]{2}\.[a-z]{2}>(TL|UX)\.gk\|/;
+// The FROM>TO part of a Slackenese line, e.g. "S1|DJPC|384|BD.cl>TL.gk|HO|c12753".
+const handoffRecipient = /\|[A-Z]{2}\.[a-z]{2}>([A-Z]{2})\.([a-z]{2})\|/;
 
 export default {
-  async fetch(request: Request, env: RelayEnvironment, context: { waitUntil(promise: Promise<unknown>): void }): Promise<Response> {
+  async fetch(
+    request: Request,
+    env: RelayEnvironment,
+    context: { waitUntil(promise: Promise<unknown>): void },
+  ): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname !== '/slack/events') return new Response('Not found', { status: 404 });
     if (request.method !== 'POST') return new Response('POST only', { status: 405 });
@@ -53,44 +70,65 @@ export default {
     }
 
     // Slack retries when it doesn't hear back in 3 seconds. The first delivery
-    // already woke Grok, so a retry is acknowledged and dropped.
+    // already woke the agent, so a retry is acknowledged and dropped.
     if (request.headers.has('X-Slack-Retry-Num')) return new Response('ok');
 
     const event = envelope.event;
-    if (envelope.type === 'event_callback' && event && shouldWakeGrok(event)) {
-      // Answer Slack at once; the webhook call finishes in the background.
-      context.waitUntil(wakeGrok(env, envelope.event_id ?? '', event));
+    const wakeUp = envelope.type === 'event_callback' && event ? whoToWake(event) : null;
+    if (event && wakeUp) {
+      // Answer Slack at once; the wake-up call finishes in the background.
+      context.waitUntil(wake(env, wakeUp, envelope.event_id ?? '', event));
     }
     return new Response('ok');
   },
 };
 
-export function shouldWakeGrok(event: SlackEvent): boolean {
-  if (event.type === 'app_mention') return true;
-  if (event.type !== 'message' || event.subtype) return false;
-  return handoffToGrok.test(event.text ?? '');
+export function whoToWake(event: SlackEvent): WakeUp | null {
+  if (event.type === 'app_mention') return { agent: 'grok', reason: 'mention' };
+  if (event.type !== 'message' || event.subtype) return null;
+
+  const recipient = handoffRecipient.exec(event.text ?? '');
+  if (!recipient) return null;
+  const [, chair, agentTag] = recipient;
+  if (agentTag === 'gk') return { agent: 'grok', reason: 'handoff' };
+  if (chair === 'BD' && agentTag === 'cl') return { agent: 'sludge', reason: 'handoff' };
+  return null;
 }
 
-async function wakeGrok(env: RelayEnvironment, eventId: string, event: SlackEvent): Promise<void> {
-  const reason = event.type === 'app_mention' ? 'mention' : 'handoff';
-  await fetch(env.GROK_WEBHOOK_URL.trim(), {
-    method: 'POST',
-    headers: {
-      Authorization: 'Bearer ' + env.GROK_WEBHOOK_KEY.trim(),
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      source: 'slack',
-      reason,
-      eventId,
-      channel: event.channel,
-      user: event.user,
-      ts: event.ts,
-      threadTs: event.thread_ts,
-      text: event.text,
-      instruction: 'Read this message in Slack #team and act on it if it is addressed to you.',
-    }),
-  });
+async function wake(env: RelayEnvironment, wakeUp: WakeUp, eventId: string, event: SlackEvent): Promise<void> {
+  const message = {
+    source: 'slack',
+    reason: wakeUp.reason,
+    eventId,
+    channel: event.channel,
+    user: event.user,
+    ts: event.ts,
+    threadTs: event.thread_ts,
+    text: event.text,
+    instruction: 'Read this message in Slack #team and act on it if it is addressed to you.',
+  };
+
+  if (wakeUp.agent === 'grok' && env.GROK_WEBHOOK_URL && env.GROK_WEBHOOK_KEY) {
+    await fetch(env.GROK_WEBHOOK_URL.trim(), {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + env.GROK_WEBHOOK_KEY.trim(), 'Content-Type': 'application/json' },
+      body: JSON.stringify(message),
+    });
+  }
+
+  // Claude cloud task API trigger: the text arrives in the run's prompt.
+  if (wakeUp.agent === 'sludge' && env.SLUDGE_FIRE_URL && env.SLUDGE_FIRE_TOKEN) {
+    await fetch(env.SLUDGE_FIRE_URL.trim(), {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + env.SLUDGE_FIRE_TOKEN.trim(),
+        'anthropic-beta': 'experimental-cc-routine-2026-04-01',
+        'anthropic-version': '2023-06-01',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ text: JSON.stringify(message) }),
+    });
+  }
 }
 
 // Slack signs each request: HMAC-SHA256 of "v0:<timestamp>:<body>" with the
