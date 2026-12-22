@@ -1,8 +1,10 @@
 import type { HttpResponse } from '@angular/common/http';
 
 /** Save the Worker PDF while leaving the brief and its keyboard focus in place. */
-export function saveBriefResume(document: Document, response: HttpResponse<Blob>): string {
-  if (!response.body) throw new Error('Missing résumé PDF');
+export async function saveBriefResume(document: Document, response: HttpResponse<Blob>): Promise<string> {
+  if (!response.body || (await response.body.slice(0, 5).text()) !== '%PDF-') {
+    throw new Error('Missing or invalid résumé PDF');
+  }
   const name =
     /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') ?? '')?.[1] ??
     'D-James-Poer-Resume.pdf';

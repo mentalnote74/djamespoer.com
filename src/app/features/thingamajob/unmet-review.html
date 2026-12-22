@@ -26,6 +26,16 @@
     <button class="action" type="button" (click)="load()"><svg [appIcon]="icons.retry" class="action-icon" aria-hidden="true" focusable="false"></svg>Try again</button>
   }
   @case ('ready') {
+    @if (review().privateEvaluatorNotes; as notes) {
+      <section aria-labelledby="private-guidance-heading">
+        <h2 id="private-guidance-heading">Private evaluator guidance</h2>
+        <ul>
+          @for (entry of notes; track $index) {
+            <li>{{ entry.note }}</li>
+          }
+        </ul>
+      </section>
+    }
     @if (!review().evaluations.length) {
       <p>No completed public evaluations in the last 90 days.</p>
     } @else {

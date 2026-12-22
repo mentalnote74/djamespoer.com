@@ -108,7 +108,7 @@ export class SharedBrief {
       );
       const view = this.view();
       if (this.destroyRef.destroyed || view.state !== 'active' || view.token !== token) return;
-      const name = saveBriefResume(this.document, response);
+      const name = await saveBriefResume(this.document, response);
       this.resumeStatus.set('Your tailored résumé has downloaded: ' + name);
       this.analytics.track('resume_download', {
         location: 'page-content',

@@ -4,6 +4,15 @@ This is a separate API Worker, not a replacement for the public portfolio Worker
 No R2, career-data tables or application writes are included. The commands below
 are operator steps, not a record of completed deployment.
 
+## Dottie production mode
+
+Use the existing private Worker and its existing `IDENTITY_DB` binding. The legacy Worker, hostname, and database resource names contain `test`; the Dottie route and stored `dataMode` determine whether a run is TEST or PROD. Do not clone or rebind the canonical database to switch modes.
+
+- Set `DOTTIE_DATA_MODE=PROD`, `DOTTIE_PROD_ORIGIN` to the exact protected Worker origin, and keep `THINGAMAJOB_DOTTIE_PROD_TOKEN` in Worker secrets. Restrict the Dottie service policy to `/api/thingamajob/prod/v1/resumes` and its descendants. Keep the owner's policy on the rest of the host.
+- Set the private MCP transport configuration to `dataMode: PROD` and point its credential reader to the server-held production credentials. Refresh tools after restarting the managed child. Use the fixture locally for fictional QA. TEST writes to the live Worker are disabled in PROD mode.
+- Verify that production health reports `dataMode: PROD` with a canonical digest and that the old bearer and anonymous callers are denied. Health performs a read and spends no generation credit. Use that digest at generation and compare it to the stored owner report during audit, without refreshing the snapshot. A stale digest is rejected before generation.
+- Use the same generation, retrieval, report, and feedback implementation in both modes. Preserve the server-assigned mode on records and keep mode and audit metadata out of the employer-facing PDF. Configure the environment at deployment rather than forking feature code for TEST.
+
 ## Private configuration
 
 1. Confirm separate test/live API hostnames and the Cloudflare account. Authenticate

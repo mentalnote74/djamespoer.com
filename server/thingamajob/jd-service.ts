@@ -1,3 +1,4 @@
+import { privateEvaluatorNotes } from './private-evaluator-guidance.ts';
 import { canonicalTruth } from './canonical-truth.ts';
 import { recheckWorkspace, mutationAuthorization } from './workspace-access.ts';
 import type { IdentityDatabase, WorkspaceAccess } from './workspace-access.ts';
@@ -161,7 +162,9 @@ export async function evaluateJob(
   const jd = normalizeJd(rawJd).jobDescription;
   const snapshot = await currentTruth(db, scope);
   const context = await evaluationContext(scope.workspaceId, snapshot.truths, completeness);
-  const fingerprint = await digest({ jd, policy: JD_POLICY, context });
+  const privateNotes = await privateEvaluatorNotes(db, completeness, scope.workspaceId);
+  const guidance = [...new Set(privateNotes.map(({ rule }) => rule))].sort();
+  const fingerprint = await digest({ jd, policy: JD_POLICY, context, ...(guidance.length ? { guidance } : {}) });
   const old = await row(db, scope, key, true);
   if (old) {
     if (old.fingerprint !== fingerprint) throw new EvaluationConflict();
@@ -202,7 +205,7 @@ export async function evaluateJob(
   let metadata: Record<string, string | number | null> = {};
   try {
     await recheckWorkspace(scope);
-    const raw = await reasoner.evaluate(jd, snapshot.truths, context);
+    const raw = await reasoner.evaluate(jd, snapshot.truths, context, undefined, guidance);
     metadata = providerMetadata(raw);
     stage = 'validation';
     const result = validateEvaluation(raw, jd, snapshot.truths, context);
@@ -219,6 +222,7 @@ export async function evaluateJob(
       canonicalTruthCount: snapshot.truths.length,
       truthDigest: snapshot.hash,
       jobDescription: jd,
+      ...(privateNotes.length ? { privateEvaluatorNotes: privateNotes } : {}),
       requirements: result.requirements.map((r) => ({
         ...r,
         evidence: r.evidence.map((e) => ({

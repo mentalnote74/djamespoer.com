@@ -92,3 +92,63 @@ test('canonical consumer excludes explicitly superseded reviewed truth while aud
   }finally{f.db.close();}
 });
 
+
+test('an approved private revision supplies a generic rule and only the owner projection reads its text', async (t) => {
+  const { evaluatorGuidance, privateEvaluatorNotes } = await import('./private-evaluator-guidance.ts');
+  const { openAiReasoner } = await import('./jd-provider.ts');
+  const f = await fixture();
+  t.after(() => f.db.close());
+  const privateId = f.ids[1];
+  f.db.prepare(
+    `INSERT INTO thingamajob_truth_usage VALUES('workspace-one',?,2,'private_only',NULL,NULL,
+      'Fictional private evaluator note','Fictional owner authorization',unixepoch())`,
+  ).run(privateId);
+  const env = {
+    TEST_REFERENCE_WORKSPACE: 'workspace-one',
+    JD_PRIVATE_GUIDANCE: JSON.stringify([{ proposalId: privateId, revision: 2, rule: 'shipped_evidence' }]),
+  };
+  assert.deepEqual(await evaluatorGuidance(f.database, env, 'workspace-one'), []);
+  assert.equal((await f.post(f.root + '/assertions/' + privateId + '/review',
+    { expectedVersion: 1, decision: 'accepted' }, 'approve-private')).status, 200);
+  assert.deepEqual(await evaluatorGuidance(f.database, env, 'workspace-two'), []);
+  const guidance = await evaluatorGuidance(f.database, env, 'workspace-one');
+  assert.deepEqual(guidance, ['shipped_evidence']);
+  assert.deepEqual(await privateEvaluatorNotes(f.database, env, 'workspace-one'), [
+    { note: 'Fictional job with PRIVATE DEPARTURE.', rule: 'shipped_evidence' },
+  ]);
+  for (const file of ['public-evaluation.sql', 'unmet-review.sql']) {
+    f.db.exec(readFileSync(new URL(file, import.meta.url), 'utf8'));
+  }
+  const reviewPath = '/api/thingamajob/test/unmet-review';
+  const reviewEnv = { ...f.env, ...env, PUBLIC_EVALUATIONS: f.bucket };
+  const owner = await f.worker.fetch(await signedEvidenceRequest(reviewPath), reviewEnv);
+  assert.equal(owner.status, 200);
+  assert.deepEqual((await owner.json()).privateEvaluatorNotes, [
+    { note: 'Fictional job with PRIVATE DEPARTURE.', rule: 'shipped_evidence' },
+  ]);
+  const otherOwner = await f.worker.fetch(await signedEvidenceRequest(reviewPath, 'two'), reviewEnv);
+  assert.equal(otherOwner.status, 403);
+  assert.doesNotMatch(await otherOwner.text(), /PRIVATE DEPARTURE/);
+  const canonical = await f.worker.fetch(await signedEvidenceRequest('/api/thingamajob/test/truth'), f.env);
+  const { claims } = await canonical.json();
+  assert.doesNotMatch(JSON.stringify(claims), /PRIVATE DEPARTURE/);
+  let captured;
+  const reasoner = openAiReasoner('mock', 'mock', async (_url, init) => {
+    captured = JSON.parse(init.body);
+    return Response.json({ status: 'completed', model: 'mock', output: [{ type: 'message', content: [{
+      type: 'output_text', text: JSON.stringify({ requirements: [{
+        jdQuote: 'j1', evidence: [{ truthId: privateId, relation: 'meets' }],
+      }] }),
+    }] }] });
+  });
+  await assert.rejects(reasoner.evaluate('Fictional posting', claims, undefined, undefined, guidance),
+    { code: 'citation_reference' });
+  assert.match(captured.instructions, /prefer concrete shipped-work examples/);
+  assert.doesNotMatch(JSON.stringify(captured), new RegExp('PRIVATE DEPARTURE|' + privateId));
+  f.db.prepare(
+    `INSERT INTO thingamajob_truth_usage VALUES('workspace-one',?,3,'historical_only',NULL,NULL,
+      'Retired private guidance','Fictional owner authorization',unixepoch())`,
+  ).run(privateId);
+  assert.deepEqual(await evaluatorGuidance(f.database, env, 'workspace-one'), []);
+  assert.deepEqual(await privateEvaluatorNotes(f.database, env, 'workspace-one'), []);
+});

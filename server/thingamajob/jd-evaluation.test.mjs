@@ -894,6 +894,7 @@ test('public summary keeps details private, preserves classification, and quota 
     assert.equal((await f.worker.fetch(request(body.evaluationId), env)).status, 409);
     assert.equal(f.calls, 1);
     allowed = false;
+    env.TEAM_GENERATION_OVERRIDE = 'true';
     assert.equal((await f.worker.fetch(request(), env)).status, 429);
     assert.equal(f.calls, 1);
     allowed = true;

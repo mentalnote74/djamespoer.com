@@ -88,7 +88,7 @@ export async function retainPublicContent(
 export async function readPublicContent<T>(
   env: PublicEvaluationEnvironment,
   attemptId: string,
-  part: 'result' | 'unvalidated' | 'evaluated' | 'resume',
+  part: 'result' | 'unvalidated' | 'evaluated' | 'resume' | 'resume-v2',
 ): Promise<T | null> {
   const object = await env.PUBLIC_EVALUATIONS?.get?.(PUBLIC_PREFIX + attemptId + '/' + part + '.json');
   return object ? JSON.parse(new TextDecoder().decode(await object.arrayBuffer())) as T : null;
@@ -147,9 +147,12 @@ export async function expirePublicEvaluations(env: PublicEvaluationEnvironment) 
     for (const id of ids) {
       if (!uuid(id)) throw new Error('Invalid public retention identity');
       await env.PUBLIC_EVALUATIONS.delete(
-        ['input', 'submitted', 'evaluated', 'provider', 'result', 'unvalidated', 'resume', 'resume-provider'].map(
-          (part) => PUBLIC_PREFIX + id + '/' + part + '.json',
-        ),
+        [
+          ...['input', 'submitted', 'evaluated', 'provider', 'result', 'unvalidated',
+            'resume', 'resume-provider', 'resume-v2'].map((part) => part + '.json'),
+          'resume-v2-website.pdf',
+          'resume-v2-shared-brief.pdf',
+        ].map((part) => PUBLIC_PREFIX + id + '/' + part),
       );
       await env.IDENTITY_DB.batch([
         env.IDENTITY_DB.prepare('DELETE FROM thingamajob_public_events WHERE attempt_id=?').bind(
