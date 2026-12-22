@@ -490,6 +490,41 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
     assert.equal((await fetch(new Request(prodEndpoint + '/lot', { headers: auth }), scoutEnv)).status, 401);
     assert.equal((await fetch(new Request(scoutUrl + '/lot', { method: 'POST', headers: auth }), scoutEnv)).status, 405);
     assert.equal((await fetch(new Request(scoutUrl + '/lot'), scoutEnv)).status, 401);
+
+    // Hunt submits a job; the finished report wakes the Prep chair directly.
+    const huntToken = 'd'.repeat(64);
+    const huntEnv = { ...scoutEnv, PREP_WAKE_URL: 'https://grok.example/hook', PREP_WAKE_KEY: 'hook-key',
+      THINGAMAJOB_HUNT_SHA256: Buffer.from(
+        await crypto.subtle.digest('SHA-256', new TextEncoder().encode(huntToken))).toString('hex') };
+    const wakes = [];
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (url, init) => {
+      if (String(url).startsWith('https://grok.example/')) { wakes.push({ url, init }); return new Response('ok'); }
+      return realFetch(url, init);
+    };
+    try {
+      const huntPosting = posting + ' This role also partners with research.';
+      const hunted = await fetch(scout({ text: huntPosting }, crypto.randomUUID(), huntToken), huntEnv);
+      assert.equal(hunted.status, 202);
+      const huntResult = await hunted.json();
+      assert.equal(huntResult.prepWoken, true);
+      assert.equal(wakes.length, 1);
+      assert.equal(wakes[0].init.headers.Authorization, 'Bearer hook-key');
+      const wake = JSON.parse(wakes[0].init.body);
+      assert.equal(wake.reason, 'report-ready');
+      assert.equal(wake.evaluationId, huntResult.evaluationId);
+      // Grok reads it back; Hunt cannot.
+      const huntOwn = scoutUrl + '/' + huntResult.evaluationId;
+      assert.equal((await fetch(new Request(huntOwn, { headers: auth }), huntEnv)).status, 200);
+      assert.equal((await fetch(new Request(huntOwn, { headers: { Authorization: 'Bearer ' + huntToken } }), huntEnv)).status, 401);
+      assert.equal((await fetch(new Request(scoutUrl + '/lot', { headers: { Authorization: 'Bearer ' + huntToken } }), huntEnv)).status, 401);
+      // Prep's own submissions never wake Prep.
+      const own = await fetch(scout({ text: posting + ' Grok variant.' }, crypto.randomUUID()), huntEnv);
+      assert.deepEqual(Object.keys(await own.json()), ['evaluationId']);
+      assert.equal(wakes.length, 1);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
   }
 
   function card(company) {

@@ -6,11 +6,14 @@ import relay, { whoToWake } from './worker.ts';
 const secret = 'test-signing-secret';
 const env = {
   SLACK_SIGNING_SECRET: secret,
-  GROK_WEBHOOK_URL: 'https://grok.test/hook',
-  GROK_WEBHOOK_KEY: 'test-key',
-  SLUDGE_FIRE_URL: 'https://api.anthropic.test/v1/claude_code/routines/trig/fire',
-  SLUDGE_FIRE_TOKEN: 'sludge-token',
+  ROSTER: JSON.stringify({ UX: 'grok', TL: 'grok', BD: 'sludge', mention: 'grok' }),
+  GROK_WAKE_URL: 'https://grok.test/hook',
+  GROK_WAKE_KEY: 'test-key',
+  SLUDGE_WAKE_URL: 'https://api.anthropic.test/v1/claude_code/routines/trig/fire',
+  SLUDGE_WAKE_KEY: 'sludge-token',
+  CHAIR_WAKE_KEY: 'chair-key',
 };
+const seats = JSON.parse(env.ROSTER);
 
 function slackRequest(payload, { timestamp = Math.floor(Date.now() / 1000), signWith = secret, headers = {} } = {}) {
   const body = JSON.stringify(payload);
@@ -66,14 +69,21 @@ test('ignores Slack retries so Grok wakes once', async (t) => {
 });
 
 test('routes each handoff to the agent it names', () => {
-  const agent = (text, extra = {}) => whoToWake({ type: 'message', text, ...extra })?.agent ?? null;
+  const agent = (text, extra = {}) => whoToWake({ type: 'message', text, ...extra }, seats)?.agent ?? null;
   assert.equal(agent('S1|DJPC|384|BD.cl>TL.gk|HO|c12753'), 'grok');
   assert.equal(agent('S1|DJPC|384|BD.cl>UX.gk|HO|c12753'), 'grok');
   assert.equal(agent('S1|DJPC|384|TL.gk>BD.cl|RJ|c12760'), 'sludge');
   assert.equal(agent('S1|DJPC|384|TL.gk>PM.cl|BL|c12761'), null);
   assert.equal(agent('S1|DJPC|384|TL.gk>QA.dt|HO|c12762'), null);
-  assert.equal(agent('S1|DJPC|413|PM.cl&gt;TL.gk|IN|test'), 'grok');
-  assert.equal(agent('S1|DJPC|413|<http://PM.cl|PM.cl>&gt;TL.gk|IN|test'), 'grok');
+  assert.equal(agent('S1|DJPC|413|PM.cl&gt;TL.gk|HO|test'), 'grok');
+  assert.equal(agent('S1|DJPC|413|<http://PM.cl|PM.cl>&gt;TL.gk|AS|test'), 'grok');
+  // Record-only lines don't spend an agent's usage.
+  assert.equal(agent('S1|DJPC|413|PM.cl>UX.gk|IN|c1'), null);
+  assert.equal(agent('S1|DJPC|413|PM.cl>UX.gk|DC|c1'), null);
+  assert.equal(agent('S1|DJPC|413|PM.cl>BD.cl|OK|c1'), null);
+  // Routing follows the chair: whoever sits in UX is woken, whatever the tag says.
+  assert.equal(agent('S1|DJPC|384|BD.cl>UX.lx|HO|c1'), 'grok');
+  assert.equal(whoToWake({ type: 'message', text: 'S1|DJPC|384|BD.cl>UX.gk|HO|c1' }, { UX: 'larry' })?.agent, 'larry');
   assert.equal(agent('S1|DJPC|384|<http://TL.gk|TL.gk>&gt;<http://BD.cl|BD.cl>|RJ|c1'), 'sludge');
   assert.equal(agent('lunch?'), null);
   assert.equal(agent('S1|DJPC|384|BD.cl>TL.gk|HO|c1', { subtype: 'message_changed' }), null);
@@ -87,7 +97,7 @@ test('wakes Sludge through its cloud task API trigger', async (t) => {
   await relay.fetch(slackRequest({ type: 'event_callback', event_id: 'Ev2', event }), env, context);
   await settle();
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, env.SLUDGE_FIRE_URL);
+  assert.equal(calls[0].url, env.SLUDGE_WAKE_URL);
   assert.equal(calls[0].init.headers.Authorization, 'Bearer sludge-token');
   assert.equal(calls[0].init.headers['anthropic-beta'], 'experimental-cc-routine-2026-04-01');
   assert.equal(JSON.parse(JSON.parse(calls[0].init.body).text).text, event.text);
@@ -98,8 +108,23 @@ test('skips an agent whose secrets are not set', async (t) => {
   t.mock.method(globalThis, 'fetch', async (url) => { calls.push(url); return new Response('ok'); });
   const { context, settle } = capture();
   const event = { type: 'message', text: 'S1|DJPC|384|TL.gk>BD.cl|RJ|c12760' };
-  const { SLUDGE_FIRE_URL, ...withoutSludge } = env;
+  const { SLUDGE_WAKE_URL, ...withoutSludge } = env;
   await relay.fetch(slackRequest({ type: 'event_callback', event }), withoutSludge, context);
   await settle();
   assert.equal(calls.length, 0);
+});
+
+test('Thingamajob wakes a chair through the roster', async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => { calls.push({ url, init }); return new Response('ok'); });
+  const post = (key, chair = 'UX') => relay.fetch(new Request('https://relay.test/wake/' + chair, {
+    method: 'POST', headers: { Authorization: 'Bearer ' + key }, body: JSON.stringify({ evaluationId: 'e1' }),
+  }), env, capture().context);
+  assert.equal((await post('wrong')).status, 401);
+  assert.equal((await post('chair-key', 'QA')).status, 404);
+  assert.equal(calls.length, 0);
+  assert.equal((await post('chair-key')).status, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, env.GROK_WAKE_URL);
+  assert.deepEqual(JSON.parse(calls[0].init.body), { evaluationId: 'e1', chair: 'UX' });
 });

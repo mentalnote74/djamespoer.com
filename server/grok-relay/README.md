@@ -16,10 +16,13 @@ Set with `npx wrangler secret put <NAME> --config server/grok-relay/wrangler.jso
 | Name | Where it comes from |
 | --- | --- |
 | `SLACK_SIGNING_SECRET` | Slack app > Basic Information > Signing Secret |
-| `GROK_WEBHOOK_URL` | The Grok Bot routine's Webhook section ("POST to") |
-| `GROK_WEBHOOK_KEY` | The same routine's Bearer key |
-| `SLUDGE_FIRE_URL` | claude.ai/code/routines > Daily Job Dredge > API trigger Fire URL |
-| `SLUDGE_FIRE_TOKEN` | The same trigger's token (shown once) |
+| `ROSTER` (var, wrangler.jsonc) | Who sits in each chair, e.g. `{"UX":"grok","BD":"sludge","mention":"grok"}`. Swap an agent here. |
+| `<AGENT>_WAKE_URL` | That agent's wake-up endpoint (e.g. `GROK_WAKE_URL`: the Grok Bot routine's webhook; a Claude cloud task trigger URL gets the routine fire format) |
+| `<AGENT>_WAKE_KEY` | Its bearer key |
+| `GROK_WEBHOOK_URL` | Legacy name for `GROK_WAKE_URL`, honored until re-set |
+| `GROK_WEBHOOK_KEY` | Legacy name for `GROK_WAKE_KEY` |
+| `SLUDGE_FIRE_URL` | Legacy name for `SLUDGE_WAKE_URL` (never set: Sludge has no API trigger) |
+| `SLUDGE_FIRE_TOKEN` | Legacy name for `SLUDGE_WAKE_KEY` |
 
 ## Slack app settings
 

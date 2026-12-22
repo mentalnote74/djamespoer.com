@@ -42,6 +42,13 @@ export interface JdHarnessEnvironment
   THINGAMAJOB_DOTTIE_TOKEN?: string;
   THINGAMAJOB_DOTTIE_PROD_TOKEN?: string;
   THINGAMAJOB_GROK_SHA256?: string;
+  // Whoever sits in the Hunt chair may submit job descriptions to the Prep
+  // intake, nothing else.
+  THINGAMAJOB_HUNT_SHA256?: string;
+  // The Prep chair's wake-up webhook (today Grok Bot's). A finished report
+  // that Hunt submitted wakes Prep here.
+  PREP_WAKE_URL?: string;
+  PREP_WAKE_KEY?: string;
   DOTTIE_DATA_MODE?: 'TEST' | 'PROD';
   DOTTIE_CLEAN_LINK_REPAIR_CODES?: string;
   DOTTIE_PROD_ORIGIN?: string;
@@ -579,11 +586,15 @@ async function grokReport(request: Request, env: JdHarnessEnvironment, reasoner?
   const supplied = /^Bearer ([a-f0-9]{64})$/i.exec(request.headers.get('Authorization') ?? '')?.[1];
   if (!supplied || supplied === env.THINGAMAJOB_DOTTIE_PROD_TOKEN) return unauthorizedBot();
   const digest = await tokenDigest(supplied);
-  let diff = 0;
-  for (let i = 0; i < digest.length; i++)
-    diff |= digest[i] ^ parseInt(expected.slice(i * 2, i * 2 + 2), 16);
-  if (diff) return unauthorizedBot();
-  if (pathname !== grokPath) return grokReadBack(request, env, reasoner, pathname.slice(grokPath.length + 1));
+  // The intake route and its "grok" names predate chairs: it is the Prep chair's.
+  const submitter = matchesDigest(digest, expected) ? 'prep'
+    : matchesDigest(digest, env.THINGAMAJOB_HUNT_SHA256) ? 'hunt' : null;
+  if (!submitter) return unauthorizedBot();
+  if (pathname !== grokPath) {
+    // Hunt submits only; reading reports back stays Prep's.
+    if (submitter !== 'prep') return unauthorizedBot();
+    return grokReadBack(request, env, reasoner, pathname.slice(grokPath.length + 1));
+  }
   const key = request.headers.get('Idempotency-Key');
   if (!uuid(key) || search || request.headers.get('Content-Type')?.split(';')[0].trim() !== 'application/json')
     return reply(400, { error: 'Use JSON and a stable UUID v4 Idempotency-Key.' });
@@ -660,9 +671,50 @@ async function grokReport(request: Request, env: JdHarnessEnvironment, reasoner?
     await bucket.put(receipt, encode({ evaluationId }), createOnly);
     // Marks the evaluation as Grok's own, so Grok may read it back for Prep QA.
     await bucket.put(root + 'evaluations/' + evaluationId, encode({ postingDigest }), createOnly);
-    return reply(202, { evaluationId });
+    // A finished report that Hunt submitted wakes Prep directly, so Prep
+    // spends nothing on Slack or on fetching the posting.
+    const finished = !!(await bucket.get(prefix + 'resume.json'));
+    const prepWoken = submitter === 'hunt' && finished && await wakePrep(env, origin, evaluationId);
+    return reply(202, { evaluationId, ...(submitter === 'hunt' && { prepWoken }) });
   } catch {
     return unavailable();
+  }
+}
+
+function matchesDigest(digest: Uint8Array, expected: string | undefined): boolean {
+  if (!expected || !/^[a-f0-9]{64}$/.test(expected)) return false;
+  let diff = 0;
+  for (let i = 0; i < digest.length; i++)
+    diff |= digest[i] ^ parseInt(expected.slice(i * 2, i * 2 + 2), 16);
+  return diff === 0;
+}
+
+// Calls the Prep chair's webhook with only the evaluation ID and where to read
+// it. A failed wake never fails the submission; Hunt's handoff names the ID.
+async function wakePrep(env: JdHarnessEnvironment, origin: string, evaluationId: string): Promise<boolean> {
+  if (!env.PREP_WAKE_URL || !env.PREP_WAKE_KEY) return false;
+  const reports = origin + grokPath;
+  try {
+    const response = await fetch(env.PREP_WAKE_URL.trim(), {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + env.PREP_WAKE_KEY.trim(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        source: 'thingamajob',
+        chair: 'Prep',
+        reason: 'report-ready',
+        evaluationId,
+        pdf: reports + '/' + evaluationId,
+        ownerReport: reports + '/' + evaluationId + '/owner-report',
+        lot: reports + '/lot',
+        instruction: 'Hunt submitted this job and its Thingamajob report is ready. Read back the owner report and PDF '
+          + 'with your Thingamajob credentials, check them against the LoT snapshot, and build the packet. '
+          + 'Do not fetch the job posting; the owner report holds the full job description.',
+      }),
+    });
+    await response.body?.cancel();
+    return response.ok;
+  } catch {
+    return false;
   }
 }
 

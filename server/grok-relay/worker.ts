@@ -1,21 +1,24 @@
-// Wakes the right agent when #team needs it.
+// Wakes whoever sits in a chair when #team hands that chair the baton.
 //
-// Slack sends every #team message here (the Grok app is in the channel). When
-// a Slackenese line hands an agent the baton, or Grok is @mentioned, this
-// Worker calls that agent's wake-up endpoint so it starts within seconds.
-// #team stays the record and the fallback. Nothing is stored.
+// Slack sends every #team message here. When a Slackenese line hands a chair
+// work ("...>UX.gk|HO|..."), this Worker looks the chair up in ROSTER and calls
+// that agent's wake-up endpoint. Routing goes by chair, not by the agent tag in
+// the line, so moving a different agent into a chair is one ROSTER edit plus
+// that agent's endpoint secrets. #team stays the record and the fallback.
 //
-//   ">TL.gk|" or ">UX.gk|", or an @Grok mention  -> Grok Bot routine webhook
-//   ">BD.cl|"                                     -> Sludge's cloud task API trigger
+//   ROSTER (var)       {"UX":"grok","TL":"grok","BD":"sludge","mention":"grok"}
+//   <AGENT>_WAKE_URL   that agent's wake-up endpoint (secret)
+//   <AGENT>_WAKE_KEY   its bearer key (secret)
 //
-// An agent whose secrets are not set is skipped.
+// A Claude cloud task trigger URL gets the routine fire format; any other URL
+// gets a JSON webhook. An agent whose secrets are not set is skipped.
 
 export interface RelayEnvironment {
   SLACK_SIGNING_SECRET: string;
-  GROK_WEBHOOK_URL?: string;
-  GROK_WEBHOOK_KEY?: string;
-  SLUDGE_FIRE_URL?: string;
-  SLUDGE_FIRE_TOKEN?: string;
+  ROSTER?: string;
+  // Shared with Thingamajob: lets it wake a chair at POST /wake/<CHAIR>.
+  CHAIR_WAKE_KEY?: string;
+  [secret: string]: string | undefined;
 }
 
 interface SlackEvent {
@@ -35,17 +38,28 @@ interface SlackEnvelope {
   event?: SlackEvent;
 }
 
-export type Agent = 'grok' | 'sludge';
-
 interface WakeUp {
-  agent: Agent;
-  reason: 'mention' | 'handoff';
+  agent: string;
+  chair: string;
+  reason: 'mention' | 'handoff' | 'report';
 }
+
+type Roster = Record<string, string>;
+
+// Secret names set before the roster existed. Cloudflare can't read a secret
+// back to copy it, so these stay valid until each is re-set under the new name.
+const legacySecrets: Record<string, [string, string]> = {
+  GROK: ['GROK_WEBHOOK_URL', 'GROK_WEBHOOK_KEY'],
+  SLUDGE: ['SLUDGE_FIRE_URL', 'SLUDGE_FIRE_TOKEN'],
+};
 
 const maxSignatureAgeSeconds = 5 * 60;
 
 // The FROM>TO part of a Slackenese line, e.g. "S1|DJPC|384|BD.cl>TL.gk|HO|c12753".
-const handoffRecipient = /\|[A-Z]{2}\.[a-z]{2}>([A-Z]{2})\.([a-z]{2})\|/;
+const handoffRecipient = /\|[A-Z]{2}\.[a-z]{2}>([A-Z]{2})\.([a-z]{2})\|([A-Z]{2})\|/;
+// Only lines that need the recipient to act wake it; IN, DC, OK and ST lines
+// are for the record and would only spend the agent's usage.
+const actionVerbs = new Set(['AS', 'HO', 'RJ', 'AK']);
 
 export default {
   async fetch(
@@ -54,6 +68,8 @@ export default {
     context: { waitUntil(promise: Promise<unknown>): void },
   ): Promise<Response> {
     const { pathname } = new URL(request.url);
+    const chairWake = /^\/wake\/([A-Z]{2})$/.exec(pathname);
+    if (chairWake) return wakeChair(request, env, chairWake[1]);
     if (pathname !== '/slack/events') return new Response('Not found', { status: 404 });
     if (request.method !== 'POST') return new Response('POST only', { status: 405 });
 
@@ -74,7 +90,7 @@ export default {
     if (request.headers.has('X-Slack-Retry-Num')) return new Response('ok');
 
     const event = envelope.event;
-    const wakeUp = envelope.type === 'event_callback' && event ? whoToWake(event) : null;
+    const wakeUp = envelope.type === 'event_callback' && event ? whoToWake(event, roster(env)) : null;
     if (event && wakeUp) {
       // Answer Slack at once; the wake-up call finishes in the background.
       context.waitUntil(wake(env, wakeUp, envelope.event_id ?? '', event));
@@ -85,17 +101,28 @@ export default {
   },
 };
 
-export function whoToWake(event: SlackEvent): WakeUp | null {
-  if (event.type === 'app_mention') return { agent: 'grok', reason: 'mention' };
+export function whoToWake(event: SlackEvent, seats: Roster): WakeUp | null {
+  if (event.type === 'app_mention') {
+    return seats.mention ? { agent: seats.mention, chair: 'mention', reason: 'mention' } : null;
+  }
   if (event.type !== 'message' || event.subtype) return null;
 
   const text = plainText(event.text ?? '');
   const recipient = handoffRecipient.exec(text);
   if (!recipient) return null;
-  const [, chair, agentTag] = recipient;
-  if (agentTag === 'gk') return { agent: 'grok', reason: 'handoff' };
-  if (chair === 'BD' && agentTag === 'cl') return { agent: 'sludge', reason: 'handoff' };
-  return null;
+  const [, chair, , verb] = recipient;
+  if (!actionVerbs.has(verb)) return null;
+  const agent = seats[chair];
+  return agent ? { agent, chair, reason: 'handoff' } : null;
+}
+
+function roster(env: RelayEnvironment): Roster {
+  try {
+    const seats: unknown = JSON.parse(env.ROSTER ?? '{}');
+    return seats && typeof seats === 'object' ? (seats as Roster) : {};
+  } catch {
+    return {};
+  }
 }
 
 // Slack escapes ">" as "&gt;" and auto-links tags that look like web
@@ -109,47 +136,65 @@ export function plainText(slackText: string): string {
     .replaceAll('&amp;', '&');
 }
 
+// Thingamajob asks for a chair, never an agent; the roster decides who that is.
+async function wakeChair(request: Request, env: RelayEnvironment, chair: string): Promise<Response> {
+  if (request.method !== 'POST') return new Response('POST only', { status: 405 });
+  const expected = env.CHAIR_WAKE_KEY?.trim();
+  const supplied = /^Bearer (\S+)$/.exec(request.headers.get('Authorization') ?? '')?.[1] ?? '';
+  if (!expected || !timingSafeEqual(expected, supplied)) return new Response('Unauthorized', { status: 401 });
+  const agent = roster(env)[chair];
+  if (!agent) return new Response('No one sits in that chair', { status: 404 });
+  const body: unknown = await request.json().catch(() => null);
+  if (!body || typeof body !== 'object') return new Response('Send a JSON message', { status: 400 });
+  const status = await deliver(env, { agent, chair, reason: 'report' }, { ...body, chair });
+  return new Response(status ? 'woken ' + status : 'no endpoint', { status: status && status < 300 ? 200 : 502 });
+}
+
 async function wake(env: RelayEnvironment, wakeUp: WakeUp, eventId: string, event: SlackEvent): Promise<void> {
   const message = {
     source: 'slack',
     reason: wakeUp.reason,
+    chair: wakeUp.chair,
     eventId,
     channel: event.channel,
     user: event.user,
     ts: event.ts,
     threadTs: event.thread_ts,
     text: event.text,
-    instruction: 'Read this message in Slack #team and act on it if it is addressed to you.',
+    instruction: 'Read this message in Slack #team and act on it if it is addressed to your chair.',
   };
+  await deliver(env, wakeUp, message);
+}
 
-  if (wakeUp.agent === 'grok' && env.GROK_WEBHOOK_URL && env.GROK_WEBHOOK_KEY) {
-    const response = await fetch(env.GROK_WEBHOOK_URL.trim(), {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + env.GROK_WEBHOOK_KEY.trim(), 'Content-Type': 'application/json' },
-      body: JSON.stringify(message),
-    });
-    logWake(wakeUp, response);
-  }
+// Sends one wake-up to the agent's endpoint. Returns the HTTP status, or 0
+// when the agent has no endpoint secrets.
+async function deliver(env: RelayEnvironment, wakeUp: WakeUp, message: object): Promise<number> {
+  const name = wakeUp.agent.toUpperCase();
+  const url = (env[name + '_WAKE_URL'] ?? env[legacySecrets[name]?.[0]])?.trim();
+  const key = (env[name + '_WAKE_KEY'] ?? env[legacySecrets[name]?.[1]])?.trim();
+  if (!url || !key) return 0;
 
-  // Claude cloud task API trigger: the text arrives in the run's prompt.
-  if (wakeUp.agent === 'sludge' && env.SLUDGE_FIRE_URL && env.SLUDGE_FIRE_TOKEN) {
-    const response = await fetch(env.SLUDGE_FIRE_URL.trim(), {
-      method: 'POST',
-      headers: {
-        Authorization: 'Bearer ' + env.SLUDGE_FIRE_TOKEN.trim(),
-        'anthropic-beta': 'experimental-cc-routine-2026-04-01',
-        'anthropic-version': '2023-06-01',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ text: JSON.stringify(message) }),
-    });
-    logWake(wakeUp, response);
-  }
+  // A Claude cloud task trigger takes the text that becomes the run's prompt.
+  const routine = new URL(url).pathname.includes('/claude_code/routines/');
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: routine
+      ? {
+          Authorization: 'Bearer ' + key,
+          'anthropic-beta': 'experimental-cc-routine-2026-04-01',
+          'anthropic-version': '2023-06-01',
+          'Content-Type': 'application/json',
+        }
+      : { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    body: JSON.stringify(routine ? { text: JSON.stringify(message) } : message),
+  });
+  logWake(wakeUp, response);
+  return response.status;
 }
 
 // One line per wake-up in Workers Logs: who, why, and the endpoint's answer.
 function logWake(wakeUp: WakeUp, response: Response): void {
-  console.log(`wake ${wakeUp.agent} (${wakeUp.reason}): HTTP ${response.status}`);
+  console.log(`wake ${wakeUp.agent} for ${wakeUp.chair} (${wakeUp.reason}): HTTP ${response.status}`);
 }
 
 // Slack signs each request: HMAC-SHA256 of "v0:<timestamp>:<body>" with the
