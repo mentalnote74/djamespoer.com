@@ -1,10 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import relay, { shouldWakeGrok } from './worker.ts';
+import relay, { whoToWake } from './worker.ts';
 
 const secret = 'test-signing-secret';
-const env = { SLACK_SIGNING_SECRET: secret, GROK_WEBHOOK_URL: 'https://grok.test/hook', GROK_WEBHOOK_KEY: 'test-key' };
+const env = {
+  SLACK_SIGNING_SECRET: secret,
+  GROK_WEBHOOK_URL: 'https://grok.test/hook',
+  GROK_WEBHOOK_KEY: 'test-key',
+  SLUDGE_FIRE_URL: 'https://api.anthropic.test/v1/claude_code/routines/trig/fire',
+  SLUDGE_FIRE_TOKEN: 'sludge-token',
+};
 
 function slackRequest(payload, { timestamp = Math.floor(Date.now() / 1000), signWith = secret, headers = {} } = {}) {
   const body = JSON.stringify(payload);
@@ -59,10 +65,38 @@ test('ignores Slack retries so Grok wakes once', async (t) => {
   assert.equal(calls.length, 0);
 });
 
-test('wakes only on handoff lines addressed to Grok', () => {
-  assert.equal(shouldWakeGrok({ type: 'message', text: 'S1|DJPC|384|BD.cl>TL.gk|HO|c12753' }), true);
-  assert.equal(shouldWakeGrok({ type: 'message', text: 'S1|DJPC|384|BD.cl>UX.gk|HO|c12753' }), true);
-  assert.equal(shouldWakeGrok({ type: 'message', text: 'S1|DJPC|384|TL.gk>QA.dt|HO|c12760' }), false);
-  assert.equal(shouldWakeGrok({ type: 'message', text: 'lunch?' }), false);
-  assert.equal(shouldWakeGrok({ type: 'message', subtype: 'message_changed', text: 'S1|DJPC|384|BD.cl>TL.gk|HO|c1' }), false);
+test('routes each handoff to the agent it names', () => {
+  const agent = (text, extra = {}) => whoToWake({ type: 'message', text, ...extra })?.agent ?? null;
+  assert.equal(agent('S1|DJPC|384|BD.cl>TL.gk|HO|c12753'), 'grok');
+  assert.equal(agent('S1|DJPC|384|BD.cl>UX.gk|HO|c12753'), 'grok');
+  assert.equal(agent('S1|DJPC|384|TL.gk>BD.cl|RJ|c12760'), 'sludge');
+  assert.equal(agent('S1|DJPC|384|TL.gk>PM.cl|BL|c12761'), null);
+  assert.equal(agent('S1|DJPC|384|TL.gk>QA.dt|HO|c12762'), null);
+  assert.equal(agent('lunch?'), null);
+  assert.equal(agent('S1|DJPC|384|BD.cl>TL.gk|HO|c1', { subtype: 'message_changed' }), null);
+});
+
+test('wakes Sludge through its cloud task API trigger', async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => { calls.push({ url, init }); return new Response('ok'); });
+  const { context, settle } = capture();
+  const event = { type: 'message', channel: 'C1', ts: '2.0', text: 'S1|DJPC|384|TL.gk>BD.cl|RJ|c12760' };
+  await relay.fetch(slackRequest({ type: 'event_callback', event_id: 'Ev2', event }), env, context);
+  await settle();
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, env.SLUDGE_FIRE_URL);
+  assert.equal(calls[0].init.headers.Authorization, 'Bearer sludge-token');
+  assert.equal(calls[0].init.headers['anthropic-beta'], 'experimental-cc-routine-2026-04-01');
+  assert.equal(JSON.parse(JSON.parse(calls[0].init.body).text).text, event.text);
+});
+
+test('skips an agent whose secrets are not set', async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url) => { calls.push(url); return new Response('ok'); });
+  const { context, settle } = capture();
+  const event = { type: 'message', text: 'S1|DJPC|384|TL.gk>BD.cl|RJ|c12760' };
+  const { SLUDGE_FIRE_URL, ...withoutSludge } = env;
+  await relay.fetch(slackRequest({ type: 'event_callback', event }), withoutSludge, context);
+  await settle();
+  assert.equal(calls.length, 0);
 });
