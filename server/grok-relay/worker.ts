@@ -45,7 +45,10 @@ interface WakeUp {
 const maxSignatureAgeSeconds = 5 * 60;
 
 // The FROM>TO part of a Slackenese line, e.g. "S1|DJPC|384|BD.cl>TL.gk|HO|c12753".
-const handoffRecipient = /\|[A-Z]{2}\.[a-z]{2}>([A-Z]{2})\.([a-z]{2})\|/;
+const handoffRecipient = /\|[A-Z]{2}\.[a-z]{2}>([A-Z]{2})\.([a-z]{2})\|([A-Z]{2})\|/;
+// Only lines that need the recipient to act wake it; IN, DC, OK and ST lines
+// are for the record and would only spend the agent's usage.
+const actionVerbs = new Set(['AS', 'HO', 'RJ', 'AK']);
 
 export default {
   async fetch(
@@ -92,7 +95,8 @@ export function whoToWake(event: SlackEvent): WakeUp | null {
   const text = plainText(event.text ?? '');
   const recipient = handoffRecipient.exec(text);
   if (!recipient) return null;
-  const [, chair, agentTag] = recipient;
+  const [, chair, agentTag, verb] = recipient;
+  if (!actionVerbs.has(verb)) return null;
   if (agentTag === 'gk') return { agent: 'grok', reason: 'handoff' };
   if (chair === 'BD' && agentTag === 'cl') return { agent: 'sludge', reason: 'handoff' };
   return null;
