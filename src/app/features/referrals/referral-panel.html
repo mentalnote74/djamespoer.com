@@ -106,8 +106,7 @@
       </form>
     }
     @case ('sent') {
-      <h3 id="referral-heading" class="referral__heading" tabindex="-1" #stepHeading>Referral sent. Thank you.</h3>
-      <p>We emailed your note to {{ sent()?.recipientName }}. Their link shows James's card with your note.</p>
+      <h3 id="referral-heading" class="referral__heading" tabindex="-1" #stepHeading>Sent your note to {{ sent()?.recipientName }}. Thank you.</h3>
       <p class="referral__link"><code>{{ sentLink() }}</code></p>
       <div class="referral__actions">
         <button type="button" class="referral__button referral__button--primary" (click)="copyLink()">
