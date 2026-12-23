@@ -141,6 +141,9 @@ const rules: Record<keyof EventParameters, Record<string, readonly string[]>> = 
   sign_in: { method: ['passkey', 'email'] },
   sign_up: { method: ['passkey', 'email'] },
   article_share: { network: ['native', 'linkedin', 'bluesky', 'x', 'facebook', 'copy'] },
+  refer_open: {},
+  referral_created: {},
+  referral_share: { network: ['native', 'copy'] },
   speed_reader: {
     action: ['open', 'start', 'pause', 'rewind', 'speed', 'complete', 'exit', 'return'],
   },

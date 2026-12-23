@@ -86,8 +86,14 @@
   flex-wrap: wrap;
   gap: clamp(0.35rem, 1.5vw, 0.75rem);
 
-  a {
+  a,
+  button {
     @include foundation.accent-action;
+  }
+  button {
+    background: none;
+    font: inherit;
+    cursor: pointer;
   }
   // Keep the theme hue and use bounded lightness for legibility against the dark card.
   .arrow {
@@ -99,6 +105,16 @@
   .mail {
     --action-accent: oklch(from var(--reading-focal) 0.85 0.08 calc(h + 190));
   }
+  // SCRUM-417: Refer James takes the fourth hue, so it changes with every living theme.
+  .refer {
+    --action-accent: oklch(from var(--reading-focal) 0.85 0.08 calc(h + 280));
+  }
+}
+
+// The referral panel spans the card and shares the Refer James hue.
+.home-profile__referral {
+  grid-column: 1 / -1;
+  --action-accent: oklch(from var(--reading-focal) 0.85 0.08 calc(h + 280));
 }
 @media (max-width: 479px) {
   :host(.home-profile) {
@@ -111,7 +127,7 @@
       padding-inline: 0.625rem;
     }
   }
-  .profile-actions a {
+  .profile-actions :is(a, button) {
     font-size: 0.875rem;
   }
 }

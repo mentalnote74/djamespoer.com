@@ -103,7 +103,22 @@
       {{ action.label }}
     </a>
   }
+  <button
+    type="button"
+    class="refer"
+    aria-controls="referral-panel"
+    [attr.aria-expanded]="referOpen()"
+    (click)="toggleReferral()"
+  >
+    <svg [appIcon]="icons.refer" aria-hidden="true" focusable="false"></svg>
+    Refer James
+  </button>
 </nav>
+<div id="referral-panel" class="home-profile__referral" [hidden]="!referOpen()">
+  @defer (when referOpen()) {
+    <app-referral-panel [sourceCode]="content().viewId ?? null" [returnPath]="referReturnPath()" />
+  }
+</div>
 <button type="button" class="icon-control home-profile__print" aria-label="Click to Print" title="Click to Print" (click)="printCard()">
   <svg [appIcon]="icons.print" class="action-icon" aria-hidden="true" focusable="false"></svg>
 </button>
