@@ -7,7 +7,7 @@
     appMeCard
     class="home-profile"
     [content]="content()"
-    [homeBlockExposure]="content().hasApplicationIntro ? 'me-card' : null"
+    [homeBlockExposure]="(content().hasApplicationIntro || content().hasAudienceIntro) ? 'me-card' : null"
     aria-labelledby="home-profile-name"
     data-rigby-anchor="introduction"
   ></section>

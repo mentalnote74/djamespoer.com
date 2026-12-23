@@ -31,6 +31,8 @@ export interface HomeContent {
   viewId?: string;
   afterMe?: HomeNode[];
   hasApplicationIntro?: boolean;
+  /** Audience cards retain résumé actions and never count as employer applications. */
+  hasAudienceIntro?: boolean;
   /** The validated public c-… routing code of a tailored card. It becomes the card wrapper's id. */
   cardRoute?: string;
   applicationFit?: ApplicationFit;
