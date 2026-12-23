@@ -55,6 +55,8 @@ export interface PublicPage {
   image?: ShareImage;
   /** A page whose work is a usable tool is described to search engines as a WebApplication. */
   application?: { name: string; category: string };
+  /** Kept live for existing links, but out of the sitemap. Its route sets noindex. */
+  unlisted?: true;
 }
 
 export const PUBLIC_PAGES: readonly PublicPage[] = [
@@ -155,6 +157,8 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     title: 'Creative Town | D. James Poer',
     description:
       'Could I make something recognizably the same every time you visited, but different enough to make you look twice?',
+    // SCRUM-99: hidden until Creative Town is reworked.
+    unlisted: true,
   },
   {
     path: 'case-studies/exl',
