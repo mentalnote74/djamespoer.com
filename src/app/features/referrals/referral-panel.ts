@@ -27,7 +27,7 @@ const fieldMessages: Record<ReferralField, string> = {
   recipientEmail: 'Enter their email address, like name@company.com.',
   role: `Name the role or team, in ${REFERRAL_LIMITS.role.min} to ${REFERRAL_LIMITS.role.max} characters.`,
   company: `Keep the company name under ${REFERRAL_LIMITS.company.max + 1} characters.`,
-  note: `Write your note in your own words, ${REFERRAL_LIMITS.note.min} to ${REFERRAL_LIMITS.note.max} characters.`,
+  note: `Add a short note, up to ${REFERRAL_LIMITS.note.max} characters.`,
 };
 
 const errorMessages: Record<string, string> = {

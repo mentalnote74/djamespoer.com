@@ -139,7 +139,7 @@ test('each field is held to its limits', async () => {
   const { user, refer } = setup();
   const cookie = await user('Pat Example');
   for (const [field, value] of [
-    ['note', 'Too short.'], ['note', 'x'.repeat(501)], ['role', 'x'], ['company', 'x'.repeat(81)],
+    ['note', 'Hi.'], ['note', 'x'.repeat(501)], ['role', 'x'], ['company', 'x'.repeat(81)],
     ['recipientName', 'x'], ['recipientEmail', 'not-an-email'],
   ]) {
     const { response, json } = await refer(cookie, { ...valid, [field]: value });

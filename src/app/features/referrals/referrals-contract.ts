@@ -7,7 +7,7 @@ export const REFERRAL_LIMITS = {
   role: { min: 2, max: 100 },
   company: { min: 0, max: 80 },
   // The note becomes the card's personal note: one intro string holds up to 500 characters.
-  note: { min: 40, max: 500 },
+  note: { min: 10, max: 500 },
 } as const;
 
 export type ReferralField = keyof typeof REFERRAL_LIMITS;

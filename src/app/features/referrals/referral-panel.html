@@ -10,12 +10,7 @@
     }
     @case ('signed-out') {
       <h3 id="referral-heading" class="referral__heading" tabindex="-1" #stepHeading>Know a better fit? Refer James.</h3>
-      <p>
-        If this role isn't the one, you might know one that is. Write a note to the person you're
-        referring James to and say why. We email it to them, and their private link shows James's
-        card with your note on it.
-      </p>
-      <p>Sign in first, so every referral has a real person behind it.</p>
+      <p>Know someone who should meet James? Sign in, write them a note, and we'll send it with his card.</p>
       <a class="referral__button" [routerLink]="'/sign-in'" [queryParams]="{ next: returnPath() }">
         <svg [appIcon]="icons.signIn" aria-hidden="true" focusable="false"></svg>
         Sign in
@@ -23,9 +18,7 @@
     }
     @case ('form') {
       <h3 id="referral-heading" class="referral__heading" tabindex="-1" #stepHeading>Know a better fit? Refer James.</h3>
-      <p class="referral__hint">
-        We email your note to them and show it on James's card at their private link.
-      </p>
+      <p class="referral__hint">We'll email your note to them with James's card.</p>
       <form class="referral__form" novalidate (submit)="preview($event)">
         <label for="referral-recipient-name">Their name</label>
         <input
@@ -92,7 +85,7 @@
           required
         ></textarea>
         <p id="referral-count" class="referral__hint">
-          {{ noteLength() }} of {{ limits.note.max }} characters (at least {{ limits.note.min }}).
+          {{ noteLength() }} of {{ limits.note.max }} characters
         </p>
 
         @if (fieldMessage()) {
@@ -108,10 +101,7 @@
     }
     @case ('preview') {
       <h3 id="referral-heading" class="referral__heading" tabindex="-1" #stepHeading>Preview your referral</h3>
-      <p class="referral__hint">
-        This is exactly what {{ recipientName().trim() }} sees on James's card, and we email the
-        same note to {{ recipientEmail().trim() }}.
-      </p>
+      <p class="referral__hint">Here's what {{ recipientName().trim() }} will see.</p>
       <figure class="referral__preview">
         <p class="referral__preview-heading">Referred by {{ viewer()?.name }} ({{ viewer()?.email }})</p>
         <blockquote class="referral__preview-note">
