@@ -395,17 +395,7 @@
         {
           "tag": "p",
           "children": [
-            "Sometimes the most entertaining engineering challenges come from seemingly ridiculous ideas. Making an ",
-            {
-              "tag": "a",
-              "attrs": {
-                "href": "/case-studies/creative-town"
-              },
-              "children": [
-                "unpredictable little world like Creative Town"
-              ]
-            },
-            " behave predictably is considerably more interesting than it sounds."
+            "Sometimes the most entertaining engineering challenges come from seemingly ridiculous ideas. Making an unpredictable little world like Creative Town behave predictably is considerably more interesting than it sounds."
           ]
         },
         {

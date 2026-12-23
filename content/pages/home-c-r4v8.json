@@ -469,17 +469,7 @@
         {
           "tag": "p",
           "children": [
-            "Experiments like ",
-            {
-              "tag": "a",
-              "attrs": {
-                "href": "/case-studies/creative-town"
-              },
-              "children": [
-                "Creative Town"
-              ]
-            },
-            " and ",
+            "Experiments like Creative Town and ",
             {
               "tag": "a",
               "attrs": {

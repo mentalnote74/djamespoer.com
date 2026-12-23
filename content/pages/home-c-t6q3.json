@@ -339,17 +339,7 @@
                 "Shady White Van"
               ]
             },
-            " and ",
-            {
-              "tag": "a",
-              "attrs": {
-                "href": "/case-studies/creative-town"
-              },
-              "children": [
-                "Creative Town"
-              ]
-            },
-            "."
+            " and Creative Town."
           ]
         },
         {
