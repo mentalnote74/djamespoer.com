@@ -50,10 +50,8 @@ export class MeCard {
   protected readonly moduleRecovery = inject(ModuleRecovery);
   /** SCRUM-417: the Refer James panel. Its code loads the first time it opens. */
   readonly referOpen = signal(false);
-  readonly referReturnPath = signal('/');
 
   toggleReferral(): void {
-    this.referReturnPath.set(this.document.location?.pathname ?? '/');
     this.referOpen.update(open => !open);
   }
   readonly icons = {

@@ -2,6 +2,8 @@
 // Everything a referrer types is plain text. The server re-checks every limit here.
 
 export const REFERRAL_LIMITS = {
+  referrerName: { min: 2, max: 80 },
+  referrerEmail: { min: 6, max: 254 },
   recipientName: { min: 2, max: 80 },
   recipientEmail: { min: 6, max: 254 },
   role: { min: 2, max: 100 },
@@ -15,6 +17,8 @@ export type ReferralField = keyof typeof REFERRAL_LIMITS;
 export type ReferralStatus = 'pending' | 'approved' | 'rejected' | 'revoked';
 
 export interface ReferralInput {
+  referrerName: string;
+  referrerEmail: string;
   recipientName: string;
   recipientEmail: string;
   role: string;
@@ -36,21 +40,9 @@ export interface ReferralView {
   createdAt: number;
   /** Whether the email to the recipient went out. */
   emailed: boolean;
-  /** Shown to the owner only: who sent it. */
-  referrer?: string;
-  referrerEmail?: string;
-}
-
-export interface ReferralViewer {
-  name: string;
-  /** The verified sign-in email the card and the recipient's email name as the sender. */
-  email: string;
-  owner: boolean;
-}
-
-export interface MyReferralsResponse {
-  viewer: ReferralViewer;
-  referrals: ReferralView[];
+  /** Who sent it, as they typed it. */
+  referrer: string;
+  referrerEmail: string;
 }
 
 export type ReferralErrorType =
@@ -80,10 +72,11 @@ export function cleanReferralText(value: unknown): string | null {
 
 /** The first field that is out of bounds, or null when the input is valid. */
 export function invalidReferralField(input: Omit<ReferralInput, 'sourceCode'>): ReferralField | null {
-  for (const field of ['recipientName', 'recipientEmail', 'role', 'company', 'note'] as const) {
+  for (const field of ['referrerName', 'referrerEmail', 'recipientName', 'recipientEmail', 'role', 'company', 'note'] as const) {
     const { min, max } = REFERRAL_LIMITS[field];
     const length = input[field].length;
     if (length < min || length > max) return field;
   }
+  if (!EMAIL.test(input.referrerEmail)) return 'referrerEmail';
   return EMAIL.test(input.recipientEmail) ? null : 'recipientEmail';
 }

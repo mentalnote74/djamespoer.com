@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import type {
-  MyReferralsResponse,
   ReferralError,
   ReferralErrorType,
   ReferralInput,
@@ -45,10 +44,6 @@ export class ReferralsApi {
     } catch {
       return { ok: false, error: 'unavailable' };
     }
-  }
-
-  mine(): Promise<ReferralResult<MyReferralsResponse>> {
-    return this.request('/api/referrals/mine');
   }
 
   create(input: ReferralInput): Promise<ReferralResult<{ referral: ReferralView }>> {

@@ -1,36 +1,44 @@
 <section class="referral" aria-labelledby="referral-heading">
   @switch (step()) {
-    @case ('loading') {
-      <h3 id="referral-heading" class="referral__heading" tabindex="-1" #stepHeading>Refer James</h3>
-      <p role="status">Loading…</p>
-    }
-    @case ('failed') {
-      <h3 id="referral-heading" class="referral__heading" tabindex="-1" #stepHeading>Refer James</h3>
-      <p role="alert">Referrals are unavailable right now. Please try again in a few minutes.</p>
-    }
-    @case ('signed-out') {
-      <h3 id="referral-heading" class="referral__heading" tabindex="-1" #stepHeading>Know a better fit? Refer James.</h3>
-      <p>Know someone who should meet James? Sign in, write them a note, and we'll send it with his card.</p>
-      <a class="referral__button" [routerLink]="'/sign-in'" [queryParams]="{ next: returnPath() }">
-        <svg [appIcon]="icons.signIn" aria-hidden="true" focusable="false"></svg>
-        Sign in
-      </a>
-    }
     @case ('form') {
       <h3 id="referral-heading" class="referral__heading" tabindex="-1" #stepHeading>Know a better fit? Refer James.</h3>
       <p class="referral__hint">We'll email your note to them with James's card.</p>
-      <form class="referral__form" novalidate (submit)="preview($event)">
+      <form class="referral__form" novalidate (submit)="send($event)">
+        <label for="referral-referrer-name">Your name</label>
+        <input
+          id="referral-referrer-name"
+          class="referral__field"
+          autocomplete="name"
+          [attr.maxlength]="limits.referrerName.max"
+          [value]="fields().referrerName"
+          (input)="set('referrerName', $event)"
+          [attr.aria-invalid]="invalid() === 'referrerName'"
+          [attr.aria-describedby]="describedBy('referrerName')"
+        />
+
+        <label for="referral-referrer-email">Your email</label>
+        <input
+          id="referral-referrer-email"
+          class="referral__field"
+          type="email"
+          autocomplete="email"
+          [attr.maxlength]="limits.referrerEmail.max"
+          [value]="fields().referrerEmail"
+          (input)="set('referrerEmail', $event)"
+          [attr.aria-invalid]="invalid() === 'referrerEmail'"
+          [attr.aria-describedby]="describedBy('referrerEmail')"
+        />
+
         <label for="referral-recipient-name">Their name</label>
         <input
           id="referral-recipient-name"
           class="referral__field"
           autocomplete="off"
           [attr.maxlength]="limits.recipientName.max"
-          [value]="recipientName()"
-          (input)="recipientName.set($any($event.target).value)"
+          [value]="fields().recipientName"
+          (input)="set('recipientName', $event)"
           [attr.aria-invalid]="invalid() === 'recipientName'"
-          [attr.aria-describedby]="invalid() === 'recipientName' ? 'referral-error' : null"
-          required
+          [attr.aria-describedby]="describedBy('recipientName')"
         />
 
         <label for="referral-recipient-email">Their email</label>
@@ -40,36 +48,34 @@
           type="email"
           autocomplete="off"
           [attr.maxlength]="limits.recipientEmail.max"
-          [value]="recipientEmail()"
-          (input)="recipientEmail.set($any($event.target).value)"
+          [value]="fields().recipientEmail"
+          (input)="set('recipientEmail', $event)"
           [attr.aria-invalid]="invalid() === 'recipientEmail'"
-          [attr.aria-describedby]="invalid() === 'recipientEmail' ? 'referral-error' : null"
-          required
+          [attr.aria-describedby]="describedBy('recipientEmail')"
         />
 
         <label for="referral-role">Role or team</label>
         <input
           id="referral-role"
           class="referral__field"
-          autocomplete="organization-title"
+          autocomplete="off"
           [attr.maxlength]="limits.role.max"
-          [value]="role()"
-          (input)="role.set($any($event.target).value)"
+          [value]="fields().role"
+          (input)="set('role', $event)"
           [attr.aria-invalid]="invalid() === 'role'"
-          [attr.aria-describedby]="invalid() === 'role' ? 'referral-error' : null"
-          required
+          [attr.aria-describedby]="describedBy('role')"
         />
 
         <label for="referral-company">Company <span class="referral__optional">(optional)</span></label>
         <input
           id="referral-company"
           class="referral__field"
-          autocomplete="organization"
+          autocomplete="off"
           [attr.maxlength]="limits.company.max"
-          [value]="company()"
-          (input)="company.set($any($event.target).value)"
+          [value]="fields().company"
+          (input)="set('company', $event)"
           [attr.aria-invalid]="invalid() === 'company'"
-          [attr.aria-describedby]="invalid() === 'company' ? 'referral-error' : null"
+          [attr.aria-describedby]="describedBy('company')"
         />
 
         <label for="referral-note">Your note: why James?</label>
@@ -78,57 +84,30 @@
           class="referral__field"
           rows="5"
           [attr.maxlength]="limits.note.max"
-          [value]="note()"
-          (input)="note.set($any($event.target).value)"
+          [value]="fields().note"
+          (input)="set('note', $event)"
           [attr.aria-invalid]="invalid() === 'note'"
           [attr.aria-describedby]="invalid() === 'note' ? 'referral-error referral-count' : 'referral-count'"
-          required
         ></textarea>
-        <p id="referral-count" class="referral__hint">
-          {{ noteLength() }} of {{ limits.note.max }} characters
-        </p>
+        <p id="referral-count" class="referral__hint">{{ noteLength() }} of {{ limits.note.max }} characters</p>
 
         @if (fieldMessage()) {
           <p id="referral-error" class="referral__error" role="alert">{{ fieldMessage() }}</p>
         }
+        @if (error()) {
+          <p class="referral__error" role="alert">{{ error() }}</p>
+        }
         <div class="referral__actions">
-          <button type="submit" class="referral__button referral__button--primary">
-            <svg [appIcon]="icons.check" aria-hidden="true" focusable="false"></svg>
-            Preview
+          <button type="submit" class="referral__button referral__button--primary" [disabled]="busy()">
+            <svg [appIcon]="icons.send" aria-hidden="true" focusable="false"></svg>
+            Send
           </button>
         </div>
       </form>
     }
-    @case ('preview') {
-      <h3 id="referral-heading" class="referral__heading" tabindex="-1" #stepHeading>Preview your referral</h3>
-      <p class="referral__hint">Here's what {{ recipientName().trim() }} will see.</p>
-      <figure class="referral__preview">
-        <p class="referral__preview-heading">Referred by {{ viewer()?.name }} ({{ viewer()?.email }})</p>
-        <blockquote class="referral__preview-note">
-          <p>Hi {{ recipientName().trim() }},</p>
-          <p>{{ note().trim() }}</p>
-        </blockquote>
-        <figcaption>
-          {{ forLine() }}
-        </figcaption>
-      </figure>
-      @if (error()) {
-        <p class="referral__error" role="alert">{{ error() }}</p>
-      }
-      <div class="referral__actions">
-        <button type="button" class="referral__button" (click)="edit()">
-          <svg [appIcon]="icons.edit" aria-hidden="true" focusable="false"></svg>
-          Edit
-        </button>
-        <button type="button" class="referral__button referral__button--primary" [disabled]="busy()" (click)="submit()">
-          <svg [appIcon]="icons.send" aria-hidden="true" focusable="false"></svg>
-          Send
-        </button>
-      </div>
-    }
     @case ('sent') {
       <h3 id="referral-heading" class="referral__heading" tabindex="-1" #stepHeading>Referral sent. Thank you.</h3>
-      <p>We emailed your note to {{ sent()?.recipientName }}. Their private link shows James's card with your note.</p>
+      <p>We emailed your note to {{ sent()?.recipientName }}. Their link shows James's card with your note.</p>
       <p class="referral__link"><code>{{ sentLink() }}</code></p>
       <div class="referral__actions">
         <button type="button" class="referral__button referral__button--primary" (click)="copyLink()">
@@ -141,7 +120,7 @@
             Share
           </button>
         }
-        <button type="button" class="referral__button" (click)="edit()">
+        <button type="button" class="referral__button" (click)="another()">
           <svg [appIcon]="icons.edit" aria-hidden="true" focusable="false"></svg>
           Write another
         </button>
@@ -150,22 +129,7 @@
     }
   }
 
-  @if (mine().length && step() !== 'loading') {
-    <h4 class="referral__subheading">Your referrals</h4>
-    <ul class="referral__list">
-      @for (referral of mine(); track referral.id) {
-        <li>
-          <span class="referral__status" [attr.data-status]="referral.status">{{ referral.status === 'approved' ? 'live' : referral.status }}</span>
-          {{ referral.recipientName ?? referral.role }}
-          @if (referral.status === 'approved') {
-            <code>{{ linkFor(referral) }}</code>
-          }
-        </li>
-      }
-    </ul>
-  }
-
-  @if (viewer()?.owner && review().length) {
+  @if (review().length) {
     <h4 class="referral__subheading">Sent referrals</h4>
     <ul class="referral__list referral__list--review">
       @for (referral of review(); track referral.id) {

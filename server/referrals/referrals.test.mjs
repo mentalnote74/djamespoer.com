@@ -1,6 +1,6 @@
 // SCRUM-417: /api/referrals against the real migrations on node:sqlite (a D1 stand-in), with a
 // fake clock, a captured notifier and an in-memory bucket. Covers sign-in, field limits,
-// plain text, rate limits, publishing on send, the recipient email and owner-only revoking.
+// plain text, rate limits, publishing on send with no sign-in, the recipient email and owner-only revoking.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
@@ -20,7 +20,7 @@ const { sha256 } = await import('../../tmp/unit/auth-for-referrals.mjs');
 const { parseApplicationHomepage, introParagraphs } = await import('../../tmp/unit/application-intro-for-referrals.mjs');
 const schema = (
   await Promise.all(
-    ['0001_accounts', '0002_comments', '0004_referrals', '0005_referral_recipients'].map(name =>
+    ['0001_accounts', '0002_comments', '0004_referrals', '0005_referral_recipients', '0006_open_referrals'].map(name =>
       readFile(`server/auth/migrations/${name}.sql`, 'utf8'),
     ),
   )
@@ -69,6 +69,7 @@ function setup() {
       new Request(origin + path, {
         method,
         headers: {
+          'CF-Connecting-IP': '203.0.113.7',
           ...(method === 'POST' ? { Origin: origin, 'Content-Type': 'application/json' } : {}),
           ...(cookie ? { Cookie: cookie } : {}),
           ...headers,
@@ -87,6 +88,8 @@ function setup() {
 }
 
 const valid = {
+  referrerName: 'Pat Example',
+  referrerEmail: 'Pat@Example.test',
   recipientName: 'Dana Recruiter',
   recipientEmail: 'Dana@Acme.example',
   role: 'Senior Accessibility Engineer',
@@ -95,16 +98,9 @@ const valid = {
   sourceCode: 'c-w8n4',
 };
 
-test('a signed-out visitor cannot refer', async () => {
-  const { refer } = setup();
-  const { response } = await refer(undefined, valid);
-  assert.equal(response.status, 401);
-});
-
-test('sending publishes the card, emails the recipient and tells the owner, with no approval', async () => {
-  const { user, refer, sent, objects, db } = setup();
-  const cookie = await user('Pat Example');
-  const { response, json } = await refer(cookie, { ...valid, note: '  <b>' + note + '</b>\n\n ' });
+test('anyone can refer without signing in: card published, recipient emailed, owner told', async () => {
+  const { refer, sent, objects, db } = setup();
+  const { response, json } = await refer(undefined, { ...valid, note: '  <b>' + note + '</b>\n\n ' });
   assert.equal(response.status, 201);
   assert.equal(json.referral.status, 'approved');
   assert.equal(json.referral.emailed, true);
@@ -115,82 +111,83 @@ test('sending publishes the card, emails the recipient and tells the owner, with
   const page = parseApplicationHomepage(JSON.parse(objects.get(code + '.json')), code);
   assert.ok(page, 'the published record passes the worker parser');
   assert.equal(page.fallback, 'c-w8n4');
-  assert.equal(page.intro.subtitle, 'Referred by Pat Example (user-1@example.test)');
+  assert.equal(page.intro.subtitle, 'Referred by Pat Example (pat@example.test)');
   assert.deepEqual(introParagraphs(page.intro.children), [
     ['Hi Dana Recruiter,'],
     ['<b>' + note + '</b>'],
     ['For: Senior Accessibility Engineer at Acme Health'],
   ]);
-  assert.equal(page.sections, undefined);
 
   const [toRecipient, toOwner] = sent;
   assert.equal(toRecipient.to, 'dana@acme.example');
-  assert.match(toRecipient.subject, /Pat Example \(user-1@example\.test\)/);
+  assert.match(toRecipient.subject, /Pat Example \(pat@example\.test\)/);
   assert.match(toRecipient.text, new RegExp('/' + code));
   assert.equal(toOwner.to, 'djamespoer@djamespoer.com');
 
-  const row = db.prepare('SELECT user_id, session_hash, emailed_at FROM referrals').get();
-  assert.equal(row.user_id, 'user-1');
-  assert.match(row.session_hash, /^[0-9a-f]{64}$/, 'the sending session is on record');
+  const row = db.prepare('SELECT user_id, ip_hash, emailed_at FROM referrals').get();
+  assert.equal(row.user_id, null);
+  assert.match(row.ip_hash, /^[0-9a-f]{64}$/, 'the sending connection is on record');
   assert.ok(row.emailed_at);
 });
 
+test('a signed-in sender is linked to their account and session', async () => {
+  const { user, refer, db } = setup();
+  await refer(await user('Pat Example'), valid);
+  const row = db.prepare('SELECT user_id, session_hash FROM referrals').get();
+  assert.equal(row.user_id, 'user-1');
+  assert.match(row.session_hash, /^[0-9a-f]{64}$/);
+});
+
 test('each field is held to its limits', async () => {
-  const { user, refer } = setup();
-  const cookie = await user('Pat Example');
+  const { refer } = setup();
   for (const [field, value] of [
     ['note', 'Hi.'], ['note', 'x'.repeat(501)], ['role', 'x'], ['company', 'x'.repeat(81)],
-    ['recipientName', 'x'], ['recipientEmail', 'not-an-email'],
+    ['recipientName', 'x'], ['recipientEmail', 'not-an-email'], ['referrerName', ''], ['referrerEmail', 'nope'],
   ]) {
-    const { response, json } = await refer(cookie, { ...valid, [field]: value });
+    const { response, json } = await refer(undefined, { ...valid, [field]: value });
     assert.equal(response.status, 400);
     assert.equal(json.field, field);
   }
 });
 
 test('an unpublished source code falls back to the default homepage', async () => {
-  const { user, refer, objects } = setup();
-  const { json } = await refer(await user('Pat Example'), { ...valid, sourceCode: 'c-notreal' });
+  const { refer, objects } = setup();
+  const { json } = await refer(undefined, { ...valid, sourceCode: 'c-notreal' });
   assert.equal(JSON.parse(objects.get(json.referral.code + '.json')).fallback, null);
 });
 
-test('members are rate limited; the owner is not', async () => {
+test('each connection is rate limited; the signed-in owner is not', async () => {
   const { user, refer } = setup();
-  const cookie = await user('Pat Example');
-  for (let i = 0; i < BURST.count; i++) assert.equal((await refer(cookie, valid)).response.status, 201);
-  assert.equal((await refer(cookie, valid)).response.status, 429);
+  for (let i = 0; i < BURST.count; i++) assert.equal((await refer(undefined, valid)).response.status, 201);
+  assert.equal((await refer(undefined, valid)).response.status, 429);
   const owner = await user('James', 'owner');
   for (let i = 0; i <= BURST.count; i++) assert.equal((await refer(owner, valid)).response.status, 201);
 });
 
-test('only the owner sees who sent each referral and can revoke a card', async () => {
+test('only the owner sees sent referrals and can revoke a card', async () => {
   const { user, refer, call, objects } = setup();
   const member = await user('Pat Example');
   const owner = await user('James', 'owner');
-  const { json } = await refer(member, valid);
+  const { json } = await refer(undefined, valid);
   const id = json.referral.id;
   const code = json.referral.code;
 
   assert.equal((await call(`/api/referrals/${id}/revoke`, { cookie: member })).status, 403);
   assert.equal((await call(`/api/referrals/${id}/approve`, { cookie: owner })).status, 404, 'no approval step');
+  assert.equal((await call('/api/referrals/review', { method: 'GET' })).status, 401);
   assert.equal((await call('/api/referrals/review', { method: 'GET', cookie: member })).status, 403);
 
   const review = await (await call('/api/referrals/review', { method: 'GET', cookie: owner })).json();
   assert.equal(review.referrals[0].referrer, 'Pat Example');
-  assert.equal(review.referrals[0].referrerEmail, 'user-1@example.test');
+  assert.equal(review.referrals[0].referrerEmail, 'pat@example.test');
 
   assert.equal((await call(`/api/referrals/${id}/revoke`, { cookie: owner })).status, 200);
   assert.equal(objects.has(code + '.json'), false, 'revoking unpublishes');
   assert.equal((await call(`/api/referrals/${id}/revoke`, { cookie: owner })).status, 404);
-
-  const mine = await (await call('/api/referrals/mine', { method: 'GET', cookie: member })).json();
-  assert.equal(mine.referrals[0].status, 'revoked');
-  assert.equal(mine.referrals[0].referrer, undefined);
 });
 
 test('a cross-site post is refused', async () => {
-  const { user, call } = setup();
-  const cookie = await user('Pat Example');
-  const response = await call('/api/referrals', { cookie, body: valid, headers: { Origin: 'https://evil.example' } });
+  const { call } = setup();
+  const response = await call('/api/referrals', { body: valid, headers: { Origin: 'https://evil.example' } });
   assert.equal(response.status, 403);
 });

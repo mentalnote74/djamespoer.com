@@ -1,16 +1,16 @@
-// SCRUM-417: "Refer James". A signed-in visitor who knows a better fit writes a note to the
-// person they're referring James to, and why.
+// SCRUM-417: "Refer James". Anyone who knows a better fit, signed in or not, writes a note to
+// the person they're referring James to, with their own name and email.
 //
-// Sending does three things at once, with no approval step: it publishes a homepage record at
-// the referral's opaque /c-… code with the note as the Me card's personal note, it emails that
-// link and note to the recipient, and it tells the owner. Who sent it comes from the SCRUM-252
-// session, never from the browser, and the row keeps the account and session hash behind it,
-// so any abuse traces back to one person. Every word the referrer typed renders as escaped
-// text. The owner can still revoke a card, which deletes the record and restores the default.
+// Sending publishes a homepage record at the referral's opaque /c-… code with the note as the
+// Me card's personal note, emails that link and note to the recipient, and tells the owner. The
+// row keeps a hash of the sender's connection (and session, when signed in) so misuse can be
+// traced. Every word typed renders as escaped text. The owner can revoke a card.
 import {
   authorize,
   brevoSend,
+  currentSession,
   sameOriginJson,
+  sha256,
   type AuthDatabase,
   type AuthEnv,
   type SignInEmail,
@@ -29,7 +29,7 @@ import {
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
-/** Per account: three referrals in ten minutes and ten a day. The owner isn't limited. */
+/** Per connection: three referrals in ten minutes and ten a day. The signed-in owner isn't limited. */
 export const BURST = { count: 3, window: 10 * MINUTE };
 export const DAILY = { count: 10, window: DAY };
 const BODY_LIMIT = 8 * 1024;
@@ -61,7 +61,10 @@ const defaultDeps: ReferralDeps = {
 interface ReferralRow {
   id: string;
   code: string;
-  user_id: string;
+  user_id: string | null;
+  referrer_name: string;
+  referrer_email: string;
+  ip_hash: string | null;
   source_code: string | null;
   recipient_name: string | null;
   recipient_email: string | null;
@@ -72,8 +75,6 @@ interface ReferralRow {
   status: ReferralStatus;
   created_at: number;
   emailed_at: number | null;
-  referrer?: string;
-  referrer_email?: string;
 }
 
 function json(body: unknown, status = 200, headers: HeadersInit = {}): Response {
@@ -100,7 +101,7 @@ async function readBody(request: Request): Promise<Record<string, unknown> | nul
   }
 }
 
-function view(row: ReferralRow, owner: boolean): ReferralView {
+function view(row: ReferralRow): ReferralView {
   return {
     id: row.id,
     code: row.code,
@@ -112,7 +113,8 @@ function view(row: ReferralRow, owner: boolean): ReferralView {
     status: row.status,
     createdAt: row.created_at,
     emailed: row.emailed_at !== null,
-    ...(owner && row.referrer ? { referrer: row.referrer, referrerEmail: row.referrer_email } : {}),
+    referrer: row.referrer_name,
+    referrerEmail: row.referrer_email,
   };
 }
 
@@ -145,19 +147,20 @@ async function create(
   deps: ReferralDeps,
   waitUntil: (promise: Promise<unknown>) => void,
 ): Promise<Response> {
-  const session = await authorize(request, env, 'member', deps);
-  if (session instanceof Response) return session;
   const input = await readBody(request);
   if (!input) return failure('invalid_request', 400);
 
+  const referrerName = cleanReferralText(input['referrerName']);
+  const referrerEmail = cleanReferralText(input['referrerEmail'])?.toLowerCase() ?? null;
   const recipientName = cleanReferralText(input['recipientName']);
   const recipientEmail = cleanReferralText(input['recipientEmail'])?.toLowerCase() ?? null;
   const role = cleanReferralText(input['role']);
   const company = cleanReferralText(input['company'] ?? '');
   const note = cleanReferralText(input['note']);
-  if (recipientName === null || recipientEmail === null || role === null || company === null || note === null)
+  if (referrerName === null || referrerEmail === null || recipientName === null || recipientEmail === null ||
+      role === null || company === null || note === null)
     return failure('invalid_request', 400);
-  const field = invalidReferralField({ recipientName, recipientEmail, role, company, note });
+  const field = invalidReferralField({ referrerName, referrerEmail, recipientName, recipientEmail, role, company, note });
   if (field) return failure('invalid_field', 400, field);
 
   // Only a published card can be the base; anything else falls back to the default homepage.
@@ -166,12 +169,13 @@ async function create(
 
   const db = env.ACCOUNTS;
   const now = deps.now();
-  const { user } = session;
-  if (user.role !== 'owner') {
+  const session = await currentSession(request, env, deps);
+  const ipHash = await sha256(request.headers.get('CF-Connecting-IP') ?? 'unknown');
+  if (session?.user.role !== 'owner') {
     for (const { count, window } of [BURST, DAILY]) {
       const recent = await db
-        .prepare('SELECT COUNT(*) AS n FROM referrals WHERE user_id = ? AND created_at > ?')
-        .bind(user.id, now - window)
+        .prepare('SELECT COUNT(*) AS n FROM referrals WHERE ip_hash = ? AND created_at > ?')
+        .bind(ipHash, now - window)
         .first<{ n: number }>();
       if ((recent?.n ?? 0) >= count) {
         log('rate_limited');
@@ -186,11 +190,14 @@ async function create(
   const row: ReferralRow = {
     id: crypto.randomUUID(),
     code: 'c-' + deps.randomHex(),
-    user_id: user.id,
+    user_id: session?.user.id ?? null,
+    referrer_name: referrerName,
+    referrer_email: referrerEmail,
+    ip_hash: ipHash,
     source_code: sourceCode,
     recipient_name: recipientName,
     recipient_email: recipientEmail,
-    session_hash: session.tokenHash,
+    session_hash: session?.tokenHash ?? null,
     role,
     company: company || null,
     note,
@@ -198,17 +205,18 @@ async function create(
     created_at: now,
     emailed_at: null,
   };
-  const record = referralRecord(row, { name: user.display_name, email: user.email });
+  const record = referralRecord(row, { name: referrerName, email: referrerEmail });
   // Publish only what the worker will accept and render.
   if (!parseApplicationHomepage(record, row.code)) return failure('invalid_request', 400);
   await db
     .prepare(
-      `INSERT INTO referrals (id, code, user_id, source_code, recipient_name, recipient_email, session_hash,
-         role, company, note, status, created_at, decided_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', ?, ?)`,
+      `INSERT INTO referrals (id, code, user_id, referrer_name, referrer_email, ip_hash, session_hash,
+         source_code, recipient_name, recipient_email, role, company, note, status, created_at, decided_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', ?, ?)`,
     )
-    .bind(row.id, row.code, row.user_id, row.source_code, row.recipient_name, row.recipient_email,
-      row.session_hash, row.role, row.company, row.note, now, now)
+    .bind(row.id, row.code, row.user_id, row.referrer_name, row.referrer_email, row.ip_hash,
+      row.session_hash ?? null, row.source_code, row.recipient_name, row.recipient_email, row.role,
+      row.company, row.note, now, now)
     .run();
   await bucket.put(row.code + '.json', JSON.stringify(record), {
     httpMetadata: { contentType: 'application/json' },
@@ -220,11 +228,11 @@ async function create(
     try {
       await deps.notify(env, {
         to: recipientEmail,
-        subject: `${user.display_name} (${user.email}) referred James Poer to you`,
+        subject: `${referrerName} (${referrerEmail}) referred James Poer to you`,
         text: [
           'Hi ' + recipientName + ',',
           '',
-          `${user.display_name} (${user.email}) referred James Poer to you. ${forLine(row)}.`,
+          `${referrerName} (${referrerEmail}) referred James Poer to you. ${forLine(row)}.`,
           '',
           'Their note:',
           '',
@@ -232,7 +240,7 @@ async function create(
           '',
           `James's card with this note: ${link}`,
           '',
-          `${user.email} wrote and sent this while signed in on djamespoer.com. James did not write it. Reply to reach James.`,
+          'Reply to this email to reach James.',
         ].join('\n'),
         tag: 'referral',
       });
@@ -248,7 +256,7 @@ async function create(
           to: OWNER_INBOX,
           subject: 'New referral: ' + role,
           text: [
-            `${user.display_name} <${user.email}> referred you to ${recipientName} <${recipientEmail}>.`,
+            `${referrerName} <${referrerEmail}> referred you to ${recipientName} <${recipientEmail}>.`,
             forLine(row),
             '',
             note,
@@ -261,19 +269,8 @@ async function create(
         .catch(() => log('notify_failed')),
     );
   }
-  const headers: HeadersInit = session.renewal ? { 'Set-Cookie': session.renewal } : {};
-  return json({ referral: view(row, false) }, 201, headers);
-}
-
-async function mine(request: Request, env: ReferralEnv & { ACCOUNTS: AuthDatabase }, deps: ReferralDeps) {
-  const session = await authorize(request, env, 'member', deps);
-  if (session instanceof Response) return session;
-  const { results } = await env.ACCOUNTS
-    .prepare('SELECT * FROM referrals WHERE user_id = ? ORDER BY created_at DESC LIMIT 20')
-    .bind(session.user.id)
-    .all<ReferralRow>();
-  const viewer = { name: session.user.display_name, email: session.user.email, owner: session.user.role === 'owner' };
-  return json({ viewer, referrals: results.map(row => view(row, false)) });
+  const headers: HeadersInit = session?.renewal ? { 'Set-Cookie': session.renewal } : {};
+  return json({ referral: view(row) }, 201, headers);
 }
 
 async function review(request: Request, env: ReferralEnv & { ACCOUNTS: AuthDatabase }, deps: ReferralDeps) {
@@ -281,12 +278,10 @@ async function review(request: Request, env: ReferralEnv & { ACCOUNTS: AuthDatab
   if (session instanceof Response) return session;
   const { results } = await env.ACCOUNTS
     .prepare(
-      `SELECT r.*, u.display_name AS referrer, u.email AS referrer_email
-       FROM referrals r JOIN users u ON u.id = r.user_id
-       WHERE r.status = 'approved' ORDER BY r.created_at DESC LIMIT 50`,
+      "SELECT * FROM referrals WHERE status = 'approved' ORDER BY created_at DESC LIMIT 50",
     )
     .all<ReferralRow>();
-  return json({ referrals: results.map(row => view(row, true)) });
+  return json({ referrals: results.map(view) });
 }
 
 async function revoke(
@@ -299,8 +294,7 @@ async function revoke(
   if (session instanceof Response) return session;
   const row = await env.ACCOUNTS
     .prepare(
-      `SELECT r.*, u.display_name AS referrer, u.email AS referrer_email
-       FROM referrals r JOIN users u ON u.id = r.user_id WHERE r.id = ?`,
+      'SELECT * FROM referrals WHERE id = ?',
     )
     .bind(id)
     .first<ReferralRow>();
@@ -313,7 +307,7 @@ async function revoke(
     .bind(deps.now(), id)
     .run();
   log('revoked');
-  return json({ referral: view({ ...row, status: 'revoked' }, true) });
+  return json({ referral: view({ ...row, status: 'revoked' }) });
 }
 
 export async function handleReferrals(
@@ -329,7 +323,6 @@ export async function handleReferrals(
   try {
     if (search || parts.length > 2) return failure('invalid_request', 400);
     if (request.method === 'GET') {
-      if (parts.length === 1 && parts[0] === 'mine') return await mine(request, bound, deps);
       if (parts.length === 1 && parts[0] === 'review') return await review(request, bound, deps);
       return failure('not_found', 404);
     }
