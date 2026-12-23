@@ -12,7 +12,10 @@ const indexedCampaigns = publishedHomepageCampaigns.filter((code) => !audienceCo
 export function sitemapFor(journal) {
   if (journal?.schemaVersion !== 1 || !Array.isArray(journal.entries))
     throw Error('Journal sitemap input unavailable');
-  const paths = new Set([...PUBLIC_PAGES.map(({ path }) => path), ...indexedCampaigns]);
+  const paths = new Set([
+    ...PUBLIC_PAGES.filter(({ unlisted }) => !unlisted).map(({ path }) => path),
+    ...indexedCampaigns,
+  ]);
   for (const entry of journal.entries) {
     const path = `product-journal/${entry.date}`;
     if (!publicPageForPath(path)) throw Error('Invalid journal date in sitemap input');

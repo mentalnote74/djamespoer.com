@@ -16,14 +16,16 @@ test('sitemap contains canonical public pages and real journal dates without inv
     entries: [{ date: '2026-10-22' }, { date: '2026-10-22' }],
   });
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(urls.length, PUBLIC_PAGES.length + publishedHomepageCampaigns.length + 1);
+  const listed = PUBLIC_PAGES.filter((page) => !page.unlisted);
+  assert.equal(urls.length, listed.length + publishedHomepageCampaigns.length + 1);
+  assert.ok(!urls.some((url) => url.includes('/case-studies/creative-town')), 'unlisted pages stay out');
   for (const role of publishedHomepageCampaigns) assert.ok(urls.includes('https://djamespoer.com/' + role));
   for (const code of Object.keys(homepageApplicationFallbacks)) assert.ok(!urls.includes('https://djamespoer.com/' + code));
   assert.equal(new Set(urls).size, urls.length);
   assert.ok(urls.every((url) => /^https:\/\/djamespoer\.com\//.test(url)));
   assert.ok(!/test\/|api\/|career-source|changefreq|priority/.test(xml));
   const dated = [...xml.matchAll(/<url><loc>(.*?)<\/loc><lastmod>(.*?)<\/lastmod><\/url>/g)];
-  assert.equal(dated.length, PUBLIC_PAGES.filter((page) => page.lastModified).length);
+  assert.equal(dated.length, listed.filter((page) => page.lastModified).length);
   assert.ok(
     dated.every(
       (match) => match[2] === publicPageForPath(new URL(match[1]).pathname)?.lastModified,

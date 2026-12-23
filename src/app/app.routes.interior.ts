@@ -235,6 +235,8 @@ export const interiorRoutes: Routes = [
   {
     path: 'case-studies/creative-town',
     title: 'Creative Town | D. James Poer',
+    // SCRUM-99: hidden until Creative Town is reworked; existing links still work.
+    data: { robots: 'noindex, nofollow' },
     loadComponent: () =>
       import('./components/case-study/creative-town').then(
         ({ CreativeTownCaseStudy }) => CreativeTownCaseStudy,
