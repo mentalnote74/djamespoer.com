@@ -121,10 +121,9 @@ const forLine = (row: ReferralRow) => 'For: ' + row.role + (row.company ? ' at '
 /** The homepage record a referral publishes: the note is the Me card's personal note. Exported for tests. */
 export function referralRecord(row: ReferralRow, referrer: { name: string; email: string }) {
   const greeting = row.recipient_name ? ['Hi ' + row.recipient_name + ','] : [];
-  // The heading names the sender and their verified sign-in email. Its asterisk points to the
-  // privacy policy, which holds the fine print.
-  const named = 'Referred by ' + referrer.name + ' (' + referrer.email + ')*';
-  const subtitle = named.length <= 116 ? named : ('Referred by ' + referrer.email).slice(0, 115) + '*';
+  // The heading names the sender and their verified sign-in email.
+  const named = 'Referred by ' + referrer.name + ' (' + referrer.email + ')';
+  const subtitle = named.length <= 116 ? named : ('Referred by ' + referrer.email).slice(0, 116);
   return {
     code: row.code,
     fallback: row.source_code,
@@ -136,12 +135,6 @@ export function referralRecord(row: ReferralRow, referrer: { name: string; email
         { label: 'See the work', href: '/work/djamespoer', icon: 'arrow' },
         { label: 'Email me', href: 'mailto:' + OWNER_INBOX, icon: 'mail' },
       ],
-    },
-    sections: {
-      'before-contact': {
-        heading: '* About referrals',
-        links: [{ label: 'Privacy policy', href: '/privacy-policy#referrals' }],
-      },
     },
   };
 }

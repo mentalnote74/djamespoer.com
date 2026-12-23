@@ -115,13 +115,13 @@ test('sending publishes the card, emails the recipient and tells the owner, with
   const page = parseApplicationHomepage(JSON.parse(objects.get(code + '.json')), code);
   assert.ok(page, 'the published record passes the worker parser');
   assert.equal(page.fallback, 'c-w8n4');
-  assert.equal(page.intro.subtitle, 'Referred by Pat Example (user-1@example.test)*');
+  assert.equal(page.intro.subtitle, 'Referred by Pat Example (user-1@example.test)');
   assert.deepEqual(introParagraphs(page.intro.children), [
     ['Hi Dana Recruiter,'],
     ['<b>' + note + '</b>'],
     ['For: Senior Accessibility Engineer at Acme Health'],
   ]);
-  assert.deepEqual(page.sections['before-contact'].links, [{ label: 'Privacy policy', href: '/privacy-policy#referrals' }]);
+  assert.equal(page.sections, undefined);
 
   const [toRecipient, toOwner] = sent;
   assert.equal(toRecipient.to, 'dana@acme.example');
