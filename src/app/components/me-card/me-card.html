@@ -116,7 +116,7 @@
 </nav>
 <div id="referral-panel" class="home-profile__referral" [hidden]="!referOpen()">
   @defer (when referOpen()) {
-    <app-referral-panel [sourceCode]="content().viewId ?? null" [returnPath]="referReturnPath()" />
+    <app-referral-panel [sourceCode]="content().viewId ?? null" />
   }
 </div>
 <button type="button" class="icon-control home-profile__print" aria-label="Click to Print" title="Click to Print" (click)="printCard()">
