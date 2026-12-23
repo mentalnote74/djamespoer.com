@@ -204,17 +204,36 @@ export function chooseSlide(
   return slides[Math.floor(random() * slides.length)];
 }
 
+function shuffled<T>(items: readonly T[], random: () => number): T[] {
+  const deck = [...items];
+  // Fisher–Yates.
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+/**
+ * Keeps the djp.c opener first and shuffles the rest. The other djp.c variants (the beach
+ * slides) never sit next to each other or next to the opener, including where the deck wraps
+ * from the last slide back to the first: each one takes its own gap between two other slides.
+ */
 export function shufflePortfolioDeck(
   slides: readonly PortfolioSlideDefinition[],
   random = Math.random,
 ): PortfolioSlideDefinition[] {
   const opening = slides[0];
   if (opening?.family !== 'djp') throw new Error('Portfolio deck requires a djp.c opener.');
-  const remainder = slides.filter((slide) => slide.id !== opening.id);
-  // Fisher–Yates: every remaining slide, including the other djp.c variants, is ordinary deck content.
-  for (let i = remainder.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [remainder[i], remainder[j]] = [remainder[j], remainder[i]];
-  }
-  return [opening, ...remainder];
+  const rest = slides.slice(1);
+  const others = shuffled(rest.filter((slide) => slide.family !== 'djp'), random);
+  const variants = shuffled(rest.filter((slide) => slide.family === 'djp'), random);
+  // Gap k sits between others[k - 1] and others[k]; the gaps after the opener and before
+  // the wrap are excluded.
+  const gaps = shuffled(Array.from({ length: Math.max(others.length - 1, 0) }, (_, i) => i + 1), random)
+    .slice(0, variants.length)
+    .sort((a, b) => b - a);
+  for (const [i, gap] of gaps.entries()) others.splice(gap, 0, variants[i]);
+  // Not enough room to keep every variant apart: the leftovers go last rather than vanish.
+  return [opening, ...others, ...variants.slice(gaps.length)];
 }
