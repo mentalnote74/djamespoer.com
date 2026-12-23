@@ -9,11 +9,7 @@
     [style.--mobile-copy-align]="slide.heroCopy?.mobileAlignment ?? 'start'"
   >
     <app-slide-visual class="hero-art" [slide]="slide" [hero]="true" (ready)="selectVariant()" />
-    <header
-      class="hero-copy"
-      [class.shaded]="slide.heroCopy?.shade"
-      [class.visually-hidden]="destination() === '/creative'"
-    >
+    <header class="hero-copy" [class.shaded]="slide.heroCopy?.shade">
       @if (eyebrow()) {
         <p class="eyebrow">{{ eyebrow() }}</p>
       }
