@@ -203,8 +203,8 @@ describe('Explicit public link hooks', () => {
   });
   it.each([
     ['d-james-poer-resume.pdf', 'public-current'],
-    ['d-james-poer-comprehensive.pdf', 'public-comprehensive'],
-    ['roles/D-James-Poer-Design-Engineer-Resume-v3.pdf', 'design-engineer-v3'],
+    ['D-James-Poer-Full-Career-Spectrum-Resume-v4.pdf', 'full-career-spectrum-v4'],
+    ['roles/D-James-Poer-Design-Engineer-Resume-v4.pdf', 'design-engineer-v4'],
   ])('identifies the approved static download %s without exposing its URL', (filename, id) => {
     anchor.href = 'https://djamespoer.com/assets/resume/' + filename;
     anchor.download = '';
