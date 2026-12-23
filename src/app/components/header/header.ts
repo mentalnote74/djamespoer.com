@@ -113,7 +113,6 @@ export class Header {
     { path: '/buildometer', label: 'Buildometer' },
     { path: '/case-studies/shady-white-van', label: 'Shady White Van' },
     { path: '/a-z', label: 'A–Z Testing' },
-    { path: '/case-studies/creative-town', label: 'Creative Town' },
     ...this.work.map((link) => ({ ...link, path: link.path.replace('/work/', '/case-studies/') })),
   ];
   private sectionButton: HTMLButtonElement | null = null;
