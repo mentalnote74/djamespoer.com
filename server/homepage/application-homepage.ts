@@ -122,6 +122,8 @@ export async function applicationHomepageResponse(
       const [firstParagraph, ...laterParagraphs] = introParagraphs(intro.children).map(inlineHtml);
       let scope = '';
       rewrite
+        // The tailored card's wrapper carries its validated routing code, as MeCard binds it.
+        .on('section.home-profile', { element: section => section.setAttribute('id', page.code) })
         // The card's own children carry its style scope; the section carries the homepage's.
         .on('.home-profile > h1', { element(heading) {
           const attribute = Array.from(heading.attributes).find(([name]) => /^_ngcontent-[a-z0-9-]+$/i.test(name));

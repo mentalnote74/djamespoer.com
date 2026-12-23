@@ -24,6 +24,7 @@ export async function loadHomepageCampaign(id: string, document?: Document): Pro
       ...fallback,
       ...(page.intro ? {
         hasApplicationIntro: true,
+        cardRoute: page.code,
         applicationFit: page.fit,
         intro: { ...fallback.intro, ...page.intro },
       } : {}),

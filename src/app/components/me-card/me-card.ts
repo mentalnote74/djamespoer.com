@@ -32,6 +32,8 @@ import { Thingamajob } from '../thingamajob/thingamajob';
   templateUrl: './me-card.html',
   styleUrl: './me-card.scss',
   host: {
+    // A tailored card's wrapper carries its routing code, e.g. id="c-abc123". Generic cards have none.
+    '[attr.id]': 'content().cardRoute ?? null',
     '(window:beforeprint)': 'beforePrint()',
     '(window:afterprint)': 'afterPrint()',
   },
