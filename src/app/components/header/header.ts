@@ -106,23 +106,15 @@ export class Header {
     { path: '/work/tcc', label: 'TCC Software Solutions' },
     { path: '/work/dr', label: 'Dreyer & Reinbold' },
   ];
+  /** James's own projects first, Creative Town last among them, then the employer case studies. */
   readonly caseStudies = [
     { path: '/work/djamespoer', label: 'djamespoer.com' },
     { path: '/thingamajob', label: 'Thingamajob' },
     { path: '/buildometer', label: 'Buildometer' },
-    { path: '/case-studies/creative-town', label: 'Creative Town' },
     { path: '/case-studies/shady-white-van', label: 'Shady White Van' },
-    ...this.work.map((link) =>
-      link.path === '/work/exl'
-        ? { ...link, path: '/case-studies/exl' }
-        : link.path === '/work/ips'
-          ? { ...link, path: '/case-studies/ips' }
-          : link.path === '/work/tcc'
-            ? { ...link, path: '/case-studies/tcc' }
-            : link.path === '/work/dr'
-              ? { ...link, path: '/case-studies/dr' }
-              : link,
-    ),
+    { path: '/a-z', label: 'A–Z Testing' },
+    { path: '/case-studies/creative-town', label: 'Creative Town' },
+    ...this.work.map((link) => ({ ...link, path: link.path.replace('/work/', '/case-studies/') })),
   ];
   private sectionButton: HTMLButtonElement | null = null;
   private menuButton: HTMLButtonElement | null = null;
