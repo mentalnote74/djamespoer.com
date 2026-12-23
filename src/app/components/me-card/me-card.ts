@@ -56,7 +56,7 @@ export class MeCard {
     show: chevronDownIcon,
   };
   readonly intro = computed(() =>
-    this.content().hasApplicationIntro ? this.content().intro : defaultHomeContent.intro,
+    (this.content().hasApplicationIntro || this.content().hasAudienceIntro) ? this.content().intro : defaultHomeContent.intro,
   );
   readonly paragraphs = computed(() => introParagraphs(this.intro().children));
   readonly profileActions = computed(() => {
