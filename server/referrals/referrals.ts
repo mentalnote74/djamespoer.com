@@ -1,10 +1,12 @@
-// SCRUM-417: "Refer James". A signed-in visitor who knows a better fit writes their own note.
+// SCRUM-417: "Refer James". A signed-in visitor who knows a better fit writes a note to the
+// person they're referring James to, and why.
 //
-// Who is signed in comes from the SCRUM-252 session, never from the browser. A referral is
-// private until the owner approves it. Approval publishes one homepage record at the
-// referral's opaque /c-… code, reusing the employer-card pipeline: the worker serves it, and
-// every word the referrer typed is rendered as escaped text. Revoking deletes the record, so
-// the code falls back to the default homepage.
+// Sending does three things at once, with no approval step: it publishes a homepage record at
+// the referral's opaque /c-… code with the note as the Me card's personal note, it emails that
+// link and note to the recipient, and it tells the owner. Who sent it comes from the SCRUM-252
+// session, never from the browser, and the row keeps the account and session hash behind it,
+// so any abuse traces back to one person. Every word the referrer typed renders as escaped
+// text. The owner can still revoke a card, which deletes the record and restores the default.
 import {
   authorize,
   brevoSend,
@@ -13,7 +15,7 @@ import {
   type AuthEnv,
   type SignInEmail,
 } from '../auth/auth';
-import { SITE_ORIGIN } from '../../src/app/content/public-pages';
+import { PROFESSIONAL_NAME, SITE_ORIGIN } from '../../src/app/content/public-pages';
 import { publishedHomepageCampaigns } from '../../src/app/content/campaign-path';
 import { parseApplicationHomepage } from '../../src/app/content/application-intro';
 import {
@@ -34,7 +36,7 @@ const BODY_LIMIT = 8 * 1024;
 const OWNER_INBOX = 'djamespoer@djamespoer.com';
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-/** Where approved referral cards are published: the same R2 bucket as employer cards. */
+/** Where referral cards are published: the same R2 bucket as employer cards. */
 export interface ReferralBucket {
   put(key: string, value: string, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
   delete(key: string): Promise<void>;
@@ -61,12 +63,17 @@ interface ReferralRow {
   code: string;
   user_id: string;
   source_code: string | null;
+  recipient_name: string | null;
+  recipient_email: string | null;
+  session_hash?: string | null;
   role: string;
   company: string | null;
   note: string;
   status: ReferralStatus;
   created_at: number;
+  emailed_at: number | null;
   referrer?: string;
+  referrer_email?: string;
 }
 
 function json(body: unknown, status = 200, headers: HeadersInit = {}): Response {
@@ -97,27 +104,37 @@ function view(row: ReferralRow, owner: boolean): ReferralView {
   return {
     id: row.id,
     code: row.code,
+    recipientName: row.recipient_name,
+    recipientEmail: row.recipient_email,
     role: row.role,
     company: row.company,
     note: row.note,
     status: row.status,
     createdAt: row.created_at,
-    ...(owner && row.referrer ? { referrer: row.referrer } : {}),
+    emailed: row.emailed_at !== null,
+    ...(owner && row.referrer ? { referrer: row.referrer, referrerEmail: row.referrer_email } : {}),
   };
 }
 
-/** The homepage record an approved referral publishes. Exported for tests. */
-export function referralRecord(row: ReferralRow, referrer: string) {
-  const forLine = 'For: ' + row.role + (row.company ? ' at ' + row.company : '');
+const forLine = (row: ReferralRow) => 'For: ' + row.role + (row.company ? ' at ' + row.company : '');
+
+/** The homepage record a referral publishes: the note is the Me card's personal note. Exported for tests. */
+export function referralRecord(row: ReferralRow, referrer: { name: string; email: string }) {
+  const greeting = row.recipient_name ? ['Hi ' + row.recipient_name + ','] : [];
+  // The heading names the sender and their verified sign-in email.
+  const named = 'Referred by ' + referrer.name + ' (' + referrer.email + ')';
+  const subtitle = named.length <= 116 ? named : ('Referred by ' + referrer.email).slice(0, 116);
   return {
     code: row.code,
     fallback: row.source_code,
-    intro: null,
-    sections: {
-      'after-me': {
-        heading: ('Referred by ' + referrer).slice(0, 100),
-        paragraphs: [row.note, forLine],
-      },
+    intro: {
+      title: PROFESSIONAL_NAME,
+      subtitle,
+      children: [...greeting, row.note, forLine(row)],
+      actions: [
+        { label: 'See the work', href: '/work/djamespoer', icon: 'arrow' },
+        { label: 'Email me', href: 'mailto:' + OWNER_INBOX, icon: 'mail' },
+      ],
     },
   };
 }
@@ -133,11 +150,14 @@ async function create(
   const input = await readBody(request);
   if (!input) return failure('invalid_request', 400);
 
+  const recipientName = cleanReferralText(input['recipientName']);
+  const recipientEmail = cleanReferralText(input['recipientEmail'])?.toLowerCase() ?? null;
   const role = cleanReferralText(input['role']);
   const company = cleanReferralText(input['company'] ?? '');
   const note = cleanReferralText(input['note']);
-  if (role === null || company === null || note === null) return failure('invalid_request', 400);
-  const field = invalidReferralField({ role, company, note });
+  if (recipientName === null || recipientEmail === null || role === null || company === null || note === null)
+    return failure('invalid_request', 400);
+  const field = invalidReferralField({ recipientName, recipientEmail, role, company, note });
   if (field) return failure('invalid_field', 400, field);
 
   // Only a published card can be the base; anything else falls back to the default homepage.
@@ -160,40 +180,83 @@ async function create(
     }
   }
 
+  const bucket = env.HOMEPAGE_APPLICATIONS;
+  if (!bucket) return failure('unavailable', 503);
+
   const row: ReferralRow = {
     id: crypto.randomUUID(),
     code: 'c-' + deps.randomHex(),
     user_id: user.id,
     source_code: sourceCode,
+    recipient_name: recipientName,
+    recipient_email: recipientEmail,
+    session_hash: session.tokenHash,
     role,
     company: company || null,
     note,
-    status: 'pending',
+    status: 'approved',
     created_at: now,
+    emailed_at: null,
   };
+  const record = referralRecord(row, { name: user.display_name, email: user.email });
+  // Publish only what the worker will accept and render.
+  if (!parseApplicationHomepage(record, row.code)) return failure('invalid_request', 400);
   await db
     .prepare(
-      `INSERT INTO referrals (id, code, user_id, source_code, role, company, note, status, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
+      `INSERT INTO referrals (id, code, user_id, source_code, recipient_name, recipient_email, session_hash,
+         role, company, note, status, created_at, decided_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', ?, ?)`,
     )
-    .bind(row.id, row.code, row.user_id, row.source_code, row.role, row.company, row.note, row.created_at)
+    .bind(row.id, row.code, row.user_id, row.source_code, row.recipient_name, row.recipient_email,
+      row.session_hash, row.role, row.company, row.note, now, now)
     .run();
-  log('created');
+  await bucket.put(row.code + '.json', JSON.stringify(record), {
+    httpMetadata: { contentType: 'application/json' },
+  });
+  log('published');
 
+  const link = SITE_ORIGIN + '/' + row.code;
   if (env.BREVO_API_KEY) {
+    try {
+      await deps.notify(env, {
+        to: recipientEmail,
+        subject: `${user.display_name} (${user.email}) referred James Poer to you`,
+        text: [
+          'Hi ' + recipientName + ',',
+          '',
+          `${user.display_name} (${user.email}) referred James Poer to you. ${forLine(row)}.`,
+          '',
+          'Their note:',
+          '',
+          note,
+          '',
+          `James's card with this note: ${link}`,
+          '',
+          `${user.email} wrote and sent this while signed in on djamespoer.com. James did not write it. Reply to reach James.`,
+        ].join('\n'),
+        tag: 'referral',
+      });
+      row.emailed_at = deps.now();
+      await db.prepare('UPDATE referrals SET emailed_at = ? WHERE id = ?').bind(row.emailed_at, row.id).run();
+      log('emailed');
+    } catch {
+      log('email_failed');
+    }
     waitUntil(
       deps
         .notify(env, {
           to: OWNER_INBOX,
-          subject: 'Referral waiting: ' + role,
+          subject: 'New referral: ' + role,
           text: [
-            `${user.display_name} wants to refer you for ${role}${company ? ' at ' + company : ''}:`,
+            `${user.display_name} <${user.email}> referred you to ${recipientName} <${recipientEmail}>.`,
+            forLine(row),
             '',
             note,
             '',
-            `Approve or reject it from the Refer James panel on any Me card while signed in: ${SITE_ORIGIN}/`,
+            `Live card: ${link}`,
+            `Recipient email ${row.emailed_at ? 'sent' : 'not sent'}. Revoke from the Refer James panel on any Me card.`,
           ].join('\n'),
-          tag: 'referral-waiting',
+          tag: 'referral-sent',
         })
         .catch(() => log('notify_failed')),
     );
@@ -209,7 +272,7 @@ async function mine(request: Request, env: ReferralEnv & { ACCOUNTS: AuthDatabas
     .prepare('SELECT * FROM referrals WHERE user_id = ? ORDER BY created_at DESC LIMIT 20')
     .bind(session.user.id)
     .all<ReferralRow>();
-  const viewer = { name: session.user.display_name, owner: session.user.role === 'owner' };
+  const viewer = { name: session.user.display_name, email: session.user.email, owner: session.user.role === 'owner' };
   return json({ viewer, referrals: results.map(row => view(row, false)) });
 }
 
@@ -218,57 +281,39 @@ async function review(request: Request, env: ReferralEnv & { ACCOUNTS: AuthDatab
   if (session instanceof Response) return session;
   const { results } = await env.ACCOUNTS
     .prepare(
-      `SELECT r.*, u.display_name AS referrer FROM referrals r JOIN users u ON u.id = r.user_id
-       WHERE r.status IN ('pending', 'approved') ORDER BY r.created_at DESC LIMIT 50`,
+      `SELECT r.*, u.display_name AS referrer, u.email AS referrer_email
+       FROM referrals r JOIN users u ON u.id = r.user_id
+       WHERE r.status = 'approved' ORDER BY r.created_at DESC LIMIT 50`,
     )
     .all<ReferralRow>();
   return json({ referrals: results.map(row => view(row, true)) });
 }
 
-type Decision = 'approve' | 'reject' | 'revoke';
-const transitions: Record<Decision, { from: ReferralStatus; to: ReferralStatus }> = {
-  approve: { from: 'pending', to: 'approved' },
-  reject: { from: 'pending', to: 'rejected' },
-  revoke: { from: 'approved', to: 'revoked' },
-};
-
-async function decide(
+async function revoke(
   request: Request,
   env: ReferralEnv & { ACCOUNTS: AuthDatabase },
   deps: ReferralDeps,
   id: string,
-  decision: Decision,
 ): Promise<Response> {
   const session = await authorize(request, env, 'owner', deps);
   if (session instanceof Response) return session;
   const row = await env.ACCOUNTS
     .prepare(
-      `SELECT r.*, u.display_name AS referrer FROM referrals r JOIN users u ON u.id = r.user_id
-       WHERE r.id = ?`,
+      `SELECT r.*, u.display_name AS referrer, u.email AS referrer_email
+       FROM referrals r JOIN users u ON u.id = r.user_id WHERE r.id = ?`,
     )
     .bind(id)
     .first<ReferralRow>();
-  const { from, to } = transitions[decision];
-  if (!row || row.status !== from) return failure('not_found', 404);
-
+  if (!row || row.status !== 'approved') return failure('not_found', 404);
   const bucket = env.HOMEPAGE_APPLICATIONS;
-  if (decision !== 'reject' && !bucket) return failure('unavailable', 503);
-  if (decision === 'approve') {
-    const record = referralRecord(row, row.referrer ?? 'a colleague');
-    // Publish only what the worker will accept and render.
-    if (!parseApplicationHomepage(record, row.code)) return failure('invalid_request', 400);
-    await bucket!.put(row.code + '.json', JSON.stringify(record), {
-      httpMetadata: { contentType: 'application/json' },
-    });
-  } else if (decision === 'revoke') {
-    await bucket!.delete(row.code + '.json');
-  }
+  if (!bucket) return failure('unavailable', 503);
+  await bucket.delete(row.code + '.json');
   await env.ACCOUNTS
-    .prepare('UPDATE referrals SET status = ?, decided_at = ? WHERE id = ? AND status = ?')
-    .bind(to, deps.now(), id, from)
+    .prepare("UPDATE referrals SET status = 'revoked', decided_at = ? WHERE id = ? AND status = 'approved'")
+    .bind(deps.now(), id)
     .run();
-  log(to);
-  return json({ referral: view({ ...row, status: to }, true) });
+  log('revoked');
+  return json({ referral: view({ ...row, status: 'revoked' }, true) });
 }
 
 export async function handleReferrals(
@@ -294,9 +339,8 @@ export async function handleReferrals(
       return failure('forbidden', 403);
     }
     if (parts.length === 0) return await create(request, bound, deps, waitUntil);
-    const [id, decision] = parts;
-    if (parts.length === 2 && ID.test(id) && decision in transitions)
-      return await decide(request, bound, deps, id, decision as Decision);
+    const [id, action] = parts;
+    if (parts.length === 2 && ID.test(id) && action === 'revoke') return await revoke(request, bound, deps, id);
     return failure('not_found', 404);
   } catch {
     log('error');

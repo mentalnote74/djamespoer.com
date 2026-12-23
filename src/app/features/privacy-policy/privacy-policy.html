@@ -68,7 +68,8 @@
     originals.
   </p>
   <p>
-    Your display name is shown with anything you post. Your email address is never shown.
+    Your display name is shown with anything you post. Your email address is never shown, except
+    on a referral you send (see <a [routerLink]="'/privacy-policy'" [fragment]="'referrals'">Referrals</a>).
     Records of sign-ins keep the type of event and time, never your email address or IP address.
     Google Analytics receives only that someone signed in or created an account, and whether it
     was with a passkey or an email link.
@@ -86,6 +87,15 @@
     On your <a [routerLink]="'/account'">account page</a> you can change your display name, manage
     your passkeys, sign out on every device, or delete your account. Deleting it removes your
     email address, display name, passkeys, sessions and comments.
+  </p>
+
+  <!-- SCRUM-417: Refer James. -->
+  <h2 id="referrals">Referrals</h2>
+  <p>
+    When you refer James to someone, we email them your note and a link to his card with your
+    note on it, through Brevo. The card and the email show your display name and sign-in email.
+    The site keeps each referral with the account and session that sent it, and James can take a
+    card down.
   </p>
 
   <h2>Signed non-disclosure agreements</h2>

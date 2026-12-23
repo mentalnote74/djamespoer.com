@@ -9,7 +9,6 @@ import { pencilIcon } from '../../components/icon/icons/pencil';
 import { sendIcon } from '../../components/icon/icons/send';
 import { share2Icon } from '../../components/icon/icons/share-2';
 import { trashIcon } from '../../components/icon/icons/trash';
-import { xIcon } from '../../components/icon/icons/x';
 import { PublicAnalytics } from '../../services/public-analytics';
 import { ReferralsApi } from './referrals-api';
 import {
@@ -24,21 +23,25 @@ import {
 type Step = 'loading' | 'signed-out' | 'form' | 'preview' | 'sent' | 'failed';
 
 const fieldMessages: Record<ReferralField, string> = {
+  recipientName: `Write their name, in ${REFERRAL_LIMITS.recipientName.min} to ${REFERRAL_LIMITS.recipientName.max} characters.`,
+  recipientEmail: 'Enter their email address, like name@company.com.',
   role: `Name the role or team, in ${REFERRAL_LIMITS.role.min} to ${REFERRAL_LIMITS.role.max} characters.`,
   company: `Keep the company name under ${REFERRAL_LIMITS.company.max + 1} characters.`,
-  note: `Write your note in your own words, ${REFERRAL_LIMITS.note.min} to ${REFERRAL_LIMITS.note.max} characters.`,
+  note: `Add a short note, up to ${REFERRAL_LIMITS.note.max} characters.`,
 };
 
 const errorMessages: Record<string, string> = {
   rate_limited: 'You have sent several referrals recently. Please try again later.',
   signed_out: 'Your session ended. Sign in again to send this referral.',
+  invalid_request: 'That referral could not be sent. Check the fields and try again.',
   unavailable: 'Referrals are unavailable right now. Please try again in a few minutes.',
 };
 
 /**
- * SCRUM-417: "Refer James". A signed-in visitor who knows a better fit writes their own note,
- * previews exactly what the recipient will see, and sends it for James's review. Once he
- * approves it, the private link shows his Me card with their note. The owner reviews here too.
+ * SCRUM-417: "Refer James". A signed-in visitor who knows a better fit writes a note to the
+ * person they're referring James to, previews it, and sends it. The recipient gets the note by
+ * email, and their private link shows James's Me card with the note as its personal note. No
+ * one approves it first. The owner sees who sent each one here and can revoke a card.
  */
 @Component({
   selector: 'app-referral-panel',
@@ -57,10 +60,12 @@ export class ReferralPanel {
   private readonly injector = inject(Injector);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('stepHeading');
 
-  readonly icons = { check: checkIcon, copy: clipboardIcon, edit: pencilIcon, send: sendIcon, share: share2Icon, signIn: logInIcon, reject: xIcon, revoke: trashIcon };
+  readonly icons = { check: checkIcon, copy: clipboardIcon, edit: pencilIcon, send: sendIcon, share: share2Icon, signIn: logInIcon, revoke: trashIcon };
   readonly limits = REFERRAL_LIMITS;
   readonly step = signal<Step>('loading');
   readonly viewer = signal<ReferralViewer | null>(null);
+  readonly recipientName = signal('');
+  readonly recipientEmail = signal('');
   readonly role = signal('');
   readonly company = signal('');
   readonly note = signal('');
@@ -121,6 +126,8 @@ export class ReferralPanel {
   preview(event: Event): void {
     event.preventDefault();
     const fields = {
+      recipientName: cleanReferralText(this.recipientName()) ?? '',
+      recipientEmail: cleanReferralText(this.recipientEmail()) ?? '',
       role: cleanReferralText(this.role()) ?? '',
       company: cleanReferralText(this.company()) ?? '',
       note: cleanReferralText(this.note()) ?? '',
@@ -141,6 +148,8 @@ export class ReferralPanel {
     this.busy.set(true);
     this.error.set('');
     const result = await this.api.create({
+      recipientName: this.recipientName(),
+      recipientEmail: this.recipientEmail(),
       role: this.role(),
       company: this.company(),
       note: this.note(),
@@ -159,6 +168,8 @@ export class ReferralPanel {
     this.analytics.track('referral_created', { location: 'page-content' });
     this.sent.set(result.value.referral);
     this.mine.update(list => [result.value.referral, ...list]);
+    this.recipientName.set('');
+    this.recipientEmail.set('');
     this.role.set('');
     this.company.set('');
     this.note.set('');
@@ -177,7 +188,12 @@ export class ReferralPanel {
 
   async shareLink(): Promise<void> {
     try {
-      await navigator.share({ title: 'A referral for James Poer', url: this.sentLink() });
+      const referral = this.sent();
+      await navigator.share({
+        title: 'A referral for James Poer',
+        text: referral ? 'Hi ' + referral.recipientName + ', ' + referral.note : undefined,
+        url: this.sentLink(),
+      });
       this.analytics.track('referral_share', { location: 'page-content', network: 'native' });
     } catch {
       // The visitor closed the share sheet; nothing to do.
@@ -188,10 +204,10 @@ export class ReferralPanel {
     return SITE_ORIGIN + '/' + referral.code;
   }
 
-  async decide(referral: ReferralView, decision: 'approve' | 'reject' | 'revoke'): Promise<void> {
+  async revoke(referral: ReferralView): Promise<void> {
     if (this.busy()) return;
     this.busy.set(true);
-    const result = await this.api.decide(referral.id, decision);
+    const result = await this.api.revoke(referral.id);
     this.busy.set(false);
     if (!result.ok) {
       this.error.set(errorMessages[result.error] ?? 'That referral changed. Refresh to see its current state.');
