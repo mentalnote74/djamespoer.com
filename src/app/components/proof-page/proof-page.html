@@ -1,11 +1,11 @@
 @if (content(); as study) {
   <app-case-study
     [study]="study"
-    [showTitle]="!composition() && !artwork()"
-    [titleVisuallyHidden]="!!artwork()"
+    [showTitle]="!composition() && !slideHero()"
+    [titleVisuallyHidden]="!!slideHero()"
   >
-    @if (artwork()) {
-      <app-slide-hero class="editorial-wide" destination="/creative" [heading]="heading()" />
+    @if (slideHero(); as destination) {
+      <app-slide-hero class="editorial-wide" [destination]="destination" [heading]="heading()" />
     }
     @if (composition(); as facet) {
       <app-perspective-slide
