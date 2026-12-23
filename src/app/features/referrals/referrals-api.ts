@@ -21,7 +21,7 @@ const KNOWN_ERRORS: readonly ReferralErrorType[] = [
 
 /**
  * SCRUM-417: the one boundary between the Refer James panel and the Worker's /api/referrals
- * routes. The Worker decides who may refer, review or publish; this only carries the request.
+ * routes. The Worker decides who may refer, publish or revoke; this only carries the request.
  */
 @Injectable({ providedIn: 'root' })
 export class ReferralsApi {
@@ -59,7 +59,7 @@ export class ReferralsApi {
     return this.request('/api/referrals/review');
   }
 
-  decide(id: string, decision: 'approve' | 'reject' | 'revoke'): Promise<ReferralResult<{ referral: ReferralView }>> {
-    return this.request(`/api/referrals/${encodeURIComponent(id)}/${decision}`, {});
+  revoke(id: string): Promise<ReferralResult<{ referral: ReferralView }>> {
+    return this.request(`/api/referrals/${encodeURIComponent(id)}/revoke`, {});
   }
 }

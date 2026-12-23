@@ -2,16 +2,21 @@
 // Everything a referrer types is plain text. The server re-checks every limit here.
 
 export const REFERRAL_LIMITS = {
+  recipientName: { min: 2, max: 80 },
+  recipientEmail: { min: 6, max: 254 },
   role: { min: 2, max: 100 },
   company: { min: 0, max: 80 },
-  // One published paragraph holds at most 600 characters (application-intro.ts).
-  note: { min: 40, max: 600 },
+  // The note becomes the card's personal note: one intro string holds up to 500 characters.
+  note: { min: 40, max: 500 },
 } as const;
 
 export type ReferralField = keyof typeof REFERRAL_LIMITS;
+/** `approved` means live: referrals publish on send. Older rows may still say pending or rejected. */
 export type ReferralStatus = 'pending' | 'approved' | 'rejected' | 'revoked';
 
 export interface ReferralInput {
+  recipientName: string;
+  recipientEmail: string;
   role: string;
   company: string;
   note: string;
@@ -22,17 +27,24 @@ export interface ReferralInput {
 export interface ReferralView {
   id: string;
   code: string;
+  recipientName: string | null;
+  recipientEmail: string | null;
   role: string;
   company: string | null;
   note: string;
   status: ReferralStatus;
   createdAt: number;
-  /** Shown to the owner only. */
+  /** Whether the email to the recipient went out. */
+  emailed: boolean;
+  /** Shown to the owner only: who sent it. */
   referrer?: string;
+  referrerEmail?: string;
 }
 
 export interface ReferralViewer {
   name: string;
+  /** The verified sign-in email the card and the recipient's email name as the sender. */
+  email: string;
   owner: boolean;
 }
 
@@ -55,6 +67,8 @@ export interface ReferralError {
   field?: ReferralField;
 }
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 /** Collapses whitespace and drops control characters. Returns null for non-text input. */
 export function cleanReferralText(value: unknown): string | null {
   if (typeof value !== 'string') return null;
@@ -66,10 +80,10 @@ export function cleanReferralText(value: unknown): string | null {
 
 /** The first field that is out of bounds, or null when the input is valid. */
 export function invalidReferralField(input: Omit<ReferralInput, 'sourceCode'>): ReferralField | null {
-  for (const field of ['role', 'company', 'note'] as const) {
+  for (const field of ['recipientName', 'recipientEmail', 'role', 'company', 'note'] as const) {
     const { min, max } = REFERRAL_LIMITS[field];
     const length = input[field].length;
     if (length < min || length > max) return field;
   }
-  return null;
+  return EMAIL.test(input.recipientEmail) ? null : 'recipientEmail';
 }

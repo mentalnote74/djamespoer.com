@@ -68,7 +68,8 @@
     originals.
   </p>
   <p>
-    Your display name is shown with anything you post. Your email address is never shown.
+    Your display name is shown with anything you post. Your email address is never shown, except
+    on a referral you send (see <a [routerLink]="'/privacy-policy'" [fragment]="'referrals'">Referrals</a>).
     Records of sign-ins keep the type of event and time, never your email address or IP address.
     Google Analytics receives only that someone signed in or created an account, and whether it
     was with a passkey or an email link.
@@ -86,6 +87,26 @@
     On your <a [routerLink]="'/account'">account page</a> you can change your display name, manage
     your passkeys, sign out on every device, or delete your account. Deleting it removes your
     email address, display name, passkeys, sessions and comments.
+  </p>
+
+  <!-- SCRUM-417: Refer James. The asterisk on a referral card links here. -->
+  <h2 id="referrals">Referrals</h2>
+  <p>
+    When you're signed in, you can refer James to someone from his card. You give their name,
+    their email address, the role, and a note in your own words. Sending it publishes James's
+    card at a private link with your note on it, and Brevo emails that note and link to the
+    person you named. James doesn't approve referrals first, and he doesn't write them.
+  </p>
+  <p>
+    A referral card shows "Referred by" with your display name and sign-in email address, so the
+    reader knows who wrote it. Its asterisk links here. The email to the person you named shows
+    the same name and address.
+  </p>
+  <p>
+    The site keeps a record of each referral: what you wrote, who it went to, when, which account
+    sent it, and a scrambled (hashed) copy of the session that sent it. That record lets us trace
+    misuse to the account behind it. James gets an email about each referral and can take a card
+    down.
   </p>
 
   <h2>Signed non-disclosure agreements</h2>

@@ -1,6 +1,6 @@
 // SCRUM-417: /api/referrals against the real migrations on node:sqlite (a D1 stand-in), with a
 // fake clock, a captured notifier and an in-memory bucket. Covers sign-in, field limits,
-// plain text, rate limits, owner-only decisions, publishing and revoking.
+// plain text, rate limits, publishing on send, the recipient email and owner-only revoking.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
@@ -17,10 +17,10 @@ for (const [entry, out] of [
 }
 const { handleReferrals, BURST } = await import('../../tmp/unit/referrals.mjs');
 const { sha256 } = await import('../../tmp/unit/auth-for-referrals.mjs');
-const { parseApplicationHomepage } = await import('../../tmp/unit/application-intro-for-referrals.mjs');
+const { parseApplicationHomepage, introParagraphs } = await import('../../tmp/unit/application-intro-for-referrals.mjs');
 const schema = (
   await Promise.all(
-    ['0001_accounts', '0002_comments', '0004_referrals'].map(name =>
+    ['0001_accounts', '0002_comments', '0004_referrals', '0005_referral_recipients'].map(name =>
       readFile(`server/auth/migrations/${name}.sql`, 'utf8'),
     ),
   )
@@ -83,10 +83,17 @@ function setup() {
     const response = await call('/api/referrals', { cookie, body });
     return { response, json: await response.json() };
   };
-  return { clock, sent, objects, user, call, refer };
+  return { clock, sent, objects, user, call, refer, db };
 }
 
-const valid = { role: 'Senior Accessibility Engineer', company: 'Acme Health', note, sourceCode: 'c-w8n4' };
+const valid = {
+  recipientName: 'Dana Recruiter',
+  recipientEmail: 'Dana@Acme.example',
+  role: 'Senior Accessibility Engineer',
+  company: 'Acme Health',
+  note,
+  sourceCode: 'c-w8n4',
+};
 
 test('a signed-out visitor cannot refer', async () => {
   const { refer } = setup();
@@ -94,22 +101,47 @@ test('a signed-out visitor cannot refer', async () => {
   assert.equal(response.status, 401);
 });
 
-test('a referral is stored as pending plain text and the owner is told', async () => {
-  const { user, refer, sent, objects } = setup();
+test('sending publishes the card, emails the recipient and tells the owner, with no approval', async () => {
+  const { user, refer, sent, objects, db } = setup();
   const cookie = await user('Pat Example');
   const { response, json } = await refer(cookie, { ...valid, note: '  <b>' + note + '</b>\n\n ' });
   assert.equal(response.status, 201);
-  assert.equal(json.referral.status, 'pending');
+  assert.equal(json.referral.status, 'approved');
+  assert.equal(json.referral.emailed, true);
   assert.match(json.referral.code, /^c-[0-9a-f]{16}$/);
   assert.equal(json.referral.note, '<b>' + note + '</b>');
-  assert.equal(sent.length, 1);
-  assert.equal(objects.size, 0, 'nothing is published before approval');
+
+  const code = json.referral.code;
+  const page = parseApplicationHomepage(JSON.parse(objects.get(code + '.json')), code);
+  assert.ok(page, 'the published record passes the worker parser');
+  assert.equal(page.fallback, 'c-w8n4');
+  assert.equal(page.intro.subtitle, 'Referred by Pat Example (user-1@example.test)*');
+  assert.deepEqual(introParagraphs(page.intro.children), [
+    ['Hi Dana Recruiter,'],
+    ['<b>' + note + '</b>'],
+    ['For: Senior Accessibility Engineer at Acme Health'],
+  ]);
+  assert.deepEqual(page.sections['before-contact'].links, [{ label: 'Privacy policy', href: '/privacy-policy#referrals' }]);
+
+  const [toRecipient, toOwner] = sent;
+  assert.equal(toRecipient.to, 'dana@acme.example');
+  assert.match(toRecipient.subject, /Pat Example \(user-1@example\.test\)/);
+  assert.match(toRecipient.text, new RegExp('/' + code));
+  assert.equal(toOwner.to, 'djamespoer@djamespoer.com');
+
+  const row = db.prepare('SELECT user_id, session_hash, emailed_at FROM referrals').get();
+  assert.equal(row.user_id, 'user-1');
+  assert.match(row.session_hash, /^[0-9a-f]{64}$/, 'the sending session is on record');
+  assert.ok(row.emailed_at);
 });
 
 test('each field is held to its limits', async () => {
   const { user, refer } = setup();
   const cookie = await user('Pat Example');
-  for (const [field, value] of [['note', 'Too short.'], ['note', 'x'.repeat(601)], ['role', 'x'], ['company', 'x'.repeat(81)]]) {
+  for (const [field, value] of [
+    ['note', 'Too short.'], ['note', 'x'.repeat(501)], ['role', 'x'], ['company', 'x'.repeat(81)],
+    ['recipientName', 'x'], ['recipientEmail', 'not-an-email'],
+  ]) {
     const { response, json } = await refer(cookie, { ...valid, [field]: value });
     assert.equal(response.status, 400);
     assert.equal(json.field, field);
@@ -117,11 +149,9 @@ test('each field is held to its limits', async () => {
 });
 
 test('an unpublished source code falls back to the default homepage', async () => {
-  const { user, refer, call } = setup();
-  const owner = await user('James', 'owner');
+  const { user, refer, objects } = setup();
   const { json } = await refer(await user('Pat Example'), { ...valid, sourceCode: 'c-notreal' });
-  const approved = await call(`/api/referrals/${json.referral.id}/approve`, { cookie: owner });
-  assert.equal(approved.status, 200);
+  assert.equal(JSON.parse(objects.get(json.referral.code + '.json')).fallback, null);
 });
 
 test('members are rate limited; the owner is not', async () => {
@@ -133,7 +163,7 @@ test('members are rate limited; the owner is not', async () => {
   for (let i = 0; i <= BURST.count; i++) assert.equal((await refer(owner, valid)).response.status, 201);
 });
 
-test('only the owner decides, and approval publishes a record the worker accepts', async () => {
+test('only the owner sees who sent each referral and can revoke a card', async () => {
   const { user, refer, call, objects } = setup();
   const member = await user('Pat Example');
   const owner = await user('James', 'owner');
@@ -141,23 +171,17 @@ test('only the owner decides, and approval publishes a record the worker accepts
   const id = json.referral.id;
   const code = json.referral.code;
 
-  assert.equal((await call(`/api/referrals/${id}/approve`, { cookie: member })).status, 403);
+  assert.equal((await call(`/api/referrals/${id}/revoke`, { cookie: member })).status, 403);
+  assert.equal((await call(`/api/referrals/${id}/approve`, { cookie: owner })).status, 404, 'no approval step');
   assert.equal((await call('/api/referrals/review', { method: 'GET', cookie: member })).status, 403);
 
   const review = await (await call('/api/referrals/review', { method: 'GET', cookie: owner })).json();
   assert.equal(review.referrals[0].referrer, 'Pat Example');
+  assert.equal(review.referrals[0].referrerEmail, 'user-1@example.test');
 
-  assert.equal((await call(`/api/referrals/${id}/approve`, { cookie: owner })).status, 200);
-  const record = JSON.parse(objects.get(code + '.json'));
-  const page = parseApplicationHomepage(record, code);
-  assert.ok(page, 'the published record passes the worker parser');
-  assert.equal(page.fallback, 'c-w8n4');
-  assert.equal(page.sections['after-me'].heading, 'Referred by Pat Example');
-  assert.deepEqual(page.sections['after-me'].paragraphs, [note, 'For: Senior Accessibility Engineer at Acme Health']);
-
-  assert.equal((await call(`/api/referrals/${id}/approve`, { cookie: owner })).status, 404, 'no double approval');
   assert.equal((await call(`/api/referrals/${id}/revoke`, { cookie: owner })).status, 200);
   assert.equal(objects.has(code + '.json'), false, 'revoking unpublishes');
+  assert.equal((await call(`/api/referrals/${id}/revoke`, { cookie: owner })).status, 404);
 
   const mine = await (await call('/api/referrals/mine', { method: 'GET', cookie: member })).json();
   assert.equal(mine.referrals[0].status, 'revoked');
