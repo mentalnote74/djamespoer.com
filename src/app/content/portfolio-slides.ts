@@ -113,7 +113,6 @@ const definitions: readonly PortfolioSlideDefinition[] = [
     visual: 'perspective',
     perspective: 'ai',
   },
-  { id: 'creative', label: 'Creative Town', destination: '/creative', visual: 'creative' },
   {
     id: 'impact',
     label: 'Impact',
@@ -189,8 +188,7 @@ export const BLOG_SLIDES = BLOG_DESTINATION_SLIDES.filter(
 );
 
 export const HOMEPAGE_SLIDES = PORTFOLIO_SLIDES.filter(slide =>
-  !BLOG_DESTINATION_SLIDES.includes(slide) && // SCRUM-99: 'creative' stays off the carousel until Creative Town is reworked; its page hero keeps it.
-  !['tcc-ux-pig', 'ips', 'buildometer', 'exl', 'creative'].includes(slide.id),
+  !BLOG_DESTINATION_SLIDES.includes(slide) && !['tcc-ux-pig', 'ips', 'buildometer', 'exl'].includes(slide.id),
 );
 
 export function destinationSlides(destination: string): readonly PortfolioSlideDefinition[] {

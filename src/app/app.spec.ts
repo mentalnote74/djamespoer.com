@@ -341,7 +341,9 @@ describe('App', () => {
         expect(main?.querySelectorAll('app-case-study p')).toHaveLength(44);
         expect(main?.textContent).toContain('Useful should not have to mean forgettable.');
         expect(main?.querySelector('app-case-study [href="/work"]')).toBeNull();
-        expect(artwork?.alt?.trim()).toBeTruthy();
+        // SCRUM-99: no Creative Town artwork until it is reworked; the page shows its own title.
+        expect(artwork).toBeNull();
+        expect(main?.querySelectorAll('h1')).toHaveLength(1);
       } else {
         expect(artwork?.getAttribute('src')).toContain('/assets/perspectives/overnight/');
         expect(main?.querySelectorAll('h1')).toHaveLength(1);
