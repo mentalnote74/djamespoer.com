@@ -25,6 +25,17 @@ describe('portfolio runtime deck', () => {
     }
     expect(PORTFOLIO_SLIDES[0].id).toBe('djp-conservatory');
   });
+  it('never puts two djp.c slides next to each other, including across the wrap', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      let state = seed;
+      const random = () => ((state = (state * 16807) % 2147483647) - 1) / 2147483646;
+      const deck = shufflePortfolioDeck(PORTFOLIO_SLIDES, random);
+      deck.forEach((slide, i) => {
+        const next = deck[(i + 1) % deck.length];
+        expect(slide.family === 'djp' && next.family === 'djp').toBe(false);
+      });
+    }
+  });
   it('shuffles the whole remainder without changing the registry', () => {
     const before = PORTFOLIO_SLIDES.map((slide) => slide.id);
     const first = shufflePortfolioDeck(PORTFOLIO_SLIDES, () => 0);

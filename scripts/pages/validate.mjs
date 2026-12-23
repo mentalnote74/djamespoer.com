@@ -105,6 +105,12 @@ async function validate(page, file) {
       !carouselSlides.every(id => HOMEPAGE_SLIDES.some(slide => slide.id === id))) {
     fail('carouselSlides must start with djp-conservatory and contain unique professional slide IDs');
   }
+  // The djp.c slides never sit next to each other, including where the carousel wraps around.
+  const djp = id => id.startsWith('djp-');
+  if (carouselSlides.length > 1 &&
+      carouselSlides.some((id, i) => djp(id) && djp(carouselSlides[(i + 1) % carouselSlides.length]))) {
+    fail('carouselSlides must not place two djp.c slides next to each other');
+  }
   if (
     !intro ||
     ![page.role, intro.title, intro.subtitle].every(text) ||
