@@ -1,4 +1,32 @@
-import { PUBLIC_AUDIENCE_CARDS, resumeAudienceCard } from './resume-cards';
+/**
+ * Résumé and platform audience routes: one opaque code per source, so a visit is
+ * attributed to its source without readable tags. Only these small fields live here,
+ * in the first-paint bundle; each card's copy loads from resume-cards.ts on demand.
+ */
+export interface AudienceRoute {
+  code: string;
+  assetId: string;
+  roleDimension: string;
+}
+export const AUDIENCE_ROUTES: readonly AudienceRoute[] = [
+  { code: 'c-r9fa415e8173ce98', assetId: 'front-end-engineer-v4', roleDimension: 'front-end-engineer' },
+  { code: 'c-re565230d1652ecc', assetId: 'front-end-architect-v4', roleDimension: 'front-end-architect' },
+  { code: 'c-r2eabd579458f0b8', assetId: 'design-engineer-v4', roleDimension: 'design-engineer' },
+  { code: 'c-r5f497d886ea5a2e', assetId: 'design-systems-v4', roleDimension: 'design-systems' },
+  { code: 'c-r5ab00ce14c02d6d', assetId: 'ux-engineer-v4', roleDimension: 'ux-engineer' },
+  { code: 'c-r94d1e011016d0c2', assetId: 'accessibility-engineer-v4', roleDimension: 'accessibility-engineer' },
+  { code: 'c-r2fae07c8ca89401', assetId: 'full-career-spectrum-v4', roleDimension: 'default' },
+  { code: 'c-7b6a77cd843c956a', assetId: 'PLAT-01', roleDimension: 'default' },
+  { code: 'c-049c79aa589684f0', assetId: 'PLAT-02', roleDimension: 'default' },
+  { code: 'c-fd71cc28ac21f55f', assetId: 'PLAT-03', roleDimension: 'default' },
+  { code: 'c-6e4317eee052b4cc', assetId: 'PLAT-04', roleDimension: 'default' },
+  { code: 'c-b4e5cfb9509b39a0', assetId: 'PLAT-05', roleDimension: 'default' },
+  { code: 'c-5e1409fc6edca862', assetId: 'PLAT-06', roleDimension: 'default' },
+];
+export function audienceRoute(code: string | undefined): AudienceRoute | undefined {
+  return AUDIENCE_ROUTES.find(route => route.code === code);
+}
+
 export const applicationCardScriptId = 'portfolio-application-card';
 export const homepageFitRetryKey = 'portfolio.home-fit-retry.v1';
 
@@ -11,7 +39,7 @@ export const roleDimensions: Readonly<Record<string, string>> = {
   'c-m9x2': 'design-systems',
   'c-p3h7': 'ux-engineer',
   'c-w8n4': 'accessibility-engineer',
-  ...Object.fromEntries(PUBLIC_AUDIENCE_CARDS.map(card => [card.code, card.roleDimension])),
+  ...Object.fromEntries(AUDIENCE_ROUTES.map(route => [route.code, route.roleDimension])),
 };
 
 /** Keep browser navigation tags intact and project application visits onto coarse GA dimensions. */
@@ -20,7 +48,7 @@ export function analyticsCampaign(url: URL, entryQuery = ''): string {
   const source = input.get('utm_source') ?? '';
   // A dedicated public opaque route is the only attribution identifier. The
   // tracker maps it to its source/asset; no human-readable tags enter a public link.
-  const audience = resumeAudienceCard(homepageCampaignId(url.pathname));
+  const audience = audienceRoute(homepageCampaignId(url.pathname));
   if (audience) return '?utm_content=' + audience.code;
   if (!campaignCode(url) && !['dottie', 'resume-direct'].includes(source) &&
       !/^job[-_]search$|^daily_job_dredge$/.test(input.get('utm_campaign') ?? '')) {
@@ -91,7 +119,7 @@ export const publishedHomepageCampaigns: readonly string[] = [
   'c-m9x2',
   'c-p3h7',
   'c-w8n4',
-  ...PUBLIC_AUDIENCE_CARDS.map(card => card.code),
+  ...AUDIENCE_ROUTES.map(route => route.code),
 ];
 
 /** The role homepage is the catchall for applications using that role. */

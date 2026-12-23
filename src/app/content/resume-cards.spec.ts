@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { analyticsCampaign, publishedHomepageCampaigns, roleDimensions } from './campaign-path';
+import { AUDIENCE_ROUTES, analyticsCampaign, publishedHomepageCampaigns, roleDimensions } from './campaign-path';
 import { loadHomepageCampaign } from './home-campaign-content';
-import { RESUME_AUDIENCE_CARDS, PLATFORM_AUDIENCE_CARDS } from './resume-cards';
+import { PUBLIC_AUDIENCE_CARDS, RESUME_AUDIENCE_CARDS, PLATFORM_AUDIENCE_CARDS } from './resume-cards';
 import { RESUME_VERSIONS } from './resume-versions';
 
 describe('downloadable résumé audience cards', () => {
+  it('keeps the first-paint route table in step with the lazy card copy', () => {
+    expect(AUDIENCE_ROUTES).toEqual(
+      PUBLIC_AUDIENCE_CARDS.map(({ code, assetId, roleDimension }) => ({ code, assetId, roleDimension })),
+    );
+  });
   it('maps each download to a unique published card and return attribution', async () => {
     expect(RESUME_AUDIENCE_CARDS).toHaveLength(RESUME_VERSIONS.length);
     expect(new Set(RESUME_AUDIENCE_CARDS.map(card => card.code)).size).toBe(RESUME_VERSIONS.length);

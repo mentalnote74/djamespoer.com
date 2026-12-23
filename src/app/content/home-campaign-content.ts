@@ -1,7 +1,6 @@
-import { resumeAudienceCard } from './resume-cards';
 import { applicationCardScriptId, parseApplicationHomepage } from './application-intro';
 import { defaultHomeContent } from './home-content';
-import { homepageApplicationFallbacks } from './campaign-path';
+import { audienceRoute, homepageApplicationFallbacks } from './campaign-path';
 import type { HomeContent, HomeNode } from './home-content';
 import type { ApplicationSection, ApplicationSections } from './application-intro';
 
@@ -68,7 +67,10 @@ function placeSections(body: HomeNode[], sections: ApplicationSections): HomeNod
 async function loadRole(id: string): Promise<HomeContent | null> {
   try {
     const viewId = homepageApplicationFallbacks[id] ?? id;
-    const audience = resumeAudienceCard(viewId);
+    // Audience card copy is its own chunk, fetched only when one of those routes opens.
+    const audience = audienceRoute(viewId)
+      ? (await import('./resume-cards')).resumeAudienceCard(viewId)
+      : undefined;
     if (audience) {
       const base = audience.fallback ? await loadRole(audience.fallback) : defaultHomeContent;
       const content = base ?? defaultHomeContent;
