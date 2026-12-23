@@ -191,6 +191,10 @@ export interface EventParameters {
   sign_up: Common & { method: 'passkey' | 'email' };
   tip_cancelled: Common;
   article_share: Common & { network: ShareNetwork };
+  /** SCRUM-417 "Refer James": counts only. Never the referrer, recipient, role, note or code. */
+  refer_open: Common;
+  referral_created: Common;
+  referral_share: Common & { network: 'native' | 'copy' };
   /** SCRUM-299 Speedreader: finite actions, speed and a coarse progress band. Never text. */
   speed_reader: Common & {
     action: 'open' | 'start' | 'pause' | 'rewind' | 'speed' | 'complete' | 'exit' | 'return';

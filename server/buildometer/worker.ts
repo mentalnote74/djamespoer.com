@@ -10,13 +10,14 @@ import { handleCoffee, type CoffeeEnv } from '../coffee/coffee';
 import { handleTip, type TipEnv } from '../tip/tip';
 import { handleAuth, type AuthEnv } from '../auth/auth';
 import { handleComments } from '../comments/comments';
+import { handleReferrals, type ReferralBucket } from '../referrals/referrals';
 import { collectPoll, reviewPolls } from '../analytics/az-review';
 import { pollEventsPath, pollReviewPath } from '../../src/app/content/polls';
 import { handleNda, ndaAliasRedirect, type NdaEnv } from '../nda/nda';
 import { applicationHomepageResponse, type ApplicationHomepageBucket } from '../homepage/application-homepage';
 import { legacyApplicationRedirect } from '../homepage/legacy-application';
 export interface Env extends ScrumDispatchEnv, CoffeeEnv, TipEnv, AuthEnv, NdaEnv {
-  HOMEPAGE_APPLICATIONS?: ApplicationHomepageBucket;
+  HOMEPAGE_APPLICATIONS?: ApplicationHomepageBucket & ReferralBucket;
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
 export function createHandler(acquire = acquireJira) {
@@ -218,6 +219,8 @@ async function route(request: Request, env: Env, ctx?: WaitUntil): Promise<Respo
     return handleNda(request, env);
   if (url.pathname.startsWith('/api/comments/'))
     return handleComments(request, env, undefined, (promise) => ctx?.waitUntil(promise));
+  if (url.pathname === '/api/referrals' || url.pathname.startsWith('/api/referrals/'))
+    return handleReferrals(request, env, undefined, (promise) => ctx?.waitUntil(promise));
   if (url.pathname === '/coffee/thanks' || url.pathname === '/coffee/cancelled')
     return tipReturnRedirect(request);
   if (url.pathname === '/api/buildometer/reports/dispatch-brief') {

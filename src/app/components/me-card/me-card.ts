@@ -18,6 +18,8 @@ import { printerIcon } from '../icon/icons/printer';
 import { refreshCwIcon } from '../icon/icons/refresh-cw';
 import { ProjectMark } from '../project-gallery/project-mark';
 import { Thingamajob } from '../thingamajob/thingamajob';
+import { ReferralPanel } from '../../features/referrals/referral-panel';
+import { userPlusIcon } from '../icon/icons/user-plus';
 
 /**
  * James's introduction card: the default one, or the one written for an employer.
@@ -27,7 +29,7 @@ import { Thingamajob } from '../thingamajob/thingamajob';
  * (styles/components/_profile-print.scss) both select direct children of that section.
  */
 @Component({
-  imports: [HomeContentTree, Icon, NgTemplateOutlet, ProjectMark, PublicTrack, Thingamajob],
+  imports: [HomeContentTree, Icon, NgTemplateOutlet, ProjectMark, PublicTrack, ReferralPanel, Thingamajob],
   selector: 'section[appMeCard]',
   templateUrl: './me-card.html',
   styleUrl: './me-card.scss',
@@ -46,6 +48,14 @@ export class MeCard {
   private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
   protected readonly moduleRecovery = inject(ModuleRecovery);
+  /** SCRUM-417: the Refer James panel. Its code loads the first time it opens. */
+  readonly referOpen = signal(false);
+  readonly referReturnPath = signal('/');
+
+  toggleReferral(): void {
+    this.referReturnPath.set(this.document.location?.pathname ?? '/');
+    this.referOpen.update(open => !open);
+  }
   readonly icons = {
     work: briefcaseBusinessIcon,
     resume: fileTextIcon,
@@ -54,6 +64,7 @@ export class MeCard {
     fit: listChecksIcon,
     retry: refreshCwIcon,
     show: chevronDownIcon,
+    refer: userPlusIcon,
   };
   readonly intro = computed(() =>
     (this.content().hasApplicationIntro || this.content().hasAudienceIntro) ? this.content().intro : defaultHomeContent.intro,

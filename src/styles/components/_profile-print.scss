@@ -41,7 +41,9 @@
     .home-profile textarea,
     .home-profile input[type='url'],
     .home-profile input[type='file'],
-    .home-profile app-hiring-brief details > summary {
+    .home-profile app-hiring-brief details > summary,
+    .home-profile .profile-actions .refer,
+    .home-profile .home-profile__referral {
       display: none !important;
     }
 

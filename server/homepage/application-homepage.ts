@@ -93,6 +93,8 @@ export async function applicationHomepageResponse(
     }
     headers.set('Content-Type', 'text/html; charset=utf-8');
     headers.set('Cache-Control', 'no-store');
+    // Per-application and referral cards are shared by link, never found by search.
+    headers.set('X-Robots-Tag', 'noindex');
     if (request.method === 'HEAD') return new Response(null, { headers });
 
     const canonical = SITE_ORIGIN + canonicalPath;
