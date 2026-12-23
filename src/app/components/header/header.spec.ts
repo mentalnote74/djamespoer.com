@@ -34,9 +34,13 @@ describe('Header', () => {
       '/work/djamespoer',
       '/thingamajob',
       '/buildometer',
-      '/case-studies/creative-town',
       '/case-studies/shady-white-van',
-      ...component.work.map((link) => link.path.replace('/work/', '/case-studies/')),
+      '/a-z',
+      '/case-studies/creative-town',
+      '/case-studies/exl',
+      '/case-studies/ips',
+      '/case-studies/tcc',
+      '/case-studies/dr',
     ]);
   });
   it('offers Thingamajob under Case Studies with a current-page state', async () => {
@@ -137,7 +141,7 @@ describe('Header', () => {
     fixture.detectChanges();
     expect(links[0].getAttribute('aria-current')).toBe('page');
   });
-  it('places the current project first among case studies and keeps its destination consistent', async () => {
+  it('lists James\'s projects first, then employer case studies, and marks the current one', async () => {
     await TestBed.inject(Router).navigateByUrl('/work/djamespoer');
     await fixture.whenStable();
     fixture.detectChanges();
@@ -146,23 +150,20 @@ describe('Header', () => {
         '#case-studies-navigation a',
       ),
     );
-    expect(links.map((link) => link.getAttribute('href')).slice(0, 2)).toEqual([
-      '/work/djamespoer',
-      '/thingamajob',
+    expect(links.map((link) => link.textContent?.trim())).toEqual([
+      'djamespoer.com',
+      'Thingamajob',
+      'Buildometer',
+      'Shady White Van',
+      'A–Z Testing',
+      'Creative Town',
+      'EXL / LifePRO',
+      'IPS / PowerSchool',
+      'TCC Software Solutions',
+      'Dreyer & Reinbold',
     ]);
-    expect(links[0].textContent?.trim()).toBe('djamespoer.com');
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/work/djamespoer',
-      '/thingamajob',
-      '/buildometer',
-      '/case-studies/creative-town',
-      '/case-studies/shady-white-van',
-      '/case-studies/exl',
-      '/case-studies/ips',
-      '/case-studies/tcc',
-      '/case-studies/dr',
-    ]);
-    expect(links[0].getAttribute('aria-current')).toBe('page');
+    const current = links.find((link) => link.getAttribute('href') === '/work/djamespoer');
+    expect(current?.getAttribute('aria-current')).toBe('page');
   });
   let component: Header;
   let fixture: ComponentFixture<Header>;
