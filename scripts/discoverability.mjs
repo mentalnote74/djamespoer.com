@@ -2,12 +2,17 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PUBLIC_PAGES, SITE_ORIGIN, publicPageForPath } from '../src/app/content/public-pages.ts';
-import { publishedHomepageCampaigns } from '../src/app/content/campaign-path.ts';
+import { AUDIENCE_ROUTES, publishedHomepageCampaigns } from '../src/app/content/campaign-path.ts';
+
+// Source-attribution routes (résumé and platform cards) stay out of the sitemap,
+// so search visitors are never counted as a résumé or platform referral.
+const audienceCodes = new Set(AUDIENCE_ROUTES.map(({ code }) => code));
+const indexedCampaigns = publishedHomepageCampaigns.filter((code) => !audienceCodes.has(code));
 
 export function sitemapFor(journal) {
   if (journal?.schemaVersion !== 1 || !Array.isArray(journal.entries))
     throw Error('Journal sitemap input unavailable');
-  const paths = new Set([...PUBLIC_PAGES.map(({ path }) => path), ...publishedHomepageCampaigns]);
+  const paths = new Set([...PUBLIC_PAGES.map(({ path }) => path), ...indexedCampaigns]);
   for (const entry of journal.entries) {
     const path = `product-journal/${entry.date}`;
     if (!publicPageForPath(path)) throw Error('Invalid journal date in sitemap input');

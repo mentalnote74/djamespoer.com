@@ -1,6 +1,6 @@
 import { access, readFile, readdir } from 'node:fs/promises';
 import { HOMEPAGE_SLIDES } from '../../src/app/content/portfolio-slides.ts';
-import { homepageApplicationFallbacks, isCampaignId, publishedHomepageCampaigns } from '../../src/app/content/campaign-path.ts';
+import { AUDIENCE_ROUTES, homepageApplicationFallbacks, isCampaignId, publishedHomepageCampaigns } from '../../src/app/content/campaign-path.ts';
 
 import { pollDefinitions, pagePolls } from '../../src/app/content/polls.ts';
 import { PUBLIC_PAGES } from '../../src/app/content/public-pages.ts';
@@ -184,9 +184,12 @@ const registry = await readFile(
   new URL('../../src/app/content/home-campaign-content.ts', import.meta.url),
   'utf8',
 );
+// Audience cards are defined in resume-cards.ts; every other published code needs its homepage JSON.
+const audienceCodes = new Set(AUDIENCE_ROUTES.map(({ code }) => code));
+const jsonCampaigns = publishedHomepageCampaigns.filter((code) => !audienceCodes.has(code));
 if (
-  campaigns.length !== publishedHomepageCampaigns.length ||
-  !publishedHomepageCampaigns.every((code) => campaigns.includes('home-' + code + '.json'))
+  campaigns.length !== jsonCampaigns.length ||
+  !jsonCampaigns.every((code) => campaigns.includes('home-' + code + '.json'))
 ) {
   throw new Error('Published campaign codes and homepage JSON files differ.');
 }
