@@ -1,3 +1,4 @@
+import { PUBLIC_AUDIENCE_CARDS, resumeAudienceCard } from './resume-cards';
 export const applicationCardScriptId = 'portfolio-application-card';
 export const homepageFitRetryKey = 'portfolio.home-fit-retry.v1';
 
@@ -10,12 +11,17 @@ export const roleDimensions: Readonly<Record<string, string>> = {
   'c-m9x2': 'design-systems',
   'c-p3h7': 'ux-engineer',
   'c-w8n4': 'accessibility-engineer',
+  ...Object.fromEntries(PUBLIC_AUDIENCE_CARDS.map(card => [card.code, card.roleDimension])),
 };
 
 /** Keep browser navigation tags intact and project application visits onto coarse GA dimensions. */
 export function analyticsCampaign(url: URL, entryQuery = ''): string {
   const input = new URLSearchParams(url.search || entryQuery);
   const source = input.get('utm_source') ?? '';
+  // A dedicated public opaque route is the only attribution identifier. The
+  // tracker maps it to its source/asset; no human-readable tags enter a public link.
+  const audience = resumeAudienceCard(homepageCampaignId(url.pathname));
+  if (audience) return '?utm_content=' + audience.code;
   if (!campaignCode(url) && !['dottie', 'resume-direct'].includes(source) &&
       !/^job[-_]search$|^daily_job_dredge$/.test(input.get('utm_campaign') ?? '')) {
     return campaignQuery(url.search) || campaignQuery(entryQuery);
@@ -85,6 +91,7 @@ export const publishedHomepageCampaigns: readonly string[] = [
   'c-m9x2',
   'c-p3h7',
   'c-w8n4',
+  ...PUBLIC_AUDIENCE_CARDS.map(card => card.code),
 ];
 
 /** The role homepage is the catchall for applications using that role. */

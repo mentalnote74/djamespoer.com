@@ -1,3 +1,4 @@
+import { resumeAudienceCard } from './resume-cards';
 import { applicationCardScriptId, parseApplicationHomepage } from './application-intro';
 import { defaultHomeContent } from './home-content';
 import { homepageApplicationFallbacks } from './campaign-path';
@@ -67,6 +68,28 @@ function placeSections(body: HomeNode[], sections: ApplicationSections): HomeNod
 async function loadRole(id: string): Promise<HomeContent | null> {
   try {
     const viewId = homepageApplicationFallbacks[id] ?? id;
+    const audience = resumeAudienceCard(viewId);
+    if (audience) {
+      const base = audience.fallback ? await loadRole(audience.fallback) : defaultHomeContent;
+      const content = base ?? defaultHomeContent;
+      return {
+        ...content,
+        viewId: audience.code,
+        hasAudienceIntro: true,
+        cardRoute: audience.code,
+        intro: {
+          ...content.intro,
+          title: audience.title,
+          subtitle: 'Design, engineering, and accessibility',
+          children: [audience.intro],
+        },
+        applicationFit: {
+          jobTitle: audience.jobTitle ?? audience.title,
+          summary: `${audience.strengths.length} ways I can contribute right away`,
+          strengths: audience.strengths,
+        },
+      };
+    }
     const load = loaders[viewId];
     return load ? { ...(await load()).default, viewId } : null;
   } catch {

@@ -6,3 +6,12 @@
 /non-disclosure-agreement/ /nda 301
 /NDA /nda 301
 /NDA/ /nda 301
+
+# Preserve previously exposed selector paths without implying v4 bytes are v3.
+/assets/resume/roles/D-James-Poer-Senior-Front-End-Engineer-Resume-v3.pdf /assets/resume/roles/D-James-Poer-Senior-Front-End-Engineer-Resume-v4.pdf 302
+/assets/resume/roles/D-James-Poer-Front-End-Architect-Resume-v3.pdf /assets/resume/roles/D-James-Poer-Front-End-Architect-Resume-v4.pdf 302
+/assets/resume/roles/D-James-Poer-Design-Engineer-Resume-v3.pdf /assets/resume/roles/D-James-Poer-Design-Engineer-Resume-v4.pdf 302
+/assets/resume/roles/D-James-Poer-Design-Systems-Engineer-Resume-v3.pdf /assets/resume/roles/D-James-Poer-Design-Systems-Engineer-Resume-v4.pdf 302
+/assets/resume/roles/D-James-Poer-Senior-UX-Engineer-Resume-v3.pdf /assets/resume/roles/D-James-Poer-Senior-UX-Engineer-Resume-v4.pdf 302
+/assets/resume/roles/D-James-Poer-Accessibility-Engineer-Resume-v3.pdf /assets/resume/roles/D-James-Poer-Accessibility-Engineer-Resume-v4.pdf 302
+/assets/resume/d-james-poer-comprehensive.pdf /assets/resume/D-James-Poer-Full-Career-Spectrum-Resume-v4.pdf 302
