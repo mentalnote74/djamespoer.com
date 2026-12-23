@@ -16,7 +16,7 @@ export class ProjectGallery {
   readonly stacked = input(false);
   readonly heading = input('Featured projects');
   readonly cards = input<readonly string[]>([
-    'engineering', 'thingamajob', 'van', 'town', 'agents', 'writing', 'meter', 'a-to-z',
+    'engineering', 'thingamajob', 'van', 'agents', 'writing', 'meter', 'a-to-z',
   ]);
   protected readonly icons = {
     arrowUpRight: arrowUpRightIcon,
