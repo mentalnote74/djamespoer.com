@@ -21,6 +21,7 @@ import { parseApplicationHomepage } from '../../src/app/content/application-intr
 import {
   cleanReferralText,
   invalidReferralField,
+  referralSubtitlePrefix,
   type ReferralErrorType,
   type ReferralField,
   type ReferralStatus,
@@ -124,8 +125,8 @@ const forLine = (row: ReferralRow) => 'For: ' + row.role + (row.company ? ' at '
 export function referralRecord(row: ReferralRow, referrer: { name: string; email: string }) {
   const greeting = row.recipient_name ? ['Hi ' + row.recipient_name + ','] : [];
   // The heading names the sender and their verified sign-in email.
-  const named = 'Referred by ' + referrer.name + ' (' + referrer.email + ')';
-  const subtitle = named.length <= 116 ? named : ('Referred by ' + referrer.email).slice(0, 116);
+  const named = referralSubtitlePrefix + referrer.name + ' (' + referrer.email + ')';
+  const subtitle = named.length <= 116 ? named : (referralSubtitlePrefix + referrer.email).slice(0, 116);
   return {
     code: row.code,
     fallback: row.source_code,

@@ -11,11 +11,13 @@ await mkdir('tmp/unit', { recursive: true });
 for (const [entry, out] of [
   ['server/referrals/referrals.ts', 'referrals.mjs'],
   ['server/auth/auth.ts', 'auth-for-referrals.mjs'],
+  ['server/homepage/application-homepage.ts', 'application-homepage-for-referrals.mjs'],
   ['src/app/content/application-intro.ts', 'application-intro-for-referrals.mjs'],
 ]) {
   await build({ entryPoints: [entry], outfile: 'tmp/unit/' + out, bundle: true, format: 'esm', platform: 'node', logLevel: 'error' });
 }
 const { handleReferrals, BURST } = await import('../../tmp/unit/referrals.mjs');
+const { applicationHomepageResponse, referralCardResponse } = await import('../../tmp/unit/application-homepage-for-referrals.mjs');
 const { sha256 } = await import('../../tmp/unit/auth-for-referrals.mjs');
 const { parseApplicationHomepage, introParagraphs } = await import('../../tmp/unit/application-intro-for-referrals.mjs');
 const schema = (
@@ -190,4 +192,38 @@ test('a cross-site post is refused', async () => {
   const { call } = setup();
   const response = await call('/api/referrals', { body: valid, headers: { Origin: 'https://evil.example' } });
   assert.equal(response.status, 403);
+});
+
+test('every card is crawlable, and only referral records load by code', async () => {
+  const code = 'c-0123456789abcdef';
+  const robotsAndLookup = async subtitle => {
+    const card = {
+      code,
+      fallback: 'c-p3h7',
+      intro: {
+        title: 'D. James Poer',
+        subtitle,
+        children: ['A note.'],
+        actions: [
+          { label: 'See the work', href: '/work/djamespoer', icon: 'arrow' },
+          { label: 'Email me', href: 'mailto:djamespoer@djamespoer.com', icon: 'mail' },
+        ],
+      },
+    };
+    const text = JSON.stringify(card);
+    const response = await applicationHomepageResponse(
+      new Request(origin + '/' + code, { method: 'HEAD' }),
+      code,
+      { fetch: async () => new Response(null) },
+      { get: async () => ({ size: text.length, text: async () => text }) },
+    );
+    assert.ok(response, 'the card is served');
+    const lookup = await referralCardResponse(
+      new Request(origin + '/api/referrals/card/' + code),
+      { get: async () => ({ size: text.length, text: async () => text }) },
+    );
+    return [response.headers.get('X-Robots-Tag'), lookup.status];
+  };
+  assert.deepEqual(await robotsAndLookup('Referred by Pat Example (pat@example.test)'), [null, 200]);
+  assert.deepEqual(await robotsAndLookup('Hello, Example Company'), [null, 404], 'employer records are not served by code');
 });

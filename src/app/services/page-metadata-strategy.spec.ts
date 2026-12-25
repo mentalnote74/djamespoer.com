@@ -1,3 +1,4 @@
+import { homepageCanonicalPath } from '../content/campaign-path';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DOCUMENT } from '@angular/common';
@@ -10,6 +11,18 @@ import { NOT_FOUND } from '../content/not-found';
 
 @Component({ template: '<h1>Test page</h1>' })
 class MetadataPage {}
+
+describe('homepageCanonicalPath', () => {
+  it.each([
+    ['a role page', 'c-k7m2', '/c-k7m2'],
+    ['a résumé link for a role', 'c-r9fa415e8173ce98', '/c-k7m2'],
+    ['a résumé link without a role', 'c-r2fae07c8ca89401', '/c-p3h7'],
+    ['a platform link', 'c-7b6a77cd843c956a', '/c-p3h7'],
+    ['an employer card without a role', null, '/c-p3h7'],
+  ])('counts %s toward a public role page', (_, view, path) => {
+    expect(homepageCanonicalPath(view)).toBe(path);
+  });
+});
 
 describe('public route metadata', () => {
   beforeEach(() =>

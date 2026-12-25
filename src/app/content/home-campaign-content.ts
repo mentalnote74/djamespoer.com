@@ -1,6 +1,6 @@
 import { applicationCardScriptId, parseApplicationHomepage } from './application-intro';
 import { defaultHomeContent } from './home-content';
-import { audienceRoute, homepageApplicationFallbacks } from './campaign-path';
+import { audienceRoute, homepageApplicationFallbacks, referralCardPath } from './campaign-path';
 import type { HomeContent, HomeNode } from './home-content';
 import type { ApplicationSection, ApplicationSections } from './application-intro';
 
@@ -14,10 +14,13 @@ const loaders: Readonly<Record<string, () => Promise<{ default: HomeContent }>>>
 };
 
 export async function loadHomepageCampaign(id: string, document?: Document): Promise<HomeContent | null> {
-  const payload = document?.getElementById(applicationCardScriptId)?.textContent;
-  if (!payload) return loadRole(id);
+  const script = document?.getElementById(applicationCardScriptId);
+  // A referral page names its card by code only, so its record comes from the server.
+  const isReferral = !!script && !script.textContent && script.dataset['code'] === id;
+  if (!script?.textContent && !isReferral) return loadRole(id);
   try {
-    const page = parseApplicationHomepage(JSON.parse(payload), id);
+    const record: unknown = isReferral ? await fetchReferralCard(id) : JSON.parse(script!.textContent!);
+    const page = parseApplicationHomepage(record, id);
     if (!page) return loadRole(id);
     const fallback = (page.fallback ? await loadRole(page.fallback) : null) ?? defaultHomeContent;
     return {
@@ -36,6 +39,12 @@ export async function loadHomepageCampaign(id: string, document?: Document): Pro
   } catch {
     return loadRole(id);
   }
+}
+
+async function fetchReferralCard(code: string): Promise<unknown> {
+  const response = await fetch(referralCardPath + code);
+  if (!response.ok) throw new Error('Referral card unavailable: ' + response.status);
+  return response.json();
 }
 
 function sectionNodes(section?: ApplicationSection): HomeNode[] {

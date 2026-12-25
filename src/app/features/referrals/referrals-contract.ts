@@ -12,6 +12,9 @@ export const REFERRAL_LIMITS = {
   note: { min: 10, max: 500 },
 } as const;
 
+/** Opens every referral card's heading. The Worker recognizes a referral card by it. */
+export const referralSubtitlePrefix = 'Referred by ';
+
 export type ReferralField = keyof typeof REFERRAL_LIMITS;
 /** `approved` means live: referrals publish on send. Older rows may still say pending or rejected. */
 export type ReferralStatus = 'pending' | 'approved' | 'rejected' | 'revoked';

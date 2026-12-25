@@ -65,6 +65,16 @@ describe('PageMeCard', () => {
     expect(root.textContent).toContain('A tailored introduction');
   });
 
+  it("looks a referral card up by its code when the page carries nothing else", async () => {
+    document.head.insertAdjacentHTML('beforeend',
+      `<script type="application/json" id="${applicationCardScriptId}" data-code="c-refer1"></script>`);
+    const load = vi.fn().mockResolvedValue(new Response(employerRecord('c-refer1')));
+    vi.stubGlobal('fetch', load);
+    const root = await renderCard('/about', 'c-refer1');
+    expect(load).toHaveBeenCalledWith('/api/referrals/card/c-refer1');
+    expect(root.textContent).toContain('A tailored introduction');
+  });
+
   it('falls back to the default card when the employer page is unavailable', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     const root = await renderCard('/about', 'c-offline1');
