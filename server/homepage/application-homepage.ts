@@ -7,11 +7,13 @@ import {
   introParagraphs,
   parseApplicationHomepage,
   type ApplicationFit,
+  type ApplicationHomepage,
   type ApplicationSection,
 } from '../../src/app/content/application-intro';
+import { referralSubtitlePrefix } from '../../src/app/features/referrals/referrals-contract';
 import type { HomeNode } from '../../src/app/content/home-content';
 import { PROFESSIONAL_NAME, SITE_ORIGIN } from '../../src/app/content/public-pages';
-import { campaignDestination, homepageApplicationFallbacks, homepageCanonicalPath, localCampaignHref, publishedHomepageCampaigns } from '../../src/app/content/campaign-path';
+import { campaignDestination, isCampaignId, homepageApplicationFallbacks, homepageCanonicalPath, localCampaignHref, publishedHomepageCampaigns, referralCardPath } from '../../src/app/content/campaign-path';
 import type { IconData } from '../../src/app/components/icon/icon';
 import { briefcaseBusinessIcon } from '../../src/app/components/icon/icons/briefcase-business';
 import { listChecksIcon } from '../../src/app/components/icon/icons/list-checks';
@@ -71,6 +73,34 @@ function sectionHtml(section: ApplicationSection): string {
   ].join('');
 }
 
+async function readApplication(bucket: ApplicationHomepageBucket, code: string): Promise<ApplicationHomepage | null> {
+  const object = await bucket.get(code + '.json');
+  if (!object || object.size > applicationRecordMaxBytes) return null;
+  return parseApplicationHomepage(JSON.parse(await object.text()), code);
+}
+
+const isReferralCard = (page: ApplicationHomepage) =>
+  !!page.intro?.subtitle.startsWith(referralSubtitlePrefix);
+
+/** "Referred by Pat Lee (pat@example.com)" becomes "Referred by ••• ••• (•••@•••••••.•••)". */
+const maskedSender = (subtitle: string) =>
+  referralSubtitlePrefix + subtitle.slice(referralSubtitlePrefix.length).replace(/[^\s@.()]/gu, '\u2022');
+
+/** Serves one referral card's record to the app by its code. Employer records are never served here. */
+export async function referralCardResponse(request: Request, bucket?: ApplicationHomepageBucket): Promise<Response> {
+  const headers = { 'Cache-Control': 'no-store' };
+  if (request.method !== 'GET')
+    return new Response('Method not allowed', { status: 405, headers: { ...headers, Allow: 'GET' } });
+  const code = new URL(request.url).pathname.slice(referralCardPath.length);
+  try {
+    const page = bucket && isCampaignId(code) ? await readApplication(bucket, code) : null;
+    if (page && isReferralCard(page)) return Response.json(page, { headers });
+  } catch {
+    // A damaged record is reported as missing, like the page itself.
+  }
+  return Response.json({ error: 'not_found' }, { status: 404, headers });
+}
+
 export async function applicationHomepageResponse(
   request: Request,
   code: string,
@@ -79,13 +109,11 @@ export async function applicationHomepageResponse(
 ): Promise<Response | null> {
   if (!bucket || publishedHomepageCampaigns.includes(code)) return null;
   try {
-    const object = await bucket.get(code + '.json');
-    if (!object || object.size > applicationRecordMaxBytes) return null;
-    const page = parseApplicationHomepage(JSON.parse(await object.text()), code);
+    const page = await readApplication(bucket, code);
     if (!page || (page.intro === null && !page.sections && homepageApplicationFallbacks[code] === page.fallback)) return null;
 
-    const canonicalPath = homepageCanonicalPath(page.fallback);
-    const shell = await assets.fetch(new Request(new URL(canonicalPath, request.url), { method: request.method }));
+    const shellPath = '/' + (page.fallback ?? '');
+    const shell = await assets.fetch(new Request(new URL(shellPath, request.url), { method: request.method }));
     if (!shell.ok) return null;
     const headers = new Headers(shell.headers);
     for (const name of ['Content-Length', 'Content-Encoding', 'ETag', 'Last-Modified', 'X-Robots-Tag']) {
@@ -93,21 +121,24 @@ export async function applicationHomepageResponse(
     }
     headers.set('Content-Type', 'text/html; charset=utf-8');
     headers.set('Cache-Control', 'no-store');
-    // Per-application and referral cards are shared by link, never found by search.
-    headers.set('X-Robots-Tag', 'noindex');
     if (request.method === 'HEAD') return new Response(null, { headers });
 
-    const canonical = SITE_ORIGIN + canonicalPath;
+    const canonical = SITE_ORIGIN + homepageCanonicalPath(page.fallback);
     const url = new URL(request.url);
     const route = url.pathname + url.search;
-    const json = JSON.stringify(page).replaceAll('<', '\\u003c');
+    // A referral page carries only its code. The sender's name and email are looked up from it.
+    const referral = isReferralCard(page);
+    const json = referral ? '' : JSON.stringify(page).replaceAll('<', '\\u003c');
     const rewrite = new HTMLRewriter()
       .on('head', { element: head => head.append(
-        '<script type="application/json" id="' + applicationCardScriptId + '" data-code="' + code + '">' + json + '</script>',
+        '<script type="application/json" id="' + applicationCardScriptId + '" data-code="' + code + '">' + json + '</script>' +
+        (referral ? '<script src="/js/referral-card.js" defer fetchpriority="low"></script>' : ''),
         { html: true },
       ) })
       .on('link[rel="canonical"]', { element: link => link.setAttribute('href', canonical) })
       .on('meta[property="og:url"]', { element: meta => meta.setAttribute('content', canonical) })
+      // The default homepage describes itself as the site root, which this page isn't.
+      .on('script#portfolio-structured-data', { element: script => { script.remove(); } })
       .on('.site-header__home', { element: link => link.setAttribute('href', route) })
       // The fallback route has different hydration data. Start Angular from the employer path.
       .on('app-root', { element: root => root.setAttribute('data-application-homepage', '') });
@@ -135,7 +166,8 @@ export async function applicationHomepageResponse(
           if (fit) title.setInnerContent(fit.jobTitle);
         } })
         .on('.home-profile > .home-profile__subtitle', { element: heading =>
-          heading.setInnerContent(intro.title === PROFESSIONAL_NAME ? intro.subtitle : intro.title) })
+          heading.setInnerContent(referral ? maskedSender(intro.subtitle)
+            : intro.title === PROFESSIONAL_NAME ? intro.subtitle : intro.title) })
         .on('.home-profile > p', { element: paragraph => {
           paragraph.setInnerContent(firstParagraph, { html: true });
           paragraph.after(laterParagraphs.map(html => '<p' + scope + '>' + html + '</p>').join(''), { html: true });

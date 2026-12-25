@@ -1,3 +1,7 @@
+## [Claude] 2026-12-25 Search setup for tailored links
+
+SCRUM-381. The `noindex` header I added with SCRUM-417 dropped employer cards to Lighthouse SEO 69. It is removed. Every tailored link (employer, Refer, résumé, platform) is crawlable and names a public role page as its canonical: its own role, or Senior UX (`c-p3h7`) when it has no role. The site root is never the canonical for a `/c-` page, because Lighthouse fails that. James directed that a Refer page carry only its code: its HTML has no name or email, and `/js/referral-card.js` and the app read them from `/api/referrals/card/<code>`. Local INTERNAL Worker checks passed at 390, 768 and 1280 with no layout shift. Production Lighthouse remains with James.
+
 ## [Claude] 2026-12-20 Every résumé version on /resume
 
 SCRUM-381. `/resume` now lists the six role résumés, Full Career Spectrum (the former long form) and Custom (Thingamajob) for every visitor, with no role preselection. The list is `content/resume/versions.json`; the page, download analytics and the event allowlist read it. Each card takes its own evenly spaced theme hue, and its button uses the shared `accent-action` mixin (moved out of the Me card). James directed release before the approved PDFs were added: the six role buttons point at `public/assets/resume/roles/` files that don't exist yet. Next: add Dottie's six approved v3 PDFs (SCRUM-381 c12482) after matching their SHA-256 hashes, then run `scripts/resume/validate-browser.mjs`. Production testing is with James.

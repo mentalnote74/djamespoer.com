@@ -122,10 +122,20 @@ export const publishedHomepageCampaigns: readonly string[] = [
   ...AUDIENCE_ROUTES.map(route => route.code),
 ];
 
-/** The role homepage is the catchall for applications using that role. */
-export function homepageCanonicalPath(role?: string | null): string {
-  return role && publishedHomepageCampaigns.includes(role) ? '/' + role : '/';
+/** The six public role homepages. These are the campaign pages search engines should list. */
+const rolePages: readonly string[] = publishedHomepageCampaigns.filter(code => !audienceRoute(code));
+
+/** Canonical for links without a specific role. Lighthouse rejects the site root as a canonical. */
+const generalRolePage = 'c-p3h7';
+
+/** The public role page that a role, résumé, platform or employer link counts toward. */
+export function homepageCanonicalPath(view?: string | null): string {
+  const role = view ? roleDimensions[view] : undefined;
+  return '/' + (rolePages.find(code => roleDimensions[code] === role) ?? generalRolePage);
 }
+
+/** Where the app reads a referral card's record. The page itself carries only the card's code. */
+export const referralCardPath = '/api/referrals/card/';
 
 /** Reserved application routes serve a public role page while the intro is in review. */
 export const homepageApplicationFallbacks: Readonly<Partial<Record<string, string>>> = {
