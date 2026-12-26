@@ -1,7 +1,7 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { afterNextRender, afterRenderEffect, Component, computed, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { applicationProofActions, defaultApplicationFitSummary, introParagraphs } from '../../content/application-intro';
+import { applicationFitHeading, applicationProofActions, introParagraphs } from '../../content/application-intro';
 import { campaignDestination, localCampaignHref } from '../../content/campaign-path';
 import { defaultHomeContent, type HomeContent } from '../../content/home-content';
 import { SITE_ORIGIN } from '../../content/public-pages';
@@ -74,7 +74,10 @@ export class MeCard {
     if (content.hasApplicationIntro) return applicationProofActions(actions);
     return content.projectCards.length ? actions : actions.filter(({ href }) => href !== '#current-work');
   });
-  protected readonly fitSummary = defaultApplicationFitSummary;
+  protected readonly fitHeading = computed(() => {
+    const { applicationFit, intro } = this.content();
+    return applicationFit ? applicationFitHeading(applicationFit, intro.title) : '';
+  });
   private readonly hasFitTool = computed(() => this.showDisclosure() && !this.content().applicationFit);
   readonly fitWidgetOpened = signal(false);
   private readonly profileDisclosure = viewChild<ElementRef<HTMLDetailsElement>>('profileDisclosure');

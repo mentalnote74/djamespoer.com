@@ -41,7 +41,7 @@
   <details class="disclosure" #profileDisclosure>
     <summary>
       <svg [appIcon]="icons.fit" class="action-icon" aria-hidden="true" focusable="false"></svg>
-      <h3>{{ fit.summary ?? fitSummary }}</h3>
+      <h3>{{ fitHeading() }}</h3>
       <svg [appIcon]="icons.show" class="action-icon disclosure-chevron" aria-hidden="true" focusable="false"></svg>
     </summary>
     <ul class="disclosure-content">
