@@ -210,3 +210,45 @@ Dottie owner report for its matching run. The Dottie report keeps the notes
 used for that run, separate from the PDF. Public results, shared cards,
 résumé generation, diagnostics and LoT evidence exports do not carry note
 text. No private record is enabled until the approved mapping is configured.
+
+### Reviewed assessment feedback (SCRUM-406)
+
+Only the private résumé evaluator reads this optional revision. No rule is active by default.
+After the final audit, use the existing feedback action with its original evaluation ID,
+one stable v4 feedback ID per lesson and the following format in the feedback string.
+
+```text
+assessment_guidance:{"criterion":"workflow ownership","before":"Ranked a general process description first","corrected":"Look for explicit approval responsibility","refs":["example-ref"],"rule":"approval_controls"}
+```
+
+Keep the criterion short. Include only private evidence references. Keep presentation edits
+and factual proposals in separate requests. An unchanged retry uses the same ID and body.
+One saved draft cannot activate a rule. Do not delay submission for feedback.
+
+1. Locate the exact posting, original private report and digest. Verify the referenced evidence,
+   contributor, scope and corrected reasoning. For historical audits use only verified original
+   records. Missing or expired sources stay unresolved. Never create a new run to stand in for one.
+2. Before the seven-day lifecycle expires, review the stored private feedback objects under
+   the existing access controls. Keep accepted decisions and rollback revisions in protected
+   operator storage. The compiler trusts operator-supplied inputs. Check provenance first.
+3. Run `node scripts/thingamajob-review-guidance.mjs` from repository root with private JSON
+   on stdin. Supply a unique revision, records (unaltered private feedback objects), and decisions
+   (one object per acceptance containing evaluationId, feedbackId, acceptedBy and rule).
+   Allowed rules are approval_controls, current_practice, reusable_patterns and web_operations.
+   Capture stdout privately. It contains the scoped configuration. Never commit it.
+4. Only after review, configure JD_ASSESSMENT_GUIDANCE on the matching Worker. Use a separate
+   TEST set for rehearsal. Revision, mode, workspace and LoT digest must match the intended run.
+   A stale digest disables this set until re-reviewed. Remove the setting or restore the prior
+   approved set to roll back. Existing private LoT guidance continues independently.
+5. On identical postings and canonical snapshots, compare the private report's assessmentGuidance
+   revision and rules, evidence matches, requirement order, gap accuracy, rendered proof order,
+   correction count and turnaround. Check an independent held-out posting. A shortlist change
+   alone cannot establish a scoring improvement. Keep role thresholds, scope and attribution intact.
+
+Offline verification in PowerShell uses the repository resolver for child processes too.
+
+```powershell
+$env:NODE_OPTIONS = '--import=./scripts/node-ts-resolve.mjs'
+npm run test:thingamajob
+npm run check:thingamajob
+```

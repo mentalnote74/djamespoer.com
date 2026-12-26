@@ -20,6 +20,7 @@ import type { OriginalBucket } from './original-storage.ts';
 import { applicationAction, applicationLink, applicationPdf, reserveApplication, reservedEvaluation } from './dottie-application.ts';
 import type { ApplicationEvaluation, ApplicationRegistry } from './dottie-application.ts';
 import { PUBLIC_PREFIX } from './public-evaluation.ts';
+import { assessmentDraft, reviewedGuidance } from './assessment-guidance.ts';
 import { evaluatorGuidance, privateEvaluatorNotes } from './private-evaluator-guidance.ts';
 import { withOwnerPositioning } from './owner-positioning.ts';
 import { createPublicShare, findPublicShare, readSharedCard } from './public-shares.ts';
@@ -1013,7 +1014,9 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
       const canonical = pinnedCanonical ?? await snapshot(env);
       const truths = resumeEvidence(withOwnerPositioning(canonical));
       const privateNotes = await privateEvaluatorNotes(env.IDENTITY_DB, env, workspaceId);
-      const rules = privateNotes.map(({ rule }) => rule);
+      const truthDigest = await canonicalInventoryDigest(canonical);
+      const assessment = reviewedGuidance(env.JD_ASSESSMENT_GUIDANCE, workspaceId, truthDigest, dataMode);
+      const rules = [...new Set([...privateNotes.map(({ rule }) => rule), ...(assessment?.rules ?? [])])];
       stage = 'evaluate';
       let evaluation: ReturnType<typeof validateEvaluation>;
       let lookup;
@@ -1050,7 +1053,8 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
           portfolioUrl: application.liveUrl }),
         dataMode,
         jobDescription,
-        truthDigest: await canonicalInventoryDigest(canonical),
+        truthDigest,
+        ...(assessment && { assessmentGuidance: assessment }),
         evaluation,
         ...(prod && { lookup, usage: { evaluation: evaluationUsage ?? local, writing: local } }),
         privateEvaluatorNotes: privateNotes,
@@ -1077,7 +1081,7 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
 }
 
 type DottieCorrection = { original: string; corrected: string };
-type DottieFeedback = { feedback: string; corrections: DottieCorrection[] };
+type DottieFeedback = { assessment?: ReturnType<typeof assessmentDraft>; feedback: string; corrections: DottieCorrection[] };
 type DottieFeedbackInput = DottieFeedback & { 'LoT proposals': AgentLoTProposal[] };
 
 async function recordDottieFeedback(
@@ -1117,7 +1121,16 @@ async function recordDottieFeedback(
     : undefined;
   const key = resumeKey + 'feedback/' + feedbackId + '.json';
   const receipt = { evaluationId, feedbackId, dataMode };
-  const saved = await bucket.put(key, encode({ ...receipt, createdAt: Date.now(), note, proposalDigest }), createOnly);
+  let scope;
+  if (note.assessment) {
+    const report = await bucket.get(resumeKey + 'owner-report.json');
+    if (!report) return reply(409, { error: 'Assessment feedback requires the saved owner report.' });
+    const source = decode(await report.arrayBuffer());
+    if (source.evaluationId !== evaluationId || source.dataMode !== dataMode || !source.truthDigest)
+      return reply(409, { error: 'Assessment source mismatch.' });
+    scope = { workspace: workspaceId, digest: source.truthDigest };
+  }
+  const saved = await bucket.put(key, encode({ ...receipt, ...scope, createdAt: Date.now(), note, proposalDigest }), createOnly);
   if (!saved) {
     const existing = await bucket.get(key);
     if (!existing) throw new Error('Feedback receipt unavailable');
@@ -1164,8 +1177,11 @@ function parseDottieFeedback(body: unknown): DottieFeedbackInput {
   const corrections = body['corrections'] === undefined ? [] : body['corrections'];
   if (!Array.isArray(corrections) || corrections.length > 12)
     throw new Error('Invalid corrections');
+  const assessment = assessmentDraft(feedback);
+  if (assessment && (body['LoT proposals'] !== undefined || corrections.length)) throw new Error('Separate assessment feedback');
   return {
     feedback,
+    ...(assessment && { assessment }),
     'LoT proposals': parseAgentLoTProposals(body['LoT proposals']),
     corrections: corrections.map((entry: unknown) => {
       if (!isRecord(entry) || Object.keys(entry).sort().join(',') !== 'corrected,original')

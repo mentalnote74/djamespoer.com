@@ -22,6 +22,25 @@ const evidenceQueries: [RegExp, string][] = [
   [/\b(?:triage|root[- ]cause)\b/i, 'triage OR "root cause" OR (QA AND defect*) OR (debug* AND regress*)'],
   [/\b(?:end[- ]to[- ]end|E2E)\b/i, '("end to end" AND test*) OR e2e OR Playwright OR Cypress OR Selenium OR Puppeteer OR (browser AND "smoke tests")'],
 ];
+const reviewedQueries = {
+  approval_controls: [/\b(?:agents?|agentic|multi-agent|orchestration)\b/i, '(agent* OR orchestrat*) AND (approval* OR oversight OR gate*)'],
+  current_practice: [/\b(?:Angular|React|TypeScript|JavaScript)\b/i, ''],
+  reusable_patterns: [/\b(?:reusable|design systems?|component librar(?:y|ies))\b/i, '("design system" OR "shared component" OR "shared components" OR "component library")'],
+  web_operations: [/\b(?:website operations|web operations|site maintenance|website management)\b/i, 'deployment* OR routing OR monitoring OR prerender*'],
+} as const;
+type Guidance = Parameters<JdReasoner['evaluate']>[4];
+
+function reviewedQueriesFor(posting: string, guidance: Guidance) {
+  const queries: string[] = [];
+  for (const [key, [pattern, query]] of Object.entries(reviewedQueries)) {
+    if (!guidance?.some(rule => rule === key) || !pattern.test(posting)) continue;
+    if (key === 'current_practice') {
+      for (const tool of new Set(posting.toLowerCase().match(/\b(?:angular|react|typescript|javascript)\b/g)))
+        queries.push(term(tool) + ' AND (production OR shipped OR deployed)');
+    } else queries.push(query);
+  }
+  return queries;
+}
 const productionAngular = /\b(?:designed and built|shipped)\b.*\bdjamespoer\.com\b.*\bproduction Angular 22\b/i;
 const bytes = (text: string) => new TextEncoder().encode(text).length;
 const words = (line: string) => line.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -46,7 +65,7 @@ async function indexSnapshot(db: IdentityDatabase, workspace: string, digest: st
 }
 
 export async function lookupLotEvidence(
-  db: IdentityDatabase, workspace: string, digest: string, index: EvaluationTruth[], posting: string,
+  db: IdentityDatabase, workspace: string, digest: string, index: EvaluationTruth[], posting: string, guidance?: Guidance,
 ) {
   await indexSnapshot(db, workspace, digest, index);
   const segmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
@@ -59,8 +78,10 @@ export async function lookupLotEvidence(
   const text = lines.slice(0, 60).map((line) => [...new Set(words(line).filter((word) =>
     word.length >= 2 && !stopwords.has(word)))].slice(0, 20).map(term).join(' OR ')).filter(Boolean);
   // D1 limits binding and query counts. Group nearby clauses rather than dropping named terms.
+  const extra = reviewedQueriesFor(posting, guidance);
   const queries = [...exact.map((query) => ({ query, weight: 5 })),
-    ...[...new Set(text)].slice(0, 48).map((query) => ({ query, weight: 1 }))];
+    ...[...new Set(text)].slice(0, 48).map((query) => ({ query, weight: 1 })),
+    ...extra.map(query => ({ query, weight: 1 }))];
   const row = await db.prepare(`SELECT json_group_array(json_object(
     'weight', json_extract(q.value, '$.weight'),
     'ids', json((SELECT json_group_array(truth_id) FROM (
@@ -90,6 +111,9 @@ export async function lookupLotEvidence(
     if (current) choices.add(current.truthId);
   }
   for (const match of matches.slice(0, exact.length)) if (match.ids[0]) choices.add(match.ids[0]);
+  if (extra.length) {
+    for (const match of matches.slice(-extra.length)) if (match.ids[0]) choices.add(match.ids[0]);
+  }
   for (let rank = 0; rank < 2; rank++) {
     for (const match of matches) if (match.ids[rank]) choices.add(match.ids[rank]);
   }
@@ -137,7 +161,7 @@ export async function evaluateWithLotLookup(
     return !exact;
   }).join('\n').trim();
   if (!remaining) return { result: { requirements: resolved }, candidateCount: 0, localCount: resolved.length };
-  const ranked = await lookupLotEvidence(db, workspace, digest, truths, remaining);
+  const ranked = await lookupLotEvidence(db, workspace, digest, truths, remaining, guidance);
   const candidates = recovery ? supplementCoverage(remaining, truths, ranked) : ranked;
   const response = await luna.evaluate(remaining, candidates, incompleteInventory, audit, guidance, recovery) as {
     requirements?: EvaluatedRequirement[];

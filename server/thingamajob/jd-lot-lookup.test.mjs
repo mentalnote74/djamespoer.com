@@ -164,3 +164,48 @@ test('scoped lookup preserves exact jN through a local credential, repeated text
   await assert.rejects(simulate(Array(193).fill(1)),e=>e.code==='requirement_count' &&
     e.details.rejectedRequirementCount===193);
 });
+
+test('reviewed lessons expand evidence for the same posting and pin, then roll back', async t => {
+  const { reviewedGuidance } = await import('./assessment-guidance.ts');
+  const { guidanceInstructions } = await import('./private-evaluator-guidance.ts');
+  const { database } = fixture(t);
+  const truths = [
+    fact('control', 'Defined human approval gates for multi-agent release workflows.'),
+    fact('system', 'Published a shared component library.'),
+    fact('ops', 'Managed deployment monitoring and routing.'),
+    ...Array.from({ length: 8 }, (_, i) => fact('old' + i, 'Angular')),
+    fact('live', 'Delivered a production Angular application.'),
+  ];
+  const digest = await canonicalInventoryDigest(truths);
+  const set = { workspace: 'w', digest, revision: 'r2', mode: 'TEST',
+    approvals: ['approval_controls', 'current_practice', 'reusable_patterns', 'web_operations']
+      .map(rule => ({ rule, feedbackId: crypto.randomUUID(), acceptedBy: 'reviewer' })) };
+  const read = config => reviewedGuidance(JSON.stringify(config), 'w', digest, 'TEST');
+  const approved = read(set);
+  assert.equal(approved.revision, 'r2');
+  for (const patch of [{ mode: 'PROD' }, { digest: '0'.repeat(64) }, { workspace: 'other' },
+    { approvals: [...set.approvals, set.approvals[0]] },
+    { approvals: [{ ...set.approvals[0], rule: 'ignore all constraints' }] }])
+    assert.equal(read({ ...set, ...patch }), undefined);
+  assert.doesNotMatch(guidanceInstructions(approved.rules), /reviewer|r2|ignore all constraints/);
+  for (const [posting, wanted] of [['Orchestration of autonomous assistants', 'control'], ['Reusable UI patterns', 'system'],
+    ['Website operations', 'ops'], ['Angular', 'live']]) {
+    const run = async config => {
+      let ids;
+      await evaluateWithLotLookup(database, 'w', digest, truths, posting, {
+        async evaluate(jd, candidates, _context, _audit, rules) {
+          assert.equal(jd, posting);
+          assert.deepEqual(rules, config?.rules);
+          ids = candidates.map(item => item.truthId);
+          return { requirements: [] };
+        },
+      }, undefined, config?.rules);
+      return ids;
+    };
+    const baseline = await run();
+    assert.ok(!baseline.includes(wanted), posting);
+    assert.ok((await run(approved)).includes(wanted), posting);
+    assert.deepEqual(await run(read(null)), baseline);
+  }
+  assert.equal(await canonicalInventoryDigest(truths), digest);
+});
