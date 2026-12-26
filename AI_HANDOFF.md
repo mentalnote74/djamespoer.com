@@ -1,3 +1,9 @@
+## [Claude] 2026-12-25 Claude is acting PM; Larry builds the backlog
+
+James, 2026-12-25: Claude takes over the PM chair (`PM.cl`) from Larry, and Larry (`LD.lx`) builds out the backlog. Larry gets a whole ordered batch at once and moves to the next story without waiting. The batch is in the newest PM comment on SCRUM-419.
+
+Known state: the sitemap count test in `scripts/discoverability.test.mjs` fails on `main` because it counts the 13 unlisted audience codes. PRs #41, #162, #178, #180 and #188 conflict with `main`. SCRUM-419 (Refer James super form) is designed and not started.
+
 ## [Claude] 2026-12-25 Search setup for tailored links
 
 SCRUM-381. The `noindex` header I added with SCRUM-417 dropped employer cards to Lighthouse SEO 69. It is removed. Every tailored link (employer, Refer, résumé, platform) is crawlable and names a public role page as its canonical: its own role, or Senior UX (`c-p3h7`) when it has no role. The site root is never the canonical for a `/c-` page, because Lighthouse fails that. James directed that a Refer page carry only its code: its HTML has no name or email, and `/js/referral-card.js` and the app read them from `/api/referrals/card/<code>`. Local INTERNAL Worker checks passed at 390, 768 and 1280 with no layout shift. Production Lighthouse remains with James.
