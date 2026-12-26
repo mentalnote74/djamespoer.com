@@ -12,6 +12,7 @@ export interface JdReasoner {
     context?: EvaluationContext,
     audit?: (metadata: Record<string, string | number | null>, response: unknown) => Promise<void>,
     guidance?: readonly PrivateGuidanceRule[],
+    recovery?: boolean,
   ): Promise<unknown>;
 }
 const observations = new WeakMap<object, Record<string, string | number | null>>();
@@ -28,7 +29,7 @@ export function openAiReasoner(
   if (lookupOnly && model !== 'gpt-6-luna') throw new EvaluationUnavailable('lookup_model');
   let requested = false;
   return {
-    async evaluate(jd, truths, context = incompleteInventory, audit, guidance = []) {
+    async evaluate(jd, truths, context = incompleteInventory, audit, guidance = [], recovery = false) {
       // Request-local refs avoid copying UUIDs through model output. The provider
       // schema constrains the complete choice set; only the server maps to truth IDs.
       const references = new Map(truths.map((t, i) => ['t' + (i + 1), t.truthId]));
@@ -71,7 +72,7 @@ export function openAiReasoner(
         }),
         store: false,
         reasoning: { effort: 'low' },
-        max_output_tokens: lookupOnly ? 8192 : 12000,
+        max_output_tokens: lookupOnly && !recovery ? 8192 : 12000,
         text: {
           format: {
             type: 'json_schema',
@@ -81,7 +82,7 @@ export function openAiReasoner(
           },
         },
       });
-      if (lookupOnly && new TextEncoder().encode(requestBody).length > 64_000)
+      if (lookupOnly && new TextEncoder().encode(requestBody).length > (recovery ? 96_000 : 64_000))
         throw new EvaluationUnavailable('lookup_prompt_budget');
       if (lookupOnly && requested) throw new EvaluationUnavailable('lookup_call_budget');
       requested = true;

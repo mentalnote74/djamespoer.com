@@ -3,6 +3,7 @@ import { EvaluationUnavailable } from './jd-contract.ts';
 import type { EvaluatedRequirement, EvaluationTruth } from './jd-contract.ts';
 import { incompleteInventory } from './jd-policy.ts';
 import type { JdReasoner } from './jd-provider.ts';
+import { supplementCoverage } from './jd-coverage.ts';
 
 const stopwords = new Set('with the and for that using years year ability strong must have working required requirements equivalent experience professional will including least such their'.split(' '));
 const namedTerms = [
@@ -125,6 +126,7 @@ function exactCredential(line: string, truths: EvaluationTruth[], index: number)
 export async function evaluateWithLotLookup(
   db: IdentityDatabase, workspace: string, digest: string, truths: EvaluationTruth[], posting: string,
   luna: JdReasoner, audit?: Parameters<JdReasoner['evaluate']>[3], guidance?: Parameters<JdReasoner['evaluate']>[4],
+  recovery = false,
 ) {
   const resolved: EvaluatedRequirement[] = [];
   const remaining = posting.split('\n').filter((line, index) => {
@@ -133,8 +135,9 @@ export async function evaluateWithLotLookup(
     return !exact;
   }).join('\n').trim();
   if (!remaining) return { result: { requirements: resolved }, candidateCount: 0, localCount: resolved.length };
-  const candidates = await lookupLotEvidence(db, workspace, digest, truths, remaining);
-  const response = await luna.evaluate(remaining, candidates, incompleteInventory, audit, guidance) as {
+  const ranked = await lookupLotEvidence(db, workspace, digest, truths, remaining);
+  const candidates = recovery ? supplementCoverage(remaining, truths, ranked) : ranked;
+  const response = await luna.evaluate(remaining, candidates, incompleteInventory, audit, guidance, recovery) as {
     requirements?: EvaluatedRequirement[];
   };
   if (!Array.isArray(response.requirements)) throw new EvaluationUnavailable('lookup_ambiguous_result');
