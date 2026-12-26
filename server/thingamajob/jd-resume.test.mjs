@@ -3,6 +3,21 @@ import { PDFArray, PDFDict, PDFDocument, PDFName, PDFString, decodePDFRawStream 
 import assert from 'node:assert/strict';
 import { validateResume, renderResumePdf, resumeFileName } from './jd-resume.ts';
 
+// Regression inputs from SCRUM-406. Never use these as candidate evidence.
+const blockedLines = [
+  'I bring transferable skills to Palantir Foundry rather than direct Foundry experience.',
+  'I am not asserting an independently verified 12-year total.',
+  'I have working knowledge of Figma, not documented expert proficiency.',
+  'Adjacent field-service experience.',
+  'My experience is transferable.',
+  'This is not direct experience.',
+  'Expertise is not documented.',
+  'I prototype without claiming mastery.',
+  'Figma (working knowledge)',
+];
+const approvedToolClaim = 'I prototype in Justinmind, functionally equivalent to Figma.';
+const employerQuote = 'Advanced working knowledge of Figma.';
+
 // Fictional candidate evidence only.
 const facts = [
   ['prior', 'Senior UX Engineer at Cedar Studio (2020–2023) led accessibility remediation across 40 Angular screens.'],
@@ -27,6 +42,28 @@ const requirements = [
   requirement('react', 'Shipped React applications', 'current', 'React'),
   requirement('degree', 'Bachelor degree in Computer Science', 'degree', 'Bachelor of Science in Computer Science'),
 ];
+
+test('candidate gaps cannot reach the PDF or turn into unsupported skills', async () => {
+  const attribution = { source: 'dottie', resumeId: crypto.randomUUID() };
+  const base = { headline: '', skills: [], roles: [], summary: approvedToolClaim };
+  for (const summary of blockedLines) {
+    await assert.rejects(renderResumePdf({ ...base, summary }, attribution), error => error.code === 'resume_unsupported');
+  }
+  const evidence = [
+    { ...facts[0], statement: approvedToolClaim },
+    { ...facts[1], statement: blockedLines[2] },
+  ];
+  const result = validateResume({
+    summary: blockedLines[2], summaryRefs: ['current'], skills: ['expert proficiency', 'Sketch'],
+  }, evidence, [
+    requirement('tools', employerQuote, 'prior', approvedToolClaim),
+    requirement('weak', 'Expert proficiency', 'current', blockedLines[2]),
+  ]);
+  assert.equal(result.summary, '');
+  assert.deepEqual(result.skills, []);
+  assert.deepEqual(result.selectedEvidence, [approvedToolClaim]);
+  assert.ok((await renderResumePdf(result, attribution)).length);
+});
 
 test('export ties exact claims and dates to the cited employment and fills supported proof gaps', () => {
   const resume = validateResume({
@@ -589,6 +626,25 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   const reserved = await read(alpha);
   const draft = card('Alpha Example');
   const firstPreview = { action: 'preview', applicationId: alpha.applicationId, expectedRevision: 0, card: draft };
+  const example = card('Example');
+  example.fit.strengths[0] = { text: employerQuote, why: approvedToolClaim };
+  const allowed = await call({ ...firstPreview, card: example });
+  assert.equal(allowed.card.fit.strengths[0].text, employerQuote);
+  assert.equal(allowed.card.fit.strengths[0].why, approvedToolClaim);
+  for (const line of blockedLines) {
+    example.fit.strengths[0].why = line;
+    for (const action of ['preview', 'publish']) {
+      const refusal = await call({ ...firstPreview, action, card: example, previewHash: allowed.previewHash }, 422);
+      assert.ok(refusal.error.endsWith(line));
+    }
+  }
+  example.fit.strengths[0].why = approvedToolClaim;
+  example.intro.children = ['I have working ', { tag: 'strong', children: ['knowledge of Figma.'] }];
+  assert.match((await call({ ...firstPreview, card: example }, 422)).error, /working knowledge of Figma/);
+  example.intro = draft.intro;
+  example.sections = { 'after-me': { bullets: [blockedLines[0]] } };
+  assert.ok((await call({ ...firstPreview, card: example }, 422)).error.endsWith(blockedLines[0]));
+  assert.deepEqual(await read(alpha), reserved);
   draft.fit.strengths[0].why = 'Example proof. '.repeat(128);
   const accepted = await call(firstPreview);
   assert.match(accepted.previewHash, /^[a-f0-9]{64}$/);
