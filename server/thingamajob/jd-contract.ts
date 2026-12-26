@@ -16,6 +16,8 @@ export interface EvaluatedRequirement {
   id: string;
   requirement: string;
   jdQuote: string;
+  /** Server-resolved one-based nonblank line on scoped managed evaluations. */
+  sourceLine?: number;
   importance: 'required' | 'preferred' | 'unspecified';
   currentEvidenceRequired: boolean;
   outcome: Outcome;
@@ -206,8 +208,38 @@ const guardedFrameworks = [
   /\bNext(?:\.js|JS)\b/i,
 ] as const;
 
-function checkNamedFrameworkCoverage(jd: string, rows: EvaluatedRequirement[], allowUnknown: boolean) {
+export const longPostingLimit = 192;
+
+// Private inventory:posting:line-ranges. One exact posting per release.
+// One-based indices refer to nonblank normalized source lines, including repeated bullets.
+export function requiredPostingLines(binding: string | undefined, inventory: string, posting: string | undefined, jd: string) {
+  if (!binding || !posting || !/^[a-f0-9]{64}$/.test(inventory) || !/^[a-f0-9]{64}$/.test(posting))
+    return [];
+  const prefix = inventory + ':' + posting + ':';
+  if (!binding.startsWith(prefix)) return [];
+  const lines = jd.split('\n').filter(line => line.trim());
+  const ranges = binding.slice(prefix.length);
+  if (ranges.length > 1024 || !/^[1-9]\d{0,3}(-[1-9]\d{0,3})?(,[1-9]\d{0,3}(-[1-9]\d{0,3})?)*$/.test(ranges))
+    throw new EvaluationUnavailable('coverage_config');
+  const required: number[] = [];
+  let previous = 0;
+  for (const range of ranges.split(',')) {
+    const [first, last = first] = range.split('-').map(Number);
+    if (first <= previous || last < first || last > lines.length || required.length + last - first + 1 > longPostingLimit)
+      throw new EvaluationUnavailable('coverage_config');
+    for (let position = first; position <= last; position++) required.push(position);
+    previous = last;
+  }
+  if (required.length <= 60) throw new EvaluationUnavailable('coverage_config');
+  return required;
+}
+
+function checkNamedFrameworkCoverage(jd: string, rows: EvaluatedRequirement[], allowUnknown: boolean, limit: number) {
+  const ordered = limit === longPostingLimit;
+  let position = 0;
   for (const line of jd.split('\n')) {
+    if (!line.trim()) continue;
+    position++;
     // Preserve true alternatives and leave descriptive product/stack mentions to extraction.
     const hasAlternative = allowUnknown
       ? /\b(?:React(?:\.js|JS)?|Next(?:\.js|JS))(?:\s+\d+(?:\.\d+)*)?\s+(?:or|and\/or)\s+(?:React(?:\.js|JS)?|Next(?:\.js|JS))\b/i.test(line)
@@ -219,16 +251,18 @@ function checkNamedFrameworkCoverage(jd: string, rows: EvaluatedRequirement[], a
     for (const framework of named) {
       const checked = rows.some((row) =>
         isQualificationRequirement(row) &&
+        (!ordered || row.sourceLine === position) &&
         line.trim().includes(row.jdQuote.trim()) &&
         framework.test(row.jdQuote) &&
         framework.test(row.requirement) &&
         named.every((other) => other === framework || !other.test(row.requirement)),
       );
       if (checked) continue;
-      if (!allowUnknown || rows.length >= 60) throw new EvaluationUnavailable('named_framework_coverage');
+      if (!allowUnknown || rows.length >= limit) throw new EvaluationUnavailable('named_framework_coverage');
       const requirement = line.match(framework)?.[0];
       if (!requirement) throw new EvaluationUnavailable('named_framework_coverage');
       for (const row of rows) {
+        if (ordered && row.sourceLine !== position) continue;
         if (row.outcome !== 'MET' || !line.includes(row.jdQuote) || !framework.test(row.requirement)) continue;
         row.outcome = 'UNKNOWN';
         row.basis = 'insufficient_evidence';
@@ -238,8 +272,11 @@ function checkNamedFrameworkCoverage(jd: string, rows: EvaluatedRequirement[], a
       }
       let id = 'framework-unknown-' + (rows.length + 1);
       while (rows.some((row) => row.id === id)) id += '-x';
-      rows.push({
-        id, requirement, jdQuote: line.trim(), importance: 'unspecified', currentEvidenceRequired: false,
+      // Insert a conservative fallback at the same source position, never reorder supplied rows.
+      const after = ordered ? rows.findIndex(row => row.sourceLine! > position) : -1;
+      rows.splice(after < 0 ? rows.length : after, 0, {
+        ...(ordered && { sourceLine: position }),
+        id, requirement, jdQuote: ordered ? line : line.trim(), importance: 'unspecified', currentEvidenceRequired: false,
         outcome: 'UNKNOWN', kind: 'professional_qualification', basis: 'insufficient_evidence',
         materialGaps: [], reasoning: 'The evaluation did not independently verify this named framework.',
         evidence: [], question: null, publicWhy: null,
@@ -255,10 +292,17 @@ export function validateEvaluation(
   truths: EvaluationTruth[],
   context: EvaluationContext = incompleteInventory,
   lookupOnly = false,
+  requiredLines: readonly number[] = [],
 ): RoleEvaluation {
   const rows = record(value)['requirements'];
-  if (!Array.isArray(rows) || !rows.length || rows.length > 60)
-    throw new EvaluationUnavailable('requirement_count');
+  const expanded = lookupOnly && requiredLines.length > 60 && requiredLines.length <= longPostingLimit;
+  const limit = expanded ? longPostingLimit : 60;
+  const source = expanded ? jd.split('\n').filter(line => line.trim()) : [];
+  if (lookupOnly && requiredLines.length && (!expanded || requiredLines.some((position, i) =>
+    !Number.isSafeInteger(position) || position <= (requiredLines[i - 1] ?? 0) || position > source.length)))
+    throw new EvaluationUnavailable('coverage_config');
+  if (!Array.isArray(rows) || !rows.length || rows.length > limit)
+    throw new EvaluationUnavailable('requirement_count', Array.isArray(rows) ? { rejectedRequirementCount: rows.length } : {});
   const ids = new Set<string>();
   const requirements = rows.map((v): EvaluatedRequirement => {
     const r = record(v),
@@ -267,6 +311,10 @@ export function validateEvaluation(
       jdQuote = words(r['jdQuote'], 5000);
     if (ids.has(id) || !jd.includes(jdQuote)) throw new EvaluationUnavailable('jd_citation');
     ids.add(id);
+    const position = r['sourceLine'];
+    if (expanded && (typeof position !== 'number' || !Number.isSafeInteger(position) ||
+        position < 1 || source[position - 1] !== jdQuote))
+      throw new EvaluationUnavailable('jd_reference');
     const importance = r['importance'],
       outcome = r['outcome'];
     if (
@@ -311,6 +359,7 @@ export function validateEvaluation(
       return { truthId, quote, relation: relation as 'meets' | 'contradicts' | 'context' };
     });
     const result: EvaluatedRequirement = {
+      ...(expanded && { sourceLine: position as number }),
       id,
       requirement,
       jdQuote,
@@ -423,7 +472,24 @@ export function validateEvaluation(
     result.publicWhy = validatedPublicWhy(r['publicWhy'], result, truths);
     return result;
   });
-  if (lookupOnly) checkNamedFrameworkCoverage(jd, requirements, true);
+  if (expanded) {
+    // Check before framework fallback. A generated UNKNOWN cannot fill a missing source row.
+    let previous = 0;
+    let next = 0;
+    const clauses = new Set<string>();
+    for (const row of requirements) {
+      const position = row.sourceLine!;
+      if (position < previous) throw new EvaluationUnavailable('requirement_order');
+      if (position !== previous) clauses.clear();
+      const clause = row.requirement.trim().replace(/\s+/g, ' ').toLowerCase();
+      if (clauses.has(clause)) throw new EvaluationUnavailable('requirement_duplicate');
+      clauses.add(clause);
+      if (position === requiredLines[next]) next++;
+      previous = position;
+    }
+    if (next !== requiredLines.length) throw new EvaluationUnavailable('requirement_coverage');
+  }
+  if (lookupOnly) checkNamedFrameworkCoverage(jd, requirements, true, limit);
   // Missing routine logistics is neither a career gap nor an invitation to ask
   // the owner whether they want the very employment arrangement being evaluated.
   // Keep the honest internal UNKNOWN; never fabricate availability or willingness.
