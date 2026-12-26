@@ -1,56 +1,55 @@
 // Generated snapshot. Do not edit dates independently.
 import type { ScrumBrief } from './brief.model';
 export const DAILY_SCRUM_BRIEF: ScrumBrief = {
-  "date": "2026-12-20",
+  "date": "2026-12-26",
   "sections": [
     {
       "heading": "Buildometer reconciliation (system receipt)",
       "paragraphs": [
-        "djamespoer.com known scope (Jira SCRUM): 786 shipped / 1140 total; 354 remaining (68.9%).",
-        "Progress observed at 2026-12-20T15:01:35.154Z. Last checked 2026-12-20T15:01:35.186Z. Status: observed. Recalculated from Jira and recorded a new observation."
+        "djamespoer.com known scope (Jira SCRUM): 800 shipped / 1201 total; 401 remaining (66.6%).",
+        "Progress observed at 2026-12-26T15:01:18.274Z. Last checked 2026-12-26T15:01:18.323Z. Status: observed. Recalculated from Jira and recorded a new observation."
       ]
     },
     {
-      "heading": "Recently shipped",
+      "heading": "Shipped: card headings now follow the evidence",
       "paragraphs": [
-        "SWV’s analytics performance release now defers Google and Cloudflare scripts until interaction or an eight-second quiet window, then loads them on idle. Consent is rechecked before Google loads. The accepted tradeoff is that very short visits without interaction may go uncounted. Controlled request interception verified regional consent behavior and that the shared internal-traffic marker suppresses both collectors without sending test hits. The release receipt reports 100 in every Lighthouse category on every audited page, mobile and desktop, with zero measured blocking time. Production reports 2026.12.19-2 at 68183b3.",
-        "The earlier SWV motion and accessibility release also received its owed clean full rescan, passing all categories across the audited pages. That closes the contaminated-measurement follow-up reported in the previous brief. James selected International Justice Mission as the giving destination; the verified external link and privacy disclosure shipped on SWV, with the approved stand subsequently added to the portfolio’s SWV case study. These releases establish the destination and presentation, not donation volume or social impact."
+        "Employer-specific Me cards now build their contribution heading from the actual displayed list instead of publishing a free-text preparation note. The shared formatter supplies the item count and uses an evidenced employer name where available. This fixes a concrete presentation failure: internal ordering instructions had appeared as public headings. Stored card records were preserved.",
+        "The release is on production at 99fc0ad, matching GitHub main, with successful build and test checks. The implementation receipt reports eight live checks; independent QA checked two sent cards and matched their headings to 10 and 28 displayed groups. Eleven records still need exact-source employer-name reconciliation. Those samples establish the heading fix, not complete card coverage, a fresh Lighthouse score or improved hiring results."
       ]
     },
     {
-      "heading": "Corrections and reliability",
+      "heading": "In progress: move work between tools without losing its state",
       "paragraphs": [
-        "The portfolio’s living portrait was rolled back to the official static headshot; the Dusk-to-Dusk theme itself remains. Current production matches main at da73f73, version 2026.12.19-2, with successful test, tag and Cloudflare build checks. The rollback is a changed product state and should not be described as a continuing animated-portrait feature.",
-        "December 19’s brief was not published. The existing publisher stopped because Jira contained zero same-day authored payloads; today’s full comment read confirms that absence, and the live journal still ends December 18. The failure protected history from invented content but exposed a missed authoring handoff. Today’s separate dated brief resumes the established path without backdating or rewriting prior entries."
+        "The job-platform integration is being extended around stable job identities, duplicate checks and reusable saved reports. This morning’s operating receipt records a live batch of 13 reports delivered in one successful preparation wake. The bridge no longer waits for spreadsheet persistence before that wake, and a failed wake clears its marker for retry. That is an observed handoff milestone, not proof that every downstream packet is complete.",
+        "The live bridge changed after engineering captured its source. The next step is to capture that exact version and its database protections, then test automatic application-history synchronization, ambiguous older identities and report throughput within shared limits. Tracker writeback remains separate unfinished work. Repository drafts and proposed replay fixtures still require review before their release can be claimed."
       ]
     },
     {
-      "heading": "Current focus and learning",
+      "heading": "Learning: file identity and claim accuracy are separate gates",
       "paragraphs": [
-        "Protected application work continues through explicit operator handoffs, exact-requisition screening and retained-artifact recovery. The latest record preserves the original operator’s released evaluation window while awaiting its accepted reference or a confirmed no-start handback; blank tracker cells alone do not prove that processing never began. A separate artifact-recovery case remains held for access to the existing PDF and owner report, with regeneration prohibited. These controls prevent parallel starts and replacement artifacts from obscuring what actually happened.",
-        "Rejection reviews now have a consolidated owner-decision list and six proposed offline regression checks for Monday. They separate missing or unapproved facts from retrieval, ranking and editorial misses, and preserve distinctions between different requisitions at the same employer. No canonical truth promotion, live rerun or improvement claim follows from the proposal. The current work is to test the retained examples and obtain the required individual fact decisions.",
-        "Historical evidence reconciliation continues to distinguish deployed capabilities from superseded or unimplemented acceptance criteria. It strengthened the deployment-history refresh’s production source chain while keeping complete provider parity, screen-reader coverage and current grid placement open. This improves the reliability of portfolio claims; it does not create new releases or justify duplicate accomplishment credit."
+        "Independent packet review found that a correctly identified file could still overstate ownership, transfer a metric to the wrong scope or lose an important qualification. A corrected revision passed a later independent review for that specific packet. Existing pinned evidence supported the corrections; the finding does not establish a missing source fact or an evaluator defect.",
+        "The useful regression is to test both artifact identity and the meaning of the public prose: who did the work, which system an outcome belongs to, and whether it was implemented or only proposed. Separate assessment-guidance changes remain under review. No broader model-quality improvement or interview outcome is established by these receipts."
       ]
     },
     {
-      "heading": "Progress and next",
+      "heading": "Current focus and publication accountability",
       "paragraphs": [
-        "The published known-SCRUM-scope Buildometer remains 784 of 1,138 points, 68.9%, with 354 remaining. Its progress observation is December 13 at 10:01 AM Eastern; its last published reconciliation check is December 18. Today’s 8:58 AM saved-ledger arithmetic and comparison of all 258 members with current Jira estimates and completion status found the continuing SCRUM-130 estimate mismatch. This partial check neither appends a new observation nor establishes complete cross-program progress or independently audited shipment of every closed story.",
-        "Next, complete today’s canonical authoring-to-publication handoff, resolve the existing application operator and artifact dependencies without duplicate calls, and run the bounded offline review packet when its owners return. Dottie retains final application and receipt ownership; the recorded Larry relay is queued for Monday rather than treated as acknowledged. SWV’s latest verified performance and analytics behavior provide a completed release baseline for subsequent work."
+        "The referral-form replacement is assigned and remains in progress. Its acceptance includes distinguishing a created card from an email actually accepted for delivery, with a shareable link when mail fails. That prevents a success message from claiming an outcome the system has not achieved.",
+        "The December 25 brief publisher failed because SCRUM-57 contained no dated ChatGPT payload. Today’s authoring restores the required handoff; publication remains unverified until the existing 10 AM run completes. The live Buildometer currently reports 786 shipped points out of 1,140 known-scope points, with 354 remaining, from its December 20 observation. These are the dated published figures, not a newly reconciled portfolio total. Next: verify today’s publisher and live text, reconcile the remaining card-name gaps, and review the integration fixtures against the captured live source."
       ]
     }
   ],
   "provenance": {
-    "sourceCommit": "da73f73168ab7e6e2471c2cf566f2e32a447d9fc",
-    "generatorCommit": "da73f73168ab7e6e2471c2cf566f2e32a447d9fc",
-    "evidenceSha256": "282bd2a204a05da4515163ac11c4e2bfaa3d556d4ea6a3d5f81dfc99af3c28bc",
+    "sourceCommit": "99fc0ad793822ae21819b1d3b8a8c312fb2add65",
+    "generatorCommit": "99fc0ad793822ae21819b1d3b8a8c312fb2add65",
+    "evidenceSha256": "2a547c24ae878698131b8d8b6e1a8f9f464db6e967f5d1fe68f8ca760c2a1264",
     "method": "ChatGPT-authored Jira publication payload copied unchanged; optional canonical reconciliation system receipt precedes authored sections.",
     "reportingWindow": {
-      "after": "2026-12-18T08:57:54.141-0500",
-      "cutoff": "2026-12-20T08:59:33.792-0500"
+      "after": "2026-12-20T08:59:33.792-0500",
+      "cutoff": "2026-12-26T08:57:14.651-0500"
     },
     "sources": [
-      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=12260",
+      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=13688",
       "https://djamespoer.com/data/buildometer-reconciliation.json"
     ]
   }
