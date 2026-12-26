@@ -1,7 +1,7 @@
 import type { PrivateGuidanceRule } from './private-evaluator-guidance.ts';
 
 // Private feedback stays inert. Only these reviewed identifiers can change retrieval.
-const allowed = ['approval_controls', 'current_practice', 'reusable_patterns', 'web_operations'] as const;
+const allowed = ['approval_controls', 'current_practice', 'reusable_patterns', 'web_operations', 'framework_alternatives'] as const;
 type Rule = typeof allowed[number];
 const identifier = (s: unknown): s is string => typeof s === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(s);
 const isRule = (s: unknown): s is Rule => typeof s === 'string' && allowed.some(rule => rule === s);

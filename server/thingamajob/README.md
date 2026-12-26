@@ -234,7 +234,7 @@ One saved draft cannot activate a rule. Do not delay submission for feedback.
 3. Run `node scripts/thingamajob-review-guidance.mjs` from repository root with private JSON
    on stdin. Supply a unique revision, records (unaltered private feedback objects), and decisions
    (one object per acceptance containing evaluationId, feedbackId, acceptedBy and rule).
-   Allowed rules are approval_controls, current_practice, reusable_patterns and web_operations.
+   Allowed rules are approval_controls, current_practice, reusable_patterns, web_operations and framework_alternatives.
    Capture stdout privately. It contains the scoped configuration. Never commit it.
 4. Only after review, configure JD_ASSESSMENT_GUIDANCE on the matching Worker. Use a separate
    TEST set for rehearsal. Revision, mode, workspace and LoT digest must match the intended run.

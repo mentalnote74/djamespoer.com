@@ -209,3 +209,24 @@ test('reviewed lessons expand evidence for the same posting and pin, then roll b
   }
   assert.equal(await canonicalInventoryDigest(truths), digest);
 });
+
+test('a framework example list ending in or similar preserves one supported alternative', () => {
+  const check = (line, supported = true) => validateEvaluation({ requirements: [{
+    id: 'r1', jdQuote: line, requirement: line, importance: 'required',
+    outcome: supported ? 'MET' : 'UNKNOWN', kind: 'professional_qualification',
+    basis: supported ? 'supported' : 'insufficient_evidence', materialGaps: [], currentEvidenceRequired: false,
+    reasoning: 'The candidate shipped a React component.', question: null, publicWhy: null,
+    evidence: supported ? [{ truthId: 'react', quote: react.statement, relation: 'meets' }] : [],
+  }] }, line, [react], incompleteInventory, true).requirements;
+  const choice = '* Experience with a modern framework (React, Next.js, Vue, or similar).';
+  assert.deepEqual(check(choice).map(r => r.outcome), ['MET']);
+  assert.deepEqual(check(choice, false).map(r => r.outcome), ['UNKNOWN']);
+  assert.deepEqual(check('Experience with a UI framework (Vue, React, Next.js or equivalent).')
+    .map(r => r.outcome), ['MET']);
+  for (const line of ['Experience with React and Next.js.',
+    'Experience with a framework (React and Next.js, or similar).',
+    'Next.js required. Experience with a framework (React, Vue, or similar).',
+    choice + ' Next.js is also mandatory.']) {
+    assert.equal(check(line)[0].outcome, 'UNKNOWN');
+  }
+});
