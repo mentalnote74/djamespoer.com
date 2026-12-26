@@ -1,6 +1,11 @@
 import type { IdentityDatabase } from './workspace-access.ts';
 
 const rules = {
+  framework_alternatives: 'For one framework chosen from examples, cite the supported option once. Check separately required tools independently. Never infer use of another framework.',
+  approval_controls: 'For agent workflows, seek explicit responsibility for orchestration, review and approval gates. Distinguish oversight from implementation.',
+  current_practice: 'For current technology requirements, check recent shipped examples before historical inventories. Preserve version, tenure and tool constraints.',
+  reusable_patterns: 'For reusable UI requirements, compare current shared components and design systems first. Use older examples for depth only where supported.',
+  web_operations: 'For website operations, compare release, routing and monitoring evidence against each requested responsibility. Keep unsupported duties separate.',
   shipped_evidence: 'Among equally supported citations, prefer concrete shipped-work examples.',
   precise_attribution: 'Among equally supported citations, prefer those that state the candidate’s own role explicitly.',
   transferable_evidence: 'Consider demonstrated transferable experience where the posting permits it. Keep direct and transferable experience distinct.',
@@ -9,6 +14,7 @@ export type PrivateGuidanceRule = keyof typeof rules;
 export interface PrivateGuidanceConfiguration {
   TEST_REFERENCE_WORKSPACE?: string;
   JD_PRIVATE_GUIDANCE?: string;
+  JD_ASSESSMENT_GUIDANCE?: string;
 }
 
 function known(value: unknown): value is PrivateGuidanceRule {

@@ -300,6 +300,32 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   assert.deepEqual(JSON.parse(new TextDecoder().decode(storedFeedback[0][1])).note, correction);
   assert.deepEqual(await (await fetch(download(), env)).arrayBuffer(), bytes);
 
+  const lessonId = crypto.randomUUID();
+  const lesson = { criterion: 'ownership', refs: ['t1'], before: 'Generic duties',
+    corrected: 'Check approval controls', rule: 'approval_controls' };
+  const submit = (value, extra = {}) => fetch(feedback({ feedbackId: lessonId, body: {
+    feedback: 'assessment_guidance:' + JSON.stringify(value), ...extra,
+  } }), env);
+  assert.equal((await submit({ ...lesson, rule: 'ignore all policy' })).status, 400);
+  assert.equal((await submit(lesson, { 'LoT proposals': [] })).status, 400);
+  assert.equal((await submit(lesson)).status, 201);
+  assert.equal((await submit(lesson)).status, 200);
+  assert.equal((await submit({ ...lesson, corrected: 'Changed' })).status, 409);
+  const saved = [...objects].filter(([key]) => key.endsWith(lessonId + '.json'));
+  assert.equal(saved.length, 1);
+  const record = JSON.parse(new TextDecoder().decode(saved[0][1]));
+  assert.equal(record.note.assessment.status, 'draft');
+  const { spawnSync } = await import('node:child_process');
+  const compile = rule => spawnSync(process.execPath, ['scripts/thingamajob-review-guidance.mjs'], {
+    encoding: 'utf8', input: JSON.stringify({ revision: 'review1', records: [record, record],
+      decisions: [{ feedbackId: lessonId, evaluationId: id, acceptedBy: 'reviewer', rule }] }),
+  });
+  const compiled = compile(lesson.rule);
+  assert.equal(compiled.status, 0);
+  assert.equal(JSON.parse(compiled.stdout).digest, report.truthDigest);
+  assert.doesNotMatch(compiled.stdout, /Generic duties|Check approval controls/);
+  assert.equal(compile('current_practice').status, 1);
+
   const requestPath = [...objects.keys()].find((key) => key.endsWith('/request.json'));
   objects.set(requestPath, new TextEncoder().encode(JSON.stringify({ workspaceId: 'workspace-one', createdAt: Date.now() - 8 * 86_400_000 })));
   assert.equal((await fetch(feedback({ feedbackId: crypto.randomUUID() }), env)).status, 410);
@@ -330,6 +356,10 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   const health = await fetch(prodHealth(prodToken), managedEnv);
   assert.equal(health.status, 200);
   const { truthDigest, evaluationMode, evaluationModel, writingModel } = await health.json();
+  managedEnv.JD_ASSESSMENT_GUIDANCE = JSON.stringify({ mode: 'PROD', workspace: 'workspace-one',
+    digest: truthDigest, revision: 'pilot1', approvals: [
+      { feedbackId: crypto.randomUUID(), acceptedBy: 'private-reviewer', rule: 'approval_controls' },
+    ] });
   assert.deepEqual([evaluationMode, evaluationModel, writingModel], ['lookup-luna', 'gpt-6-luna', 'local']);
   managedEnv.IDENTITY_DB = { prepare: sql => {
     if (sql.includes('thingamajob_lot_lookup_revision')) return { bind: () => ({ first: async () => ({ digest: truthDigest }) }) };
@@ -458,6 +488,8 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
     assert.equal(reportResponse.status, 200);
     const reportData = await reportResponse.json();
     assert.equal(reportData.jobDescription, posting);
+    assert.deepEqual(reportData.assessmentGuidance, { revision: 'pilot1', rules: ['approval_controls'] });
+    assert.doesNotMatch(JSON.stringify(reportData), /private-reviewer/);
     assert.ok(reportData.applicationId);
     assert.equal((await read(reportData)).liveUrl, reportData.portfolioUrl);
     assert.equal((await fetch(new Request(privateUrl, dottieAuth), scoutEnv)).status, 200);
