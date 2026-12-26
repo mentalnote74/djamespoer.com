@@ -146,6 +146,7 @@ export interface EventParameters {
   /** SCRUM-47 Lighthouse coffee challenge. `site_host` is a hostname only, never a path or query. */
   coffee_open: Common;
   coffee_submitted: Common & {
+    prediction?: 'james' | 'google';
     site_host: string;
     site_url: string;
     test_set: CoffeeTestSet;
@@ -160,6 +161,7 @@ export interface EventParameters {
   coffee_retest: Common & { test_set: CoffeeTestSet; site_url?: string };
   /** SCRUM-216: head-to-head tally and every category score per test. Never an average. */
   coffee_result: Common & {
+    prediction?: 'james' | 'google';
     verdict: 'visitor_buys' | 'james_buys' | 'tie' | 'solo';
     test_set: CoffeeTestSet;
     test_source: TestSource;

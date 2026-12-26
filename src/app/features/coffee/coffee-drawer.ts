@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { Icon } from '../../components/icon/icon';
+import { coffeeIcon } from '../../components/icon/icons/coffee';
 import { xIcon } from '../../components/icon/icons/x';
 import { PublicAnalytics, type CoffeeScoreParameter } from '../../services/public-analytics';
 import { CoffeeDrawerService } from './coffee-drawer.service';
@@ -70,7 +71,7 @@ const VERDICT_COPY = {
   styleUrl: './coffee-drawer.scss',
 })
 export class CoffeeDrawer {
-  protected readonly icons = { x: xIcon };
+  protected readonly icons = { x: xIcon, coffee: coffeeIcon };
   readonly drawer = inject(CoffeeDrawerService);
   private readonly document = inject(DOCUMENT);
   private readonly analytics = inject(PublicAnalytics);
@@ -115,22 +116,63 @@ export class CoffeeDrawer {
   });
   readonly result = signal<CoffeeResponse | null>(null);
   readonly announcement = signal('');
+  private replay = false;
+  readonly googleRound = signal(false);
+  readonly pick = signal<'james' | 'google' | null>(null);
   readonly draft = signal('');
   readonly tally = computed(() => {
     const result = this.result();
     return coffeeTally(result?.visitor ?? null, result?.james ?? null, result?.tests ?? []);
   });
-  readonly verdict = computed(() =>
+  private readonly match = computed(() =>
     this.result()?.mode === 'solo'
       ? 'solo'
       : this.result()?.comparable === false
         ? 'no_verdict'
         : coffeeVerdict(this.tally()),
   );
-  readonly verdictHeading = computed(() => VERDICT_COPY[this.verdict()]);
+  readonly verdict = computed(() => {
+    const match = this.match();
+    if (!this.googleRound()) return match;
+    const result = this.result();
+    const tally = this.tally();
+    if (
+      !this.pick() ||
+      result?.mode !== 'challenge' ||
+      result.comparable !== true ||
+      result.error ||
+      result.tests.length !== 1 ||
+      result.tests[0] !== this.scanning() ||
+      tally.scored !== tally.total ||
+      !this.validGoogleScores(result)
+    )
+      return 'no_verdict';
+    if (match !== 'visitor_buys' && match !== 'james_buys') return match;
+    const winner = match === 'visitor_buys' ? 'james' : 'google';
+    return this.pick() === winner ? 'james_buys' : 'visitor_buys';
+  });
+  private validGoogleScores(result: CoffeeResponse): boolean {
+    const [test] = result.tests;
+    return [result.visitor, result.james].every((site) =>
+      COFFEE_CATEGORIES.every(({ id }) => {
+        const value = site?.[test]?.scores?.[id];
+        return value !== undefined && Number.isInteger(value) && value >= 0 && value <= 100;
+      }),
+    );
+  }
+  readonly verdictHeading = computed(() => {
+    const verdict = this.verdict();
+    const copy = VERDICT_COPY[verdict];
+    if (!this.googleRound() || verdict === 'no_verdict' || verdict === 'tie') return copy;
+    return (verdict === 'james_buys' ? 'You called it! ' : 'Good guess, but no. ') + copy;
+  });
   /** "I won 7 of 8 · you won 0 · 1 tied", naming how many matchups scored when a test failed. */
   readonly tallyText = computed(() => {
     const t = this.tally();
+    if (this.googleRound()) {
+      const pick = this.pick() === 'james' ? 'James' : 'Google';
+      return `You picked ${pick}. James won ${t.james}, Google won ${t.visitor}, and ${t.tied} tied.`;
+    }
     const counts = `I won ${t.james} · you won ${t.visitor} · ${t.tied} tied`;
     const tests = this.tests();
     const test = tests.length === 1 ? `${tests[0].label} test head-to-head` : 'Head-to-head';
@@ -146,7 +188,10 @@ export class CoffeeDrawer {
   readonly rows = computed(() => {
     const result = this.result();
     if (!result) return [];
-    const challenge = result.mode === 'challenge' && result.comparable !== false;
+    const challenge =
+      (!this.googleRound() || this.verdict() !== 'no_verdict') &&
+      result.mode === 'challenge' &&
+      result.comparable !== false;
     return COFFEE_CATEGORIES.map((category) => {
       const cells: Record<string, ScoreCell> = {};
       for (const test of COFFEE_STRATEGIES) {
@@ -229,6 +274,29 @@ export class CoffeeDrawer {
     return this.result()?.[side] ?? null;
   }
 
+  editSite(value: string): void {
+    if (this.phase() === 'scanning' || this.quotaExhausted()) return;
+    this.replay = false;
+    this.host = this.siteUrl = '';
+    this.result.set(null);
+    this.draft.set(value);
+    this.target = null;
+    this.googleRound.set(false);
+    this.pick.set(null);
+    this.solo.set(false);
+    this.invalid.set(false);
+    this.error.set(null);
+    this.phase.set('idle');
+    this.announcement.set('');
+  }
+
+  playGoogle(event: Event): void {
+    const replay = this.phase() === 'result';
+    this.editSite('google.com');
+    this.replay = replay;
+    this.submit(event);
+  }
+
   submit(event: Event): void {
     event.preventDefault();
     if (this.phase() === 'scanning' || this.quotaExhausted()) return;
@@ -247,6 +315,15 @@ export class CoffeeDrawer {
     this.invalid.set(false);
     // djamespoer.com against itself is simply the solo scan.
     if (isSelfHost(site.host)) return this.scanSolo('own_url');
+    this.googleRound.set(
+      /^(www\.)?google\.com$/.test(site.host) && new URL(site.url).pathname === '/',
+    );
+    this.pick.set(null);
+    if (this.googleRound()) {
+      site.url = 'https://google.com/';
+      site.host = 'google.com';
+      this.draft.set(site.host);
+    }
     this.host = site.host;
     this.siteUrl = displayUrl(site.url);
     this.solo.set(false);
@@ -259,6 +336,8 @@ export class CoffeeDrawer {
     this.invalid.set(false);
     this.host = '';
     this.siteUrl = '';
+    this.googleRound.set(false);
+    this.pick.set(null);
     this.solo.set(true);
     this.target = { mode: 'solo' };
     this.trigger = trigger;
@@ -267,8 +346,10 @@ export class CoffeeDrawer {
 
   /** The visitor picked a test in the prompt: before the first scan, or to run again. */
   choose(set: CoffeeTestSet): void {
+    if (this.googleRound() && !this.pick()) return;
     if (!this.target || this.phase() === 'scanning' || this.quotaExhausted()) return;
-    if (this.phase() === 'result') {
+    if (this.phase() === 'result' || this.phase() === 'error' || this.replay) {
+      this.replay = false;
       this.analytics.track('coffee_retest', {
         location: 'coffee-drawer',
         test_set: set,
@@ -283,8 +364,17 @@ export class CoffeeDrawer {
   private begin(): void {
     this.error.set(null);
     this.phase.set('choose');
-    this.announcement.set('Choose the PageSpeed test to run on both sites.');
+    this.announcement.set(
+      this.googleRound()
+        ? 'Pick James or Google, then choose a test.'
+        : 'Choose the PageSpeed test to run on both sites.',
+    );
     this.focusAfterRender(() => this.choiceHeading());
+  }
+
+  private prediction() {
+    const pick = this.pick();
+    return this.googleRound() && pick ? { prediction: pick } : {};
   }
 
   private start(set: CoffeeTestSet, source: TestSource): void {
@@ -298,6 +388,7 @@ export class CoffeeDrawer {
       });
     else
       this.analytics.track('coffee_submitted', {
+        ...this.prediction(),
         location: 'coffee-drawer',
         site_host: this.host,
         site_url: this.siteUrl,
@@ -308,13 +399,8 @@ export class CoffeeDrawer {
   }
 
   retry(event: Event): void {
-    if (this.quotaExhausted()) {
-      event.preventDefault();
-      return;
-    }
-    if (this.target && this.phase() !== 'scanning') void this.scan(this.target, this.scanning());
-    else if (this.solo()) this.scanSolo('button');
-    else this.submit(event);
+    event.preventDefault();
+    if (this.phase() === 'error') this.choose(this.scanning());
   }
 
   cancel(): void {
@@ -323,10 +409,7 @@ export class CoffeeDrawer {
   }
 
   tryAnother(): void {
-    this.phase.set('idle');
-    this.result.set(null);
-    this.error.set(null);
-    this.announcement.set('');
+    this.editSite('');
     this.focusAfterRender(() => this.field());
   }
 
@@ -386,11 +469,20 @@ export class CoffeeDrawer {
     }
     if (this.canceled) {
       this.phase.set('idle');
+      this.editSite(this.draft());
       this.announcement.set('Scan canceled.');
       this.focusAfterRender(() => this.field());
       return;
     }
     if (typeof outcome === 'string') return this.fail(outcome);
+    if (
+      this.googleRound() &&
+      (outcome.mode !== 'challenge' ||
+        !Array.isArray(outcome.tests) ||
+        outcome.tests.length !== 1 ||
+        outcome.tests[0] !== set)
+    )
+      return this.fail('test_mismatch');
     this.result.set(outcome);
     this.phase.set('result');
     this.report(outcome);
@@ -405,7 +497,7 @@ export class CoffeeDrawer {
           const value = outcome[side]?.[test.id]?.scores[category.id];
           const key =
             `${side}_${test.id}_${category.psi.replace('-', '_')}` as CoffeeScoreParameter;
-          if (value !== undefined) scores[key] = value;
+          if (value !== undefined && Number.isFinite(value)) scores[key] = value;
         }
     const verdict = this.verdict();
     if (verdict === 'solo') {
@@ -431,7 +523,7 @@ export class CoffeeDrawer {
       });
     } else {
       const t = this.tally();
-      this.announcement.set(`${VERDICT_COPY[verdict]} ${this.tallyText()}`);
+      this.announcement.set(`${this.verdictHeading()} ${this.tallyText()}`);
       this.analytics.track('coffee_result', {
         location: 'coffee-drawer',
         verdict,
@@ -439,6 +531,7 @@ export class CoffeeDrawer {
         test_source: this.source(),
         site_host: this.host,
         site_url: this.siteUrl,
+        ...this.prediction(),
         matchups_won_visitor: t.visitor,
         matchups_won_james: t.james,
         matchups_tied: t.tied,

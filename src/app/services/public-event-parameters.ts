@@ -262,6 +262,10 @@ export function publicEventParameters(
     output['site_url'] = url;
   }
   if (event === 'coffee_submitted' && output['site_url'] === undefined) return null;
+  if ((event === 'coffee_submitted' || event === 'coffee_result') && output['site_host'] === 'google.com') {
+    const prediction = input['prediction'];
+    if (prediction === 'james' || prediction === 'google') output['prediction'] = prediction;
+  }
   if (event === 'coffee_result') {
     const solo = input['verdict'] === 'solo';
     for (const key of coffeeMatchups) {

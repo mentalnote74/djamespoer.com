@@ -1,3 +1,7 @@
+## [Larry] 2026-12-26 Google prediction round (SCRUM-47)
+
+The drawer accepts google.com or the shortcut, requires a new prediction before replay, and keeps a failed run's pick and test on retry. The existing Coffee endpoint supplies both scores. Tips stay outside the Google round. Verified with INTERNAL browser fixtures at 390, 768 and 1280, 44 Angular checks, seven Worker tests and a production build. Live PageSpeed and payment services were not exercised. Pending review, no release.
+
 ## [Claude] 2026-12-26: Me card list heading (SCRUM-381)
 
 - The heading above a card's strengths is now built by `applicationFitHeading` in `src/app/content/application-intro.ts`: "N ways I can contribute to EMPLOYER right away". N is the list length.

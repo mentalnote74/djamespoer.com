@@ -34,7 +34,9 @@
     <ng-template #choiceButtons>
       <div class="coffee-choice__options">
         @for (choice of choices(); track choice.id) {
-          <button type="button" (click)="choose(choice.id)">{{ choice.label }}</button>
+          <button type="button" [disabled]="googleRound() && !pick()" (click)="choose(choice.id)">
+            {{ choice.label }}
+          </button>
         }
       </div>
     </ng-template>
@@ -49,7 +51,9 @@
         </p>
         <div class="coffee-choice__options">
           @if (manualSiteUrl(); as site) {
-            <a [href]="site" target="_blank" rel="noopener noreferrer">Open your site (new tab)</a>
+            <a [href]="site" target="_blank" rel="noopener noreferrer"
+              >Open {{ googleRound() ? 'Google' : 'your site' }} (new tab)</a
+            >
           }
           <a href="https://djamespoer.com/" target="_blank" rel="noopener noreferrer"
             >Open djamespoer.com (new tab)</a
@@ -113,7 +117,7 @@
               <strong>{{ tallyText() }}</strong>
             </p>
           }
-          <p class="coffee-drawer__legend">▲ won the matchup · = tie</p>
+          <p class="coffee-drawer__fine-print">▲ won the matchup · = tie</p>
         }
 
         <div class="coffee-results">
@@ -137,7 +141,9 @@
                     <th scope="colgroup" colspan="2">
                       {{ side === 'visitor' ? visitorLabel() : 'djamespoer.com' }}
                       @if (outcome.mode === 'challenge') {
-                        <small>{{ side === 'visitor' ? 'You' : 'Me' }}</small>
+                        <small>{{
+                          side === 'visitor' ? (googleRound() ? 'Google' : 'You') : 'Me'
+                        }}</small>
                       }
                     </th>
                   }
@@ -188,8 +194,8 @@
                   <tr>
                     <th scope="col">Category</th>
                     @if (outcome.mode === 'challenge') {
-                      <th scope="col">You</th>
-                      <th scope="col">Me</th>
+                      <th scope="col">{{ googleRound() ? 'Google' : 'You' }}</th>
+                      <th scope="col">{{ googleRound() ? 'James' : 'Me' }}</th>
                     } @else {
                       <th scope="col">djamespoer.com</th>
                     }
@@ -215,7 +221,9 @@
               </table>
             }
             @if (outcome.mode === 'challenge') {
-              <p class="coffee-drawer__key">You = {{ visitorLabel() }} · Me = djamespoer.com</p>
+              <p class="coffee-drawer__fine-print">
+                {{ googleRound() ? 'Google' : 'You' }} = {{ visitorLabel() }} · Me = djamespoer.com
+              </p>
             }
           </div>
         </div>
@@ -223,7 +231,7 @@
         @for (side of sides(); track side) {
           @for (test of tests(); track test.id) {
             @if (site(side)?.[test.id]; as run) {
-              <p class="coffee-drawer__key">
+              <p class="coffee-drawer__fine-print">
                 {{ side === 'visitor' ? visitorLabel() : 'djamespoer.com' }}: {{ test.label }},
                 PageSpeed Insights (Lighthouse
                 {{ run.lighthouseVersion || 'version not reported' }}), Chrome
@@ -234,13 +242,13 @@
             }
           }
         }
-        <p class="coffee-drawer__reports">
+        <p class="coffee-drawer__fine-print">
           Measured test results (JSON):
           @for (side of sides(); track side) {
             @if (!$first) {
               ·
             }
-            {{ side === 'visitor' ? 'yours' : 'mine' }}
+            {{ side === 'visitor' ? (googleRound() ? 'Google' : 'yours') : 'mine' }}
             @for (test of tests(); track test.id) {
               @if (site(side)?.[test.id]; as run) {
                 @if (test.id === 'desktop' && site(side)?.mobile) {
@@ -257,26 +265,37 @@
         @if (outcome.error) {
           <ng-container *ngTemplateOutlet="manualSteps" />
         }
-        <div class="coffee-drawer__actions">
+        <div class="coffee-choice__options">
           <a class="coffee-drawer__book" [href]="bookHref()" (click)="booked()">Let's set a time</a>
           <button type="button" (click)="tryAnother()">
             {{ outcome.mode === 'solo' ? 'Got a site? Challenge me' : 'Try another site' }}
           </button>
+          @if (googleRound()) {
+            <button type="button" (click)="playGoogle($event)">
+              <svg [appIcon]="icons.coffee" class="action-icon" aria-hidden="true"></svg>
+              Play again
+            </button>
+          }
         </div>
-        <!-- Run again explicitly chooses the shared mode. -->
-        <section class="coffee-choice" aria-labelledby="coffee-retest-heading">
-          <h3 id="coffee-retest-heading">Run again: which test?</h3>
-          <ng-container *ngTemplateOutlet="choiceButtons" />
-        </section>
+        @if (!googleRound()) {
+          <section class="coffee-choice" aria-labelledby="coffee-retest-heading">
+            <h3 id="coffee-retest-heading">Run again: which test?</h3>
+            <ng-container *ngTemplateOutlet="choiceButtons" />
+          </section>
+        }
       } @else {
         <!-- autofocus: the dialog's own focusing steps land on the heading, not the Close button. -->
         <h2 #heading id="coffee-heading" tabindex="-1" autofocus>Let's grab a coffee.</h2>
         <p>
-          One catch: we both run Google PageSpeed Insights, and the lower score buys. Drop in your
-          site and let's settle it.
+          @if (googleRound()) {
+            It's djamespoer.com against Google on Google's own PageSpeed test.
+          } @else {
+            Enter your site and we'll run both through Google PageSpeed Insights. Whoever wins fewer
+            categories buys coffee.
+          }
         </p>
         <form class="coffee-form" novalidate (submit)="submit($event)">
-          <label for="coffee-url"><strong>Your website</strong></label>
+          <label for="coffee-url"><strong>Website to challenge</strong></label>
           <p id="coffee-url-hint" class="coffee-form__hint">yoursite.com works fine</p>
           <input
             #field
@@ -289,8 +308,8 @@
             spellcheck="false"
             maxlength="2048"
             [value]="draft()"
-            (input)="draft.set($any($event.target).value)"
-            [readOnly]="phase() === 'scanning'"
+            (input)="editSite($any($event.target).value)"
+            [readOnly]="phase() === 'scanning' || quotaExhausted()"
             [attr.aria-invalid]="invalid() || null"
             [attr.aria-describedby]="
               invalid() ? 'coffee-url-hint coffee-url-error' : 'coffee-url-hint'
@@ -311,8 +330,34 @@
         @if (phase() === 'choose') {
           <!-- Explicit mode selection: both sites run the same PageSpeed test. -->
           <section class="coffee-choice" aria-labelledby="coffee-choice-heading">
-            <h3 #choiceHeading id="coffee-choice-heading" tabindex="-1">Which PageSpeed test?</h3>
-            <p>Choose the mode to use for both sites.</p>
+            <h3 #choiceHeading id="coffee-choice-heading" tabindex="-1">
+              {{ googleRound() ? 'Who wins?' : 'Which PageSpeed test?' }}
+            </h3>
+            @if (googleRound()) {
+              <fieldset class="coffee-pick">
+                <legend>Pick the site that wins more categories.</legend>
+                <label
+                  ><input
+                    type="radio"
+                    name="pick"
+                    [checked]="pick() === 'james'"
+                    (change)="pick.set('james')"
+                  />
+                  James</label
+                >
+                <label
+                  ><input
+                    type="radio"
+                    name="pick"
+                    [checked]="pick() === 'google'"
+                    (change)="pick.set('google')"
+                  />
+                  Google</label
+                >
+              </fieldset>
+              <p>Guess right and I buy. Guess wrong and you buy. Tie? We split it.</p>
+            }
+            <p>Choose the same test for both sites.</p>
             <ng-container *ngTemplateOutlet="choiceButtons" />
           </section>
         }
@@ -350,16 +395,29 @@
             </p>
             <button type="button" (click)="cancel()">Cancel</button>
           </div>
-        } @else if (phase() !== 'choose' && !quotaExhausted()) {
+        } @else if (phase() !== 'choose' && !quotaExhausted() && !googleRound()) {
           <div class="coffee-solo">
             <p class="coffee-solo__or">or</p>
-            <p><strong>No website? No problem.</strong></p>
-            <button type="button" (click)="scanSolo()">Just scan djamespoer.com</button>
+            <p><strong>No website?</strong></p>
+            <p>Think I can beat Google at its own game? Call it right and coffee's on me.</p>
+            <div class="coffee-choice__options">
+              <button type="button" (click)="playGoogle($event)">
+                <svg [appIcon]="icons.coffee" class="action-icon" aria-hidden="true"></svg>
+                Try google.com
+              </button>
+              <button type="button" (click)="scanSolo()">Just scan djamespoer.com</button>
+            </div>
           </div>
         }
         @if (errorCopy()) {
           <div class="coffee-drawer__error">
             <p #errorMessage tabindex="-1">{{ errorCopy() }}</p>
+            @if (googleRound() && pick() && !quotaExhausted()) {
+              <p>
+                Retry keeps your {{ pick() === 'james' ? 'James' : 'Google' }} pick and the
+                {{ scanning() }} test.
+              </p>
+            }
             @if (!quotaExhausted()) {
               <button type="button" (click)="retry($event)">Try again</button>
             }
@@ -372,7 +430,9 @@
         vary between runs and differ from Lighthouse run in your own browser.
       </p>
       <!-- SCRUM-245: the coffee tip, separate from the PageSpeed challenge. -->
-      <app-coffee-tip />
+      @if (!googleRound()) {
+        <app-coffee-tip />
+      }
     }
   </div>
 </dialog>

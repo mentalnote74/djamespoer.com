@@ -52,7 +52,6 @@
     font-size: 1.5rem;
   }
   // A programmatic reading target, not a control; controls keep the shared focus ring.
-  h2:focus,
   [tabindex='-1']:focus {
     outline: none;
   }
@@ -81,20 +80,11 @@
     inset-inline-end: 0.75rem;
     padding: 0;
   }
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-block-start: 1rem;
-  }
   &__error {
     margin-block-start: 1rem;
     padding-inline-start: 0.75rem;
     border-inline-start: 0.25rem solid;
   }
-  &__legend,
-  &__key,
-  &__reports,
   &__fine-print {
     font-size: 0.875rem;
   }
@@ -255,5 +245,18 @@
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-block-start: 0.5rem;
+  }
+}
+
+.coffee-pick {
+  padding: 0;
+  border: 0;
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-inline-end: 1rem;
+    min-block-size: foundation.$control-target;
+    cursor: pointer;
   }
 }
