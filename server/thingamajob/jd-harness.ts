@@ -7,7 +7,7 @@ import { boundedBytes } from './evidence-validation.ts';
 import { intakeJd, normalizeJd, JdIntakeError } from './jd-intake.ts';
 import { openAiReasoner, openAiScreenshotReader, providerMetadata } from './jd-provider.ts';
 import type { JdReasoner } from './jd-provider.ts';
-import { validateEvaluation, EvaluationUnavailable, JD_POLICY } from './jd-contract.ts';
+import { requiredPostingLines, validateEvaluation, EvaluationUnavailable, JD_POLICY } from './jd-contract.ts';
 import type { EvaluatedRequirement, EvaluationTruth } from './jd-contract.ts';
 import { incompleteInventory, evaluationContext, canonicalInventoryDigest } from './jd-policy.ts';
 import type { CompletenessConfiguration } from './jd-policy.ts';
@@ -52,6 +52,7 @@ export interface JdHarnessEnvironment
   PREP_WAKE_KEY?: string;
   DOTTIE_DATA_MODE?: 'TEST' | 'PROD';
   DOTTIE_LOOKUP_RECOVERY?: string;
+  DOTTIE_REQUIRED_LINES?: string;
   DOTTIE_CLEAN_LINK_REPAIR_CODES?: string;
   DOTTIE_PROD_ORIGIN?: string;
   TEAM_GENERATION_OVERRIDE?: string;
@@ -779,6 +780,12 @@ const dottiePendingMs = 10 * 60 * 1000;
 
 // Persist only structured failure categories in the private marker. Never include
 // posting text, error messages, candidate evidence or raw provider responses.
+function countDiagnostic(stage: unknown, code: unknown, count: unknown) {
+  return stage === 'verify_evaluation' && code === 'requirement_count' &&
+    typeof count === 'number' && Number.isSafeInteger(count) && count >= 0 && count <= 0xffffffff
+    ? { rejectedRequirementCount: count } : {};
+}
+
 export function resumeFailureMarker(stage: 'context' | 'evaluate' | 'verify_evaluation' | 'compose' | 'verify_resume' | 'report', error: unknown, elapsedMs: number) {
   const known = error instanceof EvaluationUnavailable ? error : undefined;
   const code = known && /^[a-z0-9_]{1,80}$/.test(known.code) ? known.code
@@ -788,6 +795,7 @@ export function resumeFailureMarker(stage: 'context' | 'evaluate' | 'verify_eval
   const { httpStatus, providerCode } = known?.details ?? {};
   return {
     failed: true, stage, code, elapsedMs,
+    ...countDiagnostic(stage, code, known?.details.rejectedRequirementCount),
     ...(typeof httpStatus === 'number' && Number.isInteger(httpStatus) && httpStatus >= 400 && httpStatus <= 599 ? { httpStatus } : {}),
     ...(typeof providerCode === 'string' && /^(credit_balance_exhausted|insufficient_quota|billing_hard_limit_reached|rate_limit_exceeded|invalid_api_key|model_not_found)$/.test(providerCode) ? { providerCode } : {}),
   };
@@ -918,9 +926,10 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
         if (!(await DOTTIE_RESUMES.get(key + 'resume.pdf'))) {
           const failed = prod && await DOTTIE_RESUMES.get(key + 'failed.json');
           if (failed) {
-            const { usage, stage, code, providerCode } = decode(await failed.arrayBuffer());
+            const { usage, stage, code, providerCode, rejectedRequirementCount } = decode(await failed.arrayBuffer());
             return reply(409, { dataMode, evaluationId, status: 'failed', usage,
-              failureStage: stage, failureReason: code, providerCode });
+              failureStage: stage, failureReason: code, providerCode,
+              ...countDiagnostic(stage, code, rejectedRequirementCount) });
           }
           return status(409, 'The private report requires a completed PDF.', true);
         }
@@ -1010,14 +1019,17 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
       let lookup;
       if (prod) {
         // Never fall through to the general model, including on an empty or failed lookup.
+        const requiredLines = requiredPostingLines(env.DOTTIE_REQUIRED_LINES, pinnedDigest!,
+          requestRecord.postingDigest, jobDescription);
         const result = await evaluateWithLotLookup(env.IDENTITY_DB, workspaceId,
           pinnedDigest!, resumeEvidence(canonical), jobDescription,
-          reasoner ?? openAiReasoner(OPENAI_API_KEY, 'gpt-6-luna', fetch, true),
+          reasoner ?? openAiReasoner(OPENAI_API_KEY, 'gpt-6-luna', fetch, true, requiredLines),
           async usage => { evaluationUsage = safeDetails(usage); }, rules,
-          approvedLookup(env.DOTTIE_LOOKUP_RECOVERY, pinnedDigest!, requestRecord.postingDigest));
+          approvedLookup(env.DOTTIE_LOOKUP_RECOVERY, pinnedDigest!, requestRecord.postingDigest),
+          requiredLines.length > 0);
         lookup = { mode: 'lookup-luna', candidateCount: result.candidateCount, localCount: result.localCount };
         stage = 'verify_evaluation';
-        evaluation = validateEvaluation(result.result, jobDescription, truths, incompleteInventory, true);
+        evaluation = validateEvaluation(result.result, jobDescription, truths, incompleteInventory, true, requiredLines);
         stage = 'verify_resume';
         checkpoint = { ...requestRecord, resume: assembleResumeFromRefs(truths, evaluation.requirements, jobDescription, true) };
       } else {

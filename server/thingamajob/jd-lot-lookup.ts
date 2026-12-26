@@ -127,9 +127,11 @@ export async function evaluateWithLotLookup(
   db: IdentityDatabase, workspace: string, digest: string, truths: EvaluationTruth[], posting: string,
   luna: JdReasoner, audit?: Parameters<JdReasoner['evaluate']>[3], guidance?: Parameters<JdReasoner['evaluate']>[4],
   recovery = false,
+  preserveSourceLines = false,
 ) {
   const resolved: EvaluatedRequirement[] = [];
-  const remaining = posting.split('\n').filter((line, index) => {
+  // Removing a locally resolved credential would renumber all following jN citations.
+  const remaining = preserveSourceLines ? posting : posting.split('\n').filter((line, index) => {
     const exact = exactCredential(line.trim(), truths, index);
     if (exact) resolved.push(exact);
     return !exact;

@@ -1,4 +1,4 @@
-import { evaluationInstructions, evaluationSchema, EvaluationUnavailable } from './jd-contract.ts';
+import { longPostingLimit, evaluationInstructions, evaluationSchema, EvaluationUnavailable } from './jd-contract.ts';
 import type { EvaluationTruth } from './jd-contract.ts';
 import { incompleteInventory } from './jd-policy.ts';
 import type { EvaluationContext } from './jd-policy.ts';
@@ -25,6 +25,7 @@ export function openAiReasoner(
   model: string,
   transport: typeof fetch = fetch,
   lookupOnly = false,
+  requiredLines: readonly number[] = [],
 ): JdReasoner {
   if (lookupOnly && model !== 'gpt-6-luna') throw new EvaluationUnavailable('lookup_model');
   let requested = false;
@@ -59,10 +60,18 @@ export function openAiReasoner(
         'truthId',
         'relation',
       ];
+      const requiredIds = lookupOnly ? requiredLines.map(position => 'j' + position) : [];
+      const coverage = requiredIds.length
+        ? '\nReturn at least one separately assessed row per listed source ID, including repeated items. ' +
+          'Keep all rows in numeric source order. Keep distinct clauses of one source together. ' +
+          'Preserve alternatives and split independent criteria. Never pad, omit or merge unrelated items. ' +
+          'Maximum ' + longPostingLimit + ' rows. Required IDs: ' +
+          requiredIds.join(',')
+        : '';
       const requestBody = JSON.stringify({
         model,
         instructions:
-          evaluationInstructions + guidanceInstructions(guidance) +
+          evaluationInstructions + guidanceInstructions(guidance) + coverage +
           (lookupOnly ? '\nYou have a short list of candidate facts, not the full record. A missing fact is UNKNOWN. Check each clause of compound requirements independently. Do not generalize a narrow safeguard into broad security experience, a browser check into an automated test suite, or overlapping roles into extra years. Return no more than two citations per row and one short reasoning sentence.' : '') +
           '\nTransport binding: jobDescription is supplied as sourceLines. In jdQuote, select the jN source-line reference that contains the criterion. In evidence, select a tN truth reference and relation; do not reproduce a quote. The server resolves the chosen source line and canonical statement verbatim. These reference fields are constrained by the schema. Keep all substantive evaluation rules above.',
         input: JSON.stringify({
@@ -166,11 +175,14 @@ export function openAiReasoner(
         .join('');
       try {
         const parsed = JSON.parse(text) as {
-          requirements?: { jdQuote: string; evidence?: { truthId: string; quote?: string }[] }[];
+          requirements?: { jdQuote: string; sourceLine?: number; evidence?: { truthId: string; quote?: string }[] }[];
         };
+        // Preserve the exact validated reference. The verifier checks coverage and order
+        // after lookup, including when multiple source IDs resolve to identical text.
         for (const r of parsed.requirements ?? []) {
           const passage = passages.get(r.jdQuote);
           if (!passage) throw new EvaluationUnavailable('jd_reference', metadata);
+          if (requiredIds.length) r.sourceLine = Number(r.jdQuote.slice(1));
           r.jdQuote = passage;
           for (const e of r.evidence ?? []) {
             const id = references.get(e.truthId);

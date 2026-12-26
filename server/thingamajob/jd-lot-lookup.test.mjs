@@ -121,3 +121,46 @@ test('Halvik compound Angular 18+ keeps current version evidence and leaves all 
   assert.equal(evaluated.localCount, 0);
   assert.equal(luna.evaluate.mock.callCount(), 1);
 });
+
+test('scoped lookup preserves exact jN through a local credential, repeated text and blank lines', async t => {
+  const f = fixture(t);
+  const digest = await canonicalInventoryDigest([angular]);
+  const lines = Array.from({length:65}, (_,i)=>'Distinct duty '+(i+1));
+  lines[1] = 'Required: Angular 22';
+  lines[3] = lines[4] = lines[5] = 'Repeated entry';
+  const posting = lines.join('\n\n');
+  const positions = lines.map((_,i)=>i+1).filter(n=>n!==5);
+  const simulate = async ids => {
+    const transport = async (_url, {body}) => {
+      const request = JSON.parse(body);
+      assert.deepEqual(JSON.parse(request.input).jobDescription.sourceLines,
+        lines.map((text,i)=>({id:'j'+(i+1),text})));
+      assert.equal(request.instructions.split('Required IDs: ')[1].split('\n')[0],
+        positions.map(n=>'j'+n).join(','));
+      const requirements = ids.map((n,i)=>({
+        id:'r'+i, jdQuote:'j'+n, requirement:lines[n-1], sourceLine:999,
+        importance:'required', outcome:'UNKNOWN', kind:'professional_qualification',
+        basis:'insufficient_evidence', materialGaps:[], currentEvidenceRequired:false,
+        reasoning:'Fixture has no proof.', evidence:[], question:null, publicWhy:null,
+      }));
+      return Response.json({model:request.model,status:'completed',output:[
+        {type:'message',content:[{type:'output_text',text:JSON.stringify({requirements})}]}
+      ]});
+    };
+    const provider = openAiReasoner('offline','gpt-6-luna',transport,true,positions);
+    const { result,localCount } = await evaluateWithLotLookup(f.database,'owner',digest,[angular],
+      posting,provider,undefined,[],false,true);
+    assert.equal(localCount,0);
+    return validateEvaluation(result,posting,[angular],incompleteInventory,true,positions).requirements;
+  };
+  const verified = await simulate(positions);
+  assert.deepEqual(verified.map(r=>r.sourceLine),positions);
+  assert(verified.every(r=>r.outcome==='UNKNOWN'));
+  assert.deepEqual((await simulate(lines.map((_,i)=>i+1))).map(r=>r.sourceLine),lines.map((_,i)=>i+1));
+  await assert.rejects(simulate(positions.map(n=>n===4?5:n)),{code:'requirement_coverage'});
+  await assert.rejects(simulate(positions.map(n=>n===6?4:n)),{code:'requirement_duplicate'});
+  await assert.rejects(simulate(positions.map(n=>n===4?6:n===6?4:n)),{code:'requirement_order'});
+  await assert.rejects(simulate([]),e=>e.code==='requirement_count' && e.details.rejectedRequirementCount===0);
+  await assert.rejects(simulate(Array(193).fill(1)),e=>e.code==='requirement_count' &&
+    e.details.rejectedRequirementCount===193);
+});
