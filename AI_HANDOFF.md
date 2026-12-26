@@ -4,6 +4,12 @@ James, 2026-12-25: Claude takes over the PM chair (`PM.cl`) from Larry, and Larr
 
 Known state: the sitemap count test in `scripts/discoverability.test.mjs` fails on `main` because it counts the 13 unlisted audience codes. PRs #41, #162, #178, #180 and #188 conflict with `main`. SCRUM-419 (Refer James super form) is designed and not started.
 
+## [Claude] 2026-12-26: Me card list heading (SCRUM-381)
+
+- The heading above a card's strengths is now built by `applicationFitHeading` in `src/app/content/application-intro.ts`: "N ways I can contribute to EMPLOYER right away". N is the list length.
+- `fit.summary` and the card title are only read for the employer's name. Working notes saved there no longer show. With no name found, the heading says "N ways I can contribute right away".
+- Stored card records were not changed. 110 of 213 live cards with a list get a corrected heading; 103 were already right.
+
 ## [Claude] 2026-12-25 Search setup for tailored links
 
 SCRUM-381. The `noindex` header I added with SCRUM-417 dropped employer cards to Lighthouse SEO 69. It is removed. Every tailored link (employer, Refer, résumé, platform) is crawlable and names a public role page as its canonical: its own role, or Senior UX (`c-p3h7`) when it has no role. The site root is never the canonical for a `/c-` page, because Lighthouse fails that. James directed that a Refer page carry only its code: its HTML has no name or email, and `/js/referral-card.js` and the app read them from `/api/referrals/card/<code>`. Local INTERNAL Worker checks passed at 390, 768 and 1280 with no layout shift. Production Lighthouse remains with James.

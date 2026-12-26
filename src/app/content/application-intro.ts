@@ -6,7 +6,33 @@ export const applicationRecordMaxBytes = 16384;
 
 export type ApplicationIntro = Pick<HomeContent['intro'], 'title' | 'subtitle' | 'children' | 'actions'>;
 
-export const defaultApplicationFitSummary = 'Here is how James can jump in and fill this role.';
+// A run of capitalized words, such as "Gather AI" or "inBrain".
+const nameWord = '[a-z]*[A-Z0-9(]\\S*';
+const employerName = '(' + nameWord + '(?: ' + nameWord + ')*)';
+const employerPatterns = [
+  /\bcontribute to (.+?)(?: right away)?\.?$/,
+  new RegExp('\\bhelp ' + employerName),
+  new RegExp('\\b(?:bring to|fits|maps to|at) ' + employerName),
+];
+
+function employerFrom(...texts: (string | undefined)[]): string | null {
+  for (const pattern of employerPatterns) {
+    for (const text of texts) {
+      const name = pattern.exec(text ?? '')?.[1];
+      if (name) return name.replace(/ \(.*\)$/, '').replace(/[’']s$|[.,]$/, '');
+    }
+  }
+  return null;
+}
+
+/**
+ * The heading above a card's list of strengths. It is always built from the list itself,
+ * so a working note saved in the card's summary can never appear on the page.
+ */
+export function applicationFitHeading(fit: ApplicationFit, cardTitle?: string): string {
+  const employer = employerFrom(fit.summary, cardTitle);
+  return `${fit.strengths.length} ways I can contribute ${employer ? `to ${employer} ` : ''}right away`;
+}
 
 export function applicationProofActions(actions: ApplicationIntro['actions']): ApplicationIntro['actions'] {
   return actions.filter(({ href, icon }) =>

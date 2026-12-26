@@ -1,9 +1,9 @@
 import {
   applicationCardScriptId,
+  applicationFitHeading,
   applicationProofActions,
   applicationRecordMaxBytes,
   applicationSlots,
-  defaultApplicationFitSummary,
   introParagraphs,
   parseApplicationHomepage,
   type ApplicationFit,
@@ -46,7 +46,7 @@ function iconHtml(icon: IconData, scope: string, classes = ''): string {
   return '<svg' + scope + ' class="' + classes + '" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + shapes.join('') + '</svg>';
 }
 
-function fitHtml(fit: ApplicationFit, scope: string): string {
+function fitHtml(fit: ApplicationFit, scope: string, cardTitle?: string): string {
   const evidence = fit.strengths.map(({ text, why, resumeSection }) =>
     '<li' + scope + '><strong>' + escapeHtml(text) + '</strong>' +
     (why ? '<p' + scope + '>' + escapeHtml(why) + '</p>' : '') +
@@ -54,7 +54,7 @@ function fitHtml(fit: ApplicationFit, scope: string): string {
     '</li>',
   );
   return '<summary' + scope + '>' + iconHtml(listChecksIcon, scope, 'action-icon') +
-    '<h3' + scope + '>' + escapeHtml(fit.summary ?? defaultApplicationFitSummary) + '</h3>' +
+    '<h3' + scope + '>' + escapeHtml(applicationFitHeading(fit, cardTitle)) + '</h3>' +
     iconHtml(chevronDownIcon, scope, 'action-icon disclosure-chevron') +
     '</summary><ul' + scope + ' class="disclosure-content">' + evidence.join('') + '</ul>' +
     '<button type="button" class="icon-control home-profile__print home-profile__print--bottom" aria-label="Click to Print" title="Click to Print">' +
@@ -173,7 +173,7 @@ export async function applicationHomepageResponse(
           paragraph.after(laterParagraphs.map(html => '<p' + scope + '>' + html + '</p>').join(''), { html: true });
         } })
         .on('.home-profile > .disclosure', { element: disclosure => {
-          if (fit) disclosure.setInnerContent(fitHtml(fit, scope), { html: true });
+          if (fit) disclosure.setInnerContent(fitHtml(fit, scope, page.intro?.title), { html: true });
         } })
         .on('.home-profile > .profile-actions', { element: nav => {
           const actions = applicationProofActions(intro.actions).map(({ href, label, icon }) =>
