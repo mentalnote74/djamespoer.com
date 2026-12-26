@@ -1,4 +1,5 @@
-import { applicationRecordMaxBytes, parseApplicationHomepage } from '../../src/app/content/application-intro.ts';
+import { volunteersGap } from './employer-copy.ts';
+import { type ApplicationHomepage, introParagraphs, applicationRecordMaxBytes, parseApplicationHomepage } from '../../src/app/content/application-intro.ts';
 import { publishedHomepageCampaigns } from '../../src/app/content/campaign-path.ts';
 import { boundedBytes, EvidenceInputError } from './evidence-validation.ts';
 import type { OriginalBucket } from './original-storage.ts';
@@ -138,6 +139,27 @@ export async function reservedEvaluation(bucket: OriginalBucket, evaluationId: s
   return saved ? read<ApplicationEvaluation>(saved) : undefined;
 }
 
+function checkCardCopy({ intro, fit, sections }: ApplicationHomepage) {
+  const lines = [];
+  if (intro) {
+    lines.push(intro.title, intro.subtitle, ...intro.actions.map(action => action.label));
+    for (const paragraph of introParagraphs(intro.children)) {
+      lines.push(paragraph.map(node => typeof node === 'string' ? node : node.children?.join('')).join(''));
+    }
+  }
+  // strength.text is the employer's requirement. Only the response is ours.
+  if (fit) {
+    lines.push(fit.summary);
+    for (const strength of fit.strengths) lines.push(strength.why, strength.resumeSection);
+  }
+  for (const section of Object.values(sections ?? {})) {
+    lines.push(section.heading, ...(section.paragraphs ?? []), ...(section.bullets ?? []),
+      ...(section.links ?? []).map(link => link.label));
+  }
+  const blocked = lines.find(line => line && volunteersGap(line));
+  if (blocked) throw new ApplicationError(422, 'Remove the volunteered gap from this line: ' + blocked);
+}
+
 class ApplicationError extends Error {
   readonly status: number;
   constructor(status: number, message: string) {
@@ -226,12 +248,15 @@ export async function applicationAction(
     if (action === 'rollback') {
       const previous = await privateBucket.get(records + (revision - 1));
       if (!previous) return reply(409, { error: 'No previous version is available.' });
-      candidate = await read(previous);
+      candidate = parseApplicationHomepage(await read(previous), code);
+      if (!candidate) return reply(409, { error: 'The previous card is invalid.' });
+      checkCardCopy(candidate);
       operation = 'rollback-' + revision;
     } else {
       candidate = parseApplicationHomepage({ ...data.card, code, fallback }, code);
       if (!candidate?.intro || !candidate.fit || bytes(candidate).byteLength > applicationRecordMaxBytes)
         return reply(422, { error: 'Supply an approved Me card and JD-ordered fit list in the documented format.' });
+      checkCardCopy(candidate);
       operation = await digest({ applicationId, expectedRevision, card: candidate });
       if (action === 'preview') return reply(200, { liveUrl, revision, card: candidate, previewHash: operation });
       if (previewHash !== operation) return reply(409, { error: 'Preview and approve this exact card before publishing.' });
