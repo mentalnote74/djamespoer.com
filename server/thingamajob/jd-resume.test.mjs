@@ -591,6 +591,13 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   const sent = JSON.parse(provider.mock.calls[start].arguments[1].body);
   assert.equal(sent.model, 'gpt-6-luna');
   assert.equal(sent.max_output_tokens, 8192);
+  const approved = await call({ ...reserve, requestKey: crypto.randomUUID() });
+  const recoveryEnv = { ...managedEnv, DOTTIE_LOOKUP_RECOVERY: truthDigest + ':' + postingDigest };
+  assert.equal((await production.fetch(generate(approved), recoveryEnv)).status, 422);
+  assert.equal(provider.mock.callCount(), start + 2);
+  assert.equal(JSON.parse(provider.mock.calls[start + 1].arguments[1].body).max_output_tokens, 12000);
+  assert.equal((await production.fetch(generate(approved), recoveryEnv)).status, 409);
+  assert.equal(provider.mock.callCount(), start + 2);
   assert.ok(JSON.parse(sent.input).canonicalTruths.length <= 3);
   const publicCard = (await read(alpha)).card;
   provider.mock.mockImplementation(async (url, options) => {

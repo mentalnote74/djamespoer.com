@@ -13,6 +13,7 @@ import { incompleteInventory, evaluationContext, canonicalInventoryDigest } from
 import type { CompletenessConfiguration } from './jd-policy.ts';
 import { evaluationCard, evaluationSummary } from './jd-summary.ts';
 import { evaluateWithLotLookup } from './jd-lot-lookup.ts';
+import { approvedLookup } from './jd-coverage.ts';
 import { assembleResumeFromRefs, composeResume, resumeEvidence, validateResume, renderResumePdf, resumeFileName, RESUME_POLICY } from './jd-resume.ts';
 import type { ResumeSource, TailoredResume } from './jd-resume.ts';
 import type { OriginalBucket } from './original-storage.ts';
@@ -50,6 +51,7 @@ export interface JdHarnessEnvironment
   PREP_WAKE_URL?: string;
   PREP_WAKE_KEY?: string;
   DOTTIE_DATA_MODE?: 'TEST' | 'PROD';
+  DOTTIE_LOOKUP_RECOVERY?: string;
   DOTTIE_CLEAN_LINK_REPAIR_CODES?: string;
   DOTTIE_PROD_ORIGIN?: string;
   TEAM_GENERATION_OVERRIDE?: string;
@@ -1011,7 +1013,8 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
         const result = await evaluateWithLotLookup(env.IDENTITY_DB, workspaceId,
           pinnedDigest!, resumeEvidence(canonical), jobDescription,
           reasoner ?? openAiReasoner(OPENAI_API_KEY, 'gpt-6-luna', fetch, true),
-          async usage => { evaluationUsage = safeDetails(usage); }, rules);
+          async usage => { evaluationUsage = safeDetails(usage); }, rules,
+          approvedLookup(env.DOTTIE_LOOKUP_RECOVERY, pinnedDigest!, requestRecord.postingDigest));
         lookup = { mode: 'lookup-luna', candidateCount: result.candidateCount, localCount: result.localCount };
         stage = 'verify_evaluation';
         evaluation = validateEvaluation(result.result, jobDescription, truths, incompleteInventory, true);
