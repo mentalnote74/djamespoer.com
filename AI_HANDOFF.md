@@ -1,14 +1,14 @@
-## [Claude] 2026-12-25 Claude is acting PM; Larry builds the backlog
-
-James, 2026-12-25: Claude takes over the PM chair (`PM.cl`) from Larry, and Larry (`LD.lx`) builds out the backlog. Larry gets a whole ordered batch at once and moves to the next story without waiting. The batch is in the newest PM comment on SCRUM-419.
-
-Known state: the sitemap count test in `scripts/discoverability.test.mjs` fails on `main` because it counts the 13 unlisted audience codes. PRs #41, #162, #178, #180 and #188 conflict with `main`. SCRUM-419 (Refer James super form) is designed and not started.
-
 ## [Claude] 2026-12-26: Me card list heading (SCRUM-381)
 
 - The heading above a card's strengths is now built by `applicationFitHeading` in `src/app/content/application-intro.ts`: "N ways I can contribute to EMPLOYER right away". N is the list length.
 - `fit.summary` and the card title are only read for the employer's name. Working notes saved there no longer show. With no name found, the heading says "N ways I can contribute right away".
 - Stored card records were not changed. 110 of 213 live cards with a list get a corrected heading; 103 were already right.
+
+## [Claude] 2026-12-25 Claude is acting PM; Larry builds the backlog
+
+James, 2026-12-25: Claude takes over the PM chair (`PM.cl`) from Larry, and Larry (`LD.lx`) builds out the backlog. Larry gets a whole ordered batch at once and moves to the next story without waiting. The batch is in the newest PM comment on SCRUM-419.
+
+Known state: the sitemap count test in `scripts/discoverability.test.mjs` fails on `main` because it counts the 13 unlisted audience codes. PRs #41, #162, #178, #180 and #188 conflict with `main`. SCRUM-419 (Refer James super form) is designed and not started.
 
 ## [Claude] 2026-12-25 Search setup for tailored links
 
