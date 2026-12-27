@@ -14,8 +14,16 @@ const blockedLines = [
   'Expertise is not documented.',
   'I prototype without claiming mastery.',
   'Figma (working knowledge)',
+  'Working knowledge of Figma.',
+  'Working knowledge of Figma, not documented expert proficiency. Mastery of Justinmind.',
+  'Working knowledge of Figma.\nMastery of Justinmind.',
+  'Working knowledge of Sketch and mastery of Justinmind.',
+  'on the tested /thingamajob route',
+  'for the tested Thingamajob route',
+  'a Point-listed operating state',
+  'relevant evidence in posting order',
 ];
-const approvedToolClaim = 'I prototype in Justinmind, functionally equivalent to Figma.';
+const approvedToolClaim = 'I have working knowledge of Figma and mastery of Justinmind, a functionally equivalent tool.';
 const employerQuote = 'Advanced working knowledge of Figma.';
 
 // Fictional candidate evidence only.
