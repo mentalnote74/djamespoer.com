@@ -1,6 +1,17 @@
 <ul class="home-projects home-projects__list" [class.home-projects__list--stacked]="stacked()" [class.home-projects__list--pair]="cards().length === 2" [attr.aria-label]="heading()">
   @for (card of cards(); track card) {
     @switch (card) {
+      @case ('consulting') {
+        <li class="project project--consulting">
+          <div class="card-heading">
+            <app-project-mark kind="consulting" />
+            <span class="card-category">CONSULTING</span>
+            <svg [appIcon]="icons.arrowUpRight" class="card-arrow" aria-hidden="true"></svg>
+          </div>
+          <h3><a data-public-track href="/consulting">Work with me<span class="visually-hidden"> — Explore consulting</span></a></h3>
+          <p>Angular modernization, accessibility remediation, design systems and UX engineering. Get senior expertise for your next project.</p>
+        </li>
+      }
       @case ('engineering') {
         <li class="project project--engineering">
       <div class="card-heading">

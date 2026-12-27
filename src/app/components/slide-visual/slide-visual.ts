@@ -1,3 +1,5 @@
+import { Icon } from '../icon/icon';
+import { arrowUpRightIcon } from '../icon/icons/arrow-up-right';
 import { Component, input, output } from '@angular/core';
 import { SwvSlide } from '../swv-slide/swv-slide';
 import { RouterLink } from '@angular/router';
@@ -21,6 +23,7 @@ import { FlexHeroSlide } from '../flex-hero-slide/flex-hero-slide';
 @Component({
   selector: 'app-slide-visual',
   imports: [
+    Icon,
     SwvSlide,
     RouterLink,
     PublicTrack,
@@ -43,6 +46,7 @@ import { FlexHeroSlide } from '../flex-hero-slide/flex-hero-slide';
   styleUrl: './slide-visual.scss',
 })
 export class SlideVisual {
+  readonly arrow = arrowUpRightIcon;
   readonly ready = output<void>();
   readonly slide = input.required<PortfolioSlideDefinition>();
   readonly active = input(true);

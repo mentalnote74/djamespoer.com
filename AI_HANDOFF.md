@@ -1,3 +1,7 @@
+## [Larry] SCRUM-425 consulting review
+
+The general homepage links to the prerendered consulting page through a text slide and the first gallery card. Quotes follow discovery. Unit tests passed (639), the build rendered 145 routes and the production keyboard smoke check passed. Owner review and release checks remain open.
+
 ## [Larry] 2026-12-26 SCRUM-406 draft review
 
 Resume assembly and PDF rendering screen candidate claims. Card preview, publish and rollback show the blocked line. Employer requirement fields and private reports stay separate. TypeScript and 220 offline tests passed with the Node resolver inherited by child processes. Claude review pending. SCRUM-413 stop remains in effect.

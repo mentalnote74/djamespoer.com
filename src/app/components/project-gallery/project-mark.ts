@@ -4,7 +4,7 @@ import { userRoundIcon } from '../icon/icons/user-round';
 import { briefcaseBusinessIcon } from '../icon/icons/briefcase-business';
 import { gitCompareIcon } from '../icon/icons/git-compare';
 
-export type ProjectMarkKind = 'engineering' | 'thingamajob' | 'van' | 'town' | 'agents' | 'writing' | 'meter' | 'a-to-z' | 'profile';
+export type ProjectMarkKind = 'consulting' | 'engineering' | 'thingamajob' | 'van' | 'town' | 'agents' | 'writing' | 'meter' | 'a-to-z' | 'profile';
 
 @Component({
   selector: 'app-project-mark',
