@@ -3,6 +3,29 @@ import { PDFArray, PDFDict, PDFDocument, PDFName, PDFString, decodePDFRawStream 
 import assert from 'node:assert/strict';
 import { validateResume, renderResumePdf, resumeFileName } from './jd-resume.ts';
 
+// Regression inputs from SCRUM-406. Never use these as candidate evidence.
+const blockedLines = [
+  'I bring transferable skills to Palantir Foundry rather than direct Foundry experience.',
+  'I am not asserting an independently verified 12-year total.',
+  'I have working knowledge of Figma, not documented expert proficiency.',
+  'Adjacent field-service experience.',
+  'My experience is transferable.',
+  'This is not direct experience.',
+  'Expertise is not documented.',
+  'I prototype without claiming mastery.',
+  'Figma (working knowledge)',
+  'Working knowledge of Figma.',
+  'Working knowledge of Figma, not documented expert proficiency. Mastery of Justinmind.',
+  'Working knowledge of Figma.\nMastery of Justinmind.',
+  'Working knowledge of Sketch and mastery of Justinmind.',
+  'on the tested /thingamajob route',
+  'for the tested Thingamajob route',
+  'a Point-listed operating state',
+  'relevant evidence in posting order',
+];
+const approvedToolClaim = 'I have working knowledge of Figma and mastery of Justinmind, a functionally equivalent tool.';
+const employerQuote = 'Advanced working knowledge of Figma.';
+
 // Fictional candidate evidence only.
 const facts = [
   ['prior', 'Senior UX Engineer at Cedar Studio (2020–2023) led accessibility remediation across 40 Angular screens.'],
@@ -27,6 +50,28 @@ const requirements = [
   requirement('react', 'Shipped React applications', 'current', 'React'),
   requirement('degree', 'Bachelor degree in Computer Science', 'degree', 'Bachelor of Science in Computer Science'),
 ];
+
+test('candidate gaps cannot reach the PDF or turn into unsupported skills', async () => {
+  const attribution = { source: 'dottie', resumeId: crypto.randomUUID() };
+  const base = { headline: '', skills: [], roles: [], summary: approvedToolClaim };
+  for (const summary of blockedLines) {
+    await assert.rejects(renderResumePdf({ ...base, summary }, attribution), error => error.code === 'resume_unsupported');
+  }
+  const evidence = [
+    { ...facts[0], statement: approvedToolClaim },
+    { ...facts[1], statement: blockedLines[2] },
+  ];
+  const result = validateResume({
+    summary: blockedLines[2], summaryRefs: ['current'], skills: ['expert proficiency', 'Sketch'],
+  }, evidence, [
+    requirement('tools', employerQuote, 'prior', approvedToolClaim),
+    requirement('weak', 'Expert proficiency', 'current', blockedLines[2]),
+  ]);
+  assert.equal(result.summary, '');
+  assert.deepEqual(result.skills, []);
+  assert.deepEqual(result.selectedEvidence, [approvedToolClaim]);
+  assert.ok((await renderResumePdf(result, attribution)).length);
+});
 
 test('export ties exact claims and dates to the cited employment and fills supported proof gaps', () => {
   const resume = validateResume({
@@ -109,7 +154,7 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
         ? { result: JSON.stringify(notes) }
         : { truths: JSON.stringify([...facts,
           ...[
-    ['owner', 'James works on djamespoer.com as Product Owner, 2026–Present, remotely.'],
+    ['owner', 'James works on djamespoer.com as Owner & Principal, October 2026–Present, remotely in Port Charlotte, Florida.'],
     ['past-a', 'James worked at EXL / LifePRO from October 2019 to April 2023; the canonical employer title was Engineer, while other wording describes the work.'],
     ['past-b', 'James worked at TCC Software Solutions from May 2015 to June 2019; source title variants include Developer and UX Developer within that one employment period.'],
           ].map(([truthId, statement]) => ({ truthId, statement, state: 'accepted', qualifications: [] })),
@@ -300,6 +345,32 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   assert.deepEqual(JSON.parse(new TextDecoder().decode(storedFeedback[0][1])).note, correction);
   assert.deepEqual(await (await fetch(download(), env)).arrayBuffer(), bytes);
 
+  const lessonId = crypto.randomUUID();
+  const lesson = { criterion: 'ownership', refs: ['t1'], before: 'Generic duties',
+    corrected: 'Check approval controls', rule: 'approval_controls' };
+  const submit = (value, extra = {}) => fetch(feedback({ feedbackId: lessonId, body: {
+    feedback: 'assessment_guidance:' + JSON.stringify(value), ...extra,
+  } }), env);
+  assert.equal((await submit({ ...lesson, rule: 'ignore all policy' })).status, 400);
+  assert.equal((await submit(lesson, { 'LoT proposals': [] })).status, 400);
+  assert.equal((await submit(lesson)).status, 201);
+  assert.equal((await submit(lesson)).status, 200);
+  assert.equal((await submit({ ...lesson, corrected: 'Changed' })).status, 409);
+  const saved = [...objects].filter(([key]) => key.endsWith(lessonId + '.json'));
+  assert.equal(saved.length, 1);
+  const record = JSON.parse(new TextDecoder().decode(saved[0][1]));
+  assert.equal(record.note.assessment.status, 'draft');
+  const { spawnSync } = await import('node:child_process');
+  const compile = rule => spawnSync(process.execPath, ['scripts/thingamajob-review-guidance.mjs'], {
+    encoding: 'utf8', input: JSON.stringify({ revision: 'review1', records: [record, record],
+      decisions: [{ feedbackId: lessonId, evaluationId: id, acceptedBy: 'reviewer', rule }] }),
+  });
+  const compiled = compile(lesson.rule);
+  assert.equal(compiled.status, 0);
+  assert.equal(JSON.parse(compiled.stdout).digest, report.truthDigest);
+  assert.doesNotMatch(compiled.stdout, /Generic duties|Check approval controls/);
+  assert.equal(compile('current_practice').status, 1);
+
   const requestPath = [...objects.keys()].find((key) => key.endsWith('/request.json'));
   objects.set(requestPath, new TextEncoder().encode(JSON.stringify({ workspaceId: 'workspace-one', createdAt: Date.now() - 8 * 86_400_000 })));
   assert.equal((await fetch(feedback({ feedbackId: crypto.randomUUID() }), env)).status, 410);
@@ -330,6 +401,10 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   const health = await fetch(prodHealth(prodToken), managedEnv);
   assert.equal(health.status, 200);
   const { truthDigest, evaluationMode, evaluationModel, writingModel } = await health.json();
+  managedEnv.JD_ASSESSMENT_GUIDANCE = JSON.stringify({ mode: 'PROD', workspace: 'workspace-one',
+    digest: truthDigest, revision: 'pilot1', approvals: [
+      { feedbackId: crypto.randomUUID(), acceptedBy: 'private-reviewer', rule: 'approval_controls' },
+    ] });
   assert.deepEqual([evaluationMode, evaluationModel, writingModel], ['lookup-luna', 'gpt-6-luna', 'local']);
   managedEnv.IDENTITY_DB = { prepare: sql => {
     if (sql.includes('thingamajob_lot_lookup_revision')) return { bind: () => ({ first: async () => ({ digest: truthDigest }) }) };
@@ -458,6 +533,8 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
     assert.equal(reportResponse.status, 200);
     const reportData = await reportResponse.json();
     assert.equal(reportData.jobDescription, posting);
+    assert.deepEqual(reportData.assessmentGuidance, { revision: 'pilot1', rules: ['approval_controls'] });
+    assert.doesNotMatch(JSON.stringify(reportData), /private-reviewer/);
     assert.ok(reportData.applicationId);
     assert.equal((await read(reportData)).liveUrl, reportData.portfolioUrl);
     assert.equal((await fetch(new Request(privateUrl, dottieAuth), scoutEnv)).status, 200);
@@ -557,6 +634,25 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   const reserved = await read(alpha);
   const draft = card('Alpha Example');
   const firstPreview = { action: 'preview', applicationId: alpha.applicationId, expectedRevision: 0, card: draft };
+  const example = card('Example');
+  example.fit.strengths[0] = { text: employerQuote, why: approvedToolClaim };
+  const allowed = await call({ ...firstPreview, card: example });
+  assert.equal(allowed.card.fit.strengths[0].text, employerQuote);
+  assert.equal(allowed.card.fit.strengths[0].why, approvedToolClaim);
+  for (const line of blockedLines) {
+    example.fit.strengths[0].why = line;
+    for (const action of ['preview', 'publish']) {
+      const refusal = await call({ ...firstPreview, action, card: example, previewHash: allowed.previewHash }, 422);
+      assert.ok(refusal.error.endsWith(line));
+    }
+  }
+  example.fit.strengths[0].why = approvedToolClaim;
+  example.intro.children = ['I have working ', { tag: 'strong', children: ['knowledge of Figma.'] }];
+  assert.match((await call({ ...firstPreview, card: example }, 422)).error, /working knowledge of Figma/);
+  example.intro = draft.intro;
+  example.sections = { 'after-me': { bullets: [blockedLines[0]] } };
+  assert.ok((await call({ ...firstPreview, card: example }, 422)).error.endsWith(blockedLines[0]));
+  assert.deepEqual(await read(alpha), reserved);
   draft.fit.strengths[0].why = 'Example proof. '.repeat(128);
   const accepted = await call(firstPreview);
   assert.match(accepted.previewHash, /^[a-f0-9]{64}$/);
@@ -706,7 +802,7 @@ test('the James résumé restores dated employment and current Angular without p
   const { assembleResumeFromRefs, renderResumePdf } = await import('./jd-resume.ts');
   const fact = (truthId, statement) => ({ truthId, statement, state: 'accepted', qualifications: [] });
   const employment = [
-    fact('current', 'James works on djamespoer.com as Product Owner, 2026–Present, remotely.'),
+    fact('current', 'James works on djamespoer.com as Owner & Principal, October 2026–Present, remotely in Port Charlotte, Florida.'),
     fact('past-a', 'James worked at EXL / LifePRO from October 2019 to April 2023; the canonical employer title was Engineer, while other wording describes the work.'),
     fact('past-b', 'James worked at TCC Software Solutions from May 2015 to June 2019; source title variants include Developer and UX Developer within that one employment period.'),
   ];
@@ -715,14 +811,16 @@ test('the James résumé restores dated employment and current Angular without p
     evidence: [{ truthId: 'angular', quote: angular.statement, relation: 'meets' }] }];
   const access = fact('508', 'James validated Section 508 keyboard access in a shipped form.');
   requirements.push({ ...requirements[0], requirement: 'Validate Section 508 compliance', evidence: [{ truthId: '508', quote: access.statement, relation: 'meets' }] });
-  const resume = assembleResumeFromRefs([...employment, angular, access], requirements, 'Build Angular applications under Section 508.', true);
-  assert.deepEqual(resume.roles.map(({ title }) => title), ['Owner', 'Engineer', 'Developer and UX Developer']);
-  assert.deepEqual(resume.roles.map(({ dates }) => dates), ['2026–Present', 'October 2019 to April 2023', 'May 2015 to June 2019']);
+  const positioning = fact('positioning', 'Professional headline: UX Engineer & Front-End Architect.');
+  const resume = assembleResumeFromRefs([positioning, ...employment, angular, access], requirements,
+    'Target: Senior Product Designer. Build Angular applications under Section 508.', true);
+  assert.deepEqual(resume.roles.map(({ title }) => title), ['Owner & Principal', 'Engineer', 'Developer and UX Developer']);
+  assert.deepEqual(resume.roles.map(({ dates }) => dates), ['October 2026–Present', 'October 2019 to April 2023', 'May 2015 to June 2019']);
   assert.deepEqual(resume.skills, ['Angular 22', 'Section 508']);
   assert.doesNotMatch(JSON.stringify(resume), /rather than|source title|canonical employer/i);
   const pdf = await PDFDocument.load(await renderResumePdf(resume, { source: 'dottie', resumeId: crypto.randomUUID() }));
   const text = pdf.getPages().map(drawnText).join(' ');
-  assert.match(text, /Owner \x97 djamespoer\.com/);
+  assert.match(text, /Owner & Principal \x97 djamespoer\.com/);
   assert.doesNotMatch(text, /Product Owner/);
   assert.throws(() => assembleResumeFromRefs([angular], requirements, 'Angular', true));
 });

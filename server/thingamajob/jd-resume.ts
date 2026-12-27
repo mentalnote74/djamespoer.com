@@ -1,3 +1,4 @@
+import { volunteersGap } from './employer-copy.ts';
 import { PDFDocument, PDFString, StandardFonts, rgb } from 'pdf-lib';
 import type { PDFFont, PDFPage } from 'pdf-lib';
 import { EvaluationUnavailable } from './jd-contract.ts';
@@ -6,7 +7,7 @@ import { boundedBytes } from './evidence-validation.ts';
 
 /** SCRUM-194: a JD-tailored résumé composed ONLY from canonical truths. The model selects,
  * orders and words; the server keeps only what canonical statements support. */
-export const RESUME_POLICY = 'scrum-194-v2';
+export const RESUME_POLICY = 'scrum-406-v3';
 
 export const RESUME_CONTACT = {
   name: 'D. James Poer',
@@ -75,7 +76,7 @@ Present James as a senior practitioner, never as a junior or a slouch. Lead with
 Use ONLY the supplied canonical truths about James. Every fact must come from them. Select exact contiguous excerpts from canonical statements for each summary, bullet and education item. Copy a supported headline and skills verbatim. Cite the fact containing each excerpt.
 Never invent employers, titles, dates, durations, metrics, numbers, technologies, credentials or outcomes. Copy employer names, job titles and date ranges exactly as written in the truths you cite in headingRefs. Use exact durations only when the source directly states that duration for that work or technology. Never compute duration from employment dates. Keep bullets under the employer and period stated in the cited fact. Use a shipped example for a required technology when there is evidence, and include a verified degree when the posting requires one.
 Order roles reverse-chronologically with current work first. Omit career-pause explanations and preserve verified employment dates exactly.
-The résumé is employer-facing. Use positive, substantiated evidence and omit match scores, evaluation commentary, and lists of missing qualifications.
+The résumé is employer-facing. Lead with the verified strength and stop. Omit unsupported requirements. Never volunteer a gap or invent a skill. Use positive, substantiated evidence and omit match scores, evaluation commentary, and lists of missing qualifications.
 headline: a short professional title that fits the target role and is supported by the truths. summary: one exact excerpt aimed at this role; cite it in summaryRefs.
 skills: up to 24 skills, most relevant to the job first; use only skills named in the truths.
 For each bullet, cite every truth it relies on in refs (tN references). Prefer accomplishments and concrete implementation over duties. Up to 6 bullets per role, most relevant first. Return only the strict schema.`;
@@ -127,13 +128,13 @@ export function validateResume(
     education?: Claim[];
     roles?: unknown;
   };
-  const available = resumeEvidence(truths);
+  const available = resumeEvidence(truths).filter(({ statement }) => !volunteersGap(statement));
   const byId = new Map(available.map((fact) => [fact.truthId, fact.statement]));
   const cited = (ids: unknown) =>
     Array.isArray(ids) ? ids.map((id) => byId.get(String(id))).filter((s): s is string => !!s) : [];
   const line = (input: unknown, max = 400) => {
     const text = typeof input === 'string' ? input.replace(/\s+/g, ' ').trim() : '';
-    return text.length <= max && !internalAssessment.test(text) ? text : '';
+    return text.length <= max && !internalAssessment.test(text) && !volunteersGap(text) ? text : '';
   };
   const exact = (text: string, sources: string[]) =>
     Boolean(text) && sources.some((statement) => containsExcerpt(statement, text));
@@ -190,6 +191,10 @@ export function validateResume(
         return completeFact || (/\s/.test(excerpt) ? excerpt : '');
       })
       .filter(Boolean);
+    // Omit withheld evidence without treating a missing citation as valid.
+    if (!proof.length && requirement.evidence.some(({ truthId, relation, quote }) =>
+      relation === 'meets' && quote && truths.some((fact) => fact.truthId === truthId
+        && volunteersGap(fact.statement) && containsExcerpt(fact.statement, quote)))) continue;
     if (!proof.length) throw new EvaluationUnavailable('resume_coverage');
     if (proof.some((excerpt) => displayed.some((text) => containsExcerpt(text, excerpt)))) continue;
     const excerpt = proof.find((text) => education.test(text)) ?? proof[0];
@@ -244,15 +249,15 @@ export function assembleResumeFromRefs(
   const selected = required.length ? required : supported.slice(0, 6).map((requirement) => ({
     ...requirement, importance: 'required' as const,
   }));
-  const degree = resumeEvidence(truths).find(({ statement }) => education.test(statement) && statement.length <= 400);
+  const available = resumeEvidence(truths).filter(({ statement }) => !volunteersGap(statement));
+  const degree = available.find(({ statement }) => education.test(statement) && statement.length <= 400);
   const facts = degree ? [{ text: degree.statement, refs: [degree.truthId] }] : [];
-  const available = resumeEvidence(truths);
-  const resume = validateResume({ education: facts }, available, selected);
+  const resume = validateResume({ education: facts }, truths, selected);
   const employment = verifiedEmployment(available);
   if (requireWorkHistory && employment.length !== employmentHeadings.length)
     throw new EvaluationUnavailable('resume_employment_coverage');
   resume.roles = employment.map(({ employer, title, dates, bullets }) => ({
-    employer, title: requireWorkHistory && employer.toLowerCase() === 'djamespoer.com' ? 'Owner' : title,
+    employer, title,
     dates, bullets,
   }));
 
@@ -379,6 +384,11 @@ export async function renderResumePdf(
   resume: TailoredResume,
   attribution: { source: ResumeSource; resumeId: string; campaignTag?: string; portfolioUrl?: string },
 ): Promise<Uint8Array> {
+  // Cached drafts and direct render calls also cross this boundary.
+  const claims = [resume.headline, resume.summary, ...resume.skills, ...(resume.education ?? []),
+    ...(resume.selectedEvidence ?? []), ...resume.roles.flatMap(({ employer, title, dates, bullets }) =>
+      [employer, title, dates, ...bullets])];
+  if (claims.some(volunteersGap)) throw new EvaluationUnavailable('resume_unsupported');
   const pdf = await PDFDocument.create();
   pdf.setTitle(RESUME_CONTACT.name + ' — Résumé');
   pdf.setAuthor(RESUME_CONTACT.name);

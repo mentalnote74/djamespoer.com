@@ -3,3 +3,4 @@
 import './jd-coverage.test.mjs';
 import './jd-lot-lookup.test.mjs';
 import './jd-resume.test.mjs';
+import './nightly-update.test.mjs';

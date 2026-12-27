@@ -234,6 +234,15 @@ export function requiredPostingLines(binding: string | undefined, inventory: str
   return required;
 }
 
+// A singular framework followed by examples is one choice. Keep the independent
+// coverage guard for conjunctions and for any additional clause on the line.
+function frameworkExamples(line: string) {
+  const match = /^\s*(?:[-*•]\s*)?(?:required:\s*)?experience with (?:a|one) (?:modern |ui |front[- ]?end )?framework\s*\(([^()]+)\)[.!]?\s*$/i.exec(line);
+  if (!match || !/\s+or (?:similar|equivalent)$/i.test(match[1])) return false;
+  const names = match[1].replace(/,?\s+or (?:similar|equivalent)$/i, '').split(',');
+  return names.length > 1 && names.every(name => /^(?:React(?:\.js|JS)?|Next(?:\.js|JS)|Vue(?:\.js)?|Angular|Svelte)$/i.test(name.trim()));
+}
+
 function checkNamedFrameworkCoverage(jd: string, rows: EvaluatedRequirement[], allowUnknown: boolean, limit: number) {
   const ordered = limit === longPostingLimit;
   let position = 0;
@@ -248,6 +257,10 @@ function checkNamedFrameworkCoverage(jd: string, rows: EvaluatedRequirement[], a
     const productionDelivery = allowUnknown && /\bship\w*\b.*\bproduction\b/i.test(line);
     if (hasAlternative || (!qualification && !productionDelivery)) continue;
     const named = guardedFrameworks.filter((framework) => framework.test(line));
+    if (allowUnknown && frameworkExamples(line) && rows.some(row =>
+      isQualificationRequirement(row) && (!ordered || row.sourceLine === position)
+      && row.jdQuote.trim() === line.trim() && named.every(pattern => pattern.test(row.requirement))
+    )) continue;
     for (const framework of named) {
       const checked = rows.some((row) =>
         isQualificationRequirement(row) &&

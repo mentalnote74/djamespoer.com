@@ -11,7 +11,7 @@
       "name": "thingamajob-api-test",
       "version_metadata": { "binding": "CF_VERSION_METADATA" },
       // SCRUM-141: delete only expired new public-evaluation records, daily 04:17 UTC.
-      "triggers": { "crons": ["17 4 * * *"] },
+      "triggers": { "crons": ["17 4 * * *", "0 3,4 * * *"] },
       "ratelimits": [
         {
           "name": "JD_HARNESS_LIMIT",
@@ -47,6 +47,8 @@
         },
       ],
       "r2_buckets": [
+        // Production only. Dedicated private state, no expiry on feedback/v1/.
+        // { "binding": "FEEDBACK_STATE", "bucket_name": "REPLACE_WITH_PRIVATE_STATE" },
         // Optional Dottie pilot binding. Keep private; expire dottie-resumes/v1/ after seven days.
         // { "binding": "DOTTIE_RESUMES", "bucket_name": "REPLACE_WITH_DEDICATED_TEST_R2_NAME" },
         // Enable only on Dottie's protected production connector worker.

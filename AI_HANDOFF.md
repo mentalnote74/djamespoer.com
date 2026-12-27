@@ -1,3 +1,7 @@
+## [Larry] 2026-12-26 SCRUM-406 draft review
+
+Resume assembly and PDF rendering screen candidate claims. Card preview, publish and rollback show the blocked line. Employer requirement fields and private reports stay separate. TypeScript and 220 offline tests passed with the Node resolver inherited by child processes. Claude review pending. SCRUM-413 stop remains in effect.
+
 ## [Claude] 2026-12-26: Me card list heading (SCRUM-381)
 
 - The heading above a card's strengths is now built by `applicationFitHeading` in `src/app/content/application-intro.ts`: "N ways I can contribute to EMPLOYER right away". N is the list length.
