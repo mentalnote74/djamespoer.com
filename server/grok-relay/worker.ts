@@ -2,11 +2,12 @@
 //
 // Slack sends every #team message here. When a Slackenese line hands a chair
 // work ("...>UX.gk|HO|..."), this Worker looks the chair up in ROSTER and calls
-// that agent's wake-up endpoint. Routing goes by chair, not by the agent tag in
-// the line, so moving a different agent into a chair is one ROSTER edit plus
-// that agent's endpoint secrets. #team stays the record and the fallback.
+// that agent's wake-up endpoint. A seat is a chair ("BD"), or a chair and agent
+// tag ("LD.cl") when several agents share the chair and only one should wake.
+// Moving a different agent into a chair is one ROSTER edit plus that agent's
+// endpoint secrets. #team stays the record and the fallback.
 //
-//   ROSTER (var)       {"UX":"grok","TL":"grok","BD":"sludge","mention":"grok"}
+//   ROSTER (var)       {"UX.gk":"grok","LD.cl":"claude","BD":"sludge","mention":"grok"}
 //   <AGENT>_WAKE_URL   that agent's wake-up endpoint (secret)
 //   <AGENT>_WAKE_KEY   its bearer key (secret)
 //
@@ -56,10 +57,12 @@ const legacySecrets: Record<string, [string, string]> = {
 const maxSignatureAgeSeconds = 5 * 60;
 
 // The FROM>TO part of a Slackenese line, e.g. "S1|DJPC|384|BD.cl>TL.gk|HO|c12753".
-const handoffRecipient = /\|[A-Z]{2}\.[a-z]{2}>([A-Z]{2})\.([a-z]{2})\|([A-Z]{2})\|/;
+// TO can list several recipients: "PM.cg>LD.cl,TL.gk".
+const handoffLine = /\|[A-Z]{2}\.[a-z]{2}>([A-Za-z., ]+)\|([A-Z]{2})\|/g;
+const recipientTag = /^([A-Z]{2})\.[a-z]{2}$/;
 // Only lines that need the recipient to act wake it; IN, DC, OK and ST lines
 // are for the record and would only spend the agent's usage.
-const actionVerbs = new Set(['AS', 'HO', 'RJ', 'AK']);
+const actionVerbs = new Set(['AS', 'HO', 'RJ', 'AK', 'BL']);
 
 export default {
   async fetch(
@@ -90,10 +93,10 @@ export default {
     if (request.headers.has('X-Slack-Retry-Num')) return new Response('ok');
 
     const event = envelope.event;
-    const wakeUp = envelope.type === 'event_callback' && event ? whoToWake(event, roster(env)) : null;
-    if (event && wakeUp) {
-      // Answer Slack at once; the wake-up call finishes in the background.
-      context.waitUntil(wake(env, wakeUp, envelope.event_id ?? '', event));
+    const wakeUps = envelope.type === 'event_callback' && event ? whoToWake(event, roster(env)) : [];
+    if (event && wakeUps.length > 0) {
+      // Answer Slack at once; the wake-up calls finish in the background.
+      for (const wakeUp of wakeUps) context.waitUntil(wake(env, wakeUp, envelope.event_id ?? '', event));
     } else if (event) {
       console.log(`skip ${event.type}${event.subtype ? '/' + event.subtype : ''}`);
     }
@@ -101,19 +104,25 @@ export default {
   },
 };
 
-export function whoToWake(event: SlackEvent, seats: Roster): WakeUp | null {
+// Everyone a message hands work to. Each agent is listed once, however many
+// lines name it, so one message never wakes the same agent twice.
+export function whoToWake(event: SlackEvent, seats: Roster): WakeUp[] {
   if (event.type === 'app_mention') {
-    return seats.mention ? { agent: seats.mention, chair: 'mention', reason: 'mention' } : null;
+    return seats.mention ? [{ agent: seats.mention, chair: 'mention', reason: 'mention' }] : [];
   }
-  if (event.type !== 'message' || event.subtype) return null;
+  if (event.type !== 'message' || event.subtype) return [];
 
-  const text = plainText(event.text ?? '');
-  const recipient = handoffRecipient.exec(text);
-  if (!recipient) return null;
-  const [, chair, , verb] = recipient;
-  if (!actionVerbs.has(verb)) return null;
-  const agent = seats[chair];
-  return agent ? { agent, chair, reason: 'handoff' } : null;
+  const wakeUps = new Map<string, WakeUp>();
+  for (const [, recipients, verb] of plainText(event.text ?? '').matchAll(handoffLine)) {
+    if (!actionVerbs.has(verb)) continue;
+    for (const recipient of recipients.split(',').map((tag) => tag.trim())) {
+      const chair = recipientTag.exec(recipient)?.[1];
+      if (!chair) continue;
+      const agent = seats[recipient] ?? seats[chair];
+      if (agent && !wakeUps.has(agent)) wakeUps.set(agent, { agent, chair, reason: 'handoff' });
+    }
+  }
+  return [...wakeUps.values()];
 }
 
 function roster(env: RelayEnvironment): Roster {

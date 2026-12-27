@@ -68,8 +68,20 @@ test('ignores Slack retries so Grok wakes once', async (t) => {
   assert.equal(calls.length, 0);
 });
 
+test('a tagged seat wakes only that agent, once per message', () => {
+  const shared = { 'LD.cl': 'claude', 'UX.gk': 'grok', 'TL.gk': 'grok' };
+  const agents = (text) => whoToWake({ type: 'message', text }, shared).map((wakeUp) => wakeUp.agent);
+  assert.deepEqual(agents('S1|DJPC|413|QA.dt>LD.cl|HO|c1'), ['claude']);
+  assert.deepEqual(agents('S1|DJPC|413|QA.dt&gt;<http://LD.cl|LD.cl>|HO|c1'), ['claude']);
+  assert.deepEqual(agents('S1|DJPC|406|LD.cl>LD.lx|AS|c1'), []);
+  assert.deepEqual(agents('S1|DJPC|413|LD.cl>UX.cg|HO|c1'), []);
+  assert.deepEqual(agents('S1|DJPC|426|PM.cg>LD.cl,TL.gk|AS|c1'), ['claude', 'grok']);
+  assert.deepEqual(agents('S1|DJPC|413|UX.cg>LD.cl|HO|c1\nS1|DJPC|413|UX.cg>LD.cl|HO|c2'), ['claude']);
+  assert.deepEqual(agents('S1|DJPC|413|LD.cl>LD.lx|AS|c1\nS1|DJPC|413|UX.cg>LD.cl|BL|c2'), ['claude']);
+});
+
 test('routes each handoff to the agent it names', () => {
-  const agent = (text, extra = {}) => whoToWake({ type: 'message', text, ...extra }, seats)?.agent ?? null;
+  const agent = (text, extra = {}) => whoToWake({ type: 'message', text, ...extra }, seats)[0]?.agent ?? null;
   assert.equal(agent('S1|DJPC|384|BD.cl>TL.gk|HO|c12753'), 'grok');
   assert.equal(agent('S1|DJPC|384|BD.cl>UX.gk|HO|c12753'), 'grok');
   assert.equal(agent('S1|DJPC|384|TL.gk>BD.cl|RJ|c12760'), 'sludge');
@@ -83,7 +95,7 @@ test('routes each handoff to the agent it names', () => {
   assert.equal(agent('S1|DJPC|413|PM.cl>BD.cl|OK|c1'), null);
   // Routing follows the chair: whoever sits in UX is woken, whatever the tag says.
   assert.equal(agent('S1|DJPC|384|BD.cl>UX.lx|HO|c1'), 'grok');
-  assert.equal(whoToWake({ type: 'message', text: 'S1|DJPC|384|BD.cl>UX.gk|HO|c1' }, { UX: 'larry' })?.agent, 'larry');
+  assert.equal(whoToWake({ type: 'message', text: 'S1|DJPC|384|BD.cl>UX.gk|HO|c1' }, { UX: 'larry' })[0]?.agent, 'larry');
   assert.equal(agent('S1|DJPC|384|<http://TL.gk|TL.gk>&gt;<http://BD.cl|BD.cl>|RJ|c1'), 'sludge');
   assert.equal(agent('lunch?'), null);
   assert.equal(agent('S1|DJPC|384|BD.cl>TL.gk|HO|c1', { subtype: 'message_changed' }), null);
