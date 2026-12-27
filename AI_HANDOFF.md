@@ -3628,3 +3628,7 @@ The chameleon pigment and the header-sky clouds are per-pixel CPU shaders, paint
 Mobile FCP (about 3 s simulated) is still the limiter.
 
 **Verified:** `ng test` 476; `ng build`. In headless Chrome the chameleon canvas paints and changes frame to frame, and the sky renders.
+
+## [Larry] SCRUM-427 recruiter review
+
+The generic recruiter route is prerendered. The agency registry is empty pending editorial review. See scripts/recruiters/README.md. Local tests passed (639) and the build rendered 145 routes. Sample checks were local only. Worker routing, manual accessibility and post-release receipts remain unverified.

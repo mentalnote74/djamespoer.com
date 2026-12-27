@@ -9,11 +9,20 @@ import { routedHomepageCampaigns } from './app/content/campaign-path';
 import { PUBLIC_PAGES } from './app/content/public-pages';
 import { JOURNAL_DATES } from './app/generated/journal-routes';
 
+import agencies from '../content/pages/recruiters.json';
+const recruiterPages: readonly {code: string}[] = agencies;
+
 const config = mergeApplicationConfig(appConfig, {
   providers: [
     { provide: PRERENDER_JOURNAL, useValue: journal },
     provideServerRendering(
       withRoutes([
+        { path: 'recruiters', renderMode: RenderMode.Prerender },
+        {
+          path: 'recruiters/:code',
+          renderMode: RenderMode.Prerender,
+          getPrerenderParams: async () => recruiterPages.map(({ code }) => ({ code })),
+        },
         ...PUBLIC_PAGES.map(({ path }) => ({ path, renderMode: RenderMode.Prerender as const })),
         ...routedHomepageCampaigns.map((path) => ({ path, renderMode: RenderMode.Prerender as const })),
         // SCRUM-252: sign-in pages ship their signed-out state in the HTML; no footer jump.

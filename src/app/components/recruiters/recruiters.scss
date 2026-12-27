@@ -1,0 +1,7 @@
+article {
+  padding-block: clamp(1rem, 4vw, 3rem);
+  overflow-wrap: anywhere;
+}
+li + li {
+  margin-block-start: 0.75em;
+}

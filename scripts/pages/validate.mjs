@@ -1,3 +1,4 @@
+import '../recruiters/registry.mjs';
 import { access, readFile, readdir } from 'node:fs/promises';
 import { HOMEPAGE_SLIDES } from '../../src/app/content/portfolio-slides.ts';
 import { AUDIENCE_ROUTES, homepageApplicationFallbacks, isCampaignId, publishedHomepageCampaigns } from '../../src/app/content/campaign-path.ts';

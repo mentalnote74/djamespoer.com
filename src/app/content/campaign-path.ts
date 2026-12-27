@@ -45,6 +45,8 @@ export const roleDimensions: Readonly<Record<string, string>> = {
 /** Keep browser navigation tags intact and project application visits onto coarse GA dimensions. */
 export function analyticsCampaign(url: URL, entryQuery = ''): string {
   const input = new URLSearchParams(url.search || entryQuery);
+  const agency = /^\/recruiters\/(agy-[a-f0-9]{32})\/?$/.exec(url.pathname);
+  if (agency) return '?utm_content=' + agency[1];
   const source = input.get('utm_source') ?? '';
   // A dedicated public opaque route is the only attribution identifier. The
   // tracker maps it to its source/asset; no human-readable tags enter a public link.
