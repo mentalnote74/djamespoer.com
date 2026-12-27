@@ -1,13 +1,13 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, makeStateKey, TransferState } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { PublicTrack } from '../../services/public-track';
-import agencies from '../../../../content/pages/recruiters.json';
+import { RECRUITER_LOOKUP } from './recruiter-lookup';
 
 const evidence = {
   exl: [
     'EXL / LifePRO',
-    'I explored Angular modernization and fixed an accessibility issue with targeted Sass changes that avoided a much larger rewrite.',
+    'I upgraded a LifePRO fork from Angular 7 to Angular 10 to prove the modernization path, and fixed Section 508 defects at their source with about 150 lines of Sass instead of reworking roughly 1.5 million lines of generated HTML.',
   ],
   tcc: [
     'TCC Software Solutions',
@@ -31,7 +31,7 @@ const capabilities = {
   accessibility: 'WCAG-informed accessibility remediation and verification with NVDA and axe.',
   delivery: 'Enterprise delivery across teams working on complex transactional workflows.',
 };
-interface RecruiterPage {
+export interface RecruiterPage {
   agency: string;
   headline: string;
   introduction: string;
@@ -40,8 +40,6 @@ interface RecruiterPage {
   sections: { heading: string; text: string }[];
   action: string;
 }
-// The prebuild registry check validates the JSON keys, revision and approval hash.
-const approved = agencies as readonly (RecruiterPage & { code: string; revision: number })[];
 const general: RecruiterPage = {
   agency: '',
   headline: 'The right capabilities. The right opportunity.',
@@ -61,9 +59,18 @@ const general: RecruiterPage = {
 })
 export class Recruiters {
   private readonly params = toSignal(inject(ActivatedRoute).paramMap);
-  readonly page = computed(
-    () => approved.find((record) => record.code === this.params()?.get('code')) ?? general,
-  );
+  private readonly lookup = inject(RECRUITER_LOOKUP, { optional: true });
+  private readonly state = inject(TransferState);
+
+  readonly page = computed(() => {
+    const code = this.params()?.get('code');
+    if (!code) return general;
+    const key = makeStateKey<RecruiterPage>('recruiter:' + code);
+    const match = this.lookup?.(code);
+    if (match) this.state.set(key, match);
+    return this.state.get(key, general);
+  });
+
   readonly capabilities = capabilities;
   readonly evidence = evidence;
 }

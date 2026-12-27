@@ -3631,4 +3631,4 @@ Mobile FCP (about 3 s simulated) is still the limiter.
 
 ## [Larry] SCRUM-427 recruiter review
 
-The generic recruiter route is prerendered. The agency registry is empty pending editorial review. See scripts/recruiters/README.md. Local tests passed (639) and the build rendered 145 routes. Sample checks were local only. Worker routing, manual accessibility and post-release receipts remain unverified.
+The generic recruiter route is prerendered. The agency registry is empty pending editorial review. See scripts/recruiters/README.md. Local tests passed (640) and the build rendered 145 routes. A separate two-sample build verified that only the matching copy reaches each page through TransferState. Clean and tagged links passed local checks. Worker routing, manual accessibility and post-release receipts remain unverified.
