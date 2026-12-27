@@ -84,6 +84,9 @@ export async function index(reader: Reader) {
     const key = await hash(JSON.stringify([h[6],q[3],a[6],h[11]]));
     candidates.push({ key, row, archiveRow:i+2, a, h, id:q[3] });
   }
+  const matched = new Set(candidates.map(e => Number(e.a[0])));
+  const skipped = history.filter((row, i) => /^(confirmed|sent|submitted)$/i.test(row[3]) && !matched.has(i+310)).length;
+  if (skipped) console.log(JSON.stringify({event:'evaluator-unmatched-sends', skipped}));
   return candidates;
 }
 type Entry = Awaited<ReturnType<typeof index>>[number];
@@ -94,9 +97,26 @@ const json = async (object?: { arrayBuffer(): Promise<ArrayBuffer> } | null) => 
 export async function lines(bytes: ArrayBuffer) {
   if (bytes.byteLength > 4_000_000 || new TextDecoder().decode(bytes.slice(0,5)) !== '%PDF-') throw Error('pdf');
   const { text } = await extractText(new Uint8Array(bytes), { mergePages: false });
-  const units = text.flatMap(page => page.split(/[\n•]+|(?<=[.!?])\s+(?=[A-Z])/)).map(s => s.trim()).filter(Boolean);
+  // PDF.js represents visual wrapping as newlines. Preserve actual bullet boundaries
+  // before rejoining wraps, including a sentence continuing on the next page.
+  const units = text.join('\n').split(/[•‣▪●]|\n\s*[-–]\s+/u)
+    .flatMap(block => block.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[A-Z])/u))
+    .filter(Boolean);
   if (!units.length || units.length > 2000 || units.join('').length > 80000) throw Error('extraction');
   return units;
+}
+export async function expiresAt(env: JdHarnessEnvironment, entry: Entry) {
+  const week = 7 * 24 * 60 * 60 * 1000;
+  const received = Date.parse(entry.h[7]);
+  // A generation predates the receipt. The send time is only an upper bound
+  // when the original was already evicted before the first comparison.
+  const fallback = (Number.isFinite(received) ? received : Date.now()) + week;
+  try {
+    const saved = await json(await env.DOTTIE_RESUMES!.get('dottie-resumes/v1/prod/' + entry.id + '/request.json'));
+    if (saved.workspaceId === env.TEST_REFERENCE_WORKSPACE && saved.application?.evaluationId === entry.id &&
+      saved.dataMode === 'PROD' && Number.isSafeInteger(saved.createdAt)) return Math.min(fallback, saved.createdAt + week);
+  } catch { /* Missing original or temporary storage error. */ }
+  return fallback;
 }
 export async function compare(env: JdHarnessEnvironment, reader: Reader, entry: Entry, returns: string[]): Promise<Packet> {
   const { row, archiveRow, h, a, id } = entry;
@@ -137,8 +157,9 @@ export async function compare(env: JdHarnessEnvironment, reader: Reader, entry: 
     row, posting:report.jobDescription, reasons:[reasons,...related].join(' '),
     resume:{ before:await lines(await original.arrayBuffer()), after:await lines(final) },
     // Compare only candidate prose. The strength text is the employer's requirement.
+    guardOnly:[card.intro.title,card.intro.subtitle,prose(card.intro.children),card.fit.summary,
+      ...card.fit.strengths.map((x:{resumeSection?:string}) => x.resumeSection)].filter(Boolean),
     card:{ before:evaluationCard(report.evaluation).strengths.map(x => x.why ?? '').filter(Boolean),
-      after:[card.intro.title,card.intro.subtitle,prose(card.intro.children),
-        ...card.fit.strengths.flatMap((x:{why:string;resumeSection?:string}) => [x.why,x.resumeSection])].filter(Boolean) },
+      after:card.fit.strengths.map((x:{why:string}) => x.why).filter(Boolean) },
   };
 }

@@ -55,7 +55,7 @@ export function checkRules(previous: Rule[], next: Rule[]) {
     volunteersGap('Working knowledge of Figma and mastery of Justinmind')) throw Error('copy');
 }
 export interface Pair { before: string[]; after: string[] }
-export interface Packet { resume: Pair; card: Pair; reasons: string; posting: string; row: number }
+export interface Packet { guardOnly?: string[]; resume: Pair; card: Pair; reasons: string; posting: string; row: number }
 const clean = (s: string) => s.normalize('NFKC').replace(/\s+/g,' ').trim();
 function additions(pair: Pair) {
   const old = pair.before.map(clean);
@@ -75,12 +75,12 @@ export function learn(previous: Rule[], packets: Packet[], canonical: string[]) 
     const resume = additions(packet.resume), card = additions(packet.card);
     changes += resume.changes + card.changes;
     const added = [...resume.added, ...card.added];
-    if (!added.length) continue;
-    if (added.some(line => volunteersGap(line) ||
+    if ([...added, ...(packet.guardOnly ?? [])].some(line => volunteersGap(line) ||
       /\b(?:without (?:asserting|claiming)|learning target|not yet proficient|internal screening|production note|self[- ]reported|linkedin export|informatics studies)\b/i.test(line))) {
       blocked++;
       continue;
     }
+    if (!added.length) continue;
     for (const [key, pattern] of themes) {
       if (added.some(line => pattern.test(line)) && reviewedQueriesFor(packet.posting, [key]).length &&
         (pattern.test(packet.reasons) || !packet.reasons.trim() || pattern.test(packet.posting))) rules.add(key);
@@ -99,6 +99,9 @@ type Revision = { rules: Rule[]; revision: string };
 export interface State {
   active?: Revision; previous?: Revision; day?: string;
   seen: Record<string,string>; facts: string[]; paused?: boolean;
+  retry?: Record<string, { expires: number; row: number }>;
+  missed?: Record<string, number>;
+  pendingFailures?: number[];
   pending?: number[]; summary?: { rulesAdded: number; factsAdded: number; averageChanges: number; packets: number; blocked: number };
 }
 export async function state(env: NightlyConfig) {

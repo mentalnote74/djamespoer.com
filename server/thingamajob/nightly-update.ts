@@ -4,7 +4,7 @@ import { resumeEvidence } from './jd-resume.ts';
 import type { EvaluationTruth } from './jd-contract.ts';
 import type { PrivateGuidanceRule } from './private-evaluator-guidance.ts';
 import { snapshot, type JdHarnessEnvironment } from './jd-harness.ts';
-import { compare, google, index, jira } from './nightly-input.ts';
+import { compare, expiresAt, google, index, jira } from './nightly-input.ts';
 import { comparisonCases, easternDay, hash, learn, state, type Packet, type State } from './nightly-guidance.ts';
 
 export const nightlyCron = '0 3,4 * * *';
@@ -29,11 +29,17 @@ export async function replay(env: JdHarnessEnvironment, truths: EvaluationTruth[
     if (await score(candidate) < before) throw Error('retrieval-regression');
   }
 }
-const sources = { google, index, compare, jira, snapshot, replay };
+const sources = { google, index, compare, jira, snapshot, replay, expiresAt, now: () => Date.now() };
 
 export async function update(env: JdHarnessEnvironment, day: string, io = sources) {
   const { current, save } = await state(env);
   if (current.paused) return;
+  if (current.pendingFailures?.length) {
+    await io.jira(env, 'Evaluator comparison failed for private QA rows ' + current.pendingFailures.join(', ') +
+      '. Check the original, exact final file and issuer revision. Retries stop when the original expires.');
+    await save({ ...current, pendingFailures: [] });
+    return update(env, day, io);
+  }
   if (current.pending?.length) {
     await io.jira(env, 'James, which new claims can you confirm in private QA rows ' + current.pending.join(', ') +
       '? The updater left them out of the Library of Truth.');
@@ -43,21 +49,44 @@ export async function update(env: JdHarnessEnvironment, day: string, io = source
   if (current.day && current.day >= day) return;
   const reader = await io.google(env);
   const candidates = await io.index(reader);
-  const fresh = candidates.filter(entry => !current.seen[entry.key]);
-  if (current.active && !fresh.length) return;
+  const retry = { ...current.retry }, missed = { ...current.missed };
+  const now = io.now();
+  let expired = false;
+  for (const [key, value] of Object.entries(retry)) {
+    if (value.expires <= now) {
+      missed[key] = value.row;
+      delete retry[key];
+      expired = true;
+    }
+  }
+  const fresh = [...new Map(candidates.filter(e => !current.seen[e.key] && !missed[e.key])
+    .map(e => [e.key,e])).values()];
+  if (current.active && !fresh.length && !expired) return;
   const returns = fresh.length ? await io.jira(env) : [];
   const seen = { ...current.seen };
-  const failures: number[] = [], packets: Packet[] = [];
+  const failures = new Set<number>(), packets: Packet[] = [];
   for (const entry of fresh) {
-    if (seen[entry.key]) continue;
     try {
       packets.push(await io.compare(env, reader, entry, returns));
+      delete retry[entry.key];
       seen[entry.key] = day;
-    } catch { failures.push(entry.row); }
+    } catch {
+      if (retry[entry.key]) continue;
+      const expires = await io.expiresAt(env, entry);
+      if (!Object.values(retry).some(v => v.row === entry.row) && !Object.values(missed).includes(entry.row))
+        failures.add(entry.row);
+      if (expires <= now) missed[entry.key] = entry.row;
+      else retry[entry.key] = { expires, row: entry.row };
+    }
   }
-  if (failures.length) await io.jira(env, 'Evaluator comparison failed for private QA rows ' +
-    failures.join(', ') + '. Check the original, exact final file and issuer revision. Held for next run.');
-  if (current.active && !packets.length) return;
+  // Commit the alert queue with the retry ledger before posting. A competing
+  // scheduled tick that loses the conditional write cannot duplicate the alert.
+  const progress = { day, retry, missed, pendingFailures:[...failures] };
+  if (current.active && !packets.length) {
+    await save({ ...current, ...progress });
+    if (failures.size) await update(env, day, io);
+    return;
+  }
   // Import only the protected consumer projection. It already applies owner reviews,
   // supersessions and historical/private exclusions. Never write a reviewer edit into D1.
   const canonical = await io.snapshot(env);
@@ -72,11 +101,11 @@ export async function update(env: JdHarnessEnvironment, day: string, io = source
     averageChanges: packets.length ? Number((changes/packets.length).toFixed(2)) : 0,
     packets: packets.length, blocked,
   };
-  const next: State = { active: { rules, revision }, day, facts, seen, summary, pending: questions,
+  const next: State = { ...progress, active: { rules, revision }, facts, seen, summary, pending: questions,
     previous: current.active?.revision === revision ? current.previous : current.active };
   await save(next);
   console.log(JSON.stringify({ event:'evaluator-update', day, ...summary }));
-  if (questions.length) await update(env, day, io);
+  if (questions.length || failures.size) await update(env, day, io);
   return summary;
 }
 

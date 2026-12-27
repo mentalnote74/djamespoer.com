@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFDocument } from 'pdf-lib';
 import { activeGuidance, checkRules, easternDay, hash, learn, state } from './nightly-guidance.ts';
-import { compare, index } from './nightly-input.ts';
+import { compare, index, lines, expiresAt } from './nightly-input.ts';
 import { update, control, rollback } from './nightly-update.ts';
 
 function fixture() {
@@ -19,7 +19,7 @@ function fixture() {
     },
   };
   const alerts = [];
-  const io = { replay:async () => {}, google:async () => ({}), index:async () => [], compare:async () => packet,
+  const io = { now:() => 0, expiresAt:async () => 70, replay:async () => {}, google:async () => ({}), index:async () => [], compare:async () => packet,
     jira:async (_,msg) => msg ? alerts.push(msg) : [], snapshot:async () => [{statement:'Approved'}] };
   return { env, io, alerts };
 }
@@ -99,18 +99,67 @@ test('compares actual PDFs and exact saved card, excluding draft, wrong hash, qu
   const obj = data => ({arrayBuffer:async () => new TextEncoder().encode(JSON.stringify(data)).buffer});
   const saved = {workspaceId:'private',dataMode:'PROD',application:{applicationId:app,code,evaluationId:id},postingDigest:await hash('Angular')};
   const report = {portfolioUrl:url,applicationId:app,routeCode:code,evaluationId:id,dataMode:'PROD',truthDigest:'0'.repeat(64),
-    jobDescription:'Angular',evaluation:{ requirements:[] }};
+    jobDescription:'Angular',evaluation:{ requirements:[{kind:'professional_qualification',outcome:'MET',importance:'required',
+      requirement:'Angular',publicWhy:'James shipped Angular.',evidence:[]}] }};
   const live = { customMetadata:{revision:'2',owner:await hash(JSON.stringify(app))} };
-  const card = { code,intro:{children:['James delivers.']},fit:{strengths:[{text:'working knowledge',why:'James shipped Angular.'}]} };
+  const card = { code,intro:{title:'Angular',subtitle:'Engineer',children:['James shipped Angular.']},fit:{strengths:[{text:'working knowledge',why:'James shipped Angular.'}]} };
   const env = { TEST_REFERENCE_WORKSPACE:'private', HOMEPAGE_APPLICATIONS:{get:async () => live},
     DOTTIE_RESUMES:{get:async key => key.endsWith('request.json') ? obj(saved) : key.endsWith('owner-report.json') ?
       obj(report) : key.includes('approved-') ? null : key.endsWith('/1') ? obj(card) : {arrayBuffer:async () => final.slice(0)} } };
   const compared = await compare(env,reader,entry,['QA2 shipped','QA20 ignored']);
   assert.deepEqual(compared.resume.after,['Shipped Angular.']);
   assert.equal(compared.reasons.trim(),'QA2 shipped');
-  assert.equal(learn([],[compared],[]).blocked,0);
+  const unchanged = learn([],[compared],[]);
+  assert.equal(unchanged.blocked,0);
+  assert.equal(unchanged.changes,0);
+  assert.equal(unchanged.rules.length,14);
+  card.intro.children = ['not direct'];
+  assert.equal(learn([],[await compare(env,reader,entry,[])],[]).blocked,1);
   reader.pdf = async () => new ArrayBuffer(0);
   await assert.rejects(compare(env,reader,entry,[]),/hash/);
   live.customMetadata.owner = 'wrong';
   await assert.rejects(compare(env,reader,entry,[]),/issuer/);
+});
+
+async function wrapped(...text) {
+  const doc = await PDFDocument.create(), page = doc.addPage();
+  text.forEach((line,i) => page.drawText(line,{ x:50,y:740-i*18,size:10 }));
+  return lines((await doc.save()).buffer);
+}
+test('reflowed PDF bullet with one inserted word counts once', async () => {
+  const before = await wrapped('• Designed accessible workflows for','state services using','interactive prototypes.');
+  const after = await wrapped('• Designed accessible','workflows for multiple state','services using interactive prototypes.');
+  assert.equal(learn([],[{...packet,resume:{before,after}}],[]).changes,1);
+});
+test('approved Figma wording survives every word wrap within a PDF bullet',async () => {
+  const words = 'Working knowledge of Figma and mastery of Justinmind, a functionally equivalent tool.'.split(' ');
+  for (let i=1;i<words.length;i++) {
+    const after = await wrapped('• '+words.slice(0,i).join(' '),words.slice(i).join(' '));
+    assert.equal(learn([],[{...packet,resume:{before:[],after}}],[]).blocked,0);
+  }
+  const after = await wrapped('• Working knowledge of Figma','• Mastery of Justinmind');
+  assert.equal(learn([],[{...packet,resume:{before:[],after}}],[]).blocked,1);
+});
+test('split shortfall is rejected after PDF extraction',async () => {
+  const after = await wrapped('• This is not','direct experience.');
+  assert.equal(learn([],[{...packet,resume:{before:[],after}}],[]).blocked,1);
+});
+test('one alert per failed row, quiet retries, permanent miss after original expiry', async () => {
+  const { env,io,alerts } = fixture();
+  let calls=0, now=1;
+  io.index = async () => [{key:'one',row:4}];
+  io.compare = async () => { calls++; throw Error('held'); };
+  io.now = () => now;
+  for (const d of ['1','1','2','3']) await update(env,d,io);
+  assert.equal(calls,3);
+  assert.equal(alerts.length,1);
+  now=70;
+  for (const d of ['4','5']) await update(env,d,io);
+  assert.equal(calls,3);
+  assert.equal(alerts.length,1);
+  assert.deepEqual((await state(env)).current.missed,{one:4});
+  assert.deepEqual((await state(env)).current.retry,{});
+  const saved = {workspaceId:'private',application:{evaluationId:'e'},dataMode:'PROD',createdAt:100};
+  env.DOTTIE_RESUMES = {get:async () => ({ arrayBuffer:async () => new TextEncoder().encode(JSON.stringify(saved)).buffer })};
+  assert.equal(await expiresAt(env,{id:'e',h:[]}),100+7*86400000);
 });
