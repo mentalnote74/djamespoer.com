@@ -257,7 +257,7 @@ export function assembleResumeFromRefs(
   if (requireWorkHistory && employment.length !== employmentHeadings.length)
     throw new EvaluationUnavailable('resume_employment_coverage');
   resume.roles = employment.map(({ employer, title, dates, bullets }) => ({
-    employer, title: requireWorkHistory && employer.toLowerCase() === 'djamespoer.com' ? 'Owner' : title,
+    employer, title,
     dates, bullets,
   }));
 

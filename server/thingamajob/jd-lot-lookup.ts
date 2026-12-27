@@ -23,6 +23,10 @@ const evidenceQueries: [RegExp, string][] = [
   [/\b(?:end[- ]to[- ]end|E2E)\b/i, '("end to end" AND test*) OR e2e OR Playwright OR Cypress OR Selenium OR Puppeteer OR (browser AND "smoke tests")'],
 ];
 const reviewedQueries = {
+  prototype_proof: [/\b(?:prototyp\w*|interaction design|figma)\b/i, 'Justinmind OR prototyp*'],
+  testing_proof: [/\b(?:usability|user research)\b/i, 'moderate* OR usability OR interview*'],
+  accessibility_proof: [/\b(?:accessibility|wcag|508)\b/i, 'remediat* OR WCAG OR "Section 508"'],
+  delivery_proof: [/\b(?:delivery|deployment|release)\b/i, 'shipped OR deploy* OR release*'],
   approval_controls: [/\b(?:agents?|agentic|multi-agent|orchestration)\b/i, '(agent* OR orchestrat*) AND (approval* OR oversight OR gate*)'],
   current_practice: [/\b(?:Angular|React|TypeScript|JavaScript)\b/i, ''],
   reusable_patterns: [/\b(?:reusable|design systems?|component librar(?:y|ies))\b/i, '("design system" OR "shared component" OR "shared components" OR "component library")'],
@@ -30,7 +34,7 @@ const reviewedQueries = {
 } as const;
 type Guidance = Parameters<JdReasoner['evaluate']>[4];
 
-function reviewedQueriesFor(posting: string, guidance: Guidance) {
+export function reviewedQueriesFor(posting: string, guidance: Guidance) {
   const queries: string[] = [];
   for (const [key, [pattern, query]] of Object.entries(reviewedQueries)) {
     if (!guidance?.some(rule => rule === key) || !pattern.test(posting)) continue;

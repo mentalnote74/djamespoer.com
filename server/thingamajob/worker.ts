@@ -1,3 +1,4 @@
+import { control, scheduledUpdate, nightlyCron } from './nightly-update.ts';
 import { resolveBaselineIssue } from './baseline-service.ts';
 import { AccessDenied, createAccessIdentityAdapter } from './access-identity.ts';
 import { stageExtractionRun, getExtractionRun } from './extraction-staging.ts';
@@ -76,10 +77,12 @@ function reply(status: number, body: object): Response {
 /** Keys are an operator/test construction seam, never request-supplied. */
 export function createWorker(keys?: JWTVerifyGetKey, jdReasoner?: JdReasoner) {
   return {
-    async scheduled(_event: unknown, env: WorkerEnvironment): Promise<void> {
+    async scheduled(event: { cron?: string; scheduledTime: number }, env: WorkerEnvironment): Promise<void> {
+      if (event?.cron === nightlyCron) return scheduledUpdate(env, event.scheduledTime);
       await expirePublicEvaluations(env);
     },
     async fetch(request: Request, env: WorkerEnvironment): Promise<Response> {
+      if (new URL(request.url).pathname === '/internal/evaluator-update') return control(request, env);
       if (isDottieResume(request)) return botResume(request, env, jdReasoner);
       if (isJdHarness(request, env)) return jdHarness(request, env, jdReasoner);
       const path = new URL(request.url).pathname;

@@ -1,6 +1,29 @@
 import type { IdentityDatabase } from './workspace-access.ts';
 
+// SCRUM-406 c13953 / c14155. No tracker text is executable guidance.
+export const teach = {
+  exact_sources: 'Use the exact posting, evaluation and pinned sources together. Flag missing evidence privately and preserve versions.',
+  ordered_criteria: 'Cover required and preferred clauses in posting order, including location, thresholds and alternatives. Keep examples optional.',
+  rank_responsibility: 'Prefer orchestration and release authority for ownership, shipped code for current practice and dated depth for reuse.',
+  search_before_miss: 'Check integration, testing, accessibility and delivery proof before recording a miss. Separate practice from named tools.',
+  unknown_scope: 'Distinguish unknown, contradicted and supported alternatives privately. Do not infer gates from a title.',
+  lead_result: 'Label the target role and lead with a relevant decision, action and outcome. Avoid inventories, repetition and model commentary.',
+  scope_results: 'Tie evidence to employer, project, date, role and outcome. Distinguish prototypes from adoption, estimates from elapsed time and standards from measurements.',
+  exact_tenure: 'Preserve actual titles, dates, career breaks and completed credentials once. Count overlapping experience once.',
+  equivalent_tools: 'Where permitted and verified, pair Figma working knowledge with Justinmind mastery as a functional equivalent in one line. Omit unsupported skills and keep limitations private.',
+  direct_copy: 'Use direct prose and short public reasons naming James. Keep requirements in order and only group consecutive points.',
+  collaborator_privacy: 'Describe collaborators by role. Exclude private names and production notes from public copy.',
+  issuer_links: 'Retain the exact clean issuer URL for visible and annotated links. Exclude tracking parameters.',
+  artifact_checks: 'Keep PDF reading order, legibility, page breaks, credentials and factual checks distinct from file identity and card checks. Never claim an unperformed check.',
+  rejection_evidence: 'Without employer evidence keep rejection reasons unknown. Separate closures and tracking conflicts from hiring feedback.',
+} as const;
+
 const rules = {
+  ...teach,
+  prototype_proof: 'For interactive design distinguish prototype behavior from implemented features.',
+  testing_proof: 'For testing distinguish participation, moderation and recruitment.',
+  accessibility_proof: 'For compliance cite specific remediation scope separately from broad standards.',
+  delivery_proof: 'For delivery distinguish shipped releases from planned work.',
   framework_alternatives: 'For one framework chosen from examples, cite the supported option once. Check separately required tools independently. Never infer use of another framework.',
   approval_controls: 'For agent workflows, seek explicit responsibility for orchestration, review and approval gates. Distinguish oversight from implementation.',
   current_practice: 'For current technology requirements, check recent shipped examples before historical inventories. Preserve version, tenure and tool constraints.',

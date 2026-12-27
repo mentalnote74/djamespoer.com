@@ -154,7 +154,7 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
         ? { result: JSON.stringify(notes) }
         : { truths: JSON.stringify([...facts,
           ...[
-    ['owner', 'James works on djamespoer.com as Product Owner, 2026–Present, remotely.'],
+    ['owner', 'James works on djamespoer.com as Owner & Principal, October 2026–Present, remotely in Port Charlotte, Florida.'],
     ['past-a', 'James worked at EXL / LifePRO from October 2019 to April 2023; the canonical employer title was Engineer, while other wording describes the work.'],
     ['past-b', 'James worked at TCC Software Solutions from May 2015 to June 2019; source title variants include Developer and UX Developer within that one employment period.'],
           ].map(([truthId, statement]) => ({ truthId, statement, state: 'accepted', qualifications: [] })),
@@ -802,7 +802,7 @@ test('the James résumé restores dated employment and current Angular without p
   const { assembleResumeFromRefs, renderResumePdf } = await import('./jd-resume.ts');
   const fact = (truthId, statement) => ({ truthId, statement, state: 'accepted', qualifications: [] });
   const employment = [
-    fact('current', 'James works on djamespoer.com as Product Owner, 2026–Present, remotely.'),
+    fact('current', 'James works on djamespoer.com as Owner & Principal, October 2026–Present, remotely in Port Charlotte, Florida.'),
     fact('past-a', 'James worked at EXL / LifePRO from October 2019 to April 2023; the canonical employer title was Engineer, while other wording describes the work.'),
     fact('past-b', 'James worked at TCC Software Solutions from May 2015 to June 2019; source title variants include Developer and UX Developer within that one employment period.'),
   ];
@@ -811,14 +811,16 @@ test('the James résumé restores dated employment and current Angular without p
     evidence: [{ truthId: 'angular', quote: angular.statement, relation: 'meets' }] }];
   const access = fact('508', 'James validated Section 508 keyboard access in a shipped form.');
   requirements.push({ ...requirements[0], requirement: 'Validate Section 508 compliance', evidence: [{ truthId: '508', quote: access.statement, relation: 'meets' }] });
-  const resume = assembleResumeFromRefs([...employment, angular, access], requirements, 'Build Angular applications under Section 508.', true);
-  assert.deepEqual(resume.roles.map(({ title }) => title), ['Owner', 'Engineer', 'Developer and UX Developer']);
-  assert.deepEqual(resume.roles.map(({ dates }) => dates), ['2026–Present', 'October 2019 to April 2023', 'May 2015 to June 2019']);
+  const positioning = fact('positioning', 'Professional headline: UX Engineer & Front-End Architect.');
+  const resume = assembleResumeFromRefs([positioning, ...employment, angular, access], requirements,
+    'Target: Senior Product Designer. Build Angular applications under Section 508.', true);
+  assert.deepEqual(resume.roles.map(({ title }) => title), ['Owner & Principal', 'Engineer', 'Developer and UX Developer']);
+  assert.deepEqual(resume.roles.map(({ dates }) => dates), ['October 2026–Present', 'October 2019 to April 2023', 'May 2015 to June 2019']);
   assert.deepEqual(resume.skills, ['Angular 22', 'Section 508']);
   assert.doesNotMatch(JSON.stringify(resume), /rather than|source title|canonical employer/i);
   const pdf = await PDFDocument.load(await renderResumePdf(resume, { source: 'dottie', resumeId: crypto.randomUUID() }));
   const text = pdf.getPages().map(drawnText).join(' ');
-  assert.match(text, /Owner \x97 djamespoer\.com/);
+  assert.match(text, /Owner & Principal \x97 djamespoer\.com/);
   assert.doesNotMatch(text, /Product Owner/);
   assert.throws(() => assembleResumeFromRefs([angular], requirements, 'Angular', true));
 });

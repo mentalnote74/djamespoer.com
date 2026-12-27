@@ -230,3 +230,17 @@ test('a framework example list ending in or similar preserves one supported alte
     assert.equal(check(line)[0].outcome, 'UNKNOWN');
   }
 });
+
+test('nightly comparisons exercise the production FTS search with a single canonical index', async t => {
+  const { replay } = await import('./nightly-update.ts');
+  const { teach } = await import('./private-evaluator-guidance.ts');
+  const f = fixture(t);
+  const facts = [angular, react, section508, unrelated, fact('design', 'James built Justinmind prototypes.')];
+  const prior = Object.keys(teach);
+  const next = [...prior, 'approval_controls', 'current_practice', 'reusable_patterns', 'web_operations',
+    'prototype_proof', 'testing_proof', 'accessibility_proof', 'delivery_proof'];
+  const env = { IDENTITY_DB:f.database, TEST_REFERENCE_WORKSPACE:'private' };
+  await replay(env, facts, prior, next);
+  assert.equal(f.batches,1);
+  await assert.rejects(replay(env, facts, next, prior), /retrieval-regression/);
+});

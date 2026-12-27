@@ -1,3 +1,4 @@
+import { activeGuidance, type NightlyConfig } from './nightly-guidance.ts';
 import { agentProposalInput, parseAgentLoTProposals } from './agent-lot-proposals.ts';
 import type { AgentLoTProposal } from './agent-lot-proposals.ts';
 import { createDottieProposal, AssertionInputError, ReviewConflict } from './assertion-service.ts';
@@ -37,7 +38,7 @@ import {
 import type { PublicEvaluationEnvironment } from './public-evaluation.ts';
 
 export interface JdHarnessEnvironment
-  extends CompletenessConfiguration, PublicEvaluationEnvironment {
+  extends NightlyConfig, CompletenessConfiguration, PublicEvaluationEnvironment {
   IDENTITY_DB: IdentityDatabase;
   TEST_REFERENCE_WORKSPACE?: string;
   OPENAI_API_KEY?: string;
@@ -195,7 +196,7 @@ function reply(status: number, body: string | object, type = 'application/json')
     },
   });
 }
-async function snapshot(env: JdHarnessEnvironment) {
+export async function snapshot(env: JdHarnessEnvironment) {
   // Read only the existing canonical consumer view, fixed to the server-configured
   // reference owner. No raw archives, private-only/history, workspace IDs from clients,
   // fake signed identities, provisioning, or evaluation/LoT writes.
@@ -1016,7 +1017,8 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
       const privateNotes = await privateEvaluatorNotes(env.IDENTITY_DB, env, workspaceId);
       const truthDigest = await canonicalInventoryDigest(canonical);
       const assessment = reviewedGuidance(env.JD_ASSESSMENT_GUIDANCE, workspaceId, truthDigest, dataMode);
-      const rules = [...new Set([...privateNotes.map(({ rule }) => rule), ...(assessment?.rules ?? [])])];
+      const nightly = prod ? await activeGuidance(env, workspaceId) : undefined;
+      const rules = [...new Set([...privateNotes.map(({ rule }) => rule), ...(assessment?.rules ?? []), ...(nightly?.rules ?? [])])];
       stage = 'evaluate';
       let evaluation: ReturnType<typeof validateEvaluation>;
       let lookup;
@@ -1055,6 +1057,7 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
         jobDescription,
         truthDigest,
         ...(assessment && { assessmentGuidance: assessment }),
+        ...(nightly && { nightlyGuidance: nightly }),
         evaluation,
         ...(prod && { lookup, usage: { evaluation: evaluationUsage ?? local, writing: local } }),
         privateEvaluatorNotes: privateNotes,
