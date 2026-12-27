@@ -9,7 +9,11 @@
   "observability": { "enabled": true },
   // Who sits in each chair. Swap an agent here; its endpoint lives in the
   // <AGENT>_WAKE_URL and <AGENT>_WAKE_KEY secrets.
-  // The Prep chair (UX) is empty on purpose: Prep runs on manual batons until
-  // the READY/REWORK trigger is released (SCRUM-413 c12879).
-  "vars": { "ROSTER": "{\"BD\":\"sludge\"}" }
+  // Several agents share the LD, UX and TL chairs, so those seats name the tag.
+  // CLAUDE_WAKE_URL starts the "Claude team desk (cloud)" task; only its key is
+  // a secret.
+  "vars": {
+    "ROSTER": "{\"BD\":\"sludge\",\"LD.cl\":\"claude\"}",
+    "CLAUDE_WAKE_URL": "https://api.anthropic.com/v1/claude_code/routines/trig_01QeYk1WFW2CoaowYbYLmNnM/fire"
+  }
 }
