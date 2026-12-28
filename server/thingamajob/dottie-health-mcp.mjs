@@ -24,10 +24,13 @@ const health = {
 const pipe = Symbol('private stdio caller');
 const call = makeActions({ authorize: (context) => context === pipe });
 const settings = new URL('../../tmp/dottie-mcp-fixture.json', import.meta.url);
-const local = !process.argv.includes('--health-only') && existsSync(settings)
+const hosted = process.argv.includes('--systemd-prod') && !process.argv.includes('--health-only');
+const local = !hosted && !process.argv.includes('--health-only') && existsSync(settings)
   ? JSON.parse(readFileSync(settings, 'utf8'))
   : {};
-const productionBridge = local.dataMode === 'PROD' ? createProductionBridge(local.credentialReader, local.oneRunGate) : undefined;
+const productionBridge = hosted
+  ? (await import('../dottie-tunnel/credentials.mjs')).hostedBridge()
+  : local.dataMode === 'PROD' ? createProductionBridge(local.credentialReader, local.oneRunGate) : undefined;
 const server = new Server({ name: 'thingamajob-dottie-' + (productionBridge ? 'prod' : 'test'), version: '0.1.0' }, {
   capabilities: { tools: {}, ...(productionBridge && { resources: {} }) },
 });

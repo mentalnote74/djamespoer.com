@@ -1,0 +1,33 @@
+[Unit]
+Description=Private Thingamajob PROD connector
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/dottie
+DynamicUser=yes
+RuntimeDirectory=dottie-tunnel
+RuntimeDirectoryMode=0700
+UMask=0077
+LoadCredential=runtime-key:/etc/dottie/runtime-key
+LoadCredential=tunnel-id:/etc/dottie/tunnel-id
+LoadCredential=access-id:/etc/dottie/access-id
+LoadCredential=access-secret:/etc/dottie/access-secret
+LoadCredential=resume-token:/etc/dottie/resume-token
+ExecStart=/usr/bin/node /opt/dottie/server/dottie-tunnel/start.mjs
+Restart=always
+RestartSec=30
+KillMode=control-group
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+LimitCORE=0
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target
