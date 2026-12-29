@@ -56,3 +56,18 @@ test('reports downstream GO separately from live candidates', () => {
     [{ platform: 'wwr', boardsRead: 1, jobsFound: 4, liveCandidates: 1, goLeads: 1, errors: 1 }],
   );
 });
+
+test('empty or script-only responses do not confirm an open job', async (t) => {
+  const responses = [
+    new Response(null, { status: 204 }),
+    new Response('   '),
+    new Response('<script>hydrate()</script><div id="app"></div>'),
+    new Response(null, { status: 410 }),
+  ];
+  t.mock.method(globalThis, 'fetch', async () => responses.shift());
+  for (const expected of [null, null, null, 0]) {
+    const result = await checkJob('https://careers.example.org/jobs/42');
+    assert.equal(result.open, expected);
+    assert.notEqual(result.http, 0);
+  }
+});

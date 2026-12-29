@@ -59,7 +59,7 @@ export async function checkPage(url) {
     CLOSED_TEXT.test(text.slice(0, 4000));
   const blocked = retry(r.status);
   return {
-    open: blocked ? null : closed ? 0 : r.ok ? 1 : null,
+    open: blocked ? null : closed ? 0 : r.ok && text ? 1 : null,
     http: r.status,
     title,
     final: r.url,
