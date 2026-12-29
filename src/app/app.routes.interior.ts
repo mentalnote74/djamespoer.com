@@ -126,11 +126,6 @@ function resolveCanonicalPublication(slug: string) {
 }
 
 export const interiorRoutes: Routes = [
-  {
-    path: 'consulting',
-    data: { layout: 'independent' },
-    loadComponent: () => import('./components/consulting/consulting').then(m => m.Consulting),
-  },
   ...(SPEEDREADER_CASE_STUDY
     ? [
         {
@@ -143,6 +138,11 @@ export const interiorRoutes: Routes = [
         },
       ]
     : []),
+  {
+    path: 'consulting',
+    data: { layout: 'independent' },
+    loadComponent: () => import('./components/consulting/consulting').then(m => m.Consulting),
+  },
   {
     path: 'case-studies/shady-white-van',
     loadComponent: () =>
