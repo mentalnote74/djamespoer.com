@@ -4,6 +4,10 @@
 // work ("...>UX.gk|HO|..."), this Worker looks the chair up in ROSTER and calls
 // that agent's wake-up endpoint. A seat is a chair ("BD"), or a chair and agent
 // tag ("LD.cl") when several agents share the chair and only one should wake.
+//
+// The direct route is POST /wake/<SEAT> ("/wake/UX.gk"). It rings one agent
+// without a Slack message, and the answer says whether the ring was accepted.
+//
 // Moving a different agent into a chair is one ROSTER edit plus that agent's
 // endpoint secrets. #team stays the record and the fallback.
 //
@@ -17,7 +21,7 @@
 export interface RelayEnvironment {
   SLACK_SIGNING_SECRET: string;
   ROSTER?: string;
-  // Shared with Thingamajob: lets it wake a chair at POST /wake/<CHAIR>.
+  // Lets Thingamajob and the agents ring a seat at POST /wake/<SEAT>.
   CHAIR_WAKE_KEY?: string;
   [secret: string]: string | undefined;
 }
@@ -71,7 +75,7 @@ export default {
     context: { waitUntil(promise: Promise<unknown>): void },
   ): Promise<Response> {
     const { pathname } = new URL(request.url);
-    const chairWake = /^\/wake\/([A-Z]{2})$/.exec(pathname);
+    const chairWake = /^\/wake\/([A-Z]{2}(?:\.[a-z]{2})?)$/.exec(pathname);
     if (chairWake) return wakeChair(request, env, chairWake[1]);
     if (pathname !== '/slack/events') return new Response('Not found', { status: 404 });
     if (request.method !== 'POST') return new Response('POST only', { status: 405 });
@@ -118,11 +122,16 @@ export function whoToWake(event: SlackEvent, seats: Roster): WakeUp[] {
     for (const recipient of recipients.split(',').map((tag) => tag.trim())) {
       const chair = recipientTag.exec(recipient)?.[1];
       if (!chair) continue;
-      const agent = seats[recipient] ?? seats[chair];
+      const agent = agentInSeat(recipient, seats);
       if (agent && !wakeUps.has(agent)) wakeUps.set(agent, { agent, chair, reason: 'handoff' });
     }
   }
   return [...wakeUps.values()];
+}
+
+// A tagged seat ("UX.gk") wins; otherwise whoever holds the whole chair ("UX").
+function agentInSeat(seat: string, seats: Roster): string | undefined {
+  return seats[seat] ?? seats[seat.slice(0, 2)];
 }
 
 function roster(env: RelayEnvironment): Roster {
@@ -145,13 +154,13 @@ export function plainText(slackText: string): string {
     .replaceAll('&amp;', '&');
 }
 
-// Thingamajob asks for a chair, never an agent; the roster decides who that is.
+// Callers name a seat, never an agent; the roster decides who that is.
 async function wakeChair(request: Request, env: RelayEnvironment, chair: string): Promise<Response> {
   if (request.method !== 'POST') return new Response('POST only', { status: 405 });
   const expected = env.CHAIR_WAKE_KEY?.trim();
   const supplied = /^Bearer (\S+)$/.exec(request.headers.get('Authorization') ?? '')?.[1] ?? '';
   if (!expected || !timingSafeEqual(expected, supplied)) return new Response('Unauthorized', { status: 401 });
-  const agent = roster(env)[chair];
+  const agent = agentInSeat(chair, roster(env));
   if (!agent) return new Response('No one sits in that chair', { status: 404 });
   const body: unknown = await request.json().catch(() => null);
   if (!body || typeof body !== 'object') return new Response('Send a JSON message', { status: 400 });
@@ -181,7 +190,10 @@ async function deliver(env: RelayEnvironment, wakeUp: WakeUp, message: object): 
   const name = wakeUp.agent.toUpperCase();
   const url = (env[name + '_WAKE_URL'] ?? env[legacySecrets[name]?.[0]])?.trim();
   const key = (env[name + '_WAKE_KEY'] ?? env[legacySecrets[name]?.[1]])?.trim();
-  if (!url || !key) return 0;
+  if (!url || !key) {
+    console.log(`no wake set up for ${wakeUp.agent}`);
+    return 0;
+  }
 
   // A Claude cloud task trigger takes the text that becomes the run's prompt.
   const routine = new URL(url).pathname.includes('/claude_code/routines/');
