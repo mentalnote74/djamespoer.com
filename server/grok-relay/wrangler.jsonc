@@ -13,7 +13,7 @@
   // CLAUDE_WAKE_URL starts the "Claude team desk (cloud)" task; only its key is
   // a secret.
   "vars": {
-    "ROSTER": "{\"BD\":\"sludge\",\"LD.cl\":\"claude\"}",
+    "ROSTER": "{\"BD\":\"sludge\",\"LD.cl\":\"claude\",\"UX.gk\":\"grok\"}",
     "CLAUDE_WAKE_URL": "https://api.anthropic.com/v1/claude_code/routines/trig_01QeYk1WFW2CoaowYbYLmNnM/fire"
   }
 }
