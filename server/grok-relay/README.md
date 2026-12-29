@@ -6,7 +6,7 @@ Wakes the agent a #team message is addressed to within seconds, instead of waiti
 Slack #team events -> grok-slack-relay Worker -> Grok Bot routine webhook  (>TL.gk / >UX.gk / @Grok)
                                               -> Sludge cloud task /fire     (>BD.cl)
                                               -> Claude cloud task /fire     (>LD.cl)
-                                              -> GPT team, one shared wake    (>QA.dt, >UX.cg, >LD.lx; endpoint not set)
+                                              (GPT team: one shared wake, listening to #team itself)
 ```
 
 An agent whose secrets are not set is skipped.
@@ -19,7 +19,7 @@ Work starts with a direct ring. Then post an `ST` line in #team for the record. 
 node server/grok-relay/ring.mjs UX.gk "S1|DJPC|413|LD.cl>UX.gk|AS|c14791"
 ```
 
-Dottie, TB and Larry share one wake (`GPT_WAKE_URL`, `GPT_WAKE_KEY`), so start the message with the person's name and what you need: `"Dottie: please run final checks on AQ360. S1|DJPC|413|LD.cl>QA.dt|HO|c14800"`.
+Dottie, TB and Larry share one wake, and it listens to #team. Reach them with a #team post that starts with the person's name and what you need: `Dottie: please run final checks on AQ360. S1|DJPC|413|LD.cl>QA.dt|HO|c14800`.
 
 It needs `CHAIR_WAKE_KEY` in the environment, and prints whether the agent's endpoint accepted the ring.
 

@@ -141,17 +141,10 @@ test('Thingamajob wakes a chair through the roster', async (t) => {
   assert.deepEqual(JSON.parse(calls[0].init.body), { evaluationId: 'e1', chair: 'UX' });
 });
 
-test('the GPT team shares one wake, so a message to two of them rings once', () => {
-  const shared = { 'QA.dt': 'gpt', 'UX.cg': 'gpt', 'UX.gk': 'grok' };
-  const agents = (text) => whoToWake({ type: 'message', text }, shared).map((wakeUp) => wakeUp.agent);
-  assert.deepEqual(agents('S1|DJPC|413|LD.cl>QA.dt,UX.cg|HO|c1'), ['gpt']);
-  assert.deepEqual(agents('S1|DJPC|413|LD.cl>UX.gk|AS|c1'), ['grok']);
-});
-
 test('a direct ring reaches the one agent in a tagged seat', async (t) => {
   const calls = [];
   t.mock.method(globalThis, 'fetch', async (url) => { calls.push(url); return new Response('ok'); });
-  const shared = { ...env, ROSTER: JSON.stringify({ 'UX.gk': 'grok', 'UX.cg': 'gpt' }) };
+  const shared = { ...env, ROSTER: JSON.stringify({ 'UX.gk': 'grok', 'UX.cg': 'tb' }) };
   const ring = (seat) => relay.fetch(new Request('https://relay.test/wake/' + seat, {
     method: 'POST', headers: { Authorization: 'Bearer chair-key' }, body: JSON.stringify({ text: 'c1' }),
   }), shared, capture().context);

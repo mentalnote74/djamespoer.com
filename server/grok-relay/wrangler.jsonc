@@ -10,11 +10,11 @@
   // Who sits in each chair. Swap an agent here; its endpoint lives in the
   // <AGENT>_WAKE_URL and <AGENT>_WAKE_KEY secrets.
   // Several agents share the LD, UX and TL chairs, so those seats name the tag.
-  // Dottie, TB and Larry share one GPT wake, so each message says who it is for.
+  // Dottie, TB and Larry have no seat: their shared wake listens to #team itself.
   // CLAUDE_WAKE_URL starts the "Claude team desk (cloud)" task; only its key is
   // a secret.
   "vars": {
-    "ROSTER": "{\"BD\":\"sludge\",\"LD.cl\":\"claude\",\"UX.gk\":\"grok\",\"QA.dt\":\"gpt\",\"UX.cg\":\"gpt\",\"LD.lx\":\"gpt\"}",
+    "ROSTER": "{\"BD\":\"sludge\",\"LD.cl\":\"claude\",\"UX.gk\":\"grok\"}",
     "CLAUDE_WAKE_URL": "https://api.anthropic.com/v1/claude_code/routines/trig_01QeYk1WFW2CoaowYbYLmNnM/fire"
   }
 }
