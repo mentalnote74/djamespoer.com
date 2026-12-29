@@ -56,3 +56,13 @@ test('preserve approved false and zero', () => {
     [false, 0],
   );
 });
+
+test('required resume cannot be missing or empty on any supported form', () => {
+  for (const questions of Object.values(fixtures)) {
+    for (const file of [undefined, null, new Blob([])]) {
+      const result = match(questions, { name: 'A' }, file);
+      assert.equal(result.status, 'needs_answers');
+      assert.deepEqual(result.missing, [questions[1].id]);
+    }
+  }
+});

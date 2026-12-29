@@ -42,8 +42,11 @@ export function match(
       return { status: 'blocked', reason: 'invalid_form' } as const;
     seen.add(q.id);
     const value = Object.hasOwn(answers, q.id) ? answers[q.id] : undefined;
-    if (q.kind === 'resume') fields.push({ id: q.id, label: q.label, value: resume });
-    else if (value !== undefined && approved(q, value))
+    if (q.kind === 'resume') {
+      if (resume instanceof Blob && resume.size > 0)
+        fields.push({ id: q.id, label: q.label, value: resume });
+      else if (q.required) missing.push(q.id);
+    } else if (value !== undefined && approved(q, value))
       fields.push({ id: q.id, label: q.label, value });
     else if (q.required || value !== undefined) missing.push(q.id);
   }
