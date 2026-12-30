@@ -377,7 +377,10 @@ export class PublicAnalytics {
     const pageLocation = SITE_ORIGIN + path;
     // Angular owns page views. Keep the GA stream history option off; verify live collection.
     try {
-      if (!this.enabled()) return true;
+      if (!this.enabled()) {
+        ApplicationVisit.forget(window);
+        return true;
+      }
       const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
       const referrer = source ? SITE_ORIGIN + source : this.safeReferrer();
       const entryQuery = (window as Window & { portfolioEntryCampaignQuery?: string })
@@ -620,7 +623,7 @@ export class PublicAnalytics {
     // Optional telemetry never blocks a user action, even when browser storage/GA throws.
     try {
       const window = this.document.defaultView as
-        (Window & { gtag?: (command: string, name: string, parameters: object) => void }) | null;
+        (Window & { gtag?: (...args: unknown[]) => void }) | null;
       if (!window || !this.enabled()) return false;
       const filtered = publicEventParameters(event, parameters, publicPath);
       if (!filtered) return false;
@@ -631,7 +634,9 @@ export class PublicAnalytics {
       const { source, ...safe } = filtered;
       const context = this.activeLink;
       const pageLocation = SITE_ORIGIN + publicPath(page ?? window.location.pathname);
-      const reportingPage = this.visit.location(window, pageLocation);
+      const reportingPage = this.visit.location(window, pageLocation, false, location =>
+        window.gtag?.('set', { page_location: location }),
+      );
       window.gtag?.('event', event, {
         ...(reportingPage !== pageLocation ? { page_location: reportingPage } : {}),
         ...safe,

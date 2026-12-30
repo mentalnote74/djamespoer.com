@@ -12,7 +12,10 @@ export async function visits(archive, report) {
     if (!code) continue;
     const key = await applicationKey(code);
     const matches = applications.get(key) ?? [];
-    matches.push({ history, employer, role, requisition });
+    const same = matches.find(row => row.employer === employer && row.role === role &&
+      row.requisition === requisition && (!row.history || !history || String(row.history) === String(history)));
+    if (same) same.history ||= history;
+    else matches.push({ history, employer, role, requisition });
     applications.set(key, matches);
   }
   const grouped = new Map();
@@ -43,5 +46,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const json = async file => JSON.parse(await readFile(file, 'utf8'));
   const archive = await json(process.argv[2]);
   const receipt = await json(process.argv[3]);
-  console.log(JSON.stringify(await visits(archive.values ?? archive, receipt.results.applicationVisits), null, 2));
+  const rows = Array.isArray(archive) ? archive : archive.values;
+  console.log(JSON.stringify(await visits(rows, receipt.results.applicationVisits), null, 2));
 }

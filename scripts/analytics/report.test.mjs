@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { visits } from './application-visits.mjs';
 import { applicationKey } from '../../server/homepage/application-key.ts';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
 test('group engagement by verified card and visit, and never guess between duplicate rows', async () => {
   const code = 'c-1234567890abcdef';
@@ -18,7 +19,18 @@ test('group engagement by verified card and visit, and never guess between dupli
   assert.equal(result[0].application.history, 12);
   assert.equal(result[0].activeSeconds, 11);
   assert.equal(result[0].events[0].event, 'page_view');
-  assert.equal((await visits([...archive, ...archive], report))[0].application, null);
+  const duplicate = [...archive[0]];
+  duplicate[0] = '';
+  assert.equal((await visits([duplicate, ...archive], report))[0].application.history, 12);
+  duplicate[3] = 'another-requisition';
+  assert.equal((await visits([...archive, duplicate], report))[0].application, null);
+  mkdirSync('tmp/unit', { recursive: true });
+  writeFileSync('tmp/unit/archive.json', JSON.stringify(archive));
+  writeFileSync('tmp/unit/receipt.json', JSON.stringify({ results: { applicationVisits: report } }));
+  const output = execFileSync(process.execPath, [
+    'scripts/analytics/application-visits.mjs', 'tmp/unit/archive.json', 'tmp/unit/receipt.json',
+  ], { encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(output), result);
   await assert.rejects(visits(archive, { ...report, rowCount: 5 }));
 });
 const run = (...args) =>

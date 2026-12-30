@@ -21,7 +21,10 @@ describe('Application visit attribution', () => {
     next.navigate(view, inside);
     expect(next.location(view, home)).toBe(original);
     vi.advanceTimersByTime(30 * 60 * 1000);
-    expect(next.location(view, home)).not.toBe(original);
+    const rotate = vi.fn();
+    const updated = next.location(view, home, false, rotate);
+    expect(updated).not.toBe(original);
+    expect(rotate).toHaveBeenCalledWith(updated);
     next.navigate(view, new URL(home + 'c-other'));
     expect(next.location(view, home)).toBe(home);
     for (const url of [new URL(home), new URL(home + '?campaign=c-other'), landing]) {

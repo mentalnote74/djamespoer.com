@@ -9,6 +9,12 @@ type Visit = { code: string; key: string; id: string; last: number };
 export class ApplicationVisit {
   private current?: Visit;
 
+  static forget(view: Window | null): void {
+    try {
+      view?.sessionStorage.removeItem(storageKey);
+    } catch { /* Storage is unavailable. */ }
+  }
+
   navigate(view: Window, url: URL, verifiedKey?: string | null): void {
     const code = campaignCode(url);
     if (!code) return; // Keep the in-memory context during ordinary SPA navigation.
@@ -34,11 +40,12 @@ export class ApplicationVisit {
   }
 
   /** Synthetic GA location only. Never change the address bar, links or referrer. */
-  location(view: Window, page: string, entry = false): string {
+  location(view: Window, page: string, entry = false, onRotate?: (location: string) => void): string {
     const visit = this.current;
     if (!visit) return page;
     const now = Date.now();
-    if (now - visit.last >= timeout) visit.id = this.newId();
+    const expired = now - visit.last >= timeout;
+    if (expired) visit.id = this.newId();
     visit.last = now;
     try {
       view.sessionStorage.setItem(storageKey, JSON.stringify(visit));
@@ -46,6 +53,7 @@ export class ApplicationVisit {
     const url = new URL(page);
     url.searchParams.set('app_ref', visit.key);
     url.searchParams.set('app_visit', visit.id);
+    if (expired) onRotate?.(url.href);
     if (entry) {
       if (!url.searchParams.has('utm_source')) url.searchParams.set('utm_source', 'portfolio');
       if (!url.searchParams.has('utm_medium')) url.searchParams.set('utm_medium', 'application');
