@@ -15,11 +15,20 @@ const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{1
 const privateId = { type: 'string', pattern: uuid.source };
 const applicationTool = {
   name: 'thingamajob_prod_application',
-  description: 'Read, preview, publish, verify or roll back one reserved application card. Publishing requires its exact preview hash and revision. Verification compares the stored PDF, tracker and signed-out card. This action never submits an application.',
+  description: 'Reserve a canonical client placement or read, preview, publish, verify or roll back an application card. Publishing requires its exact preview hash and revision. Reservation never generates a résumé or submits an application.',
   inputSchema: {
-    type: 'object', required: ['action', 'applicationId'], additionalProperties: false,
+    type: 'object', required: ['action'], additionalProperties: false,
+    if: { properties: { action: { const: 'reserve-placement' } } },
+    then: { required: ['requestKey', 'fallback', 'postingDigest', 'truthDigest', 'requisitionKey'] },
+    else: { required: ['applicationId'] },
     properties: {
-      action: { enum: ['read', 'preview', 'publish', 'rollback', 'verify'] },
+      action: { enum: ['reserve-placement', 'read', 'preview', 'publish', 'rollback', 'verify'] },
+      requestKey: privateId,
+      fallback: { type: 'null' },
+      postingDigest: digest,
+      truthDigest: digest,
+      requisitionKey: digest,
+      parentCode: { type: 'string', pattern: '^c-[a-f0-9]{16}$' },
       applicationId: privateId,
       expectedRevision: { type: 'integer', minimum: 0 },
       previewHash: digest,
@@ -60,6 +69,8 @@ export function productionTools(health) {
       properties: {
         posting: tool.inputSchema.properties.posting, truthDigest: digest, requestKey: privateId,
         applicationId: privateId,
+        requisitionKey: digest,
+        parentCode: { type: 'string', pattern: '^c-[a-f0-9]{16}$' },
         fallback: { enum: [null, 'c-k7m2', 'c-r4v8', 'c-t6q3', 'c-m9x2', 'c-p3h7', 'c-w8n4'] },
       },
     } : action === 'health' ? {
@@ -102,7 +113,7 @@ export function createProductionBridge(credentialReader, oneRunGate, dependencie
   let latest;
   const invoke = async (name, input) => {
     if (name === applicationTool.name) {
-      if (!['read', 'preview', 'publish', 'rollback', 'verify'].includes(input?.action))
+      if (!['reserve-placement', 'read', 'preview', 'publish', 'rollback', 'verify'].includes(input?.action))
         throw new Error('Invalid application publication action');
       return wrap(await call(name, input, context));
     }
@@ -121,21 +132,26 @@ export function createProductionBridge(credentialReader, oneRunGate, dependencie
     const action = name.replace('thingamajob_prod_', 'thingamajob_test_');
     let result;
     if (action === 'thingamajob_test_generate') {
-      const { applicationId, truthDigest, posting } = input;
+      const { applicationId, truthDigest, posting, requisitionKey, parentCode } = input;
       // Older tool catalogs can still call generate. Their key is used for replay only.
       const requestKey = input.requestKey ?? input.evaluationId;
       const fallback = input.requestKey === undefined ? null : input.fallback;
       if (!uuid.test(requestKey ?? '') || (applicationId !== undefined && !uuid.test(applicationId))
         || typeof truthDigest !== 'string' || !new RegExp(digest.pattern).test(truthDigest)
-        || typeof posting !== 'string' || !posting.trim() || posting.length > 100_000)
+        || typeof posting !== 'string' || !posting.trim() || posting.length > 100_000
+        || (parentCode !== undefined && requisitionKey === undefined)
+        || (requisitionKey !== undefined && (applicationId !== undefined || fallback !== null)))
         throw new Error('Invalid production generation request');
       const postingDigest = createHash('sha256').update(posting, 'utf8').digest('hex');
       const reservation = await call(applicationTool.name, {
-        action: 'reserve', requestKey: requestKey.toLowerCase(),
+        action: requisitionKey === undefined ? 'reserve' : 'reserve-placement', requestKey: requestKey.toLowerCase(),
         postingDigest, truthDigest,
+        ...(requisitionKey !== undefined && { requisitionKey, parentCode }),
         ...(applicationId !== undefined ? { applicationId: applicationId.toLowerCase() } : { fallback }),
       }, context);
       if (reservation.status !== 200) return wrap(reservation);
+      if (reservation.duplicateSource)
+        return wrap({ ...reservation, status: 409, next: 'Review the existing placement before proceeding.' });
       const { evaluationId } = reservation;
       if (pending) {
         return wrap({ ...reservation, status: 409, next: 'If this evaluation has not started, retry with the same request key after the current evaluation finishes.' });

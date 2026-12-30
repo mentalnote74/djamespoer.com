@@ -666,6 +666,33 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
 
   await publish(alpha, 0, card('Alpha Example'));
   await publish(beta, 0, card('Beta Example'));
+  const placement = {
+    ...reserve, action: 'reserve-placement', requestKey: crypto.randomUUID(), fallback: null,
+    requisitionKey: 'a'.repeat(64), parentCode: alpha.code,
+  };
+  await call(placement, 400);
+  managedEnv.DOTTIE_AGENCY_PARENT_CODES = [alpha.code, beta.code, 'c-' + '0'.repeat(16)].join(',');
+  await call({ ...placement, parentCode: 'c-' + '0'.repeat(16) }, 409);
+  assert.equal((await fetch(actionRequest(placement, token), managedEnv)).status, 401);
+  const child = await call(placement);
+  assert.notEqual(child.code, alpha.code);
+  assert.equal(child.liveUrl, 'https://djamespoer.com/' + child.code);
+  assert.deepEqual(await call({ ...placement, requestKey: crypto.randomUUID() }), child);
+  assert.deepEqual(await call({ ...placement, requestKey: crypto.randomUUID(), parentCode: beta.code }),
+    { ...child, duplicateSource: true });
+  assert.deepEqual(await call({ ...placement, parentCode: undefined }), { ...child, duplicateSource: true });
+  for (const source of [alpha.code, beta.code, 'direct']) {
+    const record = JSON.parse(new TextDecoder().decode(objects.get(
+      'dottie-applications/v1/placements/' + child.applicationId + '/' + source,
+    )));
+    assert.equal(record.source, source);
+    assert.equal(record.evaluationId, child.evaluationId);
+  }
+  await call({ ...placement, postingDigest: 'f'.repeat(64) }, 409);
+  const secondChild = await call({ ...placement, requestKey: crypto.randomUUID(),
+    postingDigest: 'b'.repeat(64), requisitionKey: 'b'.repeat(64) });
+  assert.notEqual(secondChild.code, child.code);
+  assert.equal((await read(child)).card.intro, null);
   assert.equal((await read(alpha)).card.intro.title, 'Evidence for Alpha Example');
   assert.equal((await read(beta)).card.intro.title, 'Evidence for Beta Example');
   // Exercise the production transport as well as the injected evaluation fixture.

@@ -87,14 +87,15 @@ export async function reserveApplication(
   input: { requestKey: string; applicationId?: string; fallback?: string | null; postingDigest: string; truthDigest: string },
   isCurrentRevision?: (truthDigest: string) => Promise<boolean>,
   repairedCodes: readonly string[] = [],
-): Promise<ApplicationEvaluation> {
+  placement?: { requisitionKey: string; source: string },
+): Promise<ApplicationEvaluation & { duplicateSource?: true }> {
   const { requestKey, applicationId, fallback, postingDigest, truthDigest } = input;
   if (!uuid(requestKey) || (applicationId !== undefined && !uuid(applicationId)) ||
       !/^[a-f0-9]{64}$/.test(postingDigest ?? '') || !/^[a-f0-9]{64}$/.test(truthDigest ?? '') ||
       (!applicationId && fallback !== null && !publishedHomepageCampaigns.includes(fallback ?? '')))
     throw new ApplicationError(400, 'Supply a stable request key and a valid role fallback or application ID.');
 
-  const key = root + 'reservations/' + requestKey;
+  const key = root + 'reservations/' + (placement ? await digest(['placement', placement.requisitionKey]) : requestKey);
   if (isCurrentRevision) {
     const prior = await privateBucket.get(key);
     const evaluation = prior ? (await read<{ evaluation: ApplicationEvaluation }>(prior)).evaluation : undefined;
@@ -112,12 +113,14 @@ export async function reserveApplication(
   };
   const proposed = { ...application, evaluationId: crypto.randomUUID(), liveUrl: publicUrl(application, repairedCodes) };
   const identity = { applicationId: applicationId ?? null, fallback: application.fallback, postingDigest, truthDigest };
-  await privateBucket.put(key, bytes({ identity, evaluation: proposed }), createOnly);
+  await privateBucket.put(key, bytes({ identity, evaluation: proposed, origin: placement?.source }), createOnly);
   const saved = await privateBucket.get(key);
   if (!saved) throw new ApplicationError(503, 'Could not read the application reservation. Retry the same request key.');
-  const reservation = await read<{ identity: typeof identity; evaluation: ApplicationEvaluation }>(saved);
+  const reservation = await read<{ identity: typeof identity; evaluation: ApplicationEvaluation; origin?: string }>(saved);
   if (JSON.stringify(reservation.identity) !== JSON.stringify(identity))
-    throw new ApplicationError(409, 'This request key belongs to another application.');
+    throw new ApplicationError(409, placement
+      ? 'This requisition already has a different posting or pinned revision. Review the existing application.'
+      : 'This request key belongs to another application.');
   const evaluation = reservation.evaluation;
   await privateBucket.put(root + 'applications/' + evaluation.applicationId, bytes({
     applicationId: evaluation.applicationId, code: evaluation.code, fallback: evaluation.fallback,
@@ -131,7 +134,8 @@ export async function reserveApplication(
   if (current?.customMetadata?.owner !== owner)
     throw new ApplicationError(503, 'The reserved role page could not be verified.');
   await privateBucket.put(root + 'evaluations/' + evaluation.evaluationId, bytes(evaluation), createOnly);
-  return { ...evaluation, liveUrl: applicationLink(evaluation, repairedCodes) };
+  return { ...evaluation, liveUrl: applicationLink(evaluation, repairedCodes),
+    ...(placement && reservation.origin !== placement.source && { duplicateSource: true }) };
 }
 
 export async function reservedEvaluation(bucket: OriginalBucket, evaluationId: string) {
@@ -172,6 +176,7 @@ export async function applicationAction(
   request: Request, privateBucket?: OriginalBucket, registry?: ApplicationRegistry,
   isCurrentRevision?: (truthDigest: string) => Promise<boolean>,
   repairedCodes: readonly string[] = [],
+  agencyParentCodes: readonly string[] = [],
 ): Promise<Response> {
   const reply = (status: number, body: object) => Response.json(body, {
     status, headers: { 'Cache-Control': 'no-store' },
@@ -183,6 +188,29 @@ export async function applicationAction(
     ));
     if (data?.action === 'reserve')
       return reply(200, await reserveApplication(privateBucket, registry, data, isCurrentRevision, repairedCodes));
+    if (data?.action === 'reserve-placement') {
+      const { parentCode, requisitionKey } = data;
+      // The caller supplies a digest of the canonical ATS board and requisition (or canonical URL).
+      if (typeof requisitionKey !== 'string' || !/^[a-f0-9]{64}$/.test(requisitionKey) ||
+          data.applicationId !== undefined || data.fallback !== null ||
+          (parentCode !== undefined && (typeof parentCode !== 'string' || !/^c-[a-f0-9]{16}$/.test(parentCode) ||
+            !agencyParentCodes.includes(parentCode))))
+        return reply(400, { error: 'Supply a canonical requisition key and an approved agency route, when applicable.' });
+      if (parentCode !== undefined) {
+        const parent = await registry.get(parentCode + '.json');
+        const card = parent && parseApplicationHomepage(await read(parent), parentCode);
+        if (!parent?.customMetadata?.owner || !card?.intro || !card.fit)
+          return reply(409, { error: 'The agency parent does not have an active published card.' });
+      }
+      const source = parentCode ?? 'direct';
+      const evaluation = await reserveApplication(privateBucket, registry, data, isCurrentRevision, repairedCodes,
+        { requisitionKey, source });
+      const key = root + 'placements/' + evaluation.applicationId + '/' + source;
+      await privateBucket.put(key, bytes({ source, applicationId: evaluation.applicationId,
+        evaluationId: evaluation.evaluationId, requisitionKey, recordedAt: new Date().toISOString() }), createOnly);
+      if (!await privateBucket.get(key)) return reply(503, { error: 'Could not record placement provenance. Retry the same request.' });
+      return reply(200, evaluation);
+    }
     const { action, applicationId, expectedRevision, previewHash } = data ?? {};
     if (!uuid(applicationId) || !['read', 'preview', 'publish', 'rollback', 'verify'].includes(action))
       return reply(400, { error: 'Supply one private application ID and a valid action.' });

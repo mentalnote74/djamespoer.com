@@ -36,7 +36,8 @@ export function makeActions({ authorize, loadSecrets, transport, dataMode = 'TES
     const application = name === 'thingamajob_prod_application';
     if (application) {
       only(input, ['action', 'applicationId', 'requestKey', 'fallback', 'card', 'expectedRevision',
-        'previewHash', 'evaluationId', 'trackerUrl', 'websiteUrl', 'postingDigest', 'truthDigest']);
+        'previewHash', 'evaluationId', 'trackerUrl', 'websiteUrl', 'postingDigest', 'truthDigest',
+        'parentCode', 'requisitionKey']);
       url += '/application';
       body = input;
       if (Buffer.byteLength(JSON.stringify(body)) > 24_576) throw new Error('Application payload is too large');

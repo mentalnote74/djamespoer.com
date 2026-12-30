@@ -56,6 +56,7 @@ export interface JdHarnessEnvironment
   DOTTIE_LOOKUP_RECOVERY?: string;
   DOTTIE_REQUIRED_LINES?: string;
   DOTTIE_CLEAN_LINK_REPAIR_CODES?: string;
+  DOTTIE_AGENCY_PARENT_CODES?: string;
   DOTTIE_PROD_ORIGIN?: string;
   TEAM_GENERATION_OVERRIDE?: string;
   DOTTIE_LOT_PROPOSER_ACTOR?: string;
@@ -865,7 +866,8 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
 
   const repairedCodes = prod ? (env.DOTTIE_CLEAN_LINK_REPAIR_CODES ?? '').split(',') : [];
   if (publisher) return applicationAction(request, env.DOTTIE_RESUMES, env.HOMEPAGE_APPLICATIONS,
-    async truthDigest => truthDigest === await canonicalInventoryDigest(await snapshot(env)), repairedCodes);
+    async truthDigest => truthDigest === await canonicalInventoryDigest(await snapshot(env)), repairedCodes,
+    env.DOTTIE_AGENCY_PARENT_CODES?.split(','));
 
   if (prod && pathname === dottiePath + '/lot') {
     if (request.method !== 'GET') return reply(405, { error: 'Use GET.' });
