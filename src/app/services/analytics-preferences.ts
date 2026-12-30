@@ -1,4 +1,5 @@
 import { DOCUMENT } from '@angular/common';
+import { ApplicationVisit } from './application-visit';
 import { Injectable, inject, signal } from '@angular/core';
 
 export const ANALYTICS_CONSENT_COOKIE = 'portfolio_analytics_consent';
@@ -71,6 +72,7 @@ export class AnalyticsPreferences {
     }
   }
   private disableTag(): void {
+    ApplicationVisit.forget(this.document.defaultView);
     const view = this.document.defaultView as
       (Window & { 'ga-disable-G-WQBYGF4Z8F'?: boolean }) | null;
     if (view) view['ga-disable-G-WQBYGF4Z8F'] = true;

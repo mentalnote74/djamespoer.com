@@ -1,6 +1,38 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { visits } from './application-visits.mjs';
+import { applicationKey } from '../../server/homepage/application-key.ts';
+import { mkdirSync, writeFileSync } from 'node:fs';
+
+test('group engagement by verified card and visit, and never guess between duplicate rows', async () => {
+  const code = 'c-1234567890abcdef';
+  const key = await applicationKey(code);
+  const archive = [[12, 'Example', 'Designer', 'req1', '', '', '', 'https://djamespoer.com/' + code]];
+  const row = (visit, minute, event, seconds) => ({
+    dimensionValues: [minute, 'https://djamespoer.com/?app_ref=' + key + '&app_visit=' + visit.repeat(24), event].map(value => ({ value })),
+    metricValues: [{ value: '1' }, { value: String(seconds) }],
+  });
+  const report = { rows: [row('a', '202612301003', 'fit_open', 9), row('a', '202612301002', 'page_view', 2), row('b', '202612301005', 'page_view', 0)] };
+  const result = await visits(archive, report);
+  assert.equal(result.length, 2);
+  assert.equal(result[0].application.history, 12);
+  assert.equal(result[0].activeSeconds, 11);
+  assert.equal(result[0].events[0].event, 'page_view');
+  const duplicate = [...archive[0]];
+  duplicate[0] = '';
+  assert.equal((await visits([duplicate, ...archive], report))[0].application.history, 12);
+  duplicate[3] = 'another-requisition';
+  assert.equal((await visits([...archive, duplicate], report))[0].application, null);
+  mkdirSync('tmp/unit', { recursive: true });
+  writeFileSync('tmp/unit/archive.json', JSON.stringify(archive));
+  writeFileSync('tmp/unit/receipt.json', JSON.stringify({ results: { applicationVisits: report } }));
+  const output = execFileSync(process.execPath, [
+    'scripts/analytics/application-visits.mjs', 'tmp/unit/archive.json', 'tmp/unit/receipt.json',
+  ], { encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(output), result);
+  await assert.rejects(visits(archive, { ...report, rowCount: 5 }));
+});
 const run = (...args) =>
   JSON.parse(
     execFileSync(process.execPath, ['scripts/analytics/report.mjs', ...args], {

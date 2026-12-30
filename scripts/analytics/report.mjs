@@ -31,6 +31,23 @@ const base = {
   limit: 100000,
 };
 const reports = {
+  applicationVisits: {
+    ...base,
+    dimensions: [
+      { name: 'dateHourMinute' },
+      { name: 'pageLocation' },
+      { name: 'eventName' },
+    ],
+    metrics: [{ name: 'eventCount' }, { name: 'userEngagementDuration' }],
+    dimensionFilter: {
+      andGroup: {
+        expressions: [
+          { filter: { fieldName: 'pageLocation', stringFilter: { matchType: 'CONTAINS', value: 'app_ref=' } } },
+          ...(filter ? [filter] : []),
+        ],
+      },
+    },
+  },
   arrival: {
     ...base,
     dimensions: [

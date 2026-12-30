@@ -54,6 +54,9 @@ const azExperimentContext = {
   question_id: ['clarity'],
 };
 const rules: Record<keyof EventParameters, Record<string, readonly string[]>> = {
+  fit_open: {},
+  card_print_click: {},
+  referral_panel_open: {},
   az_variant_view: { revision: azExperimentContext.revision, variant: azExperimentContext.variant },
   az_test_assigned: azExperimentContext,
   az_poll_exposure: azExperimentContext,

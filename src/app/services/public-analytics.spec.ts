@@ -244,6 +244,7 @@ describe('public route journeys', () => {
   let handlers: Map<string, (event: MouseEvent) => void>;
   let location: URL;
   let applicationCode: string | null;
+  let reportingKey: string | null;
   const route = (id: number, path: string, trigger: 'imperative' | 'popstate' = 'imperative') => {
     events.next(new NavigationStart(id, path, trigger));
     events.next(new NavigationEnd(id, path, path));
@@ -251,6 +252,7 @@ describe('public route journeys', () => {
   beforeEach(() => {
     gtag.mockReset();
     applicationCode = null;
+    reportingKey = null;
     events = new Subject();
     handlers = new Map();
     location = new URL(
@@ -262,7 +264,9 @@ describe('public route journeys', () => {
         {
           provide: DOCUMENT,
           useValue: {
-            getElementById: () => applicationCode ? { getAttribute: () => applicationCode } : null,
+            getElementById: (id: string) => applicationCode
+              ? { getAttribute: () => id === 'application-attribution' ? reportingKey : applicationCode }
+              : null,
             cookie: 'portfolio_analytics_consent=granted',
             location,
             referrer: 'https://www.linkedin.com/feed/?private=hidden',
@@ -275,6 +279,29 @@ describe('public route journeys', () => {
       ],
     });
     TestBed.inject(PublicAnalytics);
+  });
+  it('groups an application landing, actions and subsequent pages without exposing the card', () => {
+    applicationCode = 'c-1a2b3c4d';
+    reportingKey = '0123456789abcdef01234567';
+    location.href = 'https://djamespoer.com/' + applicationCode + '?utm_content=private&email=hidden';
+    route(1, location.pathname + location.search);
+    TestBed.inject(PublicAnalytics).track('fit_open', { location: 'page-content' });
+    location.href = 'https://djamespoer.com/engineering?campaign=' + applicationCode;
+    route(2, location.pathname + location.search);
+    const events = gtag.mock.calls.filter(([command]) => command === 'event');
+    expect(events.map(([, name]) => name)).toEqual(['page_view', 'fit_open', 'page_view', 'evidence_view']);
+    const pages = events.map(([, , data]) => new URL(data.page_location));
+    expect(pages[0].searchParams.get('utm_content')).toBe(reportingKey);
+    expect(pages[2].searchParams.has('utm_content')).toBe(false);
+    const visit = pages[0].searchParams.get('app_visit');
+    expect(visit).toMatch(/^[a-f0-9]{24}$/);
+    for (const page of pages) {
+      expect(page.searchParams.get('app_ref')).toBe(reportingKey);
+      expect(page.searchParams.get('app_visit')).toBe(visit);
+    }
+    expect(JSON.stringify(gtag.mock.calls)).not.toMatch(/1a2b3c4d|private|hidden/);
+    route(3, '/c-unknown');
+    expect(gtag.mock.calls.at(-1)?.[2].page_location).toBe('https://djamespoer.com/');
   });
   it('counts a reserved application landing without exposing the reserved path', () => {
     location.search = '?utm_source=resume-direct&utm_medium=resume&utm_campaign=job-search&utm_content=header-site';
