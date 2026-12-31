@@ -1,0 +1,22 @@
+article {
+  padding-block: clamp(1rem, 4vw, 3rem);
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+h2 {
+  border-block-start: 1px solid var(--panel-border);
+  padding-block-start: 1em;
+  scroll-margin-block-start: 7rem;
+}
+li + li {
+  margin-block-start: 0.75em;
+}
+svg {
+  inline-size: 1.2em;
+  block-size: 1.2em;
+}

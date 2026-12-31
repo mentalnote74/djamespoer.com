@@ -1,3 +1,7 @@
+## [Larry] SCRUM-425 consulting review
+
+The general homepage links to the prerendered consulting page through a text slide and the first gallery card. Quotes follow discovery. Unit tests passed (639), the build rendered 145 routes and the production keyboard smoke check passed. Owner review and release checks remain open.
+
 ## [Larry] 2026-12-30 SCRUM-413 application visit attribution
 
 The Worker supplies a reporting key for validated application cards. GA4 page locations group actions and engagement by visit. The archive join is documented in docs/analytics/homepage-campaign-links.md. The production build passed with budget warnings. 83 Angular and 19 Node checks passed. Isolated Worker and intercepted Chrome checks verified INTERNAL suppression and attribution through a card expansion and a full navigation to Engineering. No production analytics traffic was generated. Verify live reporting on the next organic visit.

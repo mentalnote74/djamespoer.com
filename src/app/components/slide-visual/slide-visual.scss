@@ -16,3 +16,92 @@ img {
   inline-size: 100%;
   block-size: auto;
 }
+
+.consulting {
+  container-type: inline-size;
+  background: var(--control-foreground);
+
+  a {
+    display: grid;
+    align-items: center;
+    aspect-ratio: 3;
+    padding-inline: 5%;
+    color: var(--control-background);
+    text-align: start;
+    text-decoration: none;
+    font: 500 clamp(0.875rem, 1.65cqi, 1.5rem)/1.3 var(--font-ui);
+    &:focus-visible {
+      outline: 3px solid var(--focus-inner);
+      outline-offset: -5px;
+      box-shadow: inset 0 0 0 8px var(--focus-outer);
+    }
+  }
+  .offer,
+  .proof {
+    display: grid;
+    gap: 1.6cqi;
+  }
+  strong {
+    font: 700 5cqi/1.02 var(--font-display);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .quote {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    justify-self: start;
+    padding: 0.55em 0.9em;
+    border-radius: 0.35rem;
+    font-weight: 700;
+    background: var(--control-background);
+    color: var(--control-foreground);
+    svg {
+      inline-size: 1.1em;
+      block-size: 1.1em;
+    }
+  }
+  .proof {
+    display: none;
+    border-inline-start: 1px solid currentColor;
+    padding-inline-start: 3cqi;
+    strong {
+      font-size: 3cqi;
+    }
+  }
+  @container (min-width: 60rem) {
+    a {
+      grid-template-columns: 55fr 45fr;
+      gap: 3cqi;
+    }
+    .proof {
+      display: grid;
+    }
+  }
+  // Reserve the bottom left for playback and the top right for dismissal.
+  @container (max-width: 55rem) {
+    .quote {
+      justify-self: end;
+    }
+    .offer > :first-child {
+      margin-inline-end: 3rem;
+    }
+  }
+  @container (max-width: 38rem) {
+    a {
+      padding: 2cqi 3cqi;
+      font-size: 0.8125rem;
+      line-height: 1.12;
+    }
+    .offer > :is(strong, span:not(.quote)) {
+      margin-inline-end: 2.5rem;
+    }
+    .identity {
+      display: none;
+    }
+    .quote {
+      padding: 0.35em 0.6em;
+      max-inline-size: calc(100% - 9rem);
+    }
+  }
+}

@@ -6,6 +6,7 @@ export type SlideVisualKind =
   | 'buildometer'
   | 'ips'
   | 'conservatory'
+  | 'consulting'
   | 'sunset'
   | 'moonlight'
   | 'blognostisphere'
@@ -46,6 +47,7 @@ const HERO_COPY: Record<SlideVisualKind, HeroCopyZone> = {
   ips: LEFT,
   // Full width, so the one-word title never breaks.
   conservatory: { ...LEFT, width: 100, mobileWidth: 100 },
+  consulting: LEFT,
   sunset: { ...LEFT, width: 100, mobileWidth: 100, mobileAlignment: 'end' },
   moonlight: { ...LEFT, width: 100, mobileWidth: 100, mobileAlignment: 'end' },
   blognostisphere: {
@@ -176,6 +178,7 @@ const definitions: readonly PortfolioSlideDefinition[] = [
     destination: '/blognostisphere/the-tyranny-of-good-enough',
     visual: 'the-tyranny-of-good-enough',
   },
+  { id: 'consulting', label: 'Consulting services', destination: '/consulting', visual: 'consulting' },
 ];
 export const PORTFOLIO_SLIDES: readonly PortfolioSlideDefinition[] = definitions.map(
   (slide): PortfolioSlideDefinition => ({ ...slide, heroCopy: HERO_COPY[slide.visual] }),

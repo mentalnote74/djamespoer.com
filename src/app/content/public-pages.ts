@@ -67,6 +67,11 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
       'D. James Poer builds Angular and TypeScript interfaces for enterprise applications, combining UX engineering, design engineering, accessibility, WCAG and Section 508 experience.',
   },
   {
+    path: 'consulting',
+    title: 'UX & Front-End Engineering Consulting | D. James Poer',
+    description: 'Independent UX engineering and front-end consulting: Angular modernization, accessibility audits, design systems, performance, UX reviews and web application development. Discuss your project.',
+  },
+  {
     path: 'about',
     title: 'About D. James Poer | UX Engineering & Front-End Architecture',
     description:

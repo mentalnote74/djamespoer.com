@@ -1,4 +1,21 @@
 @switch (slide().visual) {
+  @case ('consulting') {
+    <div class="consulting" data-slide-visual-ready (slideVisualReady)="ready.emit()">
+      <a routerLink="/consulting" data-public-track data-track-location="carousel"
+         data-track-source="carousel">
+        <span class="offer">
+          <span class="identity">D. James Poer · UX &amp; Front-End Consulting</span>
+          <strong>Fix the problem. Not the symptom.</strong>
+          <span>Angular modernization · Accessibility · Design systems</span>
+          <span class="quote">Get a project quote <svg [appIcon]="arrow" aria-hidden="true"></svg></span>
+        </span>
+        <span class="proof">
+          <strong>1.5M lines of generated HTML → ~150 lines of Sass</strong>
+          One systemic accessibility remediation at EXL LifePRO. A proposed approach would have touched ~1.5M lines. The implemented solution used ~150 lines of Sass.
+        </span>
+      </a>
+    </div>
+  }
   @case ('flex-hero') {
     @defer (on immediate; hydrate when active()) {
       <app-flex-hero-slide

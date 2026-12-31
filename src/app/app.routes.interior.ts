@@ -139,6 +139,11 @@ export const interiorRoutes: Routes = [
       ]
     : []),
   {
+    path: 'consulting',
+    data: { layout: 'independent' },
+    loadComponent: () => import('./components/consulting/consulting').then(m => m.Consulting),
+  },
+  {
     path: 'case-studies/shady-white-van',
     loadComponent: () =>
       import('./components/case-study/shady-white-van').then(
@@ -456,7 +461,7 @@ export const interiorRoutes: Routes = [
         data: {
           ...route.data,
           description: page.description,
-          ...(destinationSlides('/' + route.path).length
+          ...(route.path !== 'consulting' && destinationSlides('/' + route.path).length
             ? { heroDestination: '/' + route.path }
             : {}),
         },

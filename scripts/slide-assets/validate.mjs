@@ -53,6 +53,7 @@ export async function validate() {
     throw new Error('SWV exhibit must retain its native 3:1 embed contract');
   covered.add('shady-white-van');
   covered.add('flex-hero');
+  covered.add('consulting'); // HTML-only typography, no bitmap layers.
   for (const visual of visuals)
     if (!covered.has(visual)) throw new Error('No asset geometry coverage for ' + visual);
   // Historical URLs stay available, but cannot bypass the live canvas contract.

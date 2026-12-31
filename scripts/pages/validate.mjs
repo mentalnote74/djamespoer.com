@@ -61,7 +61,7 @@ async function validate(page, file) {
   }
   const ids = new Set(['site-footer', 'home-profile-name', 'home-carousel-slides', 'current-work', 'homepage-comments']);
   const references = [];
-  const galleryCards = ['engineering', 'thingamajob', 'van', 'town', 'agents', 'writing', 'meter', 'a-to-z'];
+  const galleryCards = ['consulting', 'engineering', 'thingamajob', 'van', 'town', 'agents', 'writing', 'meter', 'a-to-z'];
   const placements = [];
   const slots = ['poll', 'comments'];
   function visit(node, isInline = false) {

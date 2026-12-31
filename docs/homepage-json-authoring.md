@@ -47,7 +47,7 @@ The route owns layout, Sass and heading levels. Add a new named placement to the
 
 ## Full homepage body
 
-Use `projectCards` to select and order the cards in the left column. List each selected ID once, in display order. Available IDs are `engineering`, `thingamajob`, `van`, `town`, `agents`, `writing`, `meter`, and `a-to-z`. Omit a card ID to hide it. Use an empty array for a copy-only version. The `body` array flows independently in the right column. The gallery owns the card markup, colors, and marks. Narrow screens show the copy before the card list, as on the current homepage. The `poll` and `comments` nodes each render one shared component. Use a second `poll` node with `attrs.name` set to `delight-feedback` to render the two-question poll about “delight” and the emoji. The Daily Scrum Brief follows the gallery and copy in the shared homepage layout. The first section heading appears above the gallery on desktop and before the copy on narrow screens. A `coffee` node with the approved action label opens the existing drawer.
+Use `projectCards` to select and order the cards in the left column. List each selected ID once, in display order. Available IDs are `consulting`, `engineering`, `thingamajob`, `van`, `town`, `agents`, `writing`, `meter`, and `a-to-z`. Omit a card ID to hide it. Use an empty array for a copy-only version. The `body` array flows independently in the right column. The gallery owns the card markup, colors, and marks. Narrow screens show the copy before the card list, as on the current homepage. The `poll` and `comments` nodes each render one shared component. Use a second `poll` node with `attrs.name` set to `delight-feedback` to render the two-question poll about “delight” and the emoji. The Daily Scrum Brief follows the gallery and copy in the shared homepage layout. The first section heading appears above the gallery on desktop and before the copy on narrow screens. A `coffee` node with the approved action label opens the existing drawer.
 
 | Element | Class | What it does |
 | --- | --- | --- |
@@ -58,6 +58,6 @@ Use `projectCards` to select and order the cards in the left column. List each s
 | `p` | `campaign-kicker` | Short category text above an evidence heading, where needed. |
 | `nav` | `campaign-actions` | Groups related links. Give the nav an `aria-label`. |
 
-Use stable IDs for link targets and preserve the heading order. The shared gallery reserves `#current-work`. The `carouselSlides` array controls full-page slide membership.
+Use stable IDs for link targets and preserve the heading order. The shared gallery reserves `#current-work`. The `carouselSlides` array controls full-page slide membership. Keep `djp-conservatory` first. Only the general homepage uses the text-only `consulting` slide and first gallery card.
 
 The original gallery uses `src/styles/components/_project-card.scss`. The editorial body uses the shared `editorial-content` layout and the spacing in `src/app/components/home/home-view.scss`. Run `node scripts/pages/validate.mjs` for full-page JSON and check the INTERNAL preview before review.
