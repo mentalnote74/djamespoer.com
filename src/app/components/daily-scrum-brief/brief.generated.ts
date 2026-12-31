@@ -1,58 +1,58 @@
 // Generated snapshot. Do not edit dates independently.
 import type { ScrumBrief } from './brief.model';
 export const DAILY_SCRUM_BRIEF: ScrumBrief = {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "sections": [
     {
       "heading": "Buildometer reconciliation (system receipt)",
       "paragraphs": [
         "djamespoer.com known scope (Jira SCRUM): 800 shipped / 1201 total; 401 remaining (66.6%).",
-        "Progress observed at 2026-12-26T15:01:18.274Z. Last checked 2026-12-30T15:01:17.607Z. Status: checked. Recalculated from Jira; no change since the last observation."
+        "Progress observed at 2026-12-26T15:01:18.274Z. Last checked 2026-12-31T15:01:23.748Z. Status: checked. Recalculated from Jira; no change since the last observation."
       ]
     },
     {
-      "heading": "Shipped / public state",
+      "heading": "Shipped / production state",
       "paragraphs": [
-        "No new public product shipment is verified for December 30 at authoring time. The public production version remains 2026.12.29-1 at commit f12a785, and the live Product Journal still has December 29 as its latest dated entry. GitHub main points to the same commit; the current evidence shows no later merged release or verified production deployment. This keeps today’s narrative separate from the last shipped public state rather than treating review work as a release."
+        "The portfolio’s production state advanced to version 2026.12.30-6 at main commit 910b7ea. The release includes the consulting-services surface, its homepage promotion and palette refinements, plus rounded Buildometer labels. GitHub’s Release tag and Unit tests workflows both completed successfully for that commit. The protected owner-network capability from the preceding release also reached production with an authenticated, owner-scoped flow and synthetic responsive checks; no real outreach, recipient exposure or owner acceptance is claimed."
       ]
     },
     {
       "heading": "Validated / learned",
       "paragraphs": [
-        "Protected application-quality work produced two independently reconciled packet identities against retained approved evidence, including exact job, application, issuer and pinned-revision matches. One final packet passed exact file, manifest and companion-card checks with signed-out verification; another wording correction was cleared but remains a draft pending independent preview, selection, publication and owner consent. No employer submission is claimed from these checks.",
-        "The day’s evidence reinforces a useful delivery lesson: a correct source match and a passing review are valuable, but neither substitutes for the next gate. File identity, card publication, signed-out readback, owner consent and employer receipt must remain distinct so a prepared artifact cannot be mistaken for delivered work."
+        "Production review found a live route-scope defect in the consulting release: coded employer pages without their own role fallback inherit the general homepage content, so the consulting promotion appears where it was not intended. The role files themselves were unchanged, which explains why a narrow unchanged-role check did not catch the fallback path. The defect is identified and assigned for correction; it is not reported as fixed or as a second release.",
+        "Protected application QA also found that a selected résumé export contains printed portfolio and contact text but no native clickable PDF annotations. The exact source, card and wording were otherwise reconciled, and the language correction was accepted, but the packet remains in rework rather than final QA, publication or employer submission. These findings reinforce that source accuracy, route behavior and actual exported-file usability require separate evidence."
       ]
     },
     {
       "heading": "Current focus",
       "paragraphs": [
-        "The active product slice is a more reliable evidence-to-delivery boundary for protected application workflows, supported by the ongoing Library-of-Truth audit and first-pass assessment review. Current Jira evidence places that work in review or progress, while the recruiter landing-page implementation remains an open draft: code review and its test check are green, but it is unmerged and still lacks the remaining manual accessibility, live and release acceptance evidence."
+        "The active public-product focus is closing the fallback boundary around the consulting promotion without disturbing the intended homepage or approved role-specific content. The active protected-product focus is preserving exact evidence through résumé export, card publication and final delivery gates. Related intake and postmortem work is tightening requisition identity, duplicate prevention and proof mapping instead of treating a report, draft or decline as a delivery or hiring result."
       ]
     },
     {
       "heading": "Why it matters",
       "paragraphs": [
-        "This work reduces silent drift between approved evidence, generated files, public companion content and actual delivery. It also makes failures legible: a draft, a review pass or a production-shaped response can be reported accurately without overstating it as a shipped capability, an employer action or a measured hiring outcome."
+        "The release demonstrates useful product progress, but the route defect shows why production acceptance must cover the paths real audiences use, not only the files or pages that were directly changed. The application QA finding shows the same principle at the artifact boundary: a correct claim and a passing review do not guarantee a usable attachment or a completed employer delivery. Keeping those states distinct prevents the portfolio from making stronger claims than the evidence supports."
       ]
     },
     {
       "heading": "Next",
       "paragraphs": [
-        "Complete the remaining independent preview and owner-consent gates for the prepared protected artifacts, then finish the recruiter-page preview and manual acceptance evidence before any merge or release decision. Preserve the current production baseline and keep the next public journal entry grounded in a verified shipment rather than today’s in-progress review work."
+        "Fix and validate the coded-page fallback through the actual homepage, employer and role routes at the supported responsive widths, including accessibility and release checks, before another production change is claimed. In parallel, complete the selected résumé’s clickable-link, hash, card and final-QA checks, then proceed only through the existing owner-controlled submission path. Preserve the current public release and prior journal history while the corrections are verified."
       ]
     }
   ],
   "provenance": {
-    "sourceCommit": "f12a785104750164c67b0243b42a71640459a015",
-    "generatorCommit": "f12a785104750164c67b0243b42a71640459a015",
-    "evidenceSha256": "96131cbf7d57337a6c1e2ec318764813815fa2f8757200893de2fb0acf480836",
+    "sourceCommit": "910b7ea33642acc483c23fb7a190745238d22095",
+    "generatorCommit": "910b7ea33642acc483c23fb7a190745238d22095",
+    "evidenceSha256": "3fa61eaa28600d3ac10d10d90b52f50ee6097a2e508d19b44a57346a3b916550",
     "method": "ChatGPT-authored Jira publication payload copied unchanged; optional canonical reconciliation system receipt precedes authored sections.",
     "reportingWindow": {
-      "after": "2026-12-29T11:47:41.016-0500",
-      "cutoff": "2026-12-30T08:47:20.986-0500"
+      "after": "2026-12-30T08:47:20.986-0500",
+      "cutoff": "2026-12-31T08:45:46.373-0500"
     },
     "sources": [
-      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=15063",
+      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=15496",
       "https://djamespoer.com/data/buildometer-reconciliation.json"
     ]
   }
