@@ -4,6 +4,9 @@
 <p>Personal introductions from James · {{ business() ? 'Consulting' : 'Employment' }}</p>
 <fieldset [disabled]="busy() || locked()">
   <legend>Introduction</legend>
+  <label>Source code (optional, fixed when saved)
+    <input maxlength="18" [disabled]="!!item" [ngModel]="d.parentCode" (ngModelChange)="patch({parentCode: $event.trim()})" />
+  </label>
   <label
     >Campaign<input
       maxlength="100"

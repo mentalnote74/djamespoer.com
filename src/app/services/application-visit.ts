@@ -42,7 +42,7 @@ export class ApplicationVisit {
   }
 
   /** Synthetic GA location only. Never change the address bar, links or referrer. */
-  location(view: Window, page: string, entry = false, onRotate?: (location: string) => void): string {
+  location(view: Window, page: string, onRotate?: (location: string) => void): string {
     const visit = this.current;
     if (!visit) return page;
     const now = Date.now();
@@ -56,12 +56,7 @@ export class ApplicationVisit {
     url.searchParams.set('app_ref', visit.key);
     url.searchParams.set('app_visit', visit.id);
     if (expired) onRotate?.(url.href);
-    if (entry) {
-      if (!url.searchParams.has('utm_source')) url.searchParams.set('utm_source', 'portfolio');
-      if (!url.searchParams.has('utm_medium')) url.searchParams.set('utm_medium', 'application');
-      url.searchParams.set('utm_campaign', 'job-search');
-      url.searchParams.set('utm_content', visit.key);
-    }
+
     return url.href;
   }
 }

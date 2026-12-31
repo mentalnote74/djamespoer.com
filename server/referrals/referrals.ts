@@ -16,7 +16,7 @@ import {
   type SignInEmail,
 } from '../auth/auth';
 import { PROFESSIONAL_NAME, SITE_ORIGIN } from '../../src/app/content/public-pages';
-import { publishedHomepageCampaigns } from '../../src/app/content/campaign-path';
+import { sourceLabel, publishedHomepageCampaigns } from '../../src/app/content/campaign-path';
 import { parseApplicationHomepage } from '../../src/app/content/application-intro';
 import { handleNetwork, networkOrigin } from './mynetwork';
 import {
@@ -40,6 +40,7 @@ const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** Where referral cards are published: the same R2 bucket as employer cards. */
 export interface ReferralBucket {
+  head?(key: string): Promise<{ customMetadata?: Record<string,string> } | null>;
   put(key: string, value: string, options?: {
     httpMetadata?: { contentType?: string };
     onlyIf?: { etagDoesNotMatch: string };
@@ -193,6 +194,7 @@ async function create(
   if (!bucket) return failure('unavailable', 503);
 
   const origin = await networkOrigin(db, source);
+  const parent = await knownParent(db, source);
   const row: ReferralRow = {
     id: crypto.randomUUID(),
     code: 'c-' + deps.randomHex(),
@@ -223,7 +225,7 @@ async function create(
     )
     .bind(row.id, row.code, row.user_id, row.referrer_name, row.referrer_email, row.ip_hash,
       row.session_hash ?? null, row.source_code, row.recipient_name, row.recipient_email, row.role,
-      row.company, row.note, now, now, origin?.id ?? null, origin ? source : null)
+      row.company, row.note, now, now, origin?.id ?? null, parent)
     .run();
   await bucket.put(row.code + '.json', JSON.stringify(record), {
     httpMetadata: { contentType: 'application/json' },
@@ -280,6 +282,54 @@ async function create(
   return json({ referral: view(row) }, 201, headers);
 }
 
+async function knownParent(db: AuthDatabase, code: string) {
+  if (!/^c-[a-z0-9]{4,16}$/.test(code)) return null;
+  const label = sourceLabel(code);
+  if (label && /^c-t[wbd][0-9a-f]{14}$/.test(code)) {
+    await db.prepare("INSERT OR IGNORE INTO campaign_history(code,kind,label) VALUES(?,'pdf',?)").bind(code,label).run();
+  }
+  const row = await db.prepare(`SELECT h.code FROM campaign_history h
+    LEFT JOIN referrals r ON h.referral_id=r.id LEFT JOIN mynetwork n ON h.network_id=n.id
+    WHERE h.code=? AND (h.kind IN ('source','pdf','job') OR r.status='approved'
+    OR n.status IN ('published','sending','sent','failed'))`).bind(code).first<{code:string}>();
+  return row?.code ?? null;
+}
+
+// UNION deduplicates nodes, including any loop in historic data. No generation limit.
+async function history(request: Request, env: ReferralEnv & { ACCOUNTS: AuthDatabase }, deps: ReferralDeps, code: string) {
+  const session = await authorize(request, env, 'owner', deps);
+  if (session instanceof Response) return session;
+  if (!/^c-[a-z0-9]{4,16}$/.test(code)) return failure('invalid_request',400);
+  const db = env.ACCOUNTS;
+  if (request.method === 'POST') {
+    const body = await readBody(request);
+    const parent = body?.['parentCode'];
+    if (typeof parent !== 'string' || parent === code || !await knownParent(db,parent))
+      return failure('invalid_request',400);
+    const card = await env.HOMEPAGE_APPLICATIONS?.head?.(code + '.json');
+    if (!card?.customMetadata?.['owner']) return failure('not_found',404);
+    await db.prepare("INSERT OR IGNORE INTO campaign_history(code,parent_code,kind,label) VALUES (?,?,'job','Job')")
+      .bind(code,parent).run();
+    const saved = await db.prepare('SELECT parent_code,kind FROM campaign_history WHERE code=?')
+      .bind(code).first<{parent_code:string;kind:string}>();
+    if (saved?.kind !== 'job' || saved.parent_code !== parent) return json({error:'conflict'},409);
+  }
+  const { results } = await db.prepare(`WITH RECURSIVE chain(code,parent_code,kind,label) AS (
+    SELECT code,parent_code,kind,label FROM campaign_history WHERE code=?
+    UNION SELECT h.code,h.parent_code,h.kind,h.label FROM campaign_history h JOIN chain c ON c.parent_code=h.code
+  ) SELECT * FROM chain`).bind(code).all<{code:string;parent_code:string|null;kind:string;label:string}>();
+  if (!results.length) return failure('not_found',404);
+  const byCode = new Map(results.map(row => [row.code,row]));
+  const path = [];
+  let current = byCode.get(code);
+  while (current) {
+    path.push(current);
+    byCode.delete(current.code);
+    current = byCode.get(current.parent_code ?? '');
+  }
+  return json({ path: path.reverse() });
+}
+
 async function review(request: Request, env: ReferralEnv & { ACCOUNTS: AuthDatabase }, deps: ReferralDeps) {
   const session = await authorize(request, env, 'owner', deps);
   if (session instanceof Response) return session;
@@ -288,7 +338,23 @@ async function review(request: Request, env: ReferralEnv & { ACCOUNTS: AuthDatab
       "SELECT * FROM referrals WHERE status = 'approved' ORDER BY created_at DESC LIMIT 50",
     )
     .all<ReferralRow>();
-  return json({ referrals: results.map(view) });
+  const { results: edges } = await env.ACCOUNTS.prepare(`WITH RECURSIVE chain(code,parent_code,label) AS (
+    SELECT h.code,h.parent_code,h.label FROM campaign_history h JOIN
+      (SELECT code FROM referrals WHERE status='approved' ORDER BY created_at DESC LIMIT 50) r ON r.code=h.code
+    UNION SELECT h.code,h.parent_code,h.label FROM campaign_history h JOIN chain c ON c.parent_code=h.code
+  ) SELECT * FROM chain`).all<{code:string;parent_code:string|null;label:string}>();
+  const byCode = new Map(edges.map(row => [row.code,row]));
+  return json({ referrals: results.map(row => {
+    const seen = new Set<string>();
+    const labels = [];
+    let at = byCode.get(row.code);
+    while (at && !seen.has(at.code)) {
+      seen.add(at.code);
+      labels.push(at.label);
+      at = byCode.get(at.parent_code ?? '');
+    }
+    return { ...view(row), history: labels.reverse() };
+  }) });
 }
 
 async function revoke(
@@ -331,6 +397,10 @@ export async function handleReferrals(
     if (parts[0] === 'mynetwork' && !search)
       return await handleNetwork(request, bound, deps, parts.slice(1));
     if (search || parts.length > 2) return failure('invalid_request', 400);
+    if (parts[0] === 'history' && parts.length === 2 && (request.method === 'GET' || request.method === 'POST')) {
+      if (request.method === 'POST' && !sameOriginJson(request)) return failure('forbidden',403);
+      return await history(request,bound,deps,parts[1]);
+    }
     if (request.method === 'GET') {
       if (parts.length === 1 && parts[0] === 'review') return await review(request, bound, deps);
       return failure('not_found', 404);

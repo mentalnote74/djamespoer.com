@@ -77,7 +77,7 @@ protects the route. Leave public sharing and alternate worker hosts disabled.
 - Optional `X-Thingamajob-Campaign-Tag` accepts an approved opaque v4 UUID for
   the requisition. Keep its mapping private. The tag never appears in the PDF.
   The PDF links to the application's issued `https://djamespoer.com/c-<code>`.
-  A résumé with no application uses the general code `c-r2fae07c8ca89401`.
+  Unassigned PDFs use a stable code per artifact and channel (website, shared brief or Dottie).
   No new link uses `utm_` parameters. Previously issued links stay valid.
 - Success is an actual PDF attachment with `X-Thingamajob-Resume-Id`.
   If POST times out or returns a recoverable error, call

@@ -99,13 +99,20 @@ async function save(
 ): Promise<Response> {
   const input = readInput(raw);
   if (input instanceof Response) return input;
-  const content = JSON.stringify(input);
+
   const now = deps.now();
   const id = raw['id'];
   if (id !== undefined && (typeof id !== 'string' || !uuid.test(id))) return invalid('id');
+  if (!id && raw['parentCode']) {
+    const parent = raw['parentCode'];
+    if (typeof parent !== 'string' || !await db.prepare('SELECT code FROM campaign_history WHERE code=?').bind(parent).first())
+      return invalid('parentCode');
+    input.parentCode = parent;
+  }
+  const content = JSON.stringify(input);
   const row = id
     ? await db.prepare(
-        `UPDATE mynetwork SET content = ?, updated_at = MAX(updated_at+1, ?)
+        `UPDATE mynetwork SET content = json_set(?, '$.parentCode', json_extract(content, '$.parentCode')), updated_at = MAX(updated_at+1, ?)
          WHERE id = ? AND owner_id = ? AND status = 'draft' RETURNING *`,
       ).bind(content, now, id, owner).first<Row>()
     : await db.prepare(
@@ -181,6 +188,8 @@ async function transition(
   } else if (action === 'send') {
     if (row.status !== 'published') return conflict();
     if (!env.BREVO_API_KEY) return unavailable();
+    const invalidField = invalidNetworkField(input);
+    if (invalidField) return invalid(invalidField);
     if (!emailAddress.test(input.recipientEmail)) return invalid('recipientEmail');
     if (!(await move('sending'))) return conflict();
     let accepted = false;

@@ -1,3 +1,4 @@
+import { resumeRoute } from './resume-route.ts';
 import { activeGuidance, type NightlyConfig } from './nightly-guidance.ts';
 import { agentProposalInput, parseAgentLoTProposals } from './agent-lot-proposals.ts';
 import type { AgentLoTProposal } from './agent-lot-proposals.ts';
@@ -55,7 +56,6 @@ export interface JdHarnessEnvironment
   DOTTIE_DATA_MODE?: 'TEST' | 'PROD';
   DOTTIE_LOOKUP_RECOVERY?: string;
   DOTTIE_REQUIRED_LINES?: string;
-  DOTTIE_CLEAN_LINK_REPAIR_CODES?: string;
   DOTTIE_PROD_ORIGIN?: string;
   TEAM_GENERATION_OVERRIDE?: string;
   DOTTIE_LOT_PROPOSER_ACTOR?: string;
@@ -863,9 +863,8 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
   }
   if (difference !== 0) return unauthorizedBot();
 
-  const repairedCodes = prod ? (env.DOTTIE_CLEAN_LINK_REPAIR_CODES ?? '').split(',') : [];
   if (publisher) return applicationAction(request, env.DOTTIE_RESUMES, env.HOMEPAGE_APPLICATIONS,
-    async truthDigest => truthDigest === await canonicalInventoryDigest(await snapshot(env)), repairedCodes);
+    async truthDigest => truthDigest === await canonicalInventoryDigest(await snapshot(env)));
 
   if (prod && pathname === dottiePath + '/lot') {
     if (request.method !== 'GET') return reply(405, { error: 'Use GET.' });
@@ -938,9 +937,8 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
         const report = await DOTTIE_RESUMES.get(key + 'owner-report.json');
         if (!report) return status(404, 'No private report for this evaluation ID.', false);
         const data = decode(await report.arrayBuffer());
-        return reply(200, claimed.application ? {
-          ...data, portfolioUrl: applicationLink(claimed.application, repairedCodes),
-        } : data);
+        const routeCode = claimed.application?.code ?? await resumeRoute('dottie', evaluationId);
+        return reply(200, { ...data, routeCode, portfolioUrl: 'https://djamespoer.com/' + routeCode });
       }
       if (feedback) {
         if (!(await DOTTIE_RESUMES.get(key + 'resume.pdf')))
@@ -968,7 +966,7 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
           : status(409, 'The result is not ready. Poll the download path.', true);
       }
       return await storedDottiePdf(DOTTIE_RESUMES, key, evaluationId,
-        decode(await checkpoint.arrayBuffer()) as ResumeCheckpoint, metadataOnly, repairedCodes);
+        decode(await checkpoint.arrayBuffer()) as ResumeCheckpoint, metadataOnly);
     }
     if (!generation) return status(404, 'No result for this evaluation ID.', false);
     if (!OPENAI_API_KEY || !JD_EVALUATION_MODEL || !JD_HARNESS_LIMIT)
@@ -982,7 +980,7 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
     const { jobDescription } = await intakeJd(request);
     const managed = prod && request.headers.get('X-Thingamajob-Managed-Application') === '1';
     const reserved = managed ? await reservedEvaluation(DOTTIE_RESUMES, evaluationId) : undefined;
-    const application = reserved ? { ...reserved, liveUrl: applicationLink(reserved, repairedCodes) } : undefined;
+    const application = reserved ? { ...reserved, liveUrl: applicationLink(reserved) } : undefined;
     if (managed && !application)
       return status(409, 'Reserve the application through Thingamajob before generating its PDF.', false);
     const pinnedDigest = prod ? request.headers.get('X-Thingamajob-Truth-Digest') : null;
@@ -1203,13 +1201,12 @@ async function storedDottiePdf(
   evaluationId: string,
   checkpoint: ResumeCheckpoint,
   metadataOnly = false,
-  repairedCodes: readonly string[] = [],
 ) {
-  const repaired = checkpoint.application && applicationLink(checkpoint.application, repairedCodes) !== checkpoint.application.liveUrl
-    ? await applicationPdf(bucket, key + 'resume.pdf', checkpoint.application, repairedCodes) : null;
+  const routeCode = checkpoint.application?.code ?? await resumeRoute('dottie', evaluationId);
+  const repaired = metadataOnly ? null : await applicationPdf(bucket, key + 'resume.pdf', checkpoint.application, routeCode);
   const response = await storedResumePdf(bucket, key + 'resume.pdf', checkpoint.resume, {
     source: 'dottie', resumeId: evaluationId, campaignTag: checkpoint.campaignTag,
-    portfolioUrl: checkpoint.application?.liveUrl,
+    portfolioUrl: checkpoint.application ? applicationLink(checkpoint.application) : undefined,
   }, metadataOnly, repaired);
   response.headers.set('X-Thingamajob-Data-Mode', checkpoint.dataMode ?? 'TEST');
   return response;
@@ -1308,7 +1305,7 @@ async function renderTailoredResume(
   const id = [...digest.slice(0, 16)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
   const fileId = id.slice(0, 8) + '-' + id.slice(8, 12) + '-4' + id.slice(13, 16)
     + '-8' + id.slice(17, 20) + '-' + id.slice(20);
-  return storedResumePdf(bucket, PUBLIC_PREFIX + attemptId + '/resume-v3-' + source + '.pdf',
+  return storedResumePdf(bucket, PUBLIC_PREFIX + attemptId + '/resume-v4-' + source + '.pdf',
     resume, { source, resumeId: fileId });
 }
 

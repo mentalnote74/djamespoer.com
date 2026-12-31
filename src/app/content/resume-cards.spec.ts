@@ -1,3 +1,5 @@
+import { CANONICAL_PUBLICATIONS } from './public-pages';
+import { articleCode } from './campaign-path';
 import { describe, expect, it } from 'vitest';
 import { AUDIENCE_ROUTES, analyticsCampaign, publishedHomepageCampaigns, roleDimensions } from './campaign-path';
 import { loadHomepageCampaign } from './home-campaign-content';
@@ -26,8 +28,8 @@ describe('downloadable résumé audience cards', () => {
       expect(page?.applicationFit?.strengths).toHaveLength(card.strengths.length);
       expect(page?.applicationFit?.summary).toBe(`${card.strengths.length} ways I can contribute right away`);
       const fromPdf = new URL('https://djamespoer.com/' + card.code + '?utm_source=resume_library&utm_medium=resume_download&utm_campaign=resume_variant&utm_content=wrong&private=never');
-      expect(analyticsCampaign(fromPdf)).toBe('?utm_content=' + card.code);
-      expect(analyticsCampaign(new URL('https://djamespoer.com/' + card.code))).toBe('?utm_content=' + card.code);
+      expect(analyticsCampaign(fromPdf)).toBe('?campaign=' + card.code);
+      expect(analyticsCampaign(new URL('https://djamespoer.com/' + card.code))).toBe('?campaign=' + card.code);
     }
   });
   it('publishes each platform card with a stable clean opaque route without application IDs', async () => {
@@ -43,12 +45,16 @@ describe('downloadable résumé audience cards', () => {
       expect(page?.cardRoute).toBe(card.code);
       expect(page?.applicationFit?.strengths).toHaveLength(6);
       expect(page?.intro.actions.some(action => action.href === '/resume')).toBe(true);
-      expect(analyticsCampaign(new URL('https://djamespoer.com/' + card.code))).toBe('?utm_content=' + card.code);
+      expect(analyticsCampaign(new URL('https://djamespoer.com/' + card.code))).toBe('?campaign=' + card.code);
     }
   });
   it('preserves existing role and employer behavior', async () => {
     const existingRole = await loadHomepageCampaign('c-k7m2');
     expect(existingRole?.hasAudienceIntro).not.toBe(true);
-    expect(analyticsCampaign(new URL('https://djamespoer.com/c-example?utm_source=dottie&utm_medium=resume&utm_campaign=job-search&utm_content=private'))).toBe('?utm_source=dottie&utm_medium=resume&utm_campaign=job-search');
+    expect(analyticsCampaign(new URL('https://djamespoer.com/c-example?utm_source=dottie&utm_medium=resume&utm_campaign=job-search&utm_content=private'))).toBe('');
   });
+});
+
+it('registers every published article for LinkedIn sharing', () => {
+  for (const article of CANONICAL_PUBLICATIONS) expect(articleCode(article.slug, '7k')).toBeDefined();
 });

@@ -119,3 +119,12 @@
     margin: 0;
   }
 }
+
+.referral__history {
+  padding-block-start: 0.75rem;
+  overflow-wrap: anywhere;
+
+  button {
+    justify-self: start;
+  }
+}

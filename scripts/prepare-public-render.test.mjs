@@ -400,12 +400,12 @@ test('an article with a hero image gets the same mobile hero gate', async () => 
 test('tagged navigation carries public attribution to interior pages and back home', () => {
   const homepage = new URL('https://djamespoer.com/c-r4v8?utm_source=dottie&token=private');
   const interior = campaignDestination(homepage, new URL('/engineering#proof', homepage));
-  assert.equal(localCampaignHref(interior), '/engineering?campaign=c-r4v8&utm_source=dottie#proof');
+  assert.equal(localCampaignHref(interior), '/engineering?campaign=c-r4v8#proof');
   assert.equal(localCampaignHref(campaignDestination(interior, new URL('/', homepage))),
-    '/c-r4v8?utm_source=dottie');
+    '/c-r4v8');
   assert.equal(localCampaignHref(campaignDestination(homepage, new URL('/account', homepage))), '/account');
   assert.equal(localCampaignHref(campaignDestination(homepage, new URL('/c-k7m2', homepage))), '/c-k7m2');
   const legacy = new URL('https://djamespoer.com/?utm_source=dottie');
   assert.equal(localCampaignHref(campaignDestination(legacy, new URL('/resume', legacy))),
-    '/resume?utm_source=dottie');
+    '/resume');
 });

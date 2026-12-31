@@ -1,6 +1,6 @@
 import { volunteersGap } from './employer-copy.ts';
 import { type ApplicationHomepage, introParagraphs, applicationRecordMaxBytes, parseApplicationHomepage } from '../../src/app/content/application-intro.ts';
-import { publishedHomepageCampaigns } from '../../src/app/content/campaign-path.ts';
+import { generalCampaignCode, publishedHomepageCampaigns } from '../../src/app/content/campaign-path.ts';
 import { boundedBytes, EvidenceInputError } from './evidence-validation.ts';
 import type { OriginalBucket } from './original-storage.ts';
 import { PDFDict, PDFDocument, PDFName, PDFString } from 'pdf-lib';
@@ -36,11 +36,9 @@ export type ApplicationEvaluation = Application & {
   liveUrl: string;
 };
 const cleanUrl = (code: string) => 'https://djamespoer.com/' + code;
-/** Issued before clean links. Saved evaluations may still hold one; new links never use it. */
-const legacyUrl = (code: string) => cleanUrl(code) + '?utm_source=dottie&utm_medium=resume&utm_campaign=job-search';
-
-export function applicationLink(evaluation: ApplicationEvaluation, repairedCodes: readonly string[]) {
-  return repairedCodes.includes(evaluation.code) ? cleanUrl(evaluation.code) : evaluation.liveUrl;
+// Saved records can predate clean links. Only the issued code selects the destination.
+export function applicationLink(evaluation: ApplicationEvaluation) {
+  return cleanUrl(evaluation.code);
 }
 
 function portfolioLinks(pdf: PDFDocument) {
@@ -58,26 +56,28 @@ function portfolioLinks(pdf: PDFDocument) {
   });
 }
 
-/** Keep the saved résumé and all its content. Cache a link-only correction for approved unsent codes. */
+/** Return a clean download without overwriting the issued PDF or changing its evidence. */
 export async function applicationPdf(
-  bucket: OriginalBucket, key: string, evaluation: ApplicationEvaluation, repairedCodes: readonly string[],
+  bucket: OriginalBucket, key: string, evaluation: ApplicationEvaluation | undefined, fallbackCode = generalCampaignCode,
 ) {
   const original = await bucket.get(key);
-  const target = applicationLink(evaluation, repairedCodes);
-  if (!original || target === evaluation.liveUrl) return original;
-  const repairedKey = key + '.clean-link';
-  const cached = await bucket.get(repairedKey);
-  if (cached) return cached;
-  const pdf = await PDFDocument.load(await original.arrayBuffer(), { updateMetadata: false });
+  if (!original) return null;
+  const target = cleanUrl(evaluation?.code ?? fallbackCode);
+  const source = await original.arrayBuffer();
+  const pdf = await PDFDocument.load(source, { updateMetadata: false });
   const links = portfolioLinks(pdf);
-  if (links.length && links.every(({ url }) => url === target)) return original;
-  if (!links.length || links.some(({ url }) => url !== legacyUrl(evaluation.code)))
-    throw new ApplicationError(422, 'The saved PDF does not match its issued application link.');
+  if (links.length && links.every(({ url }) => url === target)) return { arrayBuffer: async () => source };
+  const expected = evaluation ? target : 'https://djamespoer.com/';
+  if (!links.length || links.some(({ url }) => {
+    if (url === target || (!evaluation && url === cleanUrl(generalCampaignCode))) return false;
+    const parsed = new URL(url);
+    return parsed.origin + parsed.pathname !== expected || parsed.hash ||
+      !parsed.searchParams.has('utm_source') ||
+      Array.from(parsed.searchParams.keys()).some(name => !name.startsWith('utm_'));
+  })) throw new ApplicationError(422, 'The saved PDF does not match its issued application link.');
   for (const { action } of links) action.set(PDFName.of('URI'), PDFString.of(target));
-  await bucket.put(repairedKey, await pdf.save(), createOnly);
-  const repaired = await bucket.get(repairedKey);
-  if (!repaired) throw new ApplicationError(503, 'The corrected PDF could not be saved.');
-  return repaired;
+  const corrected = Uint8Array.from(await pdf.save());
+  return { arrayBuffer: async () => corrected.buffer };
 }
 
 export async function reserveApplication(
@@ -85,7 +85,6 @@ export async function reserveApplication(
   registry: ApplicationRegistry,
   input: { requestKey: string; applicationId?: string; fallback?: string | null; postingDigest: string; truthDigest: string },
   isCurrentRevision?: (truthDigest: string) => Promise<boolean>,
-  repairedCodes: readonly string[] = [],
 ): Promise<ApplicationEvaluation> {
   const { requestKey, applicationId, fallback, postingDigest, truthDigest } = input;
   if (!uuid(requestKey) || (applicationId !== undefined && !uuid(applicationId)) ||
@@ -130,7 +129,7 @@ export async function reserveApplication(
   if (current?.customMetadata?.owner !== owner)
     throw new ApplicationError(503, 'The reserved role page could not be verified.');
   await privateBucket.put(root + 'evaluations/' + evaluation.evaluationId, bytes(evaluation), createOnly);
-  return { ...evaluation, liveUrl: applicationLink(evaluation, repairedCodes) };
+  return { ...evaluation, liveUrl: applicationLink(evaluation) };
 }
 
 export async function reservedEvaluation(bucket: OriginalBucket, evaluationId: string) {
@@ -170,7 +169,6 @@ class ApplicationError extends Error {
 export async function applicationAction(
   request: Request, privateBucket?: OriginalBucket, registry?: ApplicationRegistry,
   isCurrentRevision?: (truthDigest: string) => Promise<boolean>,
-  repairedCodes: readonly string[] = [],
 ): Promise<Response> {
   const reply = (status: number, body: object) => Response.json(body, {
     status, headers: { 'Cache-Control': 'no-store' },
@@ -181,7 +179,7 @@ export async function applicationAction(
       await boundedBytes(request.body, 24_576),
     ));
     if (data?.action === 'reserve')
-      return reply(200, await reserveApplication(privateBucket, registry, data, isCurrentRevision, repairedCodes));
+      return reply(200, await reserveApplication(privateBucket, registry, data, isCurrentRevision));
     const { action, applicationId, expectedRevision, previewHash } = data ?? {};
     if (!uuid(applicationId) || !['read', 'preview', 'publish', 'rollback', 'verify'].includes(action))
       return reply(400, { error: 'Supply one private application ID and a valid action.' });
@@ -220,13 +218,13 @@ export async function applicationAction(
       if (!uuid(evaluationId))
         return reply(422, { error: mismatch });
       const evaluation = await reservedEvaluation(privateBucket, evaluationId);
-      // An evaluation sent before clean links is checked against the link it was issued.
-      const issuedUrl = evaluation?.applicationId === applicationId ? applicationLink(evaluation, repairedCodes) : liveUrl;
+      // Verify the same clean destination returned by the report and download.
+      const issuedUrl = evaluation?.applicationId === applicationId ? applicationLink(evaluation) : liveUrl;
       if (trackerUrl !== issuedUrl || (websiteUrl !== undefined && websiteUrl !== issuedUrl))
         return reply(422, { error: mismatch });
       if (evaluation?.applicationId !== applicationId || evaluation.code !== code || !card.intro || !card.fit)
         return reply(409, { error: 'That evaluation has no matching published application card.' });
-      const pdfObject = await applicationPdf(privateBucket, 'dottie-resumes/v1/prod/' + evaluationId + '/resume.pdf', evaluation, repairedCodes);
+      const pdfObject = await applicationPdf(privateBucket, 'dottie-resumes/v1/prod/' + evaluationId + '/resume.pdf', evaluation);
       if (!pdfObject) return reply(409, { error: 'The final PDF has not been generated.' });
       const pdfBytes = await pdfObject.arrayBuffer();
       const pdf = await PDFDocument.load(pdfBytes);

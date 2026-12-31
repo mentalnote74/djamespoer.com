@@ -160,7 +160,7 @@ export async function applicationHomepageResponse(
 
     const canonical = SITE_ORIGIN + homepageCanonicalPath(page.fallback);
     const url = new URL(request.url);
-    const route = url.pathname + url.search;
+    const route = url.pathname;
     // A referral page carries only its code. The sender's name and email are looked up from it.
     const referral = isReferralCard(page);
     const json = referral ? '' : JSON.stringify(page).replaceAll('<', '\\u003c');

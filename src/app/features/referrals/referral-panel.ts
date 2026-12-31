@@ -1,3 +1,5 @@
+import { DOCUMENT } from '@angular/common';
+import { campaignCode } from '../../content/campaign-path';
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, input, signal, viewChild } from '@angular/core';
 import { SITE_ORIGIN } from '../../content/public-pages';
 import { Icon } from '../../components/icon/icon';
@@ -9,7 +11,7 @@ import { trashIcon } from '../../components/icon/icons/trash';
 import { PublicAnalytics } from '../../services/public-analytics';
 import { ReferralsApi } from './referrals-api';
 import {
-  cleanReferralText,
+  cleanReferralText, hasLegacyTag,
   invalidReferralField,
   REFERRAL_LIMITS,
   type ReferralField,
@@ -53,6 +55,7 @@ export class ReferralPanel {
   /** The published card the visitor is reading; the server re-validates it. */
   readonly sourceCode = input<string | null>(null);
 
+  private readonly document = inject(DOCUMENT);
   private readonly api = inject(ReferralsApi);
   private readonly analytics = inject(PublicAnalytics);
   private readonly injector = inject(Injector);
@@ -75,6 +78,31 @@ export class ReferralPanel {
   readonly busy = signal(false);
   readonly sent = signal<ReferralView | null>(null);
   readonly owner = signal(false);
+  readonly traceResult = signal('');
+  readonly tracing = signal(false);
+  async trace(code: string, parent?: string) {
+    if (this.tracing()) return;
+    if (![code, ...(parent === undefined ? [] : [parent])].every(value => /^c-[a-z0-9]{4,16}$/.test(value))) {
+      this.traceResult.set('Enter the issued code beginning with c-.');
+      return;
+    }
+    if (parent && !confirm('Permanently link job ' + code + ' to source ' + parent + '?')) return;
+    this.tracing.set(true);
+    try {
+      const result = await fetch('/api/referrals/history/' + code, {
+        credentials: 'same-origin', cache: 'no-store',
+        ...(parent ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({parentCode:parent})} : {}),
+      });
+      if (!result.ok) {
+        this.traceResult.set(result.status === 409 ? 'This code already has a different history.' : 'No matching record. Check the codes and your owner session.');
+        return;
+      }
+      const data = await result.json() as {path: {label:string;code:string}[]};
+      this.traceResult.set(data.path.map(step => step.label + ' (' + step.code + ')').join(' → '));
+    } catch {
+      this.traceResult.set('Could not read history. Try again.');
+    } finally { this.tracing.set(false); }
+  }
   readonly composing = signal(false);
   readonly review = signal<ReferralView[]>([]);
   readonly copied = signal(false);
@@ -130,10 +158,13 @@ export class ReferralPanel {
     const field = invalidReferralField(cleaned);
     this.invalid.set(field);
     this.error.set('');
-    if (field) return;
+    if (field) {
+      if (hasLegacyTag(cleaned[field])) this.error.set('Replace the old tracking link with its clean campaign link.');
+      return;
+    }
 
     this.busy.set(true);
-    const result = await this.api.create({ ...input, sourceCode: this.sourceCode() });
+    const result = await this.api.create({ ...input, sourceCode: campaignCode(new URL(this.document.location.href)) ?? this.sourceCode() });
     this.busy.set(false);
     if (!result.ok) {
       if (result.error === 'invalid_field' && result.field) this.invalid.set(result.field);

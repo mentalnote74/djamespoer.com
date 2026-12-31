@@ -1,5 +1,19 @@
 <section class="referral" aria-labelledby="referral-heading">
   @if (owner()) {
+    <details>
+      <summary>Campaign history</summary>
+      <div class="referral__form referral__history">
+      <label>Code to trace<input class="referral__field" maxlength="18" #traceCode /></label>
+      <button type="button" class="referral__button" [disabled]="tracing()" (click)="trace(traceCode.value.trim())">
+        <svg [appIcon]="icons.share" aria-hidden="true" focusable="false"></svg>Trace code
+      </button>
+      <label>Parent code for an unlinked job<input class="referral__field" maxlength="18" #traceParent /></label>
+      <button type="button" class="referral__button" [disabled]="tracing()" (click)="trace(traceCode.value.trim(), traceParent.value.trim())">
+        <svg [appIcon]="icons.edit" aria-hidden="true" focusable="false"></svg>Link job
+      </button>
+      <p role="status" class="referral__hint">{{ traceResult() }}</p>
+      </div>
+    </details>
     <button class="referral__button" type="button" (click)="composing.set(!composing())">{{ composing() ? 'Back to guest referrals' : 'Refer myself · mynetwork' }}</button>
     @defer (when composing()) { <app-network-panel [hidden]="!composing()" /> }
   }
@@ -144,6 +158,9 @@
             {{ referral.role }}@if (referral.company) { at {{ referral.company }} }
           </p>
           <p>{{ referral.note }}</p>
+          @if (referral.history?.length) {
+            <p>{{ referral.history?.join(' → ') }} · {{ referral.code }}</p>
+          }
           <div class="referral__actions">
             <code>{{ linkFor(referral) }}</code>
             <button type="button" class="referral__button" [disabled]="busy()" (click)="revoke(referral)">

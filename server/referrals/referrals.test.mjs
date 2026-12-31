@@ -27,7 +27,8 @@ const schema = (
     ),
   )
 ).join('\n');
-const networkSchema = await readFile('server/auth/migrations/0007_mynetwork.sql', 'utf8');
+const networkSchema = await readFile('server/auth/migrations/0007_mynetwork.sql', 'utf8') +
+  '\n' + await readFile('server/auth/migrations/0008_campaign_history.sql', 'utf8');
 
 const origin = 'https://djamespoer.com';
 const T0 = Date.UTC(2026, 11, 23, 18);
@@ -434,4 +435,62 @@ test('outcomes cannot interrupt publishing, sending or revoking, even at the cur
   assert.equal((await read()).status, 'revoked');
   assert.equal((await read()).outcome, 'Unrecorded');
   assert.equal(objects.size, 0);
+});
+
+test('LinkedIn article → Refer James → job branches with a private owner-only history', async () => {
+  const { db, user, call, env, refer, objects } = setup();
+  const { articleCode, campaignCode, campaignDestination, articleIds, shareChannels } =
+    await import('../../src/app/content/campaign-path.ts');
+  for (const slug of Object.keys(articleIds)) for (const key of Object.keys(shareChannels)) {
+    assert.ok(db.prepare('SELECT code FROM campaign_history WHERE code=?').get(articleCode(slug,key)));
+  }
+  const source = articleCode('flex', '7k');
+  const landing = new URL(origin + '/blognostisphere/flex?campaign=' + source);
+  const home = campaignDestination(landing, new URL('/', origin));
+  assert.equal(campaignCode(home), source);
+  const { json } = await refer(undefined, { ...valid, sourceCode: campaignCode(home) });
+  const referral = json.referral.code;
+  assert.ok(!JSON.stringify(json).includes(source));
+  assert.ok(!objects.get(referral+'.json').includes(source));
+  const cookie = await user('James','owner');
+  const job = 'c-abc123ef45678901';
+  const history = '/api/referrals/history/';
+  const read = code => call(history + code, {method:'GET',cookie});
+  const link = parentCode => call(history + job, {cookie,body:{parentCode}});
+  assert.equal((await call(history+referral,{method:'GET'})).status,401);
+  assert.equal((await link(referral)).status,404);
+  env.HOMEPAGE_APPLICATIONS.head = async key => key === job+'.json' ? {customMetadata:{owner:'private'}} : null;
+  assert.equal((await link(referral)).status,200);
+  assert.equal((await link(referral)).status,200);
+  assert.equal((await link(source)).status,409);
+  assert.equal((await link(job)).status,400);
+  const path = (await (await read(job)).json()).path;
+  assert.deepEqual(path.map(r=>r.code),[source,referral,job]);
+  assert.deepEqual(path.map(r=>r.label),['LinkedIn · flex','Refer James','Job']);
+  const sibling = (await refer(undefined,{...valid,sourceCode:referral})).json.referral.code;
+  assert.deepEqual((await (await read(sibling)).json()).path.map(r=>r.code),[source,referral,sibling]);
+  const contact = await (await call(network,{cookie,body:{...draft,parentCode:job}})).json();
+  assert.deepEqual((await (await read(contact.item.code)).json()).path.map(r=>r.code),[source,referral,job,contact.item.code]);
+  assert.throws(()=>db.prepare('UPDATE campaign_history SET parent_code=? WHERE code=?').run(job,source));
+  assert.throws(()=>db.exec("INSERT INTO campaign_history(code,parent_code,kind,label) VALUES('c-bad1','c-missing','job','Job')"));
+  const add = db.prepare("INSERT INTO campaign_history(code,parent_code,kind,label) VALUES(?,?,'job','Job')");
+  let parent = job;
+  for (let i=0;i<1200;i++) {
+    const code = 'c-test'+i;
+    add.run(code,parent);
+    parent = code;
+  }
+  assert.equal((await (await read(parent)).json()).path.length,1203);
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+});
+
+test('legacy links in pasted fields cannot be published or emailed', async () => {
+  const { user, call, sent, objects, refer } = setup();
+  const cookie = await user('James','owner');
+  const note = 'See https://djamespoer.com/?utm_source=old';
+  assert.equal((await refer(undefined,{...valid,note})).response.status,400);
+  const saved = await (await call(network,{cookie,body:{...draft,note}})).json();
+  assert.equal((await call(network+'/'+saved.item.id+'/publish',{cookie})).status,400);
+  assert.equal(sent.length,0);
+  assert.equal(objects.size,0);
 });

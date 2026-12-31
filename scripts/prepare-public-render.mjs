@@ -7,7 +7,7 @@ import {
   campaignDestination,
   campaignIdPattern,
   campaignParameter,
-  campaignQuery,
+  articleCode, articleIds, shareChannels,
   homepageCampaignId,
   homepageFitRetryKey,
   isCampaignId,
@@ -21,7 +21,7 @@ function bindCampaignLinks() {
     const href = anchor?.getAttribute('href');
     if (!href || href.startsWith('#') || anchor.hasAttribute('download')) return;
     const current = new URL(location.href);
-    if (!campaignCode(current) && !campaignQuery(current.search)) return;
+
     const destination = new URL(href, document.baseURI);
     if (destination.origin !== current.origin) return;
     const before = localCampaignHref(destination);
@@ -36,7 +36,8 @@ function bindCampaignLinks() {
 const campaignLinkScript = '<script data-campaign-links>(() => {\n' +
   'const campaignIdPattern = ' + campaignIdPattern + ';\n' +
   'const campaignParameter = ' + JSON.stringify(campaignParameter) + ';\n' +
-  [isCampaignId, homepageCampaignId, campaignQuery, campaignCode, campaignDestination, localCampaignHref]
+  'const articleIds = ' + JSON.stringify(articleIds) + ', shareChannels = ' + JSON.stringify(shareChannels) + ';\n' +
+  [isCampaignId, homepageCampaignId, articleCode, campaignCode, campaignDestination, localCampaignHref]
     .map(fn => fn.toString()).join('\n') +
   '\n(' + bindCampaignLinks.toString() + ')();\n})();</script>';
 
