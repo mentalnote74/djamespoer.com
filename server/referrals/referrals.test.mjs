@@ -17,7 +17,7 @@ for (const [entry, out] of [
   await build({ entryPoints: [entry], outfile: 'tmp/unit/' + out, bundle: true, format: 'esm', platform: 'node', logLevel: 'error' });
 }
 const { handleReferrals, BURST } = await import('../../tmp/unit/referrals.mjs');
-const { applicationHomepageResponse, referralCardResponse } = await import('../../tmp/unit/application-homepage-for-referrals.mjs');
+const { applicationHomepageResponse, applicationKeyResponse, referralCardResponse } = await import('../../tmp/unit/application-homepage-for-referrals.mjs');
 const { sha256 } = await import('../../tmp/unit/auth-for-referrals.mjs');
 const { parseApplicationHomepage, introParagraphs } = await import('../../tmp/unit/application-intro-for-referrals.mjs');
 const schema = (
@@ -223,10 +223,14 @@ test('every card is crawlable, and only referral records load by code', async ()
       new Request(origin + '/api/referrals/card/' + code),
       { get: async () => ({ size: text.length, text: async () => text }) },
     );
-    return [response.headers.get('X-Robots-Tag'), lookup.status];
+    const key = await applicationKeyResponse(
+      new Request(origin + '/api/applications/key/' + code),
+      { get: async () => ({ size: text.length, text: async () => text }) },
+    );
+    return [response.headers.get('X-Robots-Tag'), lookup.status, key.status];
   };
-  assert.deepEqual(await robotsAndLookup('Referred by Pat Example (pat@example.test)'), [null, 200]);
-  assert.deepEqual(await robotsAndLookup('Hello, Example Company'), [null, 404], 'employer records are not served by code');
+  assert.deepEqual(await robotsAndLookup('Referred by Pat Example (pat@example.test)'), [null, 200, 404]);
+  assert.deepEqual(await robotsAndLookup('Hello, Example Company'), [null, 404, 200], 'employer records are not served by code');
 });
 
 const network = '/api/referrals/mynetwork';

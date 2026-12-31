@@ -14,7 +14,7 @@ import { referralSubtitlePrefix } from '../../src/app/features/referrals/referra
 import { RESUME_AUDIENCE_CARDS } from '../../src/app/content/resume-cards';
 import type { HomeNode } from '../../src/app/content/home-content';
 import { PROFESSIONAL_NAME, SITE_ORIGIN } from '../../src/app/content/public-pages';
-import { campaignDestination, isCampaignId, homepageApplicationFallbacks, homepageCanonicalPath, localCampaignHref, publishedHomepageCampaigns, referralCardPath } from '../../src/app/content/campaign-path';
+import { applicationKeyPath, campaignDestination, isCampaignId, homepageApplicationFallbacks, homepageCanonicalPath, localCampaignHref, publishedHomepageCampaigns, referralCardPath } from '../../src/app/content/campaign-path';
 import type { IconData } from '../../src/app/components/icon/icon';
 import { briefcaseBusinessIcon } from '../../src/app/components/icon/icons/briefcase-business';
 import { listChecksIcon } from '../../src/app/components/icon/icons/list-checks';
@@ -99,6 +99,21 @@ export async function referralCardResponse(request: Request, bucket?: Applicatio
   try {
     const page = bucket && isCampaignId(code) ? await readApplication(bucket, code) : null;
     if (page && isReferralCard(page)) return Response.json(page, { headers });
+  } catch {
+    // A damaged record is reported as missing, like the page itself.
+  }
+  return Response.json({ error: 'not_found' }, { status: 404, headers });
+}
+
+/** The reporting key for a visit that lands on a tagged inner page. Same rule as the card itself. */
+export async function applicationKeyResponse(request: Request, bucket?: ApplicationHomepageBucket): Promise<Response> {
+  const headers = { 'Cache-Control': 'no-store' };
+  if (request.method !== 'GET')
+    return new Response('Method not allowed', { status: 405, headers: { ...headers, Allow: 'GET' } });
+  const code = new URL(request.url).pathname.slice(applicationKeyPath.length);
+  try {
+    const page = bucket && isCampaignId(code) ? await readApplication(bucket, code) : null;
+    if (page && !isReferralCard(page)) return Response.json({ key: await applicationKey(code) }, { headers });
   } catch {
     // A damaged record is reported as missing, like the page itself.
   }

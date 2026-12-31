@@ -58,9 +58,7 @@ export async function createFixtureBridge(file) {
   if (!annotation) throw new Error('Missing fixture portfolio annotation');
   const action = annotation.lookup(PDFName.of('A'), PDFDict);
   const target = new URL(action.lookup(PDFName.of('URI'), PDFString).decodeText());
-  if (target.origin !== 'https://djamespoer.com' || target.pathname !== '/'
-    || target.searchParams.get('utm_term') !== evaluationId
-    || target.searchParams.get('utm_content') !== 'header-site.' + campaignTag)
+  if (target.origin !== 'https://djamespoer.com' || !/^\/c-[a-z0-9]{4,16}$/.test(target.pathname) || target.search)
     throw new Error('Fixture attribution mismatch');
 
   let prepared = false;

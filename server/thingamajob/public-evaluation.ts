@@ -152,6 +152,8 @@ export async function expirePublicEvaluations(env: PublicEvaluationEnvironment) 
             'resume', 'resume-provider', 'resume-v2'].map((part) => part + '.json'),
           'resume-v2-website.pdf',
           'resume-v2-shared-brief.pdf',
+          'resume-v3-website.pdf',
+          'resume-v3-shared-brief.pdf',
         ].map((part) => PUBLIC_PREFIX + id + '/' + part),
       );
       await env.IDENTITY_DB.batch([

@@ -1,3 +1,4 @@
+import { generalCampaignCode } from '../../src/app/content/campaign-path.ts';
 import { volunteersGap } from './employer-copy.ts';
 import { PDFDocument, PDFString, StandardFonts, rgb } from 'pdf-lib';
 import type { PDFFont, PDFPage } from 'pdf-lib';
@@ -11,7 +12,8 @@ export const RESUME_POLICY = 'scrum-406-v3';
 
 export const RESUME_CONTACT = {
   name: 'D. James Poer',
-  line: 'djamespoer@djamespoer.com  |  djamespoer.com  |  linkedin.com/in/djamespoer',
+  email: 'djamespoer@djamespoer.com',
+  linkedin: 'linkedin.com/in/djamespoer',
 };
 
 export interface TailoredResume {
@@ -450,27 +452,21 @@ export async function renderResumePdf(
   write(RESUME_CONTACT.name, bold, 22, { gap: 2 });
   if (resume.headline) write(resume.headline, regular, 12.5, { color: accent, gap: 2 });
   const contactSize = 9.5;
-  const siteText = 'djamespoer.com';
-  const contactPrefix = RESUME_CONTACT.line.slice(0, RESUME_CONTACT.line.indexOf('  |  ') + 5);
+  // Every link carries a routing code: the application's own, or the general portfolio code.
+  const siteUrl = attribution.portfolioUrl ?? 'https://djamespoer.com/' + generalCampaignCode;
+  const siteText = siteUrl.replace('https://', '').split('?')[0];
+  const contactPrefix = RESUME_CONTACT.email + '  |  ';
   const siteLeft = margin + regular.widthOfTextAtSize(contactPrefix, contactSize);
   const siteRight = siteLeft + regular.widthOfTextAtSize(siteText, contactSize);
   const siteBottom = y - contactSize;
-  write(RESUME_CONTACT.line, regular, contactSize, { gap: 4 });
+  write(contactPrefix + siteText + '  |  ' + RESUME_CONTACT.linkedin, regular, contactSize, { gap: 4 });
 
-  const site = new URL('https://djamespoer.com/');
-  site.search = new URLSearchParams({
-    utm_source: attribution.source,
-    utm_medium: attribution.source === 'website' ? 'resume_download' : 'resume',
-    utm_campaign: 'job-search',
-    utm_content: attribution.campaignTag ? 'header-site.' + attribution.campaignTag : 'header-site',
-    utm_term: attribution.resumeId,
-  }).toString();
   const link = pdf.context.obj({
     Type: 'Annot',
     Subtype: 'Link',
     Rect: [siteLeft, siteBottom - 2, siteRight, siteBottom + contactSize],
     Border: [0, 0, 0],
-    A: { Type: 'Action', S: 'URI', URI: PDFString.of(attribution.portfolioUrl ?? site.href) },
+    A: { Type: 'Action', S: 'URI', URI: PDFString.of(siteUrl) },
   });
   page.node.addAnnot(pdf.context.register(link));
   if (resume.summary) {

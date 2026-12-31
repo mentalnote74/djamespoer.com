@@ -119,14 +119,8 @@ test('PDF renders and file name is safe', async () => {
   const annotation = pdf.getPage(0).node.Annots().lookup(0, PDFDict);
   const action = annotation.lookup(PDFName.of('A'), PDFDict);
   const url = new URL(action.lookup(PDFName.of('URI'), PDFString).decodeText());
-  assert.equal(url.origin, 'https://djamespoer.com');
-  assert.deepEqual(Object.fromEntries(url.searchParams), {
-    utm_source: 'dottie',
-    utm_medium: 'resume',
-    utm_campaign: 'job-search',
-    utm_content: 'header-site',
-    utm_term: resumeId,
-  });
+  assert.equal(url.href, 'https://djamespoer.com/c-r2fae07c8ca89401');
+  assert.match(drawnText(pdf.getPage(0)), /djamespoer\.com\/c-r2fae07c8ca89401/);
   const rect = annotation.lookup(PDFName.of('Rect'), PDFArray).asRectangle();
   assert.ok(rect.width > 50 && rect.height > 0);
   assert.equal(resumeFileName('Senior UX Engineer / A11y'), 'D-James-Poer-Resume-Senior-UX-Engineer-A11y.pdf');
@@ -275,10 +269,7 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   const annotation = pdf.getPage(0).node.Annots().lookup(0, PDFDict);
   const action = annotation.lookup(PDFName.of('A'), PDFDict);
   const url = new URL(action.lookup(PDFName.of('URI'), PDFString).decodeText());
-  assert.equal(url.origin + url.pathname, 'https://djamespoer.com/');
-  assert.equal(url.searchParams.get('utm_source'), 'dottie');
-  assert.equal(url.searchParams.get('utm_content'), 'header-site.' + tag);
-  assert.equal(url.searchParams.get('utm_term'), id);
+  assert.equal(url.href, 'https://djamespoer.com/c-r2fae07c8ca89401');
   assert.equal(response.headers.get('X-Thingamajob-Resume-Id'), id);
 
   const text = pdf.getPages().map(drawnText).join(' ');

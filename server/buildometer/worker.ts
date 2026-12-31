@@ -1,4 +1,4 @@
-import { homepageCampaignId, referralCardPath } from '../../src/app/content/campaign-path';
+import { applicationKeyPath, homepageCampaignId, referralCardPath } from '../../src/app/content/campaign-path';
 import { parseData } from '../../src/app/components/buildometer/data/parse.ts';
 import { acquireJira, type JiraConfig } from './jira.ts';
 import { applyDeployments, deriveJira, emptyData } from './derive.ts';
@@ -14,7 +14,7 @@ import { handleReferrals, type ReferralBucket } from '../referrals/referrals';
 import { collectPoll, reviewPolls } from '../analytics/az-review';
 import { pollEventsPath, pollReviewPath } from '../../src/app/content/polls';
 import { handleNda, ndaAliasRedirect, type NdaEnv } from '../nda/nda';
-import { applicationHomepageResponse, referralCardResponse, type ApplicationHomepageBucket } from '../homepage/application-homepage';
+import { applicationHomepageResponse, applicationKeyResponse, referralCardResponse, type ApplicationHomepageBucket } from '../homepage/application-homepage';
 import { legacyApplicationRedirect } from '../homepage/legacy-application';
 export interface Env extends ScrumDispatchEnv, CoffeeEnv, TipEnv, AuthEnv, NdaEnv {
   HOMEPAGE_APPLICATIONS?: ApplicationHomepageBucket & ReferralBucket;
@@ -219,6 +219,8 @@ async function route(request: Request, env: Env, ctx?: WaitUntil): Promise<Respo
     return handleNda(request, env);
   if (url.pathname.startsWith('/api/comments/'))
     return handleComments(request, env, undefined, (promise) => ctx?.waitUntil(promise));
+  if (url.pathname.startsWith(applicationKeyPath))
+    return applicationKeyResponse(request, env.HOMEPAGE_APPLICATIONS);
   if (url.pathname.startsWith(referralCardPath))
     return referralCardResponse(request, env.HOMEPAGE_APPLICATIONS);
   if (url.pathname === '/api/referrals' || url.pathname.startsWith('/api/referrals/'))
