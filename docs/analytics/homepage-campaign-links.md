@@ -12,7 +12,7 @@ GA4's Page location contains `app_ref` and a random `app_visit` on measured
 pages and actions. Neither changes the browser URL. A matching campaign can
 resume in the same tab after reload. After 30 minutes of inactivity the next
 tracked action starts a new visit. A fresh untagged landing has no attribution.
-Consent and INTERNAL checks apply before visit storage. The landing also sets
+A direct landing on a tagged inner page asks `/api/applications/key/<code>` for the key first. Consent and INTERNAL checks apply before that request and before visit storage. The landing also sets
 manual ad content to the reporting key. Use Page location for the event join.
 
 Use Node 24 with the read-only GA access token and a private local JSON array
@@ -47,6 +47,6 @@ The untagged homepage stays at `/`. A homepage campaign appends a code as its on
 
 Staff Front-End Engineer uses the architecture code when the role emphasizes technical direction and the engineering code when it emphasizes hands-on delivery.
 
-Keep the established UTM query parameters after the path. The code chooses the published content. UTM parameters record the source, placement and destination. Example: `/c-k7m2?utm_source=resume-direct&utm_medium=resume&utm_campaign=job-search&utm_content=header-site`. Preserve the established source values, and keep names, emails and private application identifiers out of URLs. Previously issued links stay valid.
+Every new link uses the code alone: `/c-<code>` for the homepage and `/<page>?campaign=c-<code>` for any other page. Never add `utm_` parameters to a new link. Previously issued UTM links stay valid. Keep names, emails and private application identifiers out of URLs.
 
-During local testing, use these paths only on the INTERNAL preview. Switch new employer-facing links after confirming the matching route is live. Keep the bare domain as the fallback. Formatting changes go into a reviewed page document using the allowed semantic elements, classes and IDs. Link tagging does not edit content or formatting.
+During local testing, use these paths only on the INTERNAL preview. Switch new employer-facing links after confirming the matching route is live. If a code isn't live yet, hold the link. Never send the bare domain. Formatting changes go into a reviewed page document using the allowed semantic elements, classes and IDs. Link tagging does not edit content or formatting.

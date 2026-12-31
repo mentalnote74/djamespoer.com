@@ -36,9 +36,8 @@ export type ApplicationEvaluation = Application & {
   liveUrl: string;
 };
 const cleanUrl = (code: string) => 'https://djamespoer.com/' + code;
+/** Issued before clean links. Saved evaluations may still hold one; new links never use it. */
 const legacyUrl = (code: string) => cleanUrl(code) + '?utm_source=dottie&utm_medium=resume&utm_campaign=job-search';
-const publicUrl = (application: Application, repairedCodes: readonly string[]) =>
-  application.cleanLink || repairedCodes.includes(application.code) ? cleanUrl(application.code) : legacyUrl(application.code);
 
 export function applicationLink(evaluation: ApplicationEvaluation, repairedCodes: readonly string[]) {
   return repairedCodes.includes(evaluation.code) ? cleanUrl(evaluation.code) : evaluation.liveUrl;
@@ -110,7 +109,7 @@ export async function reserveApplication(
     applicationId: crypto.randomUUID(), code: 'c-' + crypto.randomUUID().replaceAll('-', '').slice(0, 16),
     fallback: fallback ?? null, cleanLink: true as const,
   };
-  const proposed = { ...application, evaluationId: crypto.randomUUID(), liveUrl: publicUrl(application, repairedCodes) };
+  const proposed = { ...application, evaluationId: crypto.randomUUID(), liveUrl: cleanUrl(application.code) };
   const identity = { applicationId: applicationId ?? null, fallback: application.fallback, postingDigest, truthDigest };
   await privateBucket.put(key, bytes({ identity, evaluation: proposed }), createOnly);
   const saved = await privateBucket.get(key);
@@ -191,7 +190,7 @@ export async function applicationAction(
     if (!saved) return reply(404, { error: 'No application was reserved for this ID.' });
     const application = await read<Application>(saved);
     const { code, fallback } = application;
-    const liveUrl = publicUrl(application, repairedCodes);
+    const liveUrl = cleanUrl(code);
     const registryKey = code + '.json';
     const current = await registry.get(registryKey);
     if (!current || current.customMetadata?.owner !== owner)
@@ -216,10 +215,15 @@ export async function applicationAction(
     if (expectedRevision !== revision)
       return reply(409, { error: 'The live revision changed. Read it, then create a new preview.', liveUrl, revision });
     if (action === 'verify') {
+      const mismatch = 'The evaluation, tracker link and optional employer website link must match the reserved application.';
       const { evaluationId, trackerUrl, websiteUrl } = data;
-      if (!uuid(evaluationId) || trackerUrl !== liveUrl || (websiteUrl !== undefined && websiteUrl !== liveUrl))
-        return reply(422, { error: 'The evaluation, tracker link and optional employer website link must match the reserved application.' });
+      if (!uuid(evaluationId))
+        return reply(422, { error: mismatch });
       const evaluation = await reservedEvaluation(privateBucket, evaluationId);
+      // An evaluation sent before clean links is checked against the link it was issued.
+      const issuedUrl = evaluation?.applicationId === applicationId ? applicationLink(evaluation, repairedCodes) : liveUrl;
+      if (trackerUrl !== issuedUrl || (websiteUrl !== undefined && websiteUrl !== issuedUrl))
+        return reply(422, { error: mismatch });
       if (evaluation?.applicationId !== applicationId || evaluation.code !== code || !card.intro || !card.fit)
         return reply(409, { error: 'That evaluation has no matching published application card.' });
       const pdfObject = await applicationPdf(privateBucket, 'dottie-resumes/v1/prod/' + evaluationId + '/resume.pdf', evaluation, repairedCodes);
@@ -227,18 +231,18 @@ export async function applicationAction(
       const pdfBytes = await pdfObject.arrayBuffer();
       const pdf = await PDFDocument.load(pdfBytes);
       const links = portfolioLinks(pdf);
-      if (!links.length || links.some(({ url }) => url !== liveUrl))
+      if (!links.length || links.some(({ url }) => url !== issuedUrl))
         return reply(422, { error: 'The final PDF does not contain only the approved portfolio URL.' });
-      const publicResponse = await fetch(liveUrl, { redirect: 'manual', cache: 'no-store' });
+      const publicResponse = await fetch(issuedUrl, { redirect: 'manual', cache: 'no-store' });
       const publicBody = publicResponse.ok ? await publicResponse.text() : '';
       const publicPayload = /<script type="application\/json" id="portfolio-application-card" data-code="[^"]+">([^<]+)<\/script>/.exec(publicBody)?.[1];
       if (!publicPayload || JSON.stringify(parseApplicationHomepage(JSON.parse(publicPayload), code)) !== JSON.stringify(card))
         return reply(409, { error: 'A signed-out request did not receive the current approved card.' });
       const pdfSha256 = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', pdfBytes)),
         byte => byte.toString(16).padStart(2, '0')).join('');
-      const receipt = { applicationId, evaluationId, liveUrl, revision, pdfSha256 };
+      const receipt = { applicationId, evaluationId, liveUrl: issuedUrl, revision, pdfSha256 };
       await privateBucket.put(root + 'verified/' + applicationId + '/' + evaluationId + '/' + revision +
-        (evaluation.liveUrl !== liveUrl ? '/clean-link' : ''), bytes(receipt), createOnly);
+        (evaluation.liveUrl !== issuedUrl ? '/clean-link' : ''), bytes(receipt), createOnly);
       return reply(200, receipt);
     }
 

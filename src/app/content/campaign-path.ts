@@ -48,9 +48,10 @@ export function analyticsCampaign(url: URL, entryQuery = ''): string {
   const source = input.get('utm_source') ?? '';
   // A dedicated public opaque route is the only attribution identifier. The
   // tracker maps it to its source/asset; no human-readable tags enter a public link.
-  const audience = audienceRoute(homepageCampaignId(url.pathname));
+  const code = campaignCode(url);
+  const audience = audienceRoute(code);
   if (audience) return '?utm_content=' + audience.code;
-  if (!campaignCode(url) && !['dottie', 'resume-direct'].includes(source) &&
+  if (!code && !['dottie', 'resume-direct'].includes(source) &&
       !/^job[-_]search$|^daily_job_dredge$/.test(input.get('utm_campaign') ?? '')) {
     return campaignQuery(url.search) || campaignQuery(entryQuery);
   }
@@ -60,6 +61,9 @@ export function analyticsCampaign(url: URL, entryQuery = ''): string {
   if (['email', 'resume', 'resume_download', 'job_application'].includes(medium))
     output.set('utm_medium', medium);
   if (input.has('utm_campaign')) output.set('utm_campaign', 'job-search');
+  // An inner page tagged with a public role code has no role homepage view to record it.
+  if (!output.size && code && !homepageCampaignId(url.pathname) && publishedHomepageCampaigns.includes(code))
+    output.set('utm_content', code);
   return output.size ? '?' + output.toString() : '';
 }
 
@@ -112,6 +116,9 @@ export function localCampaignHref(url: URL): string {
   return url.pathname + url.search + url.hash;
 }
 
+/** The general portfolio code, for a résumé that has no application or version code of its own. */
+export const generalCampaignCode = 'c-r2fae07c8ca89401';
+
 export const publishedHomepageCampaigns: readonly string[] = [
   'c-k7m2',
   'c-r4v8',
@@ -133,6 +140,9 @@ export function homepageCanonicalPath(view?: string | null): string {
   const role = view ? roleDimensions[view] : undefined;
   return '/' + (rolePages.find(code => roleDimensions[code] === role) ?? generalRolePage);
 }
+
+/** Where a visit that lands on a tagged inner page asks for its application's reporting key. */
+export const applicationKeyPath = '/api/applications/key/';
 
 /** Where the app reads a referral card's record. The page itself carries only the card's code. */
 export const referralCardPath = '/api/referrals/card/';

@@ -75,10 +75,10 @@ protects the route. Leave public sharing and alternate worker hosts disabled.
   and persist a v4 UUID as `Idempotency-Key` before sending. Use one key per
   exact requisition input. It is the stable evaluation and download ID.
 - Optional `X-Thingamajob-Campaign-Tag` accepts an approved opaque v4 UUID for
-  the requisition. Keep its mapping private. The PDF carries the tag in
-  `utm_content=header-site.<tag>` and the evaluation ID in `utm_term`.
-  The fixed destination is `https://djamespoer.com/`, with
-  `utm_source=dottie`, `utm_medium=resume`, and `utm_campaign=job-search`.
+  the requisition. Keep its mapping private. The tag never appears in the PDF.
+  The PDF links to the application's issued `https://djamespoer.com/c-<code>`.
+  A résumé with no application uses the general code `c-r2fae07c8ca89401`.
+  No new link uses `utm_` parameters. Previously issued links stay valid.
 - Success is an actual PDF attachment with `X-Thingamajob-Resume-Id`.
   If POST times out or returns a recoverable error, call
   `GET /api/thingamajob/test/v1/resumes/<id>` with the same credential.

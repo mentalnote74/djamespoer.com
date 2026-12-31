@@ -1,5 +1,7 @@
 # Tagged links for the job search (SCRUM-281)
 
+> **Retired for new links on 2026-12-31.** Use the routing codes in [homepage-campaign-links.md](homepage-campaign-links.md) and the Tagged links rule in `AGENTS.md`. The UTM links below still work and stay recorded here so reports can decode them. Never send out a new one. The `?r=` article codes at the end are current.
+
 Ready-to-paste links for LinkedIn, ApplyAll, résumés sent directly, and an email signature. Each link lands on `djamespoer.com` with the campaign parameters below. James places the LinkedIn links himself.
 
 Measurement ID: `G-WQBYGF4Z8F`. This property records a visit only when the browser loads `djamespoer.com` or `www.djamespoer.com`. A link that stays on LinkedIn or GitHub never appears here.

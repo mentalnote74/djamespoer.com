@@ -27,7 +27,9 @@ export class ApplicationVisit {
     this.current = undefined;
     const now = Date.now();
     const landing = url.pathname.startsWith('/c-');
-    const key = landing ? verifiedKey : previous?.code === code ? previous.key : null;
+    const savedKey = previous?.code === code ? previous.key : null;
+    // A card landing must be verified each time. An inner page may continue the tab's own visit.
+    const key = landing ? verifiedKey : verifiedKey ?? savedKey;
     if (typeof key !== 'string' || !/^[a-f0-9]{24}$/.test(key)) return;
     const resume = previous?.code === code && previous.key === key &&
       typeof previous.id === 'string' && /^[a-f0-9]{24}$/.test(previous.id) && Number.isFinite(previous.last) &&

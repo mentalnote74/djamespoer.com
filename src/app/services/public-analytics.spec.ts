@@ -303,6 +303,37 @@ describe('public route journeys', () => {
     route(3, '/c-unknown');
     expect(gtag.mock.calls.at(-1)?.[2].page_location).toBe('https://djamespoer.com/');
   });
+  it('credits a direct landing on a tagged inner page, in order and without its code', async () => {
+    reportingKey = '0123456789abcdef01234567';
+    const lookup = vi.fn().mockResolvedValue(Response.json({ key: reportingKey }));
+    vi.stubGlobal('fetch', lookup);
+    location.href = 'https://djamespoer.com/engineering?campaign=c-1a2b3c4d';
+    route(1, location.pathname + location.search);
+    route(2, '/about?campaign=c-1a2b3c4d');
+    await vi.waitFor(() => expect(gtag.mock.calls.filter(([, name]) => name === 'page_view')).toHaveLength(2));
+    vi.unstubAllGlobals();
+    expect(lookup).toHaveBeenCalledTimes(1);
+    const events = gtag.mock.calls.filter(([command]) => command === 'event');
+    expect(events.map(([, name, data]) => name + ' ' + data.page_path)).toEqual([
+      'page_view /engineering', 'evidence_view /engineering', 'page_view /about',
+    ]);
+    for (const [, , data] of events) expect(data.page_location).toContain('app_ref=' + reportingKey);
+    expect(JSON.stringify(gtag.mock.calls)).not.toContain('1a2b3c4d');
+  });
+  it('counts a tagged inner page when its application cannot be verified', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    location.href = 'https://djamespoer.com/engineering?campaign=c-1a2b3c4d';
+    route(1, location.pathname + location.search);
+    await vi.waitFor(() => expect(gtag.mock.calls.some(([, name]) => name === 'page_view')).toBe(true));
+    vi.unstubAllGlobals();
+    expect(JSON.stringify(gtag.mock.calls)).not.toMatch(/app_ref|1a2b3c4d/);
+  });
+  it('credits public r\u00e9sum\u00e9 and role codes on inner pages', () => {
+    location.href = 'https://djamespoer.com/a-z?campaign=c-r2eabd579458f0b8';
+    route(1, location.pathname + location.search);
+    expect(gtag.mock.calls.find(([, name]) => name === 'page_view')?.[2].page_location)
+      .toBe('https://djamespoer.com/a-z?utm_content=c-r2eabd579458f0b8');
+  });
   it('counts a reserved application landing without exposing the reserved path', () => {
     location.search = '?utm_source=resume-direct&utm_medium=resume&utm_campaign=job-search&utm_content=header-site';
     route(1, '/c-35inyt8iiu2f' + location.search);

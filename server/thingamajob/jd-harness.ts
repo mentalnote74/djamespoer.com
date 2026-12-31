@@ -1308,7 +1308,7 @@ async function renderTailoredResume(
   const id = [...digest.slice(0, 16)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
   const fileId = id.slice(0, 8) + '-' + id.slice(8, 12) + '-4' + id.slice(13, 16)
     + '-8' + id.slice(17, 20) + '-' + id.slice(20);
-  return storedResumePdf(bucket, PUBLIC_PREFIX + attemptId + '/resume-v2-' + source + '.pdf',
+  return storedResumePdf(bucket, PUBLIC_PREFIX + attemptId + '/resume-v3-' + source + '.pdf',
     resume, { source, resumeId: fileId });
 }
 

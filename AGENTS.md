@@ -164,6 +164,18 @@ James's direction for the One-Man-Band pilot: agents write their work on the Jir
 - **Lanes run as ordinary sessions.** Each swimlane is a session of the provider's own app on James's machine, under his subscription. Several lanes may run at once. Anything that runs unattended, such as an overnight lane, uses an API key with a hard monthly cap. Never copy login tokens into our code. SCRUM-353 records the provider terms behind this.
 - **Each client gets its own setup.** A client project gets its own free Slack workspace and its own Jira. Its AI accounts are owned by the client and paid from the project budget, never routed through James's accounts.
 
+### Tagged links (James, 2026-12-31)
+
+Every link to djamespoer.com carries its routing tag. Every link, every time, no exceptions.
+
+- Homepage: `https://djamespoer.com/c-<code>`. Any other page: `https://djamespoer.com/<page>?campaign=c-<code>`.
+- Use the code issued for that application, résumé version or platform. Never invent or borrow one. A résumé with no code of its own uses the general code `c-r2fae07c8ca89401`.
+- Shared Blognostisphere articles use their `?r=` code.
+- Never send out a new link with `utm_` parameters. Old ones already out keep working, so keep that support.
+- This covers résumés, cover letters, Me cards, application form fields, emails, outreach, posts and profiles.
+- Prep lists every djamespoer.com link in the handoff. QA opens the final file and checks each click target, not only the printed text. No tag, no submission.
+- Links inside the site, canonicals, the sitemap and structured data stay clean.
+
 Keep changes focused and reviewable. `main` is the canonical production branch. Jira is the intended project-management source of truth and GitHub is the engineering source of truth. When Jira issue keys become available, use them in relevant engineering work and commit messages as directed.
 
 ## Sass / CSS Architecture

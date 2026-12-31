@@ -1,3 +1,12 @@
+## [Claude] SCRUM-413: every djamespoer.com link carries its routing tag (2026-12-31)
+
+- James's standing rule: new links use `/c-<code>` or `/<page>?campaign=c-<code>`, never `utm_`. Old UTM links keep working. See "Tagged links" in `AGENTS.md`; team notice is SCRUM-413 c15551.
+- All nine public résumé PDFs now carry tagged links. Only link targets changed. Check with `node scripts/resume/tag-links.mjs`.
+- A direct landing on a tagged inner page is now credited: the app reads the key from `/api/applications/key/<code>`. Referral cards and unknown codes get none.
+- The Thingamajob résumé generator no longer writes `utm_` links. A résumé with no application uses the general code `c-r2fae07c8ca89401`. **This part needs a separate Thingamajob Worker deploy.**
+- All 378 saved Me cards were scanned: none has an untagged or UTM link.
+- Checks: 657 unit tests, 13 referral tests and 229 of 230 Thingamajob tests pass. The one failure (`roundtrip-proof`) also fails on main because Node can't resolve an extensionless import.
+
 ## 2026-12-30 - SCRUM-425 Buildometer display refinement (ChatGPT)
 
 - The approved 800 / 1,201 shipped-point snapshot (401 remaining, 66.6% retained metric) now displays **67%** on project previews, the dashboard and retained report summaries. A single presentation helper rounds straight from point counts, reserves 100% for complete scope, leaves invalid or missing measurements unavailable and leaves the ledger, observation timestamps, raw metrics and series unchanged.

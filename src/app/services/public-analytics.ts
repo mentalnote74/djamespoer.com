@@ -5,7 +5,10 @@ import { DOCUMENT } from '@angular/common';
 import {
   applicationCardScriptId,
   analyticsCampaign,
+  applicationKeyPath,
+  campaignCode,
   homepageCampaignId,
+  publishedHomepageCampaigns,
   roleDimensions,
   routedHomepageCampaigns,
 } from '../content/campaign-path';
@@ -236,6 +239,9 @@ export class PublicAnalytics {
   private pageMethod: NavigationMethod = 'initial';
   private pendingLink: LinkContext | null = null;
   private activeLink: LinkContext | null = null;
+  /** Set while a tagged inner-page landing waits for its reporting key. Later pages queue behind it. */
+  private landing: Promise<void> | null = null;
+  private landingKey: string | null = null;
   constructor() {
     const click = (event: Event) => this.navigationClick(event as MouseEvent);
     // Route links only, including authored HTML: no blanket button/pointer tracking.
@@ -261,24 +267,51 @@ export class PublicAnalytics {
           this.pendingLink = null;
         }
         if (!(event instanceof NavigationEnd)) return;
-        if (!this.pageView(event.urlAfterRedirects)) return;
-        const path = event.urlAfterRedirects.split(/[?#]/)[0].replace(/\/$/, '');
-        const evidence = [
-          'engineering',
-          'ux-product',
-          'accessibility',
-          'ai',
-          'impact',
-          'buildometer',
-          'creative',
-        ] as const;
-        const page = evidence.find((item) => path === '/' + item);
-        if (page) this.track('evidence_view', { location: 'page-content', evidence: page });
-        const employer = /^\/(?:work|case-studies)\/(djamespoer|exl|ips|tcc|dr)$/.exec(
-          path,
-        )?.[1] as Employer | undefined;
-        if (employer) this.track('case_study_view', { location: 'page-content', employer });
+        const url = event.urlAfterRedirects;
+        const code = this.previousPage === null && !this.landing ? this.unverifiedCode(url) : null;
+        if (code) this.landing = this.verifyLanding(code);
+        if (this.landing) this.landing = this.landing.then(() => this.completedPage(url));
+        else this.completedPage(url);
       });
+  }
+  /** The application code on a tagged inner page. A card page already carries its own key. */
+  private unverifiedCode(url: string): string | null {
+    const destination = new URL(url, SITE_ORIGIN);
+    const code = campaignCode(destination);
+    if (!code || homepageCampaignId(destination.pathname) || publishedHomepageCampaigns.includes(code)) return null;
+    try {
+      return this.enabled() ? code : null;
+    } catch {
+      return null;
+    }
+  }
+  /** An unknown code, a referral card or a slow reply leaves the page view without an application. */
+  private async verifyLanding(code: string): Promise<void> {
+    try {
+      const response = await fetch(applicationKeyPath + code, { signal: AbortSignal.timeout(3000) });
+      if (response.ok) this.landingKey = (await response.json()).key ?? null;
+    } catch {
+      /* Attribution is optional. */
+    }
+  }
+  private completedPage(url: string): void {
+    if (!this.pageView(url)) return;
+    const path = url.split(/[?#]/)[0].replace(/\/$/, '');
+    const evidence = [
+      'engineering',
+      'ux-product',
+      'accessibility',
+      'ai',
+      'impact',
+      'buildometer',
+      'creative',
+    ] as const;
+    const page = evidence.find((item) => path === '/' + item);
+    if (page) this.track('evidence_view', { location: 'page-content', evidence: page }, path);
+    const employer = /^\/(?:work|case-studies)\/(djamespoer|exl|ips|tcc|dr)$/.exec(
+      path,
+    )?.[1] as Employer | undefined;
+    if (employer) this.track('case_study_view', { location: 'page-content', employer }, path);
   }
   private navigationClick(event: MouseEvent): void {
     if (!event.isTrusted || (event.type === 'auxclick' ? event.button !== 1 : event.button !== 0))
@@ -391,7 +424,7 @@ export class PublicAnalytics {
           : '';
       const key = code && code === applicationCode
         ? this.document.getElementById('application-attribution')?.getAttribute('content')
-        : null;
+        : source === null ? this.landingKey : null;
       this.visit.navigate(window, destination, key);
       const reportingPage = this.visit.location(window, pageLocation);
       gtag?.('set', { page_location: reportingPage, page_title: title, page_referrer: referrer });
