@@ -1,3 +1,9 @@
+## 2026-12-30 - SCRUM-425 Consulting visual refinement (ChatGPT)
+
+- Independent consulting banner and distinctive compass-mark gallery card, first link in About, evidence-led consulting page with scope-first inquiry and complementary proof-card, service-chip and engagement accents. Extensible Sass hue wheel derives evenly spaced OKLCH accents from Living Themes; no external art or new bundle dependency.
+- Local branch from origin/main 974909a preserves SCRUM-429 and tagged campaign routes. Final build passed; consulting stylesheet is 5.42 kB (4 kB warning, 8 kB error). Header tests passed 18/18. Internal Chrome 390/768/1280 all pass gallery keyboard entry, slide, About menu, quote/service entry, reflow, all eight homepage cards across the eight theme anchors and distinct three proof cards; axe scoped main WCAG 2/2.1/2.2 AA 0 violations at all three widths. James's post-deploy Lighthouse and acceptance remain outstanding.
+
+
 ## [Larry] SCRUM-425 consulting review
 
 The general homepage links to the prerendered consulting page through a text slide and the first gallery card. Quotes follow discovery. Unit tests passed (639), the build rendered 145 routes and the production keyboard smoke check passed. Owner review and release checks remain open.

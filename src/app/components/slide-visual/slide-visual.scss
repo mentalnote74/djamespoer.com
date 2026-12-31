@@ -19,89 +19,137 @@ img {
 
 .consulting {
   container-type: inline-size;
-  background: var(--control-foreground);
+  color: var(--consulting-ink);
+  background: var(--consulting-surface);
+  background-image: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--consulting-accent) 20%, transparent), transparent 70%);
 
   a {
     display: grid;
+    grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
     align-items: center;
+    gap: 4cqi;
     aspect-ratio: 3;
-    padding-inline: 5%;
-    color: var(--control-background);
+    padding: 3cqi 6cqi;
+    color: inherit;
     text-align: start;
     text-decoration: none;
-    font: 500 clamp(0.875rem, 1.65cqi, 1.5rem)/1.3 var(--font-ui);
+    font: 500 clamp(0.875rem, 1.5cqi, 1.25rem)/1.35 var(--font-ui);
+
     &:focus-visible {
       outline: 3px solid var(--focus-inner);
       outline-offset: -5px;
       box-shadow: inset 0 0 0 8px var(--focus-outer);
     }
   }
-  .offer,
-  .proof {
+
+  .offer, .proof {
     display: grid;
-    gap: 1.6cqi;
+    gap: 1.15cqi;
+    min-inline-size: 0;
   }
-  strong {
-    font: 700 5cqi/1.02 var(--font-display);
-    letter-spacing: -0.035em;
+
+  .offer strong {
+    font: 800 4.7cqi/1.02 var(--font-display);
+    letter-spacing: -0.045em;
     text-wrap: balance;
   }
+
+  .identity, .proof-label {
+    color: var(--consulting-accent);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: clamp(0.75rem, 1.1cqi, 0.9rem);
+    letter-spacing: 0.12em;
+  }
+
+  em {
+    font-style: normal;
+    color: var(--consulting-accent);
+  }
+
   .quote {
     display: inline-flex;
     align-items: center;
-    gap: 0.5em;
     justify-self: start;
-    padding: 0.55em 0.9em;
+    gap: 0.45em;
+    min-block-size: 2.75rem;
+    padding-inline: 0.8em;
     border-radius: 0.35rem;
     font-weight: 700;
-    background: var(--control-background);
-    color: var(--control-foreground);
-    svg {
-      inline-size: 1.1em;
-      block-size: 1.1em;
-    }
+    color: var(--consulting-surface);
+    background: var(--consulting-accent);
   }
+
+  svg {
+    inline-size: 1em;
+    block-size: 1em;
+    vertical-align: -0.15em;
+  }
+
+  a:is(:hover, :focus-visible) .quote {
+    text-decoration: underline;
+  }
+
   .proof {
-    display: none;
-    border-inline-start: 1px solid currentColor;
     padding-inline-start: 3cqi;
-    strong {
-      font-size: 3cqi;
-    }
+    border-inline-start: 1px solid var(--consulting-line);
   }
-  @container (min-width: 60rem) {
+
+  .proof-before {
+    font: 700 2.5cqi/1 var(--font-display);
+  }
+
+  .proof strong {
+    background-image: repeating-radial-gradient(circle at 80% 50%, transparent 0 0.8rem, var(--consulting-line) 0.84rem 0.89rem, transparent 0.9rem 1.4rem);
+    background-size: 42% 100%;
+    background-position: right center;
+    background-repeat: no-repeat;
+    font: 800 6.8cqi/0.95 var(--font-display);
+    letter-spacing: -0.05em;
+    color: var(--consulting-accent);
+  }
+
+  .proof strong em {
+    font-size: 0.55em;
+    letter-spacing: 0;
+  }
+
+  // The playback controls occupy the bottom left. Retain a usable destination
+  // without crowding the evidence into the smaller, fixed-ratio mobile slide.
+  @container (max-width: 60rem) {
     a {
-      grid-template-columns: 55fr 45fr;
-      gap: 3cqi;
+      grid-template-columns: minmax(0, 1fr);
+      padding: 2.4cqi 4cqi;
     }
     .proof {
-      display: grid;
+      display: none;
     }
-  }
-  // Reserve the bottom left for playback and the top right for dismissal.
-  @container (max-width: 55rem) {
+    .offer {
+      gap: 1cqi;
+    }
+    .offer strong, .identity {
+      margin-inline-end: 3rem;
+    }
     .quote {
       justify-self: end;
     }
-    .offer > :first-child {
-      margin-inline-end: 3rem;
-    }
   }
+
   @container (max-width: 38rem) {
-    a {
-      padding: 2cqi 3cqi;
-      font-size: 0.8125rem;
-      line-height: 1.12;
-    }
-    .offer > :is(strong, span:not(.quote)) {
-      margin-inline-end: 2.5rem;
-    }
-    .identity {
+    .identity, .capabilities {
       display: none;
     }
+    .offer {
+      gap: 0.45rem;
+      align-self: center;
+    }
+    .offer strong {
+      font-size: clamp(1.05rem, 5.4cqi, 2rem);
+      margin-inline-end: 2rem;
+    }
     .quote {
-      padding: 0.35em 0.6em;
-      max-inline-size: calc(100% - 9rem);
+      min-block-size: 2.25rem;
+      white-space: nowrap;
     }
   }
 }

@@ -1,23 +1,31 @@
-$writing-hue-turn: 120;
-$van-hue-turn: 180;
-$meter-hue-turn: 225;
+@use "sass:list";
+@use "sass:math";
+
+// Ordered positions on the Living Theme hue wheel. New card kinds add to the
+// sequence: the Sass loop allocates an evenly spaced complementary palette.
+$project-kinds: engineering, a-to-z, town, writing, consulting, van, meter, agents, thingamajob;
+$project-hue-step: math.div(360, list.length($project-kinds));
+
+@function project-hue($kind) {
+  @return (list.index($project-kinds, $kind) - 1) * $project-hue-step;
+}
 
 :where(.home-projects) .project {
   --hue-turn: 0;
   --project-color: oklch(from var(--selected-background) 0.67 0.15 calc(h + var(--hue-turn)));
   --project-paper: light-dark(
-    oklch(from var(--project-color) 0.97 0.02 h),
-    oklch(from var(--project-color) 0.25 0.045 h)
+    oklch(from var(--project-color) 0.96 0.035 h),
+    oklch(from var(--project-color) 0.25 0.06 h)
   );
   --project-ink: light-dark(#282332, #faf4e8);
   color: var(--project-ink);
   background: var(--project-paper);
   background-image: linear-gradient(
     135deg,
-    transparent 50%,
+    transparent 40%,
     light-dark(
-      color-mix(in srgb, var(--project-color) 6%, transparent),
-      color-mix(in srgb, var(--project-color) 14%, transparent)
+      color-mix(in srgb, var(--project-color) 9%, transparent),
+      color-mix(in srgb, var(--project-color) 18%, transparent)
     )
   );
   border: 1px solid var(--border-surface);
@@ -27,28 +35,47 @@ $meter-hue-turn: 225;
 }
 
 :where(.home-projects) {
-  .project--thingamajob {
-    --hue-turn: 315;
+  @each $project in $project-kinds {
+    .project--#{$project} {
+      --hue-turn: #{project-hue($project)};
+    }
   }
-  .project--van {
-    --hue-turn: #{$van-hue-turn};
+}
+
+// This offer is a separate business proposition, not another portfolio project.
+// Carry its own complementary palette from the card through the slide and page.
+.consulting-palette {
+  --consulting-hue: #{project-hue(consulting)};
+  --consulting-surface: oklch(from var(--selected-background) 0.22 0.045 calc(h + var(--consulting-hue)));
+  --consulting-ink: #faf4e8;
+  --consulting-accent: oklch(from var(--selected-background) 0.87 0.12 calc(h + var(--consulting-hue)));
+  --consulting-line: color-mix(in srgb, var(--consulting-accent) 32%, var(--consulting-surface));
+  --consulting-paper: light-dark(
+    oklch(from var(--selected-background) 0.96 0.035 calc(h + var(--consulting-hue))),
+    oklch(from var(--selected-background) 0.29 0.05 calc(h + var(--consulting-hue)))
+  );
+}
+
+// Secondary compositions use the same wheel without copying hard-coded colors.
+.consulting-palette [data-consulting-tone] {
+  --consulting-tone-accent: oklch(from var(--selected-background) 0.67 0.15 calc(h + var(--consulting-tone-hue)));
+  --consulting-tone-paper: light-dark(
+    oklch(from var(--consulting-tone-accent) 0.94 0.045 h),
+    oklch(from var(--consulting-tone-accent) 0.29 0.055 h)
+  );
+}
+@each $project in $project-kinds {
+  .consulting-palette [data-consulting-tone="#{$project}"] {
+    --consulting-tone-hue: #{project-hue($project)};
   }
-  .project--town {
-    --hue-turn: 65;
-  }
-  .project--agents {
-    --hue-turn: 270;
-  }
-  .project--writing {
-    --hue-turn: #{$writing-hue-turn};
-  }
-  .project--a-to-z {
-    --hue-turn: 35;
-  }
-  // Between the Shady White Van and People + Process hues.
-  .project--meter {
-    --hue-turn: #{$meter-hue-turn};
-  }
+}
+:where(.home-projects) .project--consulting {
+  --project-color: var(--consulting-accent);
+  --project-paper: var(--consulting-surface);
+  --project-ink: var(--consulting-ink);
+  border-color: var(--consulting-line);
+  border-block-start-color: var(--consulting-accent);
+  background-image: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--consulting-accent) 17%, transparent), transparent 68%);
 }
 
 @media (forced-colors: active) {
@@ -57,5 +84,12 @@ $meter-hue-turn: 225;
     background: Canvas;
     border: 1px solid CanvasText;
     box-shadow: none;
+  }
+  .consulting-palette {
+    --consulting-surface: Canvas;
+    --consulting-ink: CanvasText;
+    --consulting-accent: LinkText;
+    --consulting-line: CanvasText;
+    --consulting-paper: Canvas;
   }
 }

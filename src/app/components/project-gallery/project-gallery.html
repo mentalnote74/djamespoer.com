@@ -2,14 +2,14 @@
   @for (card of cards(); track card) {
     @switch (card) {
       @case ('consulting') {
-        <li class="project project--consulting">
+        <li class="project project--consulting consulting-palette">
           <div class="card-heading">
             <app-project-mark kind="consulting" />
             <span class="card-category">CONSULTING</span>
             <svg [appIcon]="icons.arrowUpRight" class="card-arrow" aria-hidden="true"></svg>
           </div>
           <h3><a data-public-track href="/consulting">Work with me<span class="visually-hidden"> — Explore consulting</span></a></h3>
-          <p>Angular modernization, accessibility remediation, design systems and UX engineering. Get senior expertise for your next project.</p>
+          <p>Senior expertise for the software your business depends on. Angular modernization, accessibility and UX engineering.</p>
         </li>
       }
       @case ('engineering') {

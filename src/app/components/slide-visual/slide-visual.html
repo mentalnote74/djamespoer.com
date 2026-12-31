@@ -1,21 +1,24 @@
 @switch (slide().visual) {
   @case ('consulting') {
-    <div class="consulting" data-slide-visual-ready (slideVisualReady)="ready.emit()">
+    <div class="consulting consulting-palette" data-slide-visual-ready (slideVisualReady)="ready.emit()">
       <a routerLink="/consulting" data-public-track data-track-location="carousel"
          data-track-source="carousel">
         <span class="offer">
-          <span class="identity">D. James Poer · UX &amp; Front-End Consulting</span>
-          <strong>Fix the problem. Not the symptom.</strong>
-          <span>Angular modernization · Accessibility · Design systems</span>
-          <span class="quote">Get a project quote <svg [appIcon]="arrow" aria-hidden="true"></svg></span>
+          <span class="identity">D. James Poer · Independent consulting</span>
+          <strong>Make complex software <em>work better.</em></strong>
+          <span class="capabilities">UX &amp; front-end architecture · Accessibility · Modernization</span>
+          <span class="quote">Consulting <svg [appIcon]="arrow" aria-hidden="true"></svg></span>
         </span>
         <span class="proof">
-          <strong>1.5M lines of generated HTML → ~150 lines of Sass</strong>
-          One systemic accessibility remediation at EXL LifePRO. A proposed approach would have touched ~1.5M lines. The implemented solution used ~150 lines of Sass.
+          <span class="proof-label">Business impact · Dreyer &amp; Reinbold</span>
+          <span class="proof-before">~2 days to</span>
+          <strong>~15 <em>min</em></strong>
+          <span>Two finance reports streamlined month-end reporting.</span>
         </span>
       </a>
     </div>
   }
+
   @case ('flex-hero') {
     @defer (on immediate; hydrate when active()) {
       <app-flex-hero-slide
