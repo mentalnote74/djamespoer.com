@@ -1,0 +1,44 @@
+<article class="layout-container editorial-content">
+  <p>
+    <strong
+      >For technology recruiters
+      @if (page().agency) {
+        at {{ page().agency }}
+      }
+    </strong>
+  </p>
+  <h1>{{ page().headline }}</h1>
+  <p>{{ page().introduction }}</p>
+  <p>
+    <a data-public-track href="mailto:djamespoer@djamespoer.com">{{ page().action }}</a>
+  </p>
+  <h2>What I can contribute</h2>
+  <ul>
+    @for (skill of page().capabilities; track skill) {
+      <li>{{ capabilities[skill] }}</li>
+    }
+  </ul>
+  <h2 id="examples">Project evidence</h2>
+  @for (project of page().examples; track project) {
+    <p>
+      <strong
+        ><a data-public-track [href]="'/case-studies/' + project">{{
+          evidence[project][0]
+        }}</a></strong
+      >
+      — {{ evidence[project][1] }}
+    </p>
+  }
+  @for (section of page().sections; track section.heading) {
+    <h2>{{ section.heading }}</h2>
+    <p>{{ section.text }}</p>
+  }
+  <h2>Where I fit</h2>
+  <p>
+    I’m open to opportunities in front-end engineering, software/UI engineering, UX engineering,
+    design engineering, architecture, design systems and accessibility. I’m based in Florida and
+    interested in remote opportunities with teams across the United States. The right work and the
+    right match matter more than the label.
+  </p>
+  <p><a data-public-track href="/#current-work">Explore project examples</a></p>
+</article>

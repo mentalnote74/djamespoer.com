@@ -212,6 +212,7 @@ export interface EventParameters {
   };
 }
 export function publicPath(path: string): PublicPath | '/other' {
+  if (/^\/recruiters(?:[/?#]|$)/.test(path)) return '/recruiters';
   // Shared-link tokens are bearer credentials. Attribute events to the public product page.
   if (path.startsWith('/thingamajob/brief/')) return '/thingamajob';
   if (homepageCampaignId(path.split(/[?#]/, 1)[0])) return '/';

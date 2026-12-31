@@ -126,6 +126,17 @@ function resolveCanonicalPublication(slug: string) {
 }
 
 export const interiorRoutes: Routes = [
+  ...['recruiters', 'recruiters/:code'].map((path): Route => ({
+    path,
+    title: 'For technology recruiters | D. James Poer',
+    data: {
+      layout: 'independent',
+      canonicalPath: '/recruiters',
+      robots: 'noindex, follow',
+      description: 'Explore D. James Poer’s front-end engineering, design systems and accessibility experience.',
+    },
+    loadComponent: () => import('./components/recruiters/recruiters').then(m => m.Recruiters),
+  })),
   ...(SPEEDREADER_CASE_STUDY
     ? [
         {

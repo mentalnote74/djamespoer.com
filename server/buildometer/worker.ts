@@ -179,6 +179,11 @@ interface WaitUntil {
 }
 async function route(request: Request, env: Env, ctx?: WaitUntil): Promise<Response> {
   const url = new URL(request.url);
+  if (url.pathname.startsWith('/recruiters/') && ['GET', 'HEAD'].includes(request.method)) {
+    const page = await env.ASSETS.fetch(request);
+    if (page.status !== 404) return page;
+    return env.ASSETS.fetch(new Request(new URL('/recruiters', url), { method: request.method }));
+  }
   const ndaAlias = ndaAliasRedirect(url);
   if (ndaAlias) return ndaAlias;
   if (url.pathname === '/api/nda' || url.pathname.startsWith('/api/nda/'))
