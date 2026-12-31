@@ -1,0 +1,198 @@
+@let d = data();
+@let item = current();
+<h3>mynetwork</h3>
+<p>Personal introductions from James · {{ business() ? 'Consulting' : 'Employment' }}</p>
+<fieldset [disabled]="busy() || locked()">
+  <legend>Introduction</legend>
+  <label
+    >Campaign<input
+      maxlength="100"
+      [ngModel]="d.campaign"
+      (ngModelChange)="patch({ campaign: $event })"
+  /></label>
+  <label
+    >Recipient name for the greeting<input
+      maxlength="80"
+      [ngModel]="d.recipientName"
+      (ngModelChange)="patch({ recipientName: $event })"
+  /></label>
+  <label
+    >Recipient email (optional for link only)<input
+      type="email"
+      maxlength="254"
+      [ngModel]="d.recipientEmail"
+      (ngModelChange)="patch({ recipientEmail: $event })"
+  /></label>
+  <label
+    >Content version<select [ngModel]="d.version" (ngModelChange)="changeVersion($event)">
+      @for (v of versions; track v.assetId) {
+        <option [value]="v.assetId">{{ v.title }}</option>
+      }
+    </select></label
+  >
+  <label
+    >Subject<input
+      maxlength="140"
+      [ngModel]="d.subject"
+      (ngModelChange)="patch({ subject: $event })"
+  /></label>
+  <label
+    >Message for the email and card<textarea
+      rows="6"
+      maxlength="2000"
+      [ngModel]="d.note"
+      (ngModelChange)="patch({ note: $event })"
+    ></textarea>
+  </label>
+  <small
+    >We add the greeting. Use up to 11 lines of 500 characters each. Anyone with the link can read
+    the name and message.</small
+  >
+  <label
+    >Accordion<select [ngModel]="d.accordion" (ngModelChange)="patch({ accordion: $event })">
+      <option value="bullets">{{ business() ? 'Services' : 'Experience' }} bullets</option>
+      <option value="tmj">Thingamajob</option>
+    </select></label
+  >
+  <fieldset>
+    <legend>Card buttons</legend>
+    @for (b of options(); track b) {
+      <label class="choice"
+        ><input type="checkbox" [checked]="d.buttons.includes(b)" (change)="toggle(b)" />
+        {{ labels[b] }}</label
+      >
+    }
+  </fieldset>
+</fieldset>
+@if (preview(); as card) {
+  <details open>
+    <summary>Me card preview</summary>
+    <h4>James Poer · {{ card.intro?.subtitle }}</h4>
+    @for (line of card.intro?.children; track $index) {
+      <p>{{ line }}</p>
+    }
+    <details>
+      <summary>
+        {{
+          card.fit
+            ? card.fit.strengths.length + ' ways I can contribute right away'
+            : 'Paste a job posting. See where James fits.'
+        }}
+      </summary>
+      @if (card.fit) {
+        <ul>
+          @for (s of card.fit.strengths; track $index) {
+            <li>
+              <strong>{{ s.text }}</strong> {{ s.why }}
+            </li>
+          }
+        </ul>
+      } @else {
+        Thingamajob opens here on the published card.
+      }
+    </details>
+    <div class="row">
+      @for (a of card.intro?.actions; track a.href) {
+        <span>{{ a.label }}</span>
+      }
+      @if (card.allowReferral) {
+        <span>Refer James</span>
+      }
+    </div>
+  </details>
+} @else {
+  <p role="alert">Select one to three action buttons. Refer James is optional.</p>
+}
+<details>
+  <summary>Email preview</summary>
+  <p>
+    <strong>{{ d.subject }}</strong> · {{ d.recipientEmail || 'Link only' }}
+  </p>
+  <p>Hi {{ d.recipientName }},</p>
+  <p class="body">{{ d.note }}</p>
+  <p>View my card: {{ url() || '[unique link after publication]' }}</p>
+</details>
+@if (url()) {
+  <p>
+    <a [href]="url()" target="_blank" rel="noopener">{{ url() }}</a>
+  </p>
+}
+<div class="row">
+  @if (!locked()) {
+    <button type="button" [disabled]="busy()" (click)="request('save')">Save draft</button>
+    @if (item) {
+      <button
+        type="button"
+        [disabled]="busy() || dirty() || !preview()"
+        (click)="request('publish')"
+      >
+        Publish link only
+      </button>
+    }
+  }
+  @if (url()) {
+    <button type="button" (click)="copy()">Copy link</button>
+  }
+  @if (item?.status === 'published' && d.recipientEmail) {
+    <button type="button" [disabled]="busy()" (click)="request('send')">Send email</button>
+  }
+  @if (item && ['published', 'sent', 'failed', 'revoking'].includes(item.status)) {
+    <button type="button" [disabled]="busy()" (click)="request('revoke')">
+      {{ item.status === 'revoking' ? 'Retry revocation' : 'Revoke link' }}
+    </button>
+  }
+  @if (item && !dirty()) {
+    <button type="button" [disabled]="busy()" (click)="nextContact()">
+      Next contact in campaign
+    </button>
+  }
+  <button type="button" [disabled]="busy()" (click)="open()">New introduction</button>
+</div>
+@if (!locked()) {
+  <small
+    >Save your draft before publishing. Publishing locks the card. Sending is a separate
+    step.</small
+  >
+}
+@if (item && locked()) {
+  <label
+    >Outcome for {{ item.recipientName }}
+    <select
+      [disabled]="busy()"
+      [ngModel]="item.outcome"
+      (ngModelChange)="request('outcome', $event)"
+    >
+      @for (outcome of outcomes; track outcome) {
+        <option [value]="outcome">{{ outcome }}</option>
+      }
+    </select>
+  </label>
+}
+<p role="status">{{ busy() ? 'Working…' : message() }}</p>
+<h4>mynetwork tracker · {{ visible().length }}</h4>
+<label
+  >Search contacts, campaigns or status<input
+    type="search"
+    [ngModel]="filter()"
+    (ngModelChange)="filter.set($event)"
+/></label>
+<button type="button" [disabled]="busy() || dirty()" (click)="request('')">Refresh tracker</button>
+@for (i of visible(); track i.id) {
+  <div class="entry">
+    <button type="button" [disabled]="busy()" (click)="open(i)">
+      {{ i.recipientName || 'Untitled draft' }} · {{ i.status }}
+    </button>
+    <p>
+      {{ i.campaign }} · {{ i.outcome }} · {{ label(i.version) }} ·
+      {{ i.updatedAt | date: 'short' }}
+    </p>
+    <small
+      >{{ i.referrals }} downstream referrals
+      @if (i.attributionKey) {
+        · Analytics key {{ i.attributionKey }}
+      }
+    </small>
+  </div>
+} @empty {
+  <p>No matching introductions.</p>
+}

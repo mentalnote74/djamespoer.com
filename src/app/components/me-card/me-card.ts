@@ -71,6 +71,7 @@ export class MeCard {
   readonly profileActions = computed(() => {
     const content = this.content();
     const actions = this.intro().actions;
+    if (content.mynetwork) return actions;
     if (content.hasApplicationIntro) return applicationProofActions(actions);
     return content.projectCards.length ? actions : actions.filter(({ href }) => href !== '#current-work');
   });

@@ -22,11 +22,12 @@ const { sha256 } = await import('../../tmp/unit/auth-for-referrals.mjs');
 const { parseApplicationHomepage, introParagraphs } = await import('../../tmp/unit/application-intro-for-referrals.mjs');
 const schema = (
   await Promise.all(
-    ['0001_accounts', '0002_comments', '0004_referrals', '0005_referral_recipients', '0006_open_referrals'].map(name =>
+    ['0001_accounts', '0002_comments', '0003_polls', '0004_referrals', '0005_referral_recipients', '0006_open_referrals'].map(name =>
       readFile(`server/auth/migrations/${name}.sql`, 'utf8'),
     ),
   )
 ).join('\n');
+const networkSchema = await readFile('server/auth/migrations/0007_mynetwork.sql', 'utf8');
 
 const origin = 'https://djamespoer.com';
 const T0 = Date.UTC(2026, 11, 23, 18);
@@ -35,7 +36,7 @@ const note = 'James led accessibility remediation on our insurance platform; he 
 
 function setup() {
   const db = new DatabaseSync(':memory:');
-  db.exec('PRAGMA foreign_keys = ON;' + schema);
+  db.exec('PRAGMA foreign_keys = ON;' + schema + '\n' + networkSchema);
   const statement = (sql, values = []) => ({
     bind: (...next) => statement(sql, next),
     first: async () => db.prepare(sql).get(...values) ?? null,
@@ -86,7 +87,7 @@ function setup() {
     const response = await call('/api/referrals', { cookie, body });
     return { response, json: await response.json() };
   };
-  return { clock, sent, objects, user, call, refer, db };
+  return { clock, sent, objects, user, call, refer, db, deps, env };
 }
 
 const valid = {
@@ -226,4 +227,179 @@ test('every card is crawlable, and only referral records load by code', async ()
   };
   assert.deepEqual(await robotsAndLookup('Referred by Pat Example (pat@example.test)'), [null, 200]);
   assert.deepEqual(await robotsAndLookup('Hello, Example Company'), [null, 404], 'employer records are not served by code');
+});
+
+const network = '/api/referrals/mynetwork';
+test('migration preserves existing guest referrals without attributing them to a contact', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec('PRAGMA foreign_keys = ON;' + schema);
+  db.exec(`INSERT INTO referrals (id, code, referrer_name, referrer_email, source_code,
+    recipient_name, recipient_email, role, note, status, created_at) VALUES
+    ('legacy', 'c-old1', 'Pat', 'pat@example.test', 'c-k7m2', 'Sam', 'sam@example.test',
+     'Engineer', 'Existing referral', 'approved', 100)`);
+  const original = db.prepare('SELECT * FROM referrals').get();
+  db.exec(networkSchema);
+  const migrated = db.prepare('SELECT * FROM referrals').get();
+  assert.deepEqual({ ...migrated }, { ...original, network_id: null, parent_code: null });
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
+  db.close();
+});
+
+const draft = {
+  recipientName: 'Alex',
+  recipientEmail: 'alex@example.test',
+  campaign: 'Private client introductions',
+  subject: 'A personal hello',
+  note: 'I can help with the site.\n\nThanks,\nJames',
+  version: 'consulting',
+  accordion: 'bullets',
+  buttons: ['quote', 'services', 'refer'],
+};
+
+test('mynetwork is owner only, with same-origin writes and private drafts', async () => {
+  const { call, user, objects, sent, refer } = setup();
+  const cookie = await user('James', 'owner');
+  const member = await user('Member');
+  for (const method of ['GET', 'POST']) {
+    assert.equal((await call(network, { method, body: draft })).status, 401);
+    assert.equal((await call(network, { method, cookie: member, body: draft })).status, 403);
+  }
+  assert.equal((await call(network, { cookie, headers: { Origin: 'https://example.test' }, body: draft })).status, 403);
+  for (const bad of [{ buttons: ['https://example.test'] }, { version: 'PLAT-01' }, { subject: 'Hi\nBcc: x' },
+    { accordion: 'unknown' }, { recipientName: 'a'.repeat(81) }, { id: 'bad-id' }]) {
+    assert.equal((await call(network, { cookie, body: { ...draft, ...bad } })).status, 400);
+  }
+  const { item } = await (await call(network, {
+    cookie, body: { ...draft, status: 'sent', code: 'c-abcd', note: '' },
+  })).json();
+  assert.equal(item.status, 'draft');
+  assert.match(item.code, /^c-[a-f0-9]{16}$/);
+  assert.equal((await call(network + '/' + item.id + '/publish', { cookie })).status, 400);
+  const changed = await (await call(network, { cookie, body: { ...draft, id: item.id } })).json();
+  assert.equal(changed.item.code, item.code);
+  assert.equal((await call(network + '/' + item.id + '/send', { cookie })).status, 409);
+  const list = await call(network, { method: 'GET', cookie });
+  assert.match(list.headers.get('Cache-Control'), /no-store/);
+  assert.deepEqual((await list.json()).items, [changed.item]);
+  const other = await user('Other owner', 'owner');
+  assert.deepEqual((await (await call(network, { method: 'GET', cookie: other })).json()).items, []);
+  assert.equal((await call(network + '/' + item.id + '/publish', { cookie: other })).status, 404);
+  assert.equal((await call(network, { cookie: other, body: { ...draft, id: item.id } })).status, 409);
+  const guestReview = await call('/api/referrals/review', { method: 'GET', cookie });
+  assert.deepEqual((await guestReview.json()).referrals, []);
+  assert.equal(objects.size, 0);
+  assert.equal(sent.length, 0);
+
+  const guest = await refer(undefined, { ...valid, referrerEmail: 'djamespoer@djamespoer.com' });
+  assert.match(JSON.parse(objects.get(guest.json.referral.code + '.json')).intro.subtitle, /^Referred by /);
+});
+
+test('consulting card is link-only until one explicit send and revocable after sending', async () => {
+  const { call, user, sent, objects, db, refer } = setup();
+  const cookie = await user('James', 'owner');
+  const { item } = await (await call(network, { cookie, body: draft })).json();
+  const act = action => call(network + '/' + item.id + '/' + action, { cookie });
+  const response = await act('publish');
+  assert.equal(response.status, 200);
+  const published = (await response.json()).item;
+  assert.equal(published.category, 'mynetwork');
+  assert.equal(published.objective, 'consulting');
+  assert.equal(published.status, 'published');
+  assert.match(published.attributionKey, /^[a-f0-9]{24}$/);
+  assert.equal((await act('publish')).status, 409);
+  assert.equal((await call(network, { cookie, body: { ...draft, id: item.id } })).status, 409);
+  assert.equal(sent.length, 0);
+  const payload = objects.get(item.code + '.json');
+  const card = parseApplicationHomepage(JSON.parse(payload), item.code);
+  assert.equal(card.mynetwork, true);
+  assert.equal(card.fallback, null);
+  assert.doesNotMatch(card.intro.subtitle, /Referred by/);
+  assert.match(payload, /Hi Alex,/);
+  for (const value of [draft.recipientEmail, draft.subject, draft.campaign, item.id]) {
+    assert.equal(payload.includes(value), false);
+  }
+  assert.ok(card.fit.strengths.length);
+  assert.ok(card.intro.actions.some(a => a.href.startsWith('/consulting')));
+  const stored = { get: async () => ({ size: payload.length, text: async () => payload }) };
+  const head = await applicationHomepageResponse(new Request(origin + '/' + item.code, { method: 'HEAD' }),
+    item.code, { fetch: async () => new Response(null) }, stored);
+  assert.equal(head.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+  assert.equal((await referralCardResponse(new Request(origin + '/api/referrals/card/' + item.code), stored)).status, 404);
+
+  const attempts = await Promise.all([act('send'), act('send')]);
+  assert.deepEqual(attempts.map(a => a.status).sort(), [200, 409]);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, draft.recipientEmail);
+  assert.equal(sent[0].text, 'Hi Alex,\n\n' + draft.note + '\n\nView my card: ' + origin + '/' + item.code);
+  assert.equal(sent[0].subject, draft.subject);
+  assert.equal((await act('send')).status, 409);
+
+  const child = await refer(undefined, { ...valid, sourceCode: item.code });
+  const grandchild = await refer(undefined, { ...valid, sourceCode: child.json.referral.code });
+  const row = db.prepare('SELECT network_id, parent_code FROM referrals WHERE code = ?').get(grandchild.json.referral.code);
+  assert.equal(row.network_id, item.id);
+  assert.equal(row.parent_code, child.json.referral.code);
+  assert.equal(objects.get(child.json.referral.code + '.json').includes(draft.recipientName), false);
+  const tracked = (await (await call(network, { method: 'GET', cookie })).json()).items[0];
+  assert.equal(tracked.referrals, 2);
+  const record = body => call(network + '/' + item.id + '/outcome', {cookie,body});
+  assert.equal((await record({outcome:'invented'})).status,400);
+  assert.equal((await record({outcome:'Reply',revision:0})).status,409);
+  const result = await (await record({outcome:'Reply',revision:tracked.updatedAt})).json();
+  assert.equal(result.item.outcome,'Reply');
+  assert.equal(result.item.referrals,2);
+  assert.equal(result.item.status,'sent');
+  assert.equal(tracked.status, 'sent');
+  assert.ok(tracked.emailedAt);
+  assert.equal((await act('revoke')).status, 200);
+  assert.equal(objects.has(item.code + '.json'), false);
+  assert.equal((await act('send')).status, 409);
+});
+
+test('all seven résumé variants preserve the chosen action and accordion without requiring email', async () => {
+  const { call, user, objects, sent } = setup();
+  const cookie = await user('James', 'owner');
+  const { versions } = JSON.parse(await readFile('content/resume/versions.json', 'utf8'));
+  assert.equal(versions.length, 7);
+  for (const [index, { assetId: version, href }] of versions.entries()) {
+    const accordion = index % 2 ? 'bullets' : 'tmj';
+    const body = { ...draft, recipientEmail: '', version, accordion, buttons: ['resume', 'work'] };
+    const { item } = await (await call(network, { cookie, body })).json();
+    const path = network + '/' + item.id;
+    assert.equal((await call(path + '/publish', { cookie })).status, 200, version);
+    const card = JSON.parse(objects.get(item.code + '.json'));
+    assert.equal(card.allowReferral, false);
+    assert.equal(!!card.fit, accordion === 'bullets');
+    assert.ok(card.intro.actions.some(a => a.icon === 'file' && a.href === href));
+    assert.equal((await call(path + '/send', { cookie })).status, 400);
+  }
+  assert.equal(objects.size, 7);
+  assert.equal(sent.length, 0);
+});
+
+test('failed publishing is recoverable and uncertain delivery is never retried', async () => {
+  const { call, user, deps, env } = setup();
+  const cookie = await user('James', 'owner');
+  const { item } = await (await call(network, { cookie, body: draft })).json();
+  const act = action => call(network + '/' + item.id + '/' + action, { cookie });
+  const put = env.HOMEPAGE_APPLICATIONS.put;
+  env.HOMEPAGE_APPLICATIONS.put = async () => { throw new Error('offline'); };
+  assert.equal((await act('publish')).status, 503);
+  env.HOMEPAGE_APPLICATIONS.put = put;
+  assert.equal((await act('publish')).status, 200);
+  deps.notify = async () => { throw new Error('timeout'); };
+  const response = await act('send');
+  assert.equal(response.status, 502);
+  const { item: failed } = await response.json();
+  assert.equal(failed.status, 'failed');
+  assert.equal(failed.emailedAt, null);
+  assert.equal((await act('send')).status, 409);
+  const remove = env.HOMEPAGE_APPLICATIONS.delete;
+  env.HOMEPAGE_APPLICATIONS.delete = async () => { throw new Error('offline'); };
+  assert.equal((await act('revoke')).status, 503);
+  const list = await (await call(network, { method: 'GET', cookie })).json();
+  assert.equal(list.items[0].status, 'revoking');
+  assert.equal((await act('send')).status, 409);
+  env.HOMEPAGE_APPLICATIONS.delete = remove;
+  assert.equal((await act('revoke')).status, 200);
 });

@@ -17,6 +17,8 @@ import {
   type ReferralView,
 } from './referrals-contract';
 
+import { NetworkPanel } from './network-panel';
+
 type Step = 'form' | 'sent';
 type TextField = Exclude<keyof ReferralInput, 'sourceCode'>;
 
@@ -43,7 +45,7 @@ const errorMessages: Record<string, string> = {
  */
 @Component({
   selector: 'app-referral-panel',
-  imports: [Icon],
+  imports: [Icon, NetworkPanel],
   templateUrl: './referral-panel.html',
   styleUrl: './referral-panel.scss',
 })
@@ -72,6 +74,8 @@ export class ReferralPanel {
   readonly error = signal('');
   readonly busy = signal(false);
   readonly sent = signal<ReferralView | null>(null);
+  readonly owner = signal(false);
+  readonly composing = signal(false);
   readonly review = signal<ReferralView[]>([]);
   readonly copied = signal(false);
   readonly canShare = signal(false);
@@ -97,6 +101,7 @@ export class ReferralPanel {
   /** Only the signed-in owner gets a list back; everyone else gets the form alone. */
   private async loadReview(): Promise<void> {
     const result = await this.api.review();
+    this.owner.set(result.ok);
     if (result.ok) this.review.set(result.value.referrals);
   }
 

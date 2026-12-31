@@ -1,10 +1,15 @@
 <section class="referral" aria-labelledby="referral-heading">
+  @if (owner()) {
+    <button class="referral__button" type="button" (click)="composing.set(!composing())">{{ composing() ? 'Back to guest referrals' : 'Refer myself · mynetwork' }}</button>
+    @defer (when composing()) { <app-network-panel [hidden]="!composing()" /> }
+  }
+  @if (!composing()) {
   @switch (step()) {
     @case ('form') {
       <h3 id="referral-heading" class="referral__heading" tabindex="-1" #stepHeading>Know a better fit? Refer James.</h3>
-      <p class="referral__hint">We'll email your note to them with James's card.</p>
+      <p class="referral__hint">We'll email your note and show your name and email address on the shared card.</p>
       <form class="referral__form" novalidate (submit)="send($event)">
-        <label for="referral-referrer-name">Your name</label>
+        <label for="referral-referrer-name">Referred by (your name)</label>
         <input
           id="referral-referrer-name"
           class="referral__field"
@@ -149,5 +154,6 @@
         </li>
       }
     </ul>
+  }
   }
 </section>
