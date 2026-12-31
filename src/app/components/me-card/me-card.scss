@@ -1,5 +1,7 @@
 @use '../../../styles/abstracts' as foundation;
 
+$inline-controls-width: 75rem;
+
 :host(.home-profile) {
   position: relative;
   display: grid;
@@ -89,6 +91,11 @@
   a,
   button {
     @include foundation.accent-action;
+
+    @media (width < $inline-controls-width) {
+      flex-grow: 1;
+      text-align: center;
+    }
   }
   button {
     background: none;
@@ -128,14 +135,13 @@
     }
   }
   .profile-actions :is(a, button) {
+    flex-basis: 100%;
     font-size: 0.875rem;
   }
 }
 
 @media (min-width: 800px) {
   :host(.home-profile) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-
     picture {
       inline-size: 9rem;
     }
@@ -145,10 +151,20 @@
       align-items: baseline;
       gap: 0.2rem 0.85rem;
     }
-    > .disclosure:not([open]) {
+  }
+}
+
+// Only share a row on wide screens. Reserve room for the heading even
+// when a tailored action label makes the button group unusually wide.
+@media (min-width: $inline-controls-width) {
+  :host(.home-profile):has(> .disclosure:not([open])) {
+    grid-template-columns: auto minmax(0, 1fr) fit-content(60%);
+
+    > .disclosure {
       grid-column: 1 / 3;
+      align-self: center;
     }
-    &:has(> .disclosure:not([open])) > .profile-actions {
+    > .profile-actions {
       grid-column: 3;
       align-self: center;
     }

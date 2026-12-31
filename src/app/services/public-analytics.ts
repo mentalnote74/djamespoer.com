@@ -1,4 +1,5 @@
 import { publicEventParameters } from './public-event-parameters';
+import { ApplicationVisit } from './application-visit';
 import { analyticsConsent, INTERNAL_BROWSER_KEY } from './analytics-preferences';
 import { DOCUMENT } from '@angular/common';
 import {
@@ -79,6 +80,9 @@ type HomepagePollContext = Common & {
 };
 type AzExperimentContext = Common & { revision: string; variant: 'A' | 'Z'; question_id: string };
 export interface EventParameters {
+  fit_open: Common;
+  card_print_click: Common;
+  referral_panel_open: Common;
   az_variant_view: Omit<AzExperimentContext, 'question_id'>;
   az_test_assigned: AzExperimentContext;
   az_poll_exposure: AzExperimentContext;
@@ -225,6 +229,7 @@ export function publicPath(path: string): PublicPath | '/other' {
 export { campaignQuery } from '../content/campaign-path';
 @Injectable({ providedIn: 'root' })
 export class PublicAnalytics {
+  private readonly visit = new ApplicationVisit();
   private readonly document = inject(DOCUMENT);
   private previousPage: string | null = null;
   private previousView: string | null = null;
@@ -279,6 +284,12 @@ export class PublicAnalytics {
     if (!event.isTrusted || (event.type === 'auxclick' ? event.button !== 1 : event.button !== 0))
       return;
     try {
+      const control = (event.target as Element | null)?.closest?.(
+        'section.home-profile > details:not([open]) > summary, .home-profile__print, .profile-actions .refer[aria-expanded="false"]',
+      );
+      if (control?.matches?.('summary') && event.type === 'click') this.track('fit_open', { location: 'page-content' });
+      if (control?.matches?.('.home-profile__print')) this.track('card_print_click', { location: 'page-content' });
+      if (control?.matches?.('.refer')) this.track('referral_panel_open', { location: 'page-content' });
       const anchor = (event.target as Element | null)?.closest?.(
         'a[href]',
       ) as HTMLAnchorElement | null;
@@ -356,15 +367,20 @@ export class PublicAnalytics {
     const code = homepageCampaignId(url.split(/[?#]/, 1)[0]);
     const applicationCode = this.document.getElementById(applicationCardScriptId)?.getAttribute('data-code');
     const view = code && (routedHomepageCampaigns.includes(code) || applicationCode === code) ? '/' + code : path;
-    if (view === this.previousView) return false;
+    const destination = new URL(url, SITE_ORIGIN);
+    const identity = view + ':' + (destination.searchParams.get('campaign') ?? '');
+    if (identity === this.previousView) return false;
     const source = this.previousPage;
     this.previousPage = path;
-    this.previousView = view;
+    this.previousView = identity;
     const title = publicPageForPath(path)?.title ?? this.document.title;
     const pageLocation = SITE_ORIGIN + path;
     // Angular owns page views. Keep the GA stream history option off; verify live collection.
     try {
-      if (!this.enabled()) return true;
+      if (!this.enabled()) {
+        ApplicationVisit.forget(window);
+        return true;
+      }
       const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
       const referrer = source ? SITE_ORIGIN + source : this.safeReferrer();
       const entryQuery = (window as Window & { portfolioEntryCampaignQuery?: string })
@@ -373,11 +389,16 @@ export class PublicAnalytics {
         source === null
           ? analyticsCampaign(new URL(url.split(/[?#]/, 1)[0] + window.location.search, SITE_ORIGIN), entryQuery ?? '')
           : '';
-      gtag?.('set', { page_location: pageLocation, page_title: title, page_referrer: referrer });
+      const key = code && code === applicationCode
+        ? this.document.getElementById('application-attribution')?.getAttribute('content')
+        : null;
+      this.visit.navigate(window, destination, key);
+      const reportingPage = this.visit.location(window, pageLocation);
+      gtag?.('set', { page_location: reportingPage, page_title: title, page_referrer: referrer });
       gtag?.('event', 'page_view', {
         page_path: path,
         ...(path === '/' ? { home_view: code && roleDimensions[code] || (view !== path ? 'application' : 'default') } : {}),
-        page_location: pageLocation + campaign,
+        page_location: this.visit.location(window, pageLocation + campaign, source === null),
         page_title: title,
         page_referrer: referrer,
         source_page: source ?? '/entry',
@@ -602,7 +623,7 @@ export class PublicAnalytics {
     // Optional telemetry never blocks a user action, even when browser storage/GA throws.
     try {
       const window = this.document.defaultView as
-        (Window & { gtag?: (command: string, name: string, parameters: object) => void }) | null;
+        (Window & { gtag?: (...args: unknown[]) => void }) | null;
       if (!window || !this.enabled()) return false;
       const filtered = publicEventParameters(event, parameters, publicPath);
       if (!filtered) return false;
@@ -612,7 +633,12 @@ export class PublicAnalytics {
         this.conversion(event, filtered as unknown as EventParameters[E]);
       const { source, ...safe } = filtered;
       const context = this.activeLink;
+      const pageLocation = SITE_ORIGIN + publicPath(page ?? window.location.pathname);
+      const reportingPage = this.visit.location(window, pageLocation, false, location =>
+        window.gtag?.('set', { page_location: location }),
+      );
       window.gtag?.('event', event, {
+        ...(reportingPage !== pageLocation ? { page_location: reportingPage } : {}),
         ...safe,
         source_page: publicPath(page ?? window.location.pathname),
         ...(source ? { interaction_source: source } : {}),

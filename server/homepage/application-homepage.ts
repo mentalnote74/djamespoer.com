@@ -20,6 +20,7 @@ import { listChecksIcon } from '../../src/app/components/icon/icons/list-checks'
 import { mailIcon } from '../../src/app/components/icon/icons/mail';
 import { printerIcon } from '../../src/app/components/icon/icons/printer';
 import { chevronDownIcon } from '../../src/app/components/icon/icons/chevron-down';
+import { applicationKey } from './application-key';
 
 export interface ApplicationHomepageBucket {
   get(key: string): Promise<{ size: number; text(): Promise<string> } | null>;
@@ -101,6 +102,15 @@ export async function referralCardResponse(request: Request, bucket?: Applicatio
   return Response.json({ error: 'not_found' }, { status: 404, headers });
 }
 
+async function applicationAttributionMeta(code: string): Promise<string> {
+  try {
+    const key = await applicationKey(code);
+    return '<meta id="application-attribution" name="application-attribution" content="' + key + '">';
+  } catch {
+    return ''; // Analytics must never prevent a card from loading.
+  }
+}
+
 export async function applicationHomepageResponse(
   request: Request,
   code: string,
@@ -129,10 +139,13 @@ export async function applicationHomepageResponse(
     // A referral page carries only its code. The sender's name and email are looked up from it.
     const referral = isReferralCard(page);
     const json = referral ? '' : JSON.stringify(page).replaceAll('<', '\\u003c');
+    // Only a resolved, non-referral application gets a reporting key. The private
+    // archive can reproduce it without sending a working card URL to Google.
+    const attribution = referral ? '' : await applicationAttributionMeta(code);
     const rewrite = new HTMLRewriter()
       .on('head', { element: head => head.append(
         '<script type="application/json" id="' + applicationCardScriptId + '" data-code="' + code + '">' + json + '</script>' +
-        (referral ? '<script src="/js/referral-card.js" defer fetchpriority="low"></script>' : ''),
+        (referral ? '<script src="/js/referral-card.js" defer fetchpriority="low"></script>' : attribution),
         { html: true },
       ) })
       .on('link[rel="canonical"]', { element: link => link.setAttribute('href', canonical) })
@@ -198,6 +211,7 @@ export async function applicationHomepageResponse(
     }
     return rewrite.transform(new Response(shell.body, { headers }));
   } catch {
+    // Fall through to the public homepage if the application cannot be served.
     return null;
   }
 }

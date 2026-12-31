@@ -1,61 +1,58 @@
 // Generated snapshot. Do not edit dates independently.
 import type { ScrumBrief } from './brief.model';
 export const DAILY_SCRUM_BRIEF: ScrumBrief = {
-  "date": "2026-12-27",
+  "date": "2026-12-30",
   "sections": [
     {
       "heading": "Buildometer reconciliation (system receipt)",
       "paragraphs": [
         "djamespoer.com known scope (Jira SCRUM): 800 shipped / 1201 total; 401 remaining (66.6%).",
-        "Progress observed at 2026-12-26T15:01:18.274Z. Last checked 2026-12-27T15:01:15.575Z. Status: checked. Recalculated from Jira; no change since the last observation."
+        "Progress observed at 2026-12-26T15:01:18.274Z. Last checked 2026-12-30T15:01:17.607Z. Status: checked. Recalculated from Jira; no change since the last observation."
       ]
     },
     {
-      "heading": "Current focus: make application quality survive the last edit",
+      "heading": "Shipped / public state",
       "paragraphs": [
-        "Work has shifted from generating more application material to controlling what actually reaches an employer. Independent review found that a correctly matched file could still contain inaccurate attribution or unsolicited negative framing introduced after generation. The active response separates source evidence, prepared copy, the final exported file and the published companion card, so approval of one stage cannot silently stand in for another.",
-        "Three priority packets have now been prepared for independent staging using existing evaluations rather than new generation. Their preparation receipts explicitly withhold publication and submission approval. Exact retrieved files still require independent review, and owner-specific consent answers remain separate. This is preparation progress, not three completed applications or evidence of hiring impact."
+        "No new public product shipment is verified for December 30 at authoring time. The public production version remains 2026.12.29-1 at commit f12a785, and the live Product Journal still has December 29 as its latest dated entry. GitHub main points to the same commit; the current evidence shows no later merged release or verified production deployment. This keeps today’s narrative separate from the last shipped public state rather than treating review work as a release."
       ]
     },
     {
-      "heading": "Validated in draft: stop unsuitable copy before release",
+      "heading": "Validated / learned",
       "paragraphs": [
-        "The résumé and card guard is an open draft, not a production fix. Its reported offline checks rejected three incident examples while allowing quoted employer requirements and approved equivalent-tool wording; rejected publication attempts preserved the existing card revision. The corresponding GitHub test check passed on the draft head.",
-        "The next review must go beyond phrase detection. Strongest-proof ordering, chronology, attribution and real-case comparisons remain open. A proposed final-attachment fixture tests a particularly important failure: generation passes, but a later manual edit introduces a problem. The exact exported file and selected card revision must be checked together. Separate assessment-guidance and source-fact proposals remain review items; they have not been imported as established truth."
+        "Protected application-quality work produced two independently reconciled packet identities against retained approved evidence, including exact job, application, issuer and pinned-revision matches. One final packet passed exact file, manifest and companion-card checks with signed-out verification; another wording correction was cleared but remains a draft pending independent preview, selection, publication and owner consent. No employer submission is claimed from these checks.",
+        "The day’s evidence reinforces a useful delivery lesson: a correct source match and a passing review are valuable, but neither substitutes for the next gate. File identity, card publication, signed-out readback, owner consent and employer receipt must remain distinct so a prepared artifact cannot be mistaken for delivered work."
       ]
     },
     {
-      "heading": "Integration progress: reliable identity before wider automation",
+      "heading": "Current focus",
       "paragraphs": [
-        "Job-platform integration drafts now include stronger paging and identity handling. Engineering reports that repeated, throttled or excessively long reads remain held rather than being treated as complete, and new provider identities retain full identifiers to avoid same-prefix collisions. Existing shortened identities remain protective until evidence supports migration. These are tested draft changes awaiting review, with no production migration established.",
-        "Provider research also clarified that public job discovery and application submission require different permissions. Some routes require employer authorization or an approved partner feed; others remain blocked or paused. The useful outcome is a narrower, explicit capability map instead of assuming that a readable posting grants submission access. Wider activation remains gated on the appropriate provider contract, review and receipt behavior."
+        "The active product slice is a more reliable evidence-to-delivery boundary for protected application workflows, supported by the ongoing Library-of-Truth audit and first-pass assessment review. Current Jira evidence places that work in review or progress, while the recruiter landing-page implementation remains an open draft: code review and its test check are green, but it is unmerged and still lacks the remaining manual accessibility, live and release acceptance evidence."
       ]
     },
     {
-      "heading": "Learned: compare like inputs and verify actual delivery",
+      "heading": "Why it matters",
       "paragraphs": [
-        "The planned independent-fit comparison must preserve the original job snapshot, score and extracted criteria. Historical evidence shows that the same posting could yield different criterion lists across evaluator revisions. A numerical difference alone would therefore be misleading unless the compared inputs and required-item mapping actually align. The proposed regression keeps unmatched comparisons visibly unavailable rather than manufacturing a like-for-like delta.",
-        "Yesterday’s executive brief completed the existing authoring-to-publication path: the publisher run succeeded and its commit is now the production version. Review also exposed stale pre-publication wording beside the publisher’s later system receipt. Today’s narrative leaves current progress totals to that canonical receipt and records completed publication as a dated outcome, preserving historical entries unchanged."
+        "This work reduces silent drift between approved evidence, generated files, public companion content and actual delivery. It also makes failures legible: a draft, a review pass or a production-shaped response can be reported accurately without overstating it as a shipped capability, an employer action or a measured hiring outcome."
       ]
     },
     {
       "heading": "Next",
       "paragraphs": [
-        "Complete independent review of the prepared packets and the draft copy guards before releasing employer-facing changes. Review the integration drafts against captured live source, stable identities and provider-specific access boundaries. For the comparison prototype, test matched and mismatched criterion sets without new evaluations. The shared goal is fewer ambiguous handoffs: a prepared artifact, a passing test, a published card and a confirmed delivery must each have their own evidence."
+        "Complete the remaining independent preview and owner-consent gates for the prepared protected artifacts, then finish the recruiter-page preview and manual acceptance evidence before any merge or release decision. Preserve the current production baseline and keep the next public journal entry grounded in a verified shipment rather than today’s in-progress review work."
       ]
     }
   ],
   "provenance": {
-    "sourceCommit": "23501d1c51295f1d2b9c90cb8013da10e3ec7799",
-    "generatorCommit": "23501d1c51295f1d2b9c90cb8013da10e3ec7799",
-    "evidenceSha256": "20a64bdfe3b9817f4998b28396d5a5a4314386a34512ca5ea176e8905875b8b0",
+    "sourceCommit": "f12a785104750164c67b0243b42a71640459a015",
+    "generatorCommit": "f12a785104750164c67b0243b42a71640459a015",
+    "evidenceSha256": "96131cbf7d57337a6c1e2ec318764813815fa2f8757200893de2fb0acf480836",
     "method": "ChatGPT-authored Jira publication payload copied unchanged; optional canonical reconciliation system receipt precedes authored sections.",
     "reportingWindow": {
-      "after": "2026-12-26T08:57:14.651-0500",
-      "cutoff": "2026-12-27T08:57:23.958-0500"
+      "after": "2026-12-29T11:47:41.016-0500",
+      "cutoff": "2026-12-30T08:47:20.986-0500"
     },
     "sources": [
-      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=14068",
+      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=15063",
       "https://djamespoer.com/data/buildometer-reconciliation.json"
     ]
   }
