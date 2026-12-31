@@ -1,3 +1,4 @@
+import { articleCode } from '../content/campaign-path';
 import { Subject } from 'rxjs';
 import { NavigationStart, NavigationEnd, Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
@@ -291,7 +292,7 @@ describe('public route journeys', () => {
     const events = gtag.mock.calls.filter(([command]) => command === 'event');
     expect(events.map(([, name]) => name)).toEqual(['page_view', 'fit_open', 'page_view', 'evidence_view']);
     const pages = events.map(([, , data]) => new URL(data.page_location));
-    expect(pages[0].searchParams.get('utm_content')).toBe(reportingKey);
+    expect(pages[0].searchParams.has('utm_content')).toBe(false);
     expect(pages[2].searchParams.has('utm_content')).toBe(false);
     const visit = pages[0].searchParams.get('app_visit');
     expect(visit).toMatch(/^[a-f0-9]{24}$/);
@@ -332,7 +333,7 @@ describe('public route journeys', () => {
     location.href = 'https://djamespoer.com/a-z?campaign=c-r2eabd579458f0b8';
     route(1, location.pathname + location.search);
     expect(gtag.mock.calls.find(([, name]) => name === 'page_view')?.[2].page_location)
-      .toBe('https://djamespoer.com/a-z?utm_content=c-r2eabd579458f0b8');
+      .toBe('https://djamespoer.com/a-z?campaign=c-r2eabd579458f0b8');
   });
   it('counts a reserved application landing without exposing the reserved path', () => {
     location.search = '?utm_source=resume-direct&utm_medium=resume&utm_campaign=job-search&utm_content=header-site';
@@ -342,11 +343,11 @@ describe('public route journeys', () => {
     expect(views[0][2]).toMatchObject({
       page_path: '/',
       home_view: 'application',
-      page_location: 'https://djamespoer.com/?utm_source=resume-direct&utm_medium=resume&utm_campaign=job-search',
+      page_location: 'https://djamespoer.com/',
     });
   });
 
-  it('counts a runtime application landing and retains permitted UTMs', () => {
+  it('counts a runtime application landing without forwarding legacy tags', () => {
     applicationCode = 'c-1a2b3c4d';
     location.search = '?utm_source=resume-direct&utm_medium=resume&utm_campaign=job-search&utm_content=header-site.private-id&utm_term=private-id&secret=omit';
     route(1, '/' + applicationCode + location.search);
@@ -355,17 +356,17 @@ describe('public route journeys', () => {
     expect(views[0][2]).toMatchObject({
       page_path: '/',
       home_view: 'application',
-      page_location: 'https://djamespoer.com/?utm_source=resume-direct&utm_medium=resume&utm_campaign=job-search',
+      page_location: 'https://djamespoer.com/',
     });
   });
 
-  it('counts a published homepage campaign, preserves permitted UTMs and drops unknown codes', () => {
+  it('counts a published homepage campaign, removes old tags and drops unknown codes', () => {
     location.search = '?utm_source=qa&utm_campaign=job-search&secret=hidden';
     route(1, '/c-k7m2?utm_source=qa&utm_campaign=job-search&secret=hidden');
     route(2, '/c-private');
     const views = gtag.mock.calls.filter(([command, name]) => command === 'event' && name === 'page_view');
     expect(views.map(([, , data]) => data.page_location)).toEqual([
-      'https://djamespoer.com/?utm_campaign=job-search',
+      'https://djamespoer.com/?campaign=c-k7m2',
       'https://djamespoer.com/',
     ]);
     expect(views[0][2].home_view).toBe('front-end-engineer');
@@ -381,7 +382,7 @@ describe('public route journeys', () => {
     expect(views).toHaveLength(4);
     expect(views[0][2].page_title).toBe('Blognostisphere | D. James Poer');
     expect(views[0][2].page_location).toBe(
-      'https://djamespoer.com/blognostisphere?utm_source=linkedin&utm_medium=social',
+      'https://djamespoer.com/blognostisphere',
     );
     expect(views[0][2].page_referrer).toBe('https://www.linkedin.com/');
     expect(views[2][2].navigation_method).toBe('history');
@@ -394,16 +395,11 @@ describe('public route journeys', () => {
   });
   it('adds decoded attribution to the initial article page view only', () => {
     location.href = 'https://djamespoer.com/blognostisphere/flex?r=9v&private=hidden';
-    const view = TestBed.inject(DOCUMENT).defaultView as Window & {
-      portfolioEntryCampaignQuery?: string;
-    };
-    view.portfolioEntryCampaignQuery =
-      '?utm_source=twitter&utm_medium=social&utm_campaign=flex&utm_content=share_button';
     route(1, '/blognostisphere/flex?r=9v&private=hidden');
     route(2, '/about');
     const views = gtag.mock.calls.filter(([command, name]) => command === 'event' && name === 'page_view');
     expect(views.map((call) => call[2].page_location)).toEqual([
-      'https://djamespoer.com/blognostisphere/flex' + view.portfolioEntryCampaignQuery,
+      'https://djamespoer.com/blognostisphere/flex?campaign=' + articleCode('flex', '9v'),
       'https://djamespoer.com/about',
     ]);
   });

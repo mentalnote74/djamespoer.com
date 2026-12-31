@@ -1,3 +1,4 @@
+import { articleCode } from '../../content/campaign-path';
 import { DOCUMENT } from '@angular/common';
 import { Component, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { Icon } from '../icon/icon';
@@ -99,7 +100,9 @@ export class ArticleShare {
   }
 
   private shareUrl(network: ShareNetwork): string {
-    return `${this.url()}?r=${SHARE_CODES[network]}`;
+    const code = articleCode(this.slug(), SHARE_CODES[network]);
+    if (!code) throw new Error('Missing published article code');
+    return this.url() + '?campaign=' + code;
   }
 
   private announce(message: string, fades = true): void {

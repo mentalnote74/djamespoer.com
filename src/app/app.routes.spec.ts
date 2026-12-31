@@ -122,7 +122,7 @@ describe('Work routes', () => {
       .toBe('Paste a job posting. See where James fits.');
     expect(disclosure.querySelectorAll('li')).toHaveLength(0);
     expect(profile.querySelector('.profile-actions a')?.getAttribute('href'))
-      .toBe('/' + id + '?utm_source=qa#current-work');
+      .toBe('/' + id + '#current-work');
     expect(root.querySelector('#current-work.home-editorial')?.getAttribute('tabindex')).toBe('-1');
     expect(root.querySelector('.home-carousel + #current-work')).not.toBeNull();
     expect(root.querySelector('.carousel-visibility')).not.toBeNull();
@@ -216,11 +216,11 @@ describe('Work routes', () => {
     ]);
   });
 
-  it('uses homepage content for an unknown campaign code and keeps the browser URL', async () => {
+  it('uses homepage content for an unknown campaign code and strips legacy tracking on navigation', async () => {
     const url = '/c-z9z9?utm_source=qa';
     const harness = await RouterTestingHarness.create(url);
     const root = harness.routeNativeElement!;
-    expect(TestBed.inject(Router).url).toBe(url);
+    expect(TestBed.inject(Router).url).toBe('/c-z9z9');
     expect(normalizedText(root.querySelector('h1')!.textContent))
       .toBe('James Poer Senior UX Engineer · Front-End Architect');
     const toggle = root.querySelector<HTMLButtonElement>('.carousel-visibility')!;

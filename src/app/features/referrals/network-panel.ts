@@ -15,6 +15,7 @@ import {
 
 const endpoint = '/api/referrals/mynetwork';
 const empty = (): NetworkInput => ({
+  parentCode: '',
   campaign: '',
   recipientName: '',
   recipientEmail: '',
@@ -45,7 +46,7 @@ export class NetworkPanel {
   readonly filter = signal('');
   readonly visible = computed(() =>
     this.items().filter((i) =>
-      [i.recipientName, i.recipientEmail, i.campaign, i.status, i.objective, i.outcome]
+      [i.code, i.parentCode, i.recipientName, i.recipientEmail, i.campaign, i.status, i.objective, i.outcome]
         .join(' ')
         .toLowerCase()
         .includes(this.filter().trim().toLowerCase()),
@@ -110,6 +111,7 @@ export class NetworkPanel {
       buttons,
     } = i;
     return {
+      parentCode: i.parentCode ?? '',
       id,
       campaign,
       recipientName,

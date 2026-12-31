@@ -34,7 +34,7 @@ null application. Do not count agency links as job applications.
 
 ## Public routes
 
-The untagged homepage stays at `/`. A homepage campaign appends a code as its only path segment. Internal content pages carry the code in `?campaign=<campaign-id>` alongside any existing UTMs. The home link returns to the tagged homepage, including after an interior-page reload. Older query-only links carry their original UTMs. Known site routes keep priority, and unknown valid homepage codes serve the default. The default homepage and each role homepage point to their own untagged URL as canonical. An application URL points to its selected role homepage, or to `/` when its base is the default homepage. The sitemap lists the default and role homepages and the standalone `/a-z` case study.
+The untagged homepage stays at `/`. A homepage campaign appends a code as its only path segment. Internal content pages carry the code in `?campaign=<campaign-id>` without forwarding legacy query tags. The home link returns to the tagged homepage, including after an interior-page reload. Older query-only links are understood on entry only. Known site routes keep priority, and unknown valid homepage codes serve the default. The default homepage and each role homepage point to their own untagged URL as canonical. An application URL points to its selected role homepage, or to `/` when its base is the default homepage. The sitemap lists the default and role homepages and the standalone `/a-z` case study.
 
 | Homepage code | Audience                  |
 | ------------- | ------------------------- |
@@ -50,3 +50,11 @@ Staff Front-End Engineer uses the architecture code when the role emphasizes tec
 Every new link uses the code alone: `/c-<code>` for the homepage and `/<page>?campaign=c-<code>` for any other page. Never add `utm_` parameters to a new link. Previously issued UTM links stay valid. Keep names, emails and private application identifiers out of URLs.
 
 During local testing, use these paths only on the INTERNAL preview. Switch new employer-facing links after confirming the matching route is live. If a code isn't live yet, hold the link. Never send the bare domain. Formatting changes go into a reviewed page document using the allowed semantic elements, classes and IDs. Link tagging does not edit content or formatting.
+
+## Private campaign history
+
+A code identifies one record in `campaign_history`. Its nullable parent references another code. The owner can trace any recorded code in Refer James → Campaign history. A job issued separately can be attached once to a verified source by its owner. Existing referral parents are retained. Unknown origins stay unknown.
+
+An article has a permanent ID in `articleIds` and one code per share channel. Register new articles and their channel rows together. Keep old IDs when content is unlisted. Native shares and copies identify the method only. A channel is evidence of the link used, not proof of which app opened it.
+
+New referral records inherit the verified landing code. They do not expose previous codes to recipients. The owner can set a source on a new mynetwork draft. Edits, revocation and delivery outcomes do not rewrite its ancestry. Only authenticated owner reads expose the ordered history.

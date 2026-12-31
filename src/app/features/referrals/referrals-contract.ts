@@ -32,6 +32,7 @@ export interface ReferralInput {
 }
 
 export interface ReferralView {
+  history?: string[];
   id: string;
   code: string;
   recipientName: string | null;
@@ -73,12 +74,17 @@ export function cleanReferralText(value: unknown): string | null {
     .trim();
 }
 
+/** Pasted legacy links must not escape through notes, greetings or email subjects. */
+export function hasLegacyTag(value: string): boolean {
+  return /(?:[?&]|%3f|%26)(?:amp;)?utm_[a-z0-9_]+(?:=|%3d)/i.test(value);
+}
+
 /** The first field that is out of bounds, or null when the input is valid. */
 export function invalidReferralField(input: Omit<ReferralInput, 'sourceCode'>): ReferralField | null {
   for (const field of ['referrerName', 'referrerEmail', 'recipientName', 'recipientEmail', 'role', 'company', 'note'] as const) {
     const { min, max } = REFERRAL_LIMITS[field];
     const length = input[field].length;
-    if (length < min || length > max) return field;
+    if (hasLegacyTag(input[field]) || length < min || length > max) return field;
   }
   if (!EMAIL.test(input.referrerEmail)) return 'referrerEmail';
   return EMAIL.test(input.recipientEmail) ? null : 'recipientEmail';

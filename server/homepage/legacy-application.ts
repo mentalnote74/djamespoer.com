@@ -27,7 +27,7 @@ export async function legacyApplicationRedirect(url: URL, bucket?: ApplicationHo
     if (typeof alias?.code !== 'string' || !/^c-[a-z0-9]{4,16}$/.test(alias.code)) return null;
     return new Response(null, {
       status: 302,
-      headers: { Location: '/' + alias.code + url.search, 'Cache-Control': 'no-store' },
+      headers: { Location: '/' + alias.code, 'Cache-Control': 'no-store' },
     });
   } catch {
     return null;

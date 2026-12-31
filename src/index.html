@@ -170,12 +170,7 @@
               campaign_name: slug,
               campaign_content: content,
             });
-            window.portfolioEntryCampaignQuery = '?' + new URLSearchParams({
-              utm_source: source,
-              utm_medium: medium,
-              utm_campaign: slug,
-              utm_content: content,
-            }).toString();
+
           }
         }
         // Global defaults can be updated by Angular; config-scoped defaults would

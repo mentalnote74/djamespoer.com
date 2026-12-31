@@ -42,29 +42,42 @@ export const roleDimensions: Readonly<Record<string, string>> = {
   ...Object.fromEntries(AUDIENCE_ROUTES.map(route => [route.code, route.roleDimension])),
 };
 
-/** Keep browser navigation tags intact and project application visits onto coarse GA dimensions. */
-export function analyticsCampaign(url: URL, entryQuery = ''): string {
-  const input = new URLSearchParams(url.search || entryQuery);
-  const source = input.get('utm_source') ?? '';
-  // A dedicated public opaque route is the only attribution identifier. The
-  // tracker maps it to its source/asset; no human-readable tags enter a public link.
+// Permanent article identities. Keep the ID when a title changes or an article is unlisted.
+export const articleIds: Readonly<Record<string, string>> = {
+  'reading-is-hard-apparently': '7364e38c0661b',
+  'speedreader': '042c656675fd4',
+  'flex': '3daf276e099b2',
+  'the-tyranny-of-good-enough': 'c2079e4a7d488',
+  'please-pass-the-bottleneck': 'e3a736ceb5b7c',
+  'how-do-i-make-it-to-the-top-of-the-stack': '126b47138014b',
+  'honey-should-i-add-bot-herder-to-my-resume': 'b274ebf674b36',
+  'like-a-big-dumb-bass': '752e829af15ea',
+  'the-difference-between-good-and-good-enough': '0848ac7e0dca2',
+  'software-development-is-never-done': '2cefe89e1d4cf',
+};
+export const shareChannels: Readonly<Record<string, string>> = {
+  '7k': 'LinkedIn', q4: 'LinkedIn post', '9v': 'X', m2: 'X post',
+  '3j': 'Facebook', w8: 'Facebook post', '6p': 'Bluesky', h5: 'Bluesky post',
+  c9: 'Share sheet', n7: 'Copied link',
+};
+
+export function articleCode(slug: string, channel: string): string | undefined {
+  if (!Object.hasOwn(articleIds, slug) || !Object.hasOwn(shareChannels, channel)) return undefined;
+  return 'c-s' + articleIds[slug] + channel;
+}
+
+export function sourceLabel(code: string): string | undefined {
+  const article = Object.keys(articleIds).find(slug => articleCode(slug, code.slice(-2)) === code);
+  if (article) return shareChannels[code.slice(-2)] + ' · ' + article;
+  const pdf = /^c-t([wbd])[0-9a-f]{14}$/.exec(code);
+  if (pdf) return 'Thingamajob · ' + ({ w: 'website', b: 'shared brief', d: 'Dottie' } as Record<string,string>)[pdf[1]];
+  return audienceRoute(code)?.assetId ?? (publishedHomepageCampaigns.includes(code) ? roleDimensions[code] : undefined);
+}
+
+/** Only public source codes may appear in analytics. Private cards use their reporting key. */
+export function analyticsCampaign(url: URL): string {
   const code = campaignCode(url);
-  const audience = audienceRoute(code);
-  if (audience) return '?utm_content=' + audience.code;
-  if (!code && !['dottie', 'resume-direct'].includes(source) &&
-      !/^job[-_]search$|^daily_job_dredge$/.test(input.get('utm_campaign') ?? '')) {
-    return campaignQuery(url.search) || campaignQuery(entryQuery);
-  }
-  const output = new URLSearchParams();
-  if (['dottie', 'resume-direct'].includes(source)) output.set('utm_source', source);
-  const medium = input.get('utm_medium') ?? '';
-  if (['email', 'resume', 'resume_download', 'job_application'].includes(medium))
-    output.set('utm_medium', medium);
-  if (input.has('utm_campaign')) output.set('utm_campaign', 'job-search');
-  // An inner page tagged with a public role code has no role homepage view to record it.
-  if (!output.size && code && !homepageCampaignId(url.pathname) && publishedHomepageCampaigns.includes(code))
-    output.set('utm_content', code);
-  return output.size ? '?' + output.toString() : '';
+  return code && sourceLabel(code) ? '?campaign=' + code : '';
 }
 
 export function isCampaignId(value: string): boolean {
@@ -76,24 +89,24 @@ export function homepageCampaignId(pathname: string): string | undefined {
   return isCampaignId(segment) ? segment : undefined;
 }
 
-export function campaignQuery(search: string): string {
-  const input = new URLSearchParams(search);
-  const output = new URLSearchParams();
-  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
-    const value = input.get(key);
-    if (value && /^[a-zA-Z0-9_.-]{1,80}$/.test(value)) output.set(key, value);
-  }
-  return output.size ? '?' + output.toString() : '';
-}
-
 export function campaignCode(url: URL): string | undefined {
   const queryCode = url.searchParams.get(campaignParameter);
   return homepageCampaignId(url.pathname) ??
-    (queryCode && isCampaignId(queryCode) ? queryCode : undefined);
+    (queryCode && isCampaignId(queryCode) ? queryCode :
+      articleCode(/^\/(?:blognostisphere|case-studies)\/([a-z0-9-]+)\/?$/.exec(url.pathname)?.[1] ?? '', url.searchParams.get('r') ?? ''));
 }
 
 export function campaignDestination(source: URL, destination: URL): URL {
-  if (source.origin !== destination.origin ||
+  if (source.origin !== destination.origin) return destination;
+  for (const key of Array.from(destination.searchParams.keys())) {
+    if (/^utm_/i.test(key)) destination.searchParams.delete(key);
+  }
+  if (articleCode(destination.pathname.split('/')[2] ?? '', destination.searchParams.get('r') ?? '')) {
+    const code = campaignCode(destination);
+    if (code) destination.searchParams.set(campaignParameter, code);
+    destination.searchParams.delete('r');
+  }
+  if (
       /^\/(?:api|assets|account|sign-in|thingamajob\/brief)(?:\/|$)/.test(destination.pathname) ||
       /\.[\w]+$/.test(destination.pathname)) return destination;
 
@@ -106,9 +119,6 @@ export function campaignDestination(source: URL, destination: URL): URL {
     destination.searchParams.set(campaignParameter, currentCode);
   }
 
-  for (const [key, value] of new URLSearchParams(campaignQuery(source.search))) {
-    if (!destination.searchParams.has(key)) destination.searchParams.set(key, value);
-  }
   return destination;
 }
 

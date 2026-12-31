@@ -22,7 +22,7 @@ describe('Application visit attribution', () => {
     expect(next.location(view, home)).toBe(original);
     vi.advanceTimersByTime(30 * 60 * 1000);
     const rotate = vi.fn();
-    const updated = next.location(view, home, false, rotate);
+    const updated = next.location(view, home, rotate);
     expect(updated).not.toBe(original);
     expect(rotate).toHaveBeenCalledWith(updated);
     next.navigate(view, new URL(home + 'c-other'));

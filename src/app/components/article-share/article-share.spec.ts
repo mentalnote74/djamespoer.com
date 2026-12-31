@@ -1,3 +1,4 @@
+import { articleIds } from '../../content/campaign-path';
 ﻿import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { ArticleShare } from './article-share';
@@ -24,7 +25,7 @@ describe('article share campaign links', () => {
       fixture.componentRef.setInput('slug', 'flex');
       fixture.componentRef.setInput('title', 'Flex & friends');
       const component = fixture.componentInstance;
-      const origin = 'https://djamespoer.com/blognostisphere/flex?r=';
+      const origin = 'https://djamespoer.com/blognostisphere/flex?campaign=c-s' + articleIds['flex'];
       const decoded = Object.fromEntries(
         component.links().map(({ network, href }) => {
           const params = new URL(href).searchParams;

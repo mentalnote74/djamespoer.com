@@ -1,4 +1,4 @@
-import { generalCampaignCode } from '../../src/app/content/campaign-path.ts';
+import { resumeRoute } from './resume-route.ts';
 import { volunteersGap } from './employer-copy.ts';
 import { PDFDocument, PDFString, StandardFonts, rgb } from 'pdf-lib';
 import type { PDFFont, PDFPage } from 'pdf-lib';
@@ -453,7 +453,7 @@ export async function renderResumePdf(
   if (resume.headline) write(resume.headline, regular, 12.5, { color: accent, gap: 2 });
   const contactSize = 9.5;
   // Every link carries a routing code: the application's own, or the general portfolio code.
-  const siteUrl = attribution.portfolioUrl ?? 'https://djamespoer.com/' + generalCampaignCode;
+  const siteUrl = attribution.portfolioUrl?.split(/[?#]/, 1)[0] ?? 'https://djamespoer.com/' + await resumeRoute(attribution.source, attribution.resumeId);
   const siteText = siteUrl.replace('https://', '').split('?')[0];
   const contactPrefix = RESUME_CONTACT.email + '  |  ';
   const siteLeft = margin + regular.widthOfTextAtSize(contactPrefix, contactSize);

@@ -4,7 +4,7 @@ import { analyticsConsent, INTERNAL_BROWSER_KEY } from './analytics-preferences'
 import { DOCUMENT } from '@angular/common';
 import {
   applicationCardScriptId,
-  analyticsCampaign,
+  analyticsCampaign, sourceLabel,
   applicationKeyPath,
   campaignCode,
   homepageCampaignId,
@@ -229,7 +229,7 @@ export function publicPath(path: string): PublicPath | '/other' {
   return ('/' + page.path) as PublicPath;
 }
 // External campaign values only; never forward arbitrary queries, fragments or entered URLs.
-export { campaignQuery } from '../content/campaign-path';
+
 @Injectable({ providedIn: 'root' })
 export class PublicAnalytics {
   private readonly visit = new ApplicationVisit();
@@ -278,7 +278,7 @@ export class PublicAnalytics {
   private unverifiedCode(url: string): string | null {
     const destination = new URL(url, SITE_ORIGIN);
     const code = campaignCode(destination);
-    if (!code || homepageCampaignId(destination.pathname) || publishedHomepageCampaigns.includes(code)) return null;
+    if (!code || sourceLabel(code) || homepageCampaignId(destination.pathname) || publishedHomepageCampaigns.includes(code)) return null;
     try {
       return this.enabled() ? code : null;
     } catch {
@@ -416,12 +416,8 @@ export class PublicAnalytics {
       }
       const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
       const referrer = source ? SITE_ORIGIN + source : this.safeReferrer();
-      const entryQuery = (window as Window & { portfolioEntryCampaignQuery?: string })
-        .portfolioEntryCampaignQuery;
-      const campaign =
-        source === null
-          ? analyticsCampaign(new URL(url.split(/[?#]/, 1)[0] + window.location.search, SITE_ORIGIN), entryQuery ?? '')
-          : '';
+      const campaign = source === null ? analyticsCampaign(destination) : '';
+      const publicCode = new URLSearchParams(campaign).get('campaign');
       const key = code && code === applicationCode
         ? this.document.getElementById('application-attribution')?.getAttribute('content')
         : source === null ? this.landingKey : null;
@@ -431,7 +427,9 @@ export class PublicAnalytics {
       gtag?.('event', 'page_view', {
         page_path: path,
         ...(path === '/' ? { home_view: code && roleDimensions[code] || (view !== path ? 'application' : 'default') } : {}),
-        page_location: this.visit.location(window, pageLocation + campaign, source === null),
+        page_location: this.visit.location(window, pageLocation + campaign),
+        ...(publicCode ? { campaign_content: publicCode, campaign_source: sourceLabel(publicCode)?.split(' · ')[0],
+          campaign_medium: publicCode.startsWith('c-t') ? 'resume' : publicCode.startsWith('c-s') ? 'share' : 'portfolio' } : {}),
         page_title: title,
         page_referrer: referrer,
         source_page: source ?? '/entry',
@@ -667,7 +665,7 @@ export class PublicAnalytics {
       const { source, ...safe } = filtered;
       const context = this.activeLink;
       const pageLocation = SITE_ORIGIN + publicPath(page ?? window.location.pathname);
-      const reportingPage = this.visit.location(window, pageLocation, false, location =>
+      const reportingPage = this.visit.location(window, pageLocation, location =>
         window.gtag?.('set', { page_location: location }),
       );
       window.gtag?.('event', event, {

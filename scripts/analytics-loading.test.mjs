@@ -186,15 +186,7 @@ test('article referral codes decode before GA config and retain explicit campaig
       campaign_content: content,
       send_page_view: false,
     });
-    assert.deepEqual(
-      Object.fromEntries(new URLSearchParams(fixture.context.portfolioEntryCampaignQuery)),
-      {
-        utm_source: source,
-        utm_medium: medium,
-        utm_campaign: 'flex',
-        utm_content: content,
-      },
-    );
+    assert.equal(fixture.context.portfolioEntryCampaignQuery, undefined);
   }
   for (const suffix of [path + '?r=9V', path + '?r=__proto__', '/resume?r=9v']) {
     const fixture = load(origin + suffix);

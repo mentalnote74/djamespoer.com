@@ -1,3 +1,4 @@
+import { hasLegacyTag } from './referrals-contract';
 import type { ApplicationHomepage, ApplicationIntro } from '../../content/application-intro';
 import { RESUME_AUDIENCE_CARDS } from '../../content/resume-cards';
 import { RESUME_VERSIONS } from '../../content/resume-versions';
@@ -5,6 +6,7 @@ import { PROFESSIONAL_NAME } from '../../content/public-pages';
 
 export type NetworkButton = 'email' | 'work' | 'resume' | 'refer' | 'services' | 'quote';
 export interface NetworkInput {
+  parentCode?: string | null;
   id?: string;
   recipientName: string;
   recipientEmail: string;
@@ -61,6 +63,9 @@ export const services = [
   'Websites, custom applications and automation',
 ];
 export function invalidNetworkField(input: NetworkInput): string | null {
+  for (const field of ['recipientName','subject','note'] as const) {
+    if (hasLegacyTag(input[field])) return field;
+  }
   const { buttons, version } = input;
   if (!versions.some((v) => v.assetId === version)) return 'version';
   const count = buttons.filter((b) => b !== 'refer').length;

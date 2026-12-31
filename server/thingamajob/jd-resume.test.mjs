@@ -1,3 +1,4 @@
+import { resumeRoute } from './resume-route.ts';
 import test from 'node:test';
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFString, decodePDFRawStream } from 'pdf-lib';
 import assert from 'node:assert/strict';
@@ -119,8 +120,8 @@ test('PDF renders and file name is safe', async () => {
   const annotation = pdf.getPage(0).node.Annots().lookup(0, PDFDict);
   const action = annotation.lookup(PDFName.of('A'), PDFDict);
   const url = new URL(action.lookup(PDFName.of('URI'), PDFString).decodeText());
-  assert.equal(url.href, 'https://djamespoer.com/c-r2fae07c8ca89401');
-  assert.match(drawnText(pdf.getPage(0)), /djamespoer\.com\/c-r2fae07c8ca89401/);
+  assert.equal(url.href, 'https://djamespoer.com/' + await resumeRoute('dottie', resumeId));
+  assert.ok(drawnText(pdf.getPage(0)).includes(url.host + url.pathname));
   const rect = annotation.lookup(PDFName.of('Rect'), PDFArray).asRectangle();
   assert.ok(rect.width > 50 && rect.height > 0);
   assert.equal(resumeFileName('Senior UX Engineer / A11y'), 'D-James-Poer-Resume-Senior-UX-Engineer-A11y.pdf');
@@ -269,7 +270,7 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   const annotation = pdf.getPage(0).node.Annots().lookup(0, PDFDict);
   const action = annotation.lookup(PDFName.of('A'), PDFDict);
   const url = new URL(action.lookup(PDFName.of('URI'), PDFString).decodeText());
-  assert.equal(url.href, 'https://djamespoer.com/c-r2fae07c8ca89401');
+  assert.equal(url.href, 'https://djamespoer.com/' + await resumeRoute('dottie', id));
   assert.equal(response.headers.get('X-Thingamajob-Resume-Id'), id);
 
   const text = pdf.getPages().map(drawnText).join(' ');
@@ -698,7 +699,7 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   assert.match((await call(verification)).pdfSha256, /^[a-f0-9]{64}$/);
   await call({ ...verification, websiteUrl: beta.liveUrl }, 422);
   await call({ ...verification, evaluationId: beta.evaluationId }, 409);
-  // Replay a previously stored, tagged artifact and confirm only the approved code gets a cached correction.
+  // Replay a previously stored, tagged artifact and confirm the download is clean without changing the original.
   const { applicationPdf } = await import('./dottie-application.ts');
   const savedKey = 'dottie-resumes/v1/prod/' + alpha.evaluationId + '/resume.pdf';
   const stored = await bucket.get(savedKey);
@@ -709,14 +710,26 @@ test('Dottie recovers committed tagged PDF bytes without re-evaluation or LoT re
   const originalTaggedBytes = await taggedPdf.save();
   objects.set(savedKey, originalTaggedBytes);
   const legacyEvaluation = { ...alpha, liveUrl: tagged };
-  assert.deepEqual(new Uint8Array(await (await applicationPdf(bucket, savedKey, legacyEvaluation, [beta.code])).arrayBuffer()),
-    originalTaggedBytes);
-  const repaired = await applicationPdf(bucket, savedKey, legacyEvaluation, [alpha.code]);
+  const requestKey = savedKey.replace('resume.pdf', 'request.json');
+  const checkpointKey = savedKey.replace('resume.pdf', 'resume.json');
+  for (const key of [requestKey, checkpointKey]) {
+    const saved = JSON.parse(new TextDecoder().decode(await (await bucket.get(key)).arrayBuffer()));
+    saved.application.liveUrl = tagged;
+    objects.set(key, new TextEncoder().encode(JSON.stringify(saved)));
+  }
+  const readSaved = suffix => fetch(new Request(prodEndpoint + '/' + alpha.evaluationId + suffix, {
+    headers: { Authorization: 'Bearer ' + prodToken },
+  }), managedEnv);
+  assert.equal((await (await readSaved('/owner-report')).json()).portfolioUrl, alpha.liveUrl);
+  const downloaded = await PDFDocument.load(await (await readSaved('')).arrayBuffer());
+  assert.equal(downloaded.getPage(0).node.Annots().lookup(0, PDFDict)
+    .lookup(PDFName.of('A'), PDFDict).lookup(PDFName.of('URI'), PDFString).decodeText(), alpha.liveUrl);
+  const repaired = await applicationPdf(bucket, savedKey, legacyEvaluation);
   const repairedPdf = await PDFDocument.load(await repaired.arrayBuffer());
   assert.equal(repairedPdf.getPage(0).node.Annots().lookup(0, PDFDict)
     .lookup(PDFName.of('A'), PDFDict).lookup(PDFName.of('URI'), PDFString).decodeText(), alpha.liveUrl);
   assert.deepEqual(objects.get(savedKey), originalTaggedBytes);
-  assert.deepEqual(await (await applicationPdf(bucket, savedKey, legacyEvaluation, [alpha.code])).arrayBuffer(),
+  assert.deepEqual(await (await applicationPdf(bucket, savedKey, legacyEvaluation)).arrayBuffer(),
     await repaired.arrayBuffer());
   const revised = await call({ ...reserve, requestKey: crypto.randomUUID(), applicationId: alpha.applicationId });
   assert.notEqual(revised.evaluationId, alpha.evaluationId);
@@ -814,4 +827,22 @@ test('the James résumé restores dated employment and current Angular without p
   assert.match(text, /Owner & Principal \x97 djamespoer\.com/);
   assert.doesNotMatch(text, /Product Owner/);
   assert.throws(() => assembleResumeFromRefs([angular], requirements, 'Angular', true));
+});
+
+test('each unassigned PDF has a stable, source-specific route without private identifiers', async () => {
+  const id = crypto.randomUUID();
+  const codes = new Set();
+  for (const source of ['website', 'shared-brief', 'dottie']) {
+    const code = await resumeRoute(source, id);
+    assert.match(code, /^c-t[wbd][0-9a-f]{14}$/);
+    assert.equal(await resumeRoute(source, id), code);
+    assert.notEqual(await resumeRoute(source, crypto.randomUUID()), code);
+    const pdf = await PDFDocument.load(await renderResumePdf({
+      headline: 'Engineer', summary: '', skills: [], roles: [],
+    }, { source, resumeId: id }));
+    const action = pdf.getPage(0).node.Annots().lookup(0, PDFDict).lookup(PDFName.of('A'), PDFDict);
+    assert.equal(action.lookup(PDFName.of('URI'), PDFString).decodeText(), 'https://djamespoer.com/' + code);
+    codes.add(code);
+  }
+  assert.equal(codes.size, 3);
 });

@@ -161,7 +161,8 @@ export class MeCard {
     const url = this.router.currentNavigation()?.finalUrl?.toString() ?? this.router.url;
     if (href.startsWith('#') && this.placement() === 'home') {
       // Resolve fragments against the active route instead of the root base URL.
-      return url.split('#', 1)[0] + href;
+      const current = new URL(url, SITE_ORIGIN);
+      return localCampaignHref(campaignDestination(current, new URL(href, current)));
     }
     if (!/^[#/]/.test(href)) return href;
     const source = new URL(url, SITE_ORIGIN);
@@ -180,8 +181,7 @@ export class MeCard {
 
     event.preventDefault();
     if (browser.location.hash !== href) {
-      const { pathname, search } = browser.location;
-      browser.history.pushState(browser.history.state, '', pathname + search + href);
+      browser.history.pushState(browser.history.state, '', this.profileActionHref(href));
     }
     work.focus({ preventScroll: true });
     work.scrollIntoView();
