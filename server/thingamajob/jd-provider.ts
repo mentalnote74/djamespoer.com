@@ -68,7 +68,7 @@ export function openAiReasoner(
           'Maximum ' + longPostingLimit + ' rows. Required IDs: ' +
           requiredIds.join(',')
         : '';
-      const requestBody = JSON.stringify({
+      const envelope = {
         model,
         instructions:
           evaluationInstructions + guidanceInstructions(guidance) + coverage +
@@ -90,9 +90,28 @@ export function openAiReasoner(
             schema,
           },
         },
-      });
-      if (lookupOnly && new TextEncoder().encode(requestBody).length > (recovery ? 96_000 : 64_000))
-        throw new EvaluationUnavailable('lookup_prompt_budget');
+      };
+      let requestBody = JSON.stringify(envelope);
+      const budget = recovery ? 96_000 : 64_000;
+      const encoder = new TextEncoder();
+      if (lookupOnly && encoder.encode(requestBody).length > budget) {
+        // Remove repeated field names, never posting text, guidance or evidence.
+        // Keep explicit references and the same strict response schema.
+        requestBody = JSON.stringify({
+          ...envelope,
+          instructions: envelope.instructions +
+            '\nCompact input only: sourceLines rows are [id, text]. canonicalTruths rows are ' +
+            '[truthId, statement, state, qualifications]. Use the same jN and tN references in the response.',
+          input: JSON.stringify({
+            canonicalTruths: truths.map((fact, i) =>
+              ['t' + (i + 1), fact.statement, fact.state, fact.qualifications]),
+            evaluationContext: context,
+            jobDescription: { sourceLines: sourceLines.map(({ id, text }) => [id, text]) },
+          }),
+        });
+        if (encoder.encode(requestBody).length > budget)
+          throw new EvaluationUnavailable('lookup_prompt_budget');
+      }
       if (lookupOnly && requested) throw new EvaluationUnavailable('lookup_call_budget');
       requested = true;
       const response = await transport('https://api.openai.com/v1/responses', {

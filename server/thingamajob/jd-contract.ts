@@ -211,7 +211,7 @@ const guardedFrameworks = [
 export const longPostingLimit = 192;
 
 // Private inventory:posting:line-ranges. One exact posting per release.
-// One-based indices refer to nonblank normalized source lines, including repeated bullets.
+// One-based indices refer to nonblank evaluated source lines, including repeated bullets.
 export function requiredPostingLines(binding: string | undefined, inventory: string, posting: string | undefined, jd: string) {
   if (!binding || !posting || !/^[a-f0-9]{64}$/.test(inventory) || !/^[a-f0-9]{64}$/.test(posting))
     return [];

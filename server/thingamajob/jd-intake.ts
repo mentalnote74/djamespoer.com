@@ -77,7 +77,19 @@ export function htmlText(html: string) {
   return entities(chunks.join('')).trim();
 }
 export function normalizeJd(raw: string): Omit<PreparedJd, 'method' | 'sourceLabel'> {
-  if (!raw || raw.length > 100000)
+  return normalizePosting(raw, true);
+}
+
+// Only for bounded text from authenticated service routes. Keep the existing
+// normalized identity for replay, but never clean lines out of team input.
+export function teamPosting(raw: string) {
+  const canonical = normalizePosting(raw, false);
+  return { jobDescription: raw, canonicalText: canonical.jobDescription,
+    notices: [], removedLines: 0, originalCharacters: raw.length };
+}
+
+function normalizePosting(raw: string, publicLimits: boolean) {
+  if (!raw || (publicLimits && raw.length > 100000))
     throw new JdIntakeError(
       'This input is too large. Paste only the intended job posting (up to 100,000 input characters).',
     );
@@ -131,7 +143,7 @@ export function normalizeJd(raw: string): Omit<PreparedJd, 'method' | 'sourceLab
     throw new JdIntakeError(
       'No usable job description was found. Paste the job’s title, responsibilities and qualifications.',
     );
-  if (jobDescription.length > 24000)
+  if (publicLimits && jobDescription.length > 24000)
     throw new JdIntakeError(
       'The remaining content exceeds 24,000 characters. Paste only the intended posting; nothing was silently truncated.',
     );
@@ -476,6 +488,21 @@ export async function intakeJd(
   audit?: IntakeAudit,
   readScreenshots?: ScreenshotReader,
 ): Promise<PreparedJd> {
+  return readPosting(request, normalizeJd, transport, resolve, audit, readScreenshots);
+}
+
+export function intakeTeamJd(request: Request) {
+  return readPosting(request, teamPosting, fetch, resolvePublicHost);
+}
+
+async function readPosting(
+  request: Request,
+  prepareText: typeof normalizeJd,
+  transport: typeof fetch,
+  resolve: PublicHostResolver,
+  audit?: IntakeAudit,
+  readScreenshots?: ScreenshotReader,
+): Promise<PreparedJd & { canonicalText?: string }> {
   const type = request.headers.get('Content-Type') ?? '';
   const multipart = type.startsWith('multipart/form-data');
   let bytes: Uint8Array;
@@ -522,7 +549,7 @@ export async function intakeJd(
     throw new JdIntakeError('Invalid job input.');
   if (body['method'] === 'text' && typeof body['text'] === 'string') {
     await audit?.({ method: 'text', text: body['text'] });
-    return { method: 'text', sourceLabel: 'Pasted text', ...normalizeJd(body['text']) };
+    return { method: 'text', sourceLabel: 'Pasted text', ...prepareText(body['text']) };
   }
   if (body['method'] === 'url' && typeof body['url'] === 'string') {
     await audit?.({ method: 'url', url: body['url'] });

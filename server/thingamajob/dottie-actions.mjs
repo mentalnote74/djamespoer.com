@@ -3,6 +3,12 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 const maxPdfSize = 2_000_000;
 export const privateResumeUriPrefix = 'thingamajob://private/resumes/';
 
+// Match the server's JSON envelope limit before reserving an application.
+export function fitsTeamPosting(posting) {
+  return typeof posting === 'string' && !!posting.trim() && posting.length <= 1_100_000 &&
+    Buffer.byteLength(JSON.stringify({ method: 'text', text: posting })) <= 1_100_000;
+}
+
 export const tools = Object.freeze([
   'thingamajob_test_health',
   'thingamajob_test_generate',
@@ -60,7 +66,9 @@ export function makeActions({ authorize, loadSecrets, transport, dataMode = 'TES
         if (input.managedApplication === true) headers.set('X-Thingamajob-Managed-Application', '1');
       }
       const evaluationId = id(input.evaluationId);
-      text(input.posting, 100_000);
+      if (production) {
+        if (!fitsTeamPosting(input.posting)) throw new Error('Invalid or oversized internal posting');
+      } else text(input.posting, 100_000);
       headers.set('Idempotency-Key', evaluationId);
       if (input.campaignTag !== undefined) headers.set('X-Thingamajob-Campaign-Tag', id(input.campaignTag));
       body = { method: 'text', text: input.posting };
