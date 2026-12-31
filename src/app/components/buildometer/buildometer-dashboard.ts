@@ -1,4 +1,4 @@
-import { progressPresentation, formatProgressTime } from './data/progress';
+import { progressPresentation, formatProgressTime, completionLabel } from './data/progress';
 import { afterNextRender, Component, computed, inject } from '@angular/core';
 import { MetricChart } from './metric-chart';
 import { ProgressObservation } from './progress-observation';
@@ -31,11 +31,11 @@ export class BuildometerDashboard {
             ? { ...d?.metrics.completion, value: progress.percent }
             : d?.metrics[key],
         value =
-          m?.value === null || m?.value === undefined
-            ? id === 'completion'
-              ? '\u2014%'
-              : 'Not measured'
-            : String(m.value) + (id === 'completion' ? '%' : '');
+          id === 'completion'
+            ? completionLabel(progress.shipped, progress.total)
+            : m?.value === null || m?.value === undefined
+              ? 'Not measured'
+              : String(m.value);
       return {
         id,
         label,

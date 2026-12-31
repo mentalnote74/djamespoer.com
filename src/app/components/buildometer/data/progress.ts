@@ -1,3 +1,22 @@
+/**
+ * Format a completion label from the authoritative point counts, without
+ * changing the underlying measurement. Incomplete work cannot read as 100%.
+ */
+export function completionLabel(shipped: number | null, total: number | null): string {
+  if (
+    shipped === null ||
+    total === null ||
+    !Number.isSafeInteger(shipped) ||
+    !Number.isSafeInteger(total) ||
+    total <= 0 ||
+    shipped < 0 ||
+    shipped > total
+  )
+    return '\u2014%';
+  const whole = Math.round((100 * shipped) / total);
+  return (shipped === total ? 100 : Math.min(whole, 99)) + '%';
+}
+
 export interface ProgressPresentation {
   state: 'current' | 'stale' | 'unverified' | 'unavailable';
   percent: number | null;

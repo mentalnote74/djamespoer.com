@@ -1,3 +1,7 @@
+## 2026-12-30 - SCRUM-425 Buildometer display refinement (ChatGPT)
+
+- The approved 800 / 1,201 shipped-point snapshot (401 remaining, 66.6% retained metric) now displays **67%** on project previews, the dashboard and retained report summaries. A single presentation helper rounds straight from point counts, reserves 100% for complete scope, leaves invalid or missing measurements unavailable and leaves the ledger, observation timestamps, raw metrics and series unchanged.
+
 ## 2026-12-30 - SCRUM-425 Consulting visual refinement (ChatGPT)
 
 - Independent consulting banner and distinctive compass-mark gallery card, first link in About, evidence-led consulting page with scope-first inquiry and complementary proof-card, service-chip and engagement accents. Extensible Sass hue wheel derives evenly spaced OKLCH accents from Living Themes; no external art or new bundle dependency.

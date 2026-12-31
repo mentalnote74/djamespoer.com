@@ -111,7 +111,7 @@
                 <span class="bm-reports__date">{{ report.date }}</span>
                 <span class="bm-reports__summary">
                   @if (report.project; as project) {
-                    <strong>{{ project.completion }}%</strong> estimated complete
+                    <strong>{{ completionLabel(project.shipped, project.total) }}</strong> estimated complete
                   } @else {
                     Project measurement unavailable
                   }
@@ -189,7 +189,7 @@
                 <span class="bm-reports__date">{{ report.date }}</span>
                 <span class="bm-reports__summary">
                   @if (report.project; as project) {
-                    <strong>{{ project.completion }}%</strong> estimated complete
+                    <strong>{{ completionLabel(project.shipped, project.total) }}</strong> estimated complete
                   } @else {
                     Project measurement unavailable
                   }

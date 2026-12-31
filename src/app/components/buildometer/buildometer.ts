@@ -4,6 +4,7 @@ import { BuildometerDashboard } from './buildometer-dashboard';
 import { BuildometerDataStore } from './data/buildometer-data';
 import { SlideHero } from '../slide-hero/slide-hero';
 import type { BuildometerData } from './data/contract';
+import { completionLabel } from './data/progress';
 
 /** The newest week of reports reads as a timeline; older ones fold away. */
 const RECENT_REPORTS = 7;
@@ -15,6 +16,7 @@ const RECENT_REPORTS = 7;
 })
 export class Buildometer {
   readonly store = inject(BuildometerDataStore);
+  readonly completionLabel = completionLabel;
   recentReports(data: BuildometerData) {
     return (data.dailyReports ?? []).slice(0, RECENT_REPORTS);
   }
