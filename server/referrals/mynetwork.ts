@@ -126,7 +126,9 @@ async function transition(
     const outcome = outcomes.find(value => value === params['outcome']);
     if (!outcome) return invalid('outcome');
     const updated = await db.prepare(
-      'UPDATE mynetwork SET outcome = ?, updated_at = MAX(updated_at+1, ?) WHERE id = ? AND owner_id = ? AND updated_at = ? RETURNING *',
+      `UPDATE mynetwork SET outcome = ?, updated_at = MAX(updated_at+1, ?)
+       WHERE id = ? AND owner_id = ? AND updated_at = ?
+       AND status NOT IN ('publishing', 'sending', 'revoking') RETURNING *`,
     ).bind(outcome, deps.now(), id, owner, row.updated_at).first<Row>();
     if (!updated) return conflict();
     return json({item: await view({...row,...updated})});

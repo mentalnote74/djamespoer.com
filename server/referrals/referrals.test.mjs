@@ -407,3 +407,31 @@ test('failed publishing is recoverable and uncertain delivery is never retried',
   env.HOMEPAGE_APPLICATIONS.delete = remove;
   assert.equal((await act('revoke')).status, 200);
 });
+
+test('outcomes cannot interrupt publishing, sending or revoking, even at the current revision', async () => {
+  const { call, user, deps, env, objects } = setup();
+  const cookie = await user('James', 'owner');
+  const { item } = await (await call(network, { cookie, body: draft })).json();
+  const act = (action, body = {}) => call(network + '/' + item.id + '/' + action, { cookie, body });
+  const read = async () => (await (await call(network, { method: 'GET', cookie })).json()).items[0];
+  const checks = [];
+  for (const [target, method] of [
+    [env.HOMEPAGE_APPLICATIONS, 'put'], [deps, 'notify'], [env.HOMEPAGE_APPLICATIONS, 'delete'],
+  ]) {
+    const original = target[method];
+    target[method] = async (...args) => {
+      const row = await read();
+      const result = await act('outcome', { outcome: 'Reply', revision: row.updatedAt });
+      checks.push([row.status, result.status]);
+      return original.apply(target, args);
+    };
+  }
+  for (const action of ['publish', 'send', 'revoke']) {
+    assert.equal((await act(action)).status, 200, action);
+    if (action === 'send') assert.equal((await act('send')).status, 409);
+  }
+  assert.deepEqual(checks, [['publishing', 409], ['sending', 409], ['revoking', 409]]);
+  assert.equal((await read()).status, 'revoked');
+  assert.equal((await read()).outcome, 'Unrecorded');
+  assert.equal(objects.size, 0);
+});
