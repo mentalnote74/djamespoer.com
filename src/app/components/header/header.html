@@ -68,6 +68,18 @@
                 data-public-track
                 data-track-location="primary-navigation"
                 data-track-source="navigation"
+                class="site-header__nav-link site-header__consulting"
+                [routerLink]="'/consulting'"
+                [routerLinkActive]="'site-header__nav-link--active'"
+                [ariaCurrentWhenActive]="'page'"
+                ><svg [appIcon]="icons.briefcaseBusiness" class="action-icon" aria-hidden="true" focusable="false"></svg>Consulting</a
+              >
+            </li>
+            <li>
+              <a
+                data-public-track
+                data-track-location="primary-navigation"
+                data-track-source="navigation"
                 class="site-header__nav-link"
                 [routerLink]="'/about'"
                 [routerLinkActive]="'site-header__nav-link--active'"

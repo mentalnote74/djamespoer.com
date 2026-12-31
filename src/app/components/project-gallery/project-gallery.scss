@@ -136,3 +136,7 @@
 .home-projects__list--stacked {
   grid-template-columns: minmax(0, 1fr);
 }
+
+.project--consulting .card-category, .project--consulting .card-arrow {
+  color: var(--consulting-accent);
+}

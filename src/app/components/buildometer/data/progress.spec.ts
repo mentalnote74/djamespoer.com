@@ -1,4 +1,27 @@
-import { progressPresentation } from './progress';
+import { completionLabel, progressPresentation } from './progress';
+
+describe('whole-percent completion labels', () => {
+  it.each([
+    [800, 1201, '67%'],
+    [664, 1000, '66%'],
+    [665, 1000, '67%'],
+    [29, 200, '15%'],
+    [999, 1000, '99%'],
+    [19999, 20000, '99%'],
+    [1201, 1201, '100%'],
+    [0, 1201, '0%'],
+    [0, 0, '\u2014%'],
+    [1202, 1201, '\u2014%'],
+    [null, 1201, '\u2014%'],
+  ])('formats %s of %s without modifying the observation: %s', (shipped, total, label) => {
+    expect(completionLabel(shipped, total)).toBe(label);
+  });
+  it('rounds directly from counts, not from the previously rounded decimal', () => {
+    const raw = progressPresentation({ observedAt: '2026-10-19T00:10:06Z', shipped: 6649, total: 10000 });
+    expect(raw.percent).toBe(66.5);
+    expect(completionLabel(raw.shipped, raw.total)).toBe('66%');
+  });
+});
 describe('SCRUM-173 progress provenance and freshness', () => {
   const now = Date.parse('2026-11-06T20:00:00Z');
   const sample = {

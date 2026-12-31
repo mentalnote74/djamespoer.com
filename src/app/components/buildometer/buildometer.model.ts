@@ -1,4 +1,4 @@
-import type { ProgressPresentation } from './data/progress';
+import { completionLabel, type ProgressPresentation } from './data/progress';
 import type { DeploymentHistorySnapshot } from '../deployment-history/deployment-history-snapshot';
 import type { ScrumBrief } from '../daily-scrum-brief/brief.model';
 
@@ -177,7 +177,9 @@ export function dashboardMetrics(
     {
       id: 'completion',
       label: 'Project complete',
-      value: completion ? `${completion.percent}%` : '\u2014%',
+      value: completion
+        ? completionLabel(completion.completed, completion.completed + completion.remaining)
+        : '\u2014%',
       note: completion ? 'of committed scope' : 'Scope baseline needed',
       state: completion ? 'ready' : 'unavailable',
       level: completion?.percent ?? null,

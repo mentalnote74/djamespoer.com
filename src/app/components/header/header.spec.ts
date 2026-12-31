@@ -57,6 +57,16 @@ describe('Header', () => {
       ),
     ).toBeNull();
   });
+  it('promotes Consulting to the first About entry and identifies the current page', async () => {
+    await TestBed.inject(Router).navigateByUrl('/consulting');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const link = root.querySelector<HTMLAnchorElement>('#about-navigation li:first-child a');
+    expect(link?.getAttribute('href')).toBe('/consulting');
+    expect(link?.textContent?.trim()).toBe('Consulting');
+    expect(link?.getAttribute('aria-current')).toBe('page');
+  });
   it('opens the existing Coffee challenge from About and returns focus to visible menu triggers', async () => {
     const root = fixture.nativeElement as HTMLElement;
     const about = root.querySelector<HTMLButtonElement>('[aria-controls="about-navigation"]')!;
@@ -115,6 +125,7 @@ describe('Header', () => {
     expect(list.hidden).toBe(false);
     const links = Array.from(list.querySelectorAll('a'));
     expect(links.map((link) => link.textContent?.trim())).toEqual([
+      'Consulting',
       'About',
       'Resume',
       'Contact',
@@ -124,6 +135,7 @@ describe('Header', () => {
       'Bluesky',
     ]);
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/consulting',
       '/about',
       '/resume',
       'mailto:djamespoer@djamespoer.com',
@@ -138,7 +150,7 @@ describe('Header', () => {
     expect(document.activeElement).toBe(about);
     await TestBed.inject(Router).navigateByUrl('/about');
     fixture.detectChanges();
-    expect(links[0].getAttribute('aria-current')).toBe('page');
+    expect(links.find(link => link.getAttribute('href') === '/about')?.getAttribute('aria-current')).toBe('page');
   });
   it('lists James\'s projects first, then employer case studies, and marks the current one', async () => {
     await TestBed.inject(Router).navigateByUrl('/work/djamespoer');
