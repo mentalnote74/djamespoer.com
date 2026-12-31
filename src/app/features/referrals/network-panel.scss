@@ -1,0 +1,86 @@
+:host {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+:host([hidden]) {
+  display: none;
+}
+p,
+h3,
+h4 {
+  margin: 0;
+}
+fieldset,
+details,
+.entry {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--border-separator);
+  border-radius: var(--surface-radius);
+  background: var(--surface-card);
+}
+legend,
+summary,
+label {
+  font-weight: 650;
+}
+label {
+  display: block;
+  margin-block: 0.6rem;
+}
+summary,
+button {
+  cursor: pointer;
+}
+details > * + * {
+  margin-block-start: 0.75rem;
+}
+input:not([type='checkbox']),
+textarea,
+select,
+button,
+span {
+  background: var(--page-background);
+  color: inherit;
+  padding: 0.6rem;
+  border-radius: 0.45rem;
+  font: inherit;
+  font-weight: 400;
+  border: 1px solid currentColor;
+  max-inline-size: 100%;
+}
+input:not([type='checkbox']),
+textarea,
+select {
+  display: block;
+  inline-size: 100%;
+  margin-top: 0.3rem;
+  box-sizing: border-box;
+}
+.choice {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-inline-end: 0.75rem;
+  align-items: center;
+}
+.row {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.body {
+  white-space: pre-wrap;
+}
+button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.entry p {
+  margin-top: 0.5rem;
+}

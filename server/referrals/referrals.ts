@@ -18,6 +18,7 @@ import {
 import { PROFESSIONAL_NAME, SITE_ORIGIN } from '../../src/app/content/public-pages';
 import { publishedHomepageCampaigns } from '../../src/app/content/campaign-path';
 import { parseApplicationHomepage } from '../../src/app/content/application-intro';
+import { handleNetwork, networkOrigin } from './mynetwork';
 import {
   cleanReferralText,
   invalidReferralField,
@@ -39,7 +40,10 @@ const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** Where referral cards are published: the same R2 bucket as employer cards. */
 export interface ReferralBucket {
-  put(key: string, value: string, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
+  put(key: string, value: string, options?: {
+    httpMetadata?: { contentType?: string };
+    onlyIf?: { etagDoesNotMatch: string };
+  }): Promise<unknown>;
   delete(key: string): Promise<void>;
 }
 
@@ -188,6 +192,7 @@ async function create(
   const bucket = env.HOMEPAGE_APPLICATIONS;
   if (!bucket) return failure('unavailable', 503);
 
+  const origin = await networkOrigin(db, source);
   const row: ReferralRow = {
     id: crypto.randomUUID(),
     code: 'c-' + deps.randomHex(),
@@ -195,7 +200,7 @@ async function create(
     referrer_name: referrerName,
     referrer_email: referrerEmail,
     ip_hash: ipHash,
-    source_code: sourceCode,
+    source_code: origin?.fallback ?? sourceCode,
     recipient_name: recipientName,
     recipient_email: recipientEmail,
     session_hash: session?.tokenHash ?? null,
@@ -212,12 +217,13 @@ async function create(
   await db
     .prepare(
       `INSERT INTO referrals (id, code, user_id, referrer_name, referrer_email, ip_hash, session_hash,
-         source_code, recipient_name, recipient_email, role, company, note, status, created_at, decided_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', ?, ?)`,
+         source_code, recipient_name, recipient_email, role, company, note, status, created_at, decided_at,
+         network_id, parent_code)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', ?, ?, ?, ?)`,
     )
     .bind(row.id, row.code, row.user_id, row.referrer_name, row.referrer_email, row.ip_hash,
       row.session_hash ?? null, row.source_code, row.recipient_name, row.recipient_email, row.role,
-      row.company, row.note, now, now)
+      row.company, row.note, now, now, origin?.id ?? null, origin ? source : null)
     .run();
   await bucket.put(row.code + '.json', JSON.stringify(record), {
     httpMetadata: { contentType: 'application/json' },
@@ -322,6 +328,8 @@ export async function handleReferrals(
   const bound = { ...env, ACCOUNTS: env.ACCOUNTS };
   const parts = pathname.replace(/^\/api\/referrals\/?/, '').split('/').filter(Boolean);
   try {
+    if (parts[0] === 'mynetwork' && !search)
+      return await handleNetwork(request, bound, deps, parts.slice(1));
     if (search || parts.length > 2) return failure('invalid_request', 400);
     if (request.method === 'GET') {
       if (parts.length === 1 && parts[0] === 'review') return await review(request, bound, deps);

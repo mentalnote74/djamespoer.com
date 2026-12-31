@@ -28,6 +28,7 @@ export async function loadHomepageCampaign(id: string, document?: Document): Pro
       ...(page.intro ? {
         hasApplicationIntro: true,
         cardRoute: page.code,
+        ...(page.mynetwork ? { mynetwork:true, allowReferral:page.allowReferral } : {}),
         applicationFit: page.fit,
         intro: { ...fallback.intro, ...page.intro },
       } : {}),

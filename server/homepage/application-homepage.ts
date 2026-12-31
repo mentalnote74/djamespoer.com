@@ -11,6 +11,7 @@ import {
   type ApplicationSection,
 } from '../../src/app/content/application-intro';
 import { referralSubtitlePrefix } from '../../src/app/features/referrals/referrals-contract';
+import { RESUME_AUDIENCE_CARDS } from '../../src/app/content/resume-cards';
 import type { HomeNode } from '../../src/app/content/home-content';
 import { PROFESSIONAL_NAME, SITE_ORIGIN } from '../../src/app/content/public-pages';
 import { campaignDestination, isCampaignId, homepageApplicationFallbacks, homepageCanonicalPath, localCampaignHref, publishedHomepageCampaigns, referralCardPath } from '../../src/app/content/campaign-path';
@@ -18,6 +19,8 @@ import type { IconData } from '../../src/app/components/icon/icon';
 import { briefcaseBusinessIcon } from '../../src/app/components/icon/icons/briefcase-business';
 import { listChecksIcon } from '../../src/app/components/icon/icons/list-checks';
 import { mailIcon } from '../../src/app/components/icon/icons/mail';
+import { fileTextIcon } from '../../src/app/components/icon/icons/file-text';
+import { userPlusIcon } from '../../src/app/components/icon/icons/user-plus';
 import { printerIcon } from '../../src/app/components/icon/icons/printer';
 import { chevronDownIcon } from '../../src/app/components/icon/icons/chevron-down';
 import { applicationKey } from './application-key';
@@ -62,7 +65,7 @@ function fitHtml(fit: ApplicationFit, scope: string, cardTitle?: string): string
     iconHtml(printerIcon, scope, 'action-icon') + '</button>';
 }
 
-function sectionHtml(section: ApplicationSection): string {
+function sectionHtml(section: ApplicationSection, destination?: (href: string) => string): string {
   return [
     section.heading ? '<h2>' + escapeHtml(section.heading) + '</h2>' : '',
     ...(section.paragraphs ?? []).map(text => '<p>' + escapeHtml(text) + '</p>'),
@@ -70,7 +73,7 @@ function sectionHtml(section: ApplicationSection): string {
       ? '<ul>' + section.bullets.map(text => '<li>' + escapeHtml(text) + '</li>').join('') + '</ul>'
       : '',
     ...(section.links ?? []).map(({ label, href }) =>
-      '<p><a href="' + escapeHtml(href) + '">' + escapeHtml(label) + '</a></p>'),
+      '<p><a href="' + escapeHtml(destination ? destination(href) : href) + '">' + escapeHtml(label) + '</a></p>'),
   ].join('');
 }
 
@@ -122,7 +125,10 @@ export async function applicationHomepageResponse(
     const page = await readApplication(bucket, code);
     if (!page || (page.intro === null && !page.sections && homepageApplicationFallbacks[code] === page.fallback)) return null;
 
-    const shellPath = '/' + (page.fallback ?? '');
+    // A résumé audience already has its own bullets. Start with the underlying
+    // role shell so selecting Thingamajob never flashes that audience's list.
+    const audience = page.mynetwork && RESUME_AUDIENCE_CARDS.find(card => card.code === page.fallback);
+    const shellPath = '/' + ((audience ? audience.fallback : page.fallback) ?? '');
     const shell = await assets.fetch(new Request(new URL(shellPath, request.url), { method: request.method }));
     if (!shell.ok) return null;
     const headers = new Headers(shell.headers);
@@ -131,6 +137,10 @@ export async function applicationHomepageResponse(
     }
     headers.set('Content-Type', 'text/html; charset=utf-8');
     headers.set('Cache-Control', 'no-store');
+    if (page.mynetwork) {
+      headers.set('X-Robots-Tag', 'noindex, nofollow');
+      headers.set('Referrer-Policy', 'no-referrer');
+    }
     if (request.method === 'HEAD') return new Response(null, { headers });
 
     const canonical = SITE_ORIGIN + homepageCanonicalPath(page.fallback);
@@ -189,11 +199,16 @@ export async function applicationHomepageResponse(
           if (fit) disclosure.setInnerContent(fitHtml(fit, scope, page.intro?.title), { html: true });
         } })
         .on('.home-profile > .profile-actions', { element: nav => {
-          const actions = applicationProofActions(intro.actions).map(({ href, label, icon }) =>
+          const links = page.mynetwork ? intro.actions : applicationProofActions(intro.actions);
+          const actions = links.map(({ href, label, icon }) =>
             '<a' + scope + ' class="' + icon + '" href="' + escapeHtml(cardHref(href)) + '">' +
-            iconHtml(icon === 'mail' ? mailIcon : briefcaseBusinessIcon, scope) +
+            iconHtml(icon === 'mail' ? mailIcon : icon === 'file' ? fileTextIcon : briefcaseBusinessIcon, scope) +
             ' ' + escapeHtml(label) + '</a>',
           );
+          if (page.mynetwork && page.allowReferral !== false) {
+            actions.push('<button' + scope + ' type="button" class="refer" aria-controls="referral-panel" aria-expanded="false">' +
+              iconHtml(userPlusIcon, scope) + ' Refer James</button>');
+          }
           nav.setInnerContent(actions.join(''), { html: true });
         } });
     } else {
@@ -207,7 +222,8 @@ export async function applicationHomepageResponse(
       const tag = slot === 'after-me' ? 'div' : 'section';
       const classes = slot === 'after-me' ? 'home-application-content editorial-content' : 'campaign-section';
       rewrite.on('[data-application-slot="' + slot + '"]', { element: placeholder =>
-        placeholder.replace('<' + tag + ' class="' + classes + '">' + sectionHtml(section) + '</' + tag + '>', { html: true }) });
+        placeholder.replace('<' + tag + ' class="' + classes + '">' +
+          sectionHtml(section, page.mynetwork ? cardHref : undefined) + '</' + tag + '>', { html: true }) });
     }
     return rewrite.transform(new Response(shell.body, { headers }));
   } catch {

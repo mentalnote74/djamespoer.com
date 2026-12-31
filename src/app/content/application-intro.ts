@@ -96,6 +96,8 @@ export interface ApplicationSection {
 export type ApplicationSections = Partial<Record<ApplicationSlot, ApplicationSection>>;
 
 export interface ApplicationHomepage {
+  mynetwork?: boolean;
+  allowReferral?: boolean;
   code: string;
   fallback: string | null;
   intro: ApplicationIntro | null;
@@ -125,11 +127,11 @@ function introAction(action: unknown): action is ApplicationIntro['actions'][num
       action['href'] === 'mailto:djamespoer@djamespoer.com');
 }
 
-export function parseApplicationIntro(value: unknown): ApplicationIntro | null {
+export function parseApplicationIntro(value: unknown, network = false): ApplicationIntro | null {
   if (!record(value) || !text(value['title'], 116) || !text(value['subtitle'], 116) ||
       !Array.isArray(value['children']) || value['children'].length === 0 || value['children'].length > 12 ||
       !value['children'].every(inline) || !Array.isArray(value['actions']) ||
-      value['actions'].length < 2 || value['actions'].length > 3 ||
+      value['actions'].length < (network ? 1 : 2) || value['actions'].length > 3 ||
       !value['actions'].every(introAction) ||
       new Set(value['actions'].map(action => action['href'])).size !== value['actions'].length) {
     return null;
@@ -184,7 +186,7 @@ export function parseApplicationHomepage(value: unknown, code: string): Applicat
       (typeof value['fallback'] !== 'string' || !publishedHomepageCampaigns.includes(value['fallback'])))) {
     return null;
   }
-  const intro = value['intro'] === null ? null : parseApplicationIntro(value['intro']);
+  const intro = value['intro'] === null ? null : parseApplicationIntro(value['intro'], value['mynetwork'] === true);
   if (!intro && value['intro'] !== null) return null;
   const rawFit = value['fit'];
   const fit = rawFit === undefined ? undefined : parseApplicationFit(rawFit);
@@ -194,6 +196,7 @@ export function parseApplicationHomepage(value: unknown, code: string): Applicat
   if (rawSections !== undefined && !sections) return null;
   return {
     code, fallback: value['fallback'], intro,
+    ...(value['mynetwork'] === true ? { mynetwork: true, allowReferral: value['allowReferral'] === true } : {}),
     ...(fit ? { fit } : {}),
     ...(sections && Object.keys(sections).length ? { sections } : {}),
   };
