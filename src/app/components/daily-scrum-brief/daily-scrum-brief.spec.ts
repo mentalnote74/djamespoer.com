@@ -9,7 +9,7 @@ describe('DailyScrumBrief', () => {
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('time')?.dateTime).toBe(DAILY_SCRUM_BRIEF.date);
-    expect(root.querySelector('time')?.textContent).toContain('2026');
+    expect(root.querySelector('time')?.textContent).toContain(DAILY_SCRUM_BRIEF.date.slice(0, 4));
     expect(root.querySelector('section')?.getAttribute('aria-labelledby')).toBe(
       'executive-scrum-heading',
     );
