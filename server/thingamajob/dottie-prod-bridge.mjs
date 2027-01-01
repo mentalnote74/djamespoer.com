@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process';
 import { open, readFile } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import { promisify } from 'node:util';
-import { makeActions, privateResumeUriPrefix } from './dottie-actions.mjs';
+import { fitsTeamPosting, makeActions, privateResumeUriPrefix } from './dottie-actions.mjs';
 import { fixtureTools } from './dottie-fixture-bridge.mjs';
 
 const execute = promisify(execFile);
@@ -127,7 +127,7 @@ export function createProductionBridge(credentialReader, oneRunGate, dependencie
       const fallback = input.requestKey === undefined ? null : input.fallback;
       if (!uuid.test(requestKey ?? '') || (applicationId !== undefined && !uuid.test(applicationId))
         || typeof truthDigest !== 'string' || !new RegExp(digest.pattern).test(truthDigest)
-        || typeof posting !== 'string' || !posting.trim() || posting.length > 100_000)
+        || !fitsTeamPosting(posting))
         throw new Error('Invalid production generation request');
       const postingDigest = createHash('sha256').update(posting, 'utf8').digest('hex');
       const reservation = await call(applicationTool.name, {

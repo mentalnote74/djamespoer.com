@@ -6,7 +6,7 @@ import { createDottieProposal, AssertionInputError, ReviewConflict } from './ass
 import { AccessDenied } from './access-identity.ts';
 import type { IdentityDatabase } from './workspace-access.ts';
 import { boundedBytes } from './evidence-validation.ts';
-import { intakeJd, normalizeJd, JdIntakeError } from './jd-intake.ts';
+import { intakeJd, intakeTeamJd, teamPosting, normalizeJd, JdIntakeError } from './jd-intake.ts';
 import { openAiReasoner, openAiScreenshotReader, providerMetadata } from './jd-provider.ts';
 import type { JdReasoner } from './jd-provider.ts';
 import { requiredPostingLines, validateEvaluation, EvaluationUnavailable, JD_POLICY } from './jd-contract.ts';
@@ -604,11 +604,12 @@ async function grokReport(request: Request, env: JdHarnessEnvironment, reasoner?
   if (!uuid(key) || search || request.headers.get('Content-Type')?.split(';')[0].trim() !== 'application/json')
     return reply(400, { error: 'Use JSON and a stable UUID v4 Idempotency-Key.' });
   let text: string;
+  let canonicalText: string;
   try {
     const body = decode((await boundedBytes(request.body, 420000)).slice().buffer);
     if (!body || typeof body.text !== 'string' || Object.keys(body).length !== 1) throw new Error();
     text = body.text;
-    normalizeJd(text);
+    canonicalText = teamPosting(text).canonicalText;
   } catch {
     return reply(400, { error: 'Supply only the full job description in text.' });
   }
@@ -622,7 +623,7 @@ async function grokReport(request: Request, env: JdHarnessEnvironment, reasoner?
   try {
     if (!(await env.JD_CLIENT_LIMIT.limit({ key: 'resume-api:grok' })).success)
       return reply(429, { error: 'Wait before retrying the same request.' });
-    const postingDigest = await canonicalInventoryDigestForPosting(normalizeJd(text).jobDescription);
+    const postingDigest = await canonicalInventoryDigestForPosting(canonicalText);
     const root = 'grok-intake/v1/' + env.TEST_REFERENCE_WORKSPACE + '/';
     const keyPath = root + 'keys/' + key.toLowerCase();
     await bucket.put(keyPath, encode({ postingDigest }), createOnly);
@@ -952,8 +953,10 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
         if (tag !== claimed.campaignTag)
           return status(409, 'This evaluation ID is already assigned to another campaign tag.', false);
         if (claimed.postingDigest) {
-          const { jobDescription } = await intakeJd(request);
-          if (claimed.postingDigest !== await canonicalInventoryDigestForPosting(jobDescription))
+          const prepared = await (prod ? intakeTeamJd(request) : intakeJd(request));
+          const canonical = 'canonicalText' in prepared && typeof prepared.canonicalText === 'string'
+            ? prepared.canonicalText : prepared.jobDescription;
+          if (claimed.postingDigest !== await canonicalInventoryDigestForPosting(canonical))
             return status(409, 'Use a new request key for a deliberate résumé revision.', false);
         }
         return status(409, 'This evaluation ID was already submitted. Use the download path.', true);
@@ -977,7 +980,10 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
     const campaignTag = request.headers.get('X-Thingamajob-Campaign-Tag');
     if (campaignTag !== null && !uuid(campaignTag))
       return status(400, 'The campaign tag must be an opaque version 4 UUID.', false);
-    const { jobDescription } = await intakeJd(request);
+    const prepared = await (prod ? intakeTeamJd(request) : intakeJd(request));
+    const { jobDescription } = prepared;
+    const canonicalText = 'canonicalText' in prepared && typeof prepared.canonicalText === 'string'
+      ? prepared.canonicalText : jobDescription;
     const managed = prod && request.headers.get('X-Thingamajob-Managed-Application') === '1';
     const reserved = managed ? await reservedEvaluation(DOTTIE_RESUMES, evaluationId) : undefined;
     const application = reserved ? { ...reserved, liveUrl: applicationLink(reserved) } : undefined;
@@ -998,7 +1004,7 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
     if (!workspaceId) return status(503, 'The résumé pilot has no configured workspace.', false);
     const requestRecord = {
       workspaceId, dataMode, campaignTag: campaignTag?.toLowerCase(), createdAt: Date.now(),
-      ...(application && { application, postingDigest: await canonicalInventoryDigestForPosting(jobDescription) }),
+      ...(application && { application, postingDigest: await canonicalInventoryDigestForPosting(canonicalText) }),
     };
     if (!(await DOTTIE_RESUMES.put(key + 'request.json', encode(requestRecord), createOnly)))
       return status(409, 'The result is not ready. Poll the download path.', true);
@@ -1022,13 +1028,13 @@ export async function botResume(request: Request, env: JdHarnessEnvironment, rea
       let lookup;
       if (prod) {
         // Never fall through to the general model, including on an empty or failed lookup.
-        const requiredLines = requiredPostingLines(env.DOTTIE_REQUIRED_LINES, pinnedDigest!,
+        const { requiredLines, recovery } = await teamSourceControls(env, pinnedDigest!,
           requestRecord.postingDigest, jobDescription);
         const result = await evaluateWithLotLookup(env.IDENTITY_DB, workspaceId,
           pinnedDigest!, resumeEvidence(canonical), jobDescription,
           reasoner ?? openAiReasoner(OPENAI_API_KEY, 'gpt-6-luna', fetch, true, requiredLines),
           async usage => { evaluationUsage = safeDetails(usage); }, rules,
-          approvedLookup(env.DOTTIE_LOOKUP_RECOVERY, pinnedDigest!, requestRecord.postingDigest),
+          recovery,
           requiredLines.length > 0);
         lookup = { mode: 'lookup-luna', candidateCount: result.candidateCount, localCount: result.localCount };
         stage = 'verify_evaluation';
@@ -1214,6 +1220,22 @@ async function storedDottiePdf(
 
 async function tokenDigest(token: string) {
   return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)));
+}
+
+// The normalized identity is for deduplication only. Positional constraints
+// and additional budget apply exclusively to the exact source evaluated.
+export async function teamSourceControls(
+  env: Pick<JdHarnessEnvironment, 'DOTTIE_REQUIRED_LINES' | 'DOTTIE_LOOKUP_RECOVERY'>,
+  inventory: string, canonicalDigest: string | undefined, source: string,
+) {
+  const exact = canonicalDigest ? await canonicalInventoryDigestForPosting(source) : undefined;
+  const binding = env.DOTTIE_REQUIRED_LINES;
+  if (canonicalDigest && canonicalDigest !== exact && binding?.startsWith(inventory + ':' + canonicalDigest + ':'))
+    throw new EvaluationUnavailable('coverage_config');
+  return {
+    requiredLines: requiredPostingLines(binding, inventory, exact, source),
+    recovery: approvedLookup(env.DOTTIE_LOOKUP_RECOVERY, inventory, exact),
+  };
 }
 
 async function canonicalInventoryDigestForPosting(posting: string) {

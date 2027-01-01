@@ -1,7 +1,7 @@
 import { EvaluationUnavailable, type EvaluationTruth } from './jd-contract.ts';
 
 // A private Worker binding contains one pinned inventory digest and up to three
-// normalized posting digests, colon-separated. No client-supplied budget.
+// exact source digests, colon-separated. No client-supplied budget.
 export function approvedLookup(binding: string | undefined, inventory: string, posting?: string) {
   if (!posting || typeof binding !== 'string' || binding.length > 259) return false;
   const [revision, ...allowed] = binding.split(':');
