@@ -494,3 +494,27 @@ test('legacy links in pasted fields cannot be published or emailed', async () =>
   assert.equal(sent.length,0);
   assert.equal(objects.size,0);
 });
+
+for (const delivery of ['text', 'copy']) {
+  test(delivery + ' publishes a card without saving or emailing a recipient address', async () => {
+    const { refer, sent, objects, db } = setup();
+    const { response, json } = await refer(undefined, { ...valid, delivery });
+    assert.equal(response.status, 201);
+    assert.equal(json.referral.emailed, false);
+    assert.equal(json.referral.recipientEmail, null);
+    assert.equal(db.prepare('SELECT recipient_email FROM referrals').get().recipient_email, null);
+    assert.ok(objects.has(json.referral.code + '.json'));
+    assert.deepEqual(sent.map(message => message.to), ['djamespoer@djamespoer.com']);
+    assert.doesNotMatch(sent[0].text, /Dana@Acme/i);
+  });
+}
+
+test('unknown delivery and missing email for email delivery fail before publication', async () => {
+  const { refer, sent, objects } = setup();
+  for (const delivery of ['unknown', 'email', undefined]) {
+    const { response } = await refer(undefined, { ...valid, delivery, recipientEmail: '' });
+    assert.equal(response.status, 400);
+  }
+  assert.equal(objects.size, 0);
+  assert.equal(sent.length, 0);
+});

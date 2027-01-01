@@ -19,7 +19,10 @@ export type ReferralField = keyof typeof REFERRAL_LIMITS;
 /** `approved` means live: referrals publish on send. Older rows may still say pending or rejected. */
 export type ReferralStatus = 'pending' | 'approved' | 'rejected' | 'revoked';
 
+export type ReferralDelivery = 'email' | 'text' | 'copy';
+
 export interface ReferralInput {
+  delivery?: ReferralDelivery;
   referrerName: string;
   referrerEmail: string;
   recipientName: string;
@@ -81,11 +84,13 @@ export function hasLegacyTag(value: string): boolean {
 
 /** The first field that is out of bounds, or null when the input is valid. */
 export function invalidReferralField(input: Omit<ReferralInput, 'sourceCode'>): ReferralField | null {
+  const email = (input.delivery ?? 'email') === 'email';
   for (const field of ['referrerName', 'referrerEmail', 'recipientName', 'recipientEmail', 'role', 'company', 'note'] as const) {
+    if (field === 'recipientEmail' && !email) continue;
     const { min, max } = REFERRAL_LIMITS[field];
     const length = input[field].length;
     if (hasLegacyTag(input[field]) || length < min || length > max) return field;
   }
   if (!EMAIL.test(input.referrerEmail)) return 'referrerEmail';
-  return EMAIL.test(input.recipientEmail) ? null : 'recipientEmail';
+  return !email || EMAIL.test(input.recipientEmail) ? null : 'recipientEmail';
 }

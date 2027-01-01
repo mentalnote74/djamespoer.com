@@ -2,7 +2,7 @@
 // the person they're referring James to, with their own name and email.
 //
 // Sending publishes a homepage record at the referral's opaque /c-… code with the note as the
-// Me card's personal note, emails that link and note to the recipient, and tells the owner. The
+// Me card's personal note and tells the owner. Only email delivery contacts the recipient. The
 // row keeps a hash of the sender's connection (and session, when signed in) so misuse can be
 // traced. Every word typed renders as escaped text. The owner can revoke a card.
 import {
@@ -159,14 +159,18 @@ async function create(
   const referrerName = cleanReferralText(input['referrerName']);
   const referrerEmail = cleanReferralText(input['referrerEmail'])?.toLowerCase() ?? null;
   const recipientName = cleanReferralText(input['recipientName']);
-  const recipientEmail = cleanReferralText(input['recipientEmail'])?.toLowerCase() ?? null;
+  const delivery = input['delivery'] === undefined ? 'email' : input['delivery'];
+  if (delivery !== 'email' && delivery !== 'text' && delivery !== 'copy') return failure('invalid_request', 400);
+  const recipientEmail = delivery === 'email'
+    ? cleanReferralText(input['recipientEmail'])?.toLowerCase() ?? null
+    : '';
   const role = cleanReferralText(input['role']);
   const company = cleanReferralText(input['company'] ?? '');
   const note = cleanReferralText(input['note']);
   if (referrerName === null || referrerEmail === null || recipientName === null || recipientEmail === null ||
       role === null || company === null || note === null)
     return failure('invalid_request', 400);
-  const field = invalidReferralField({ referrerName, referrerEmail, recipientName, recipientEmail, role, company, note });
+  const field = invalidReferralField({ delivery, referrerName, referrerEmail, recipientName, recipientEmail, role, company, note });
   if (field) return failure('invalid_field', 400, field);
 
   // Only a published card can be the base; anything else falls back to the default homepage.
@@ -204,7 +208,7 @@ async function create(
     ip_hash: ipHash,
     source_code: origin?.fallback ?? sourceCode,
     recipient_name: recipientName,
-    recipient_email: recipientEmail,
+    recipient_email: recipientEmail || null,
     session_hash: session?.tokenHash ?? null,
     role,
     company: company || null,
@@ -234,44 +238,50 @@ async function create(
 
   const link = SITE_ORIGIN + '/' + row.code;
   if (env.BREVO_API_KEY) {
-    try {
-      await deps.notify(env, {
-        to: recipientEmail,
-        subject: `${referrerName} (${referrerEmail}) referred James Poer to you`,
-        text: [
-          'Hi ' + recipientName + ',',
-          '',
-          `${referrerName} (${referrerEmail}) referred James Poer to you. ${forLine(row)}.`,
-          '',
-          'Their note:',
-          '',
-          note,
-          '',
-          `James's card with this note: ${link}`,
-          '',
-          'Reply to this email to reach James.',
-        ].join('\n'),
-        tag: 'referral',
-      });
-      row.emailed_at = deps.now();
-      await db.prepare('UPDATE referrals SET emailed_at = ? WHERE id = ?').bind(row.emailed_at, row.id).run();
-      log('emailed');
-    } catch {
-      log('email_failed');
+    if (recipientEmail) {
+      try {
+        await deps.notify(env, {
+          to: recipientEmail,
+          subject: `${referrerName} (${referrerEmail}) referred James Poer to you`,
+          text: [
+            'Hi ' + recipientName + ',',
+            '',
+            `${referrerName} (${referrerEmail}) referred James Poer to you. ${forLine(row)}.`,
+            '',
+            'Their note:',
+            '',
+            note,
+            '',
+            `James's card with this note: ${link}`,
+            '',
+            'Reply to this email to reach James.',
+          ].join('\n'),
+          tag: 'referral',
+        });
+        row.emailed_at = deps.now();
+        await db.prepare('UPDATE referrals SET emailed_at = ? WHERE id = ?').bind(row.emailed_at, row.id).run();
+        log('emailed');
+      } catch {
+        log('email_failed');
+      }
     }
+    const recipient = recipientEmail ? `${recipientName} <${recipientEmail}>` : recipientName;
+    const deliveryStatus = recipientEmail
+      ? `Recipient email ${row.emailed_at ? 'sent' : 'not sent'}.`
+      : 'The referrer chose to share the link personally.';
     waitUntil(
       deps
         .notify(env, {
           to: OWNER_INBOX,
           subject: 'New referral: ' + role,
           text: [
-            `${referrerName} <${referrerEmail}> referred you to ${recipientName} <${recipientEmail}>.`,
+            `${referrerName} <${referrerEmail}> created a referral for ${recipient}.`,
             forLine(row),
             '',
             note,
             '',
             `Live card: ${link}`,
-            `Recipient email ${row.emailed_at ? 'sent' : 'not sent'}. Revoke from the Refer James panel on any Me card.`,
+            `${deliveryStatus} Revoke from the Refer James panel on any Me card.`,
           ].join('\n'),
           tag: 'referral-sent',
         })

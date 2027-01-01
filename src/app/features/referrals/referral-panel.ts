@@ -3,6 +3,7 @@ import { campaignCode } from '../../content/campaign-path';
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, input, signal, viewChild } from '@angular/core';
 import { SITE_ORIGIN } from '../../content/public-pages';
 import { Icon } from '../../components/icon/icon';
+import { monitorSmartphoneIcon } from '../../components/icon/icons/monitor-smartphone';
 import { clipboardIcon } from '../../components/icon/icons/clipboard';
 import { pencilIcon } from '../../components/icon/icons/pencil';
 import { sendIcon } from '../../components/icon/icons/send';
@@ -15,14 +16,14 @@ import {
   invalidReferralField,
   REFERRAL_LIMITS,
   type ReferralField,
-  type ReferralInput,
+  type ReferralDelivery,
   type ReferralView,
 } from './referrals-contract';
 
 import { NetworkPanel } from './network-panel';
 
 type Step = 'form' | 'sent';
-type TextField = Exclude<keyof ReferralInput, 'sourceCode'>;
+type TextField = ReferralField;
 
 const fieldMessages: Record<ReferralField, string> = {
   referrerName: 'Add your name.',
@@ -40,10 +41,8 @@ const errorMessages: Record<string, string> = {
 };
 
 /**
- * SCRUM-417: "Refer James". Anyone who knows a better fit writes a note to the person they're
- * referring James to and sends it. The recipient gets the note by email, and their private link
- * shows James's Me card with the note as its personal note. When the owner is signed in, the
- * panel also lists sent referrals so he can revoke a card.
+ * SCRUM-417: Publish a personalized Me card and share it by email, text or copied link.
+ * The signed-in owner can review and revoke published cards.
  */
 @Component({
   selector: 'app-referral-panel',
@@ -61,7 +60,10 @@ export class ReferralPanel {
   private readonly injector = inject(Injector);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('stepHeading');
 
-  readonly icons = { copy: clipboardIcon, edit: pencilIcon, send: sendIcon, share: share2Icon, revoke: trashIcon };
+  readonly deliveryOptions = ['email', 'text', 'copy'] as const;
+  readonly delivery = signal<ReferralDelivery>('email');
+  readonly copyFailed = signal(false);
+  readonly icons = { text: monitorSmartphoneIcon, copy: clipboardIcon, edit: pencilIcon, send: sendIcon, share: share2Icon, revoke: trashIcon };
   readonly limits = REFERRAL_LIMITS;
   readonly step = signal<Step>('form');
   readonly fields = signal<Record<TextField, string>>({
@@ -148,14 +150,22 @@ export class ReferralPanel {
     return this.invalid() === field ? 'referral-error' : null;
   }
 
+  chooseDelivery(option: ReferralDelivery): void {
+    this.delivery.set(option);
+    this.invalid.set(null);
+    this.error.set('');
+  }
+
   async send(event: Event): Promise<void> {
     event.preventDefault();
     if (this.busy()) return;
-    const input = this.fields();
+    const delivery = this.delivery();
+    const input = { ...this.fields() };
+    if (delivery !== 'email') input.recipientEmail = '';
     const cleaned = Object.fromEntries(
       Object.entries(input).map(([key, value]) => [key, cleanReferralText(value) ?? '']),
     ) as Record<TextField, string>;
-    const field = invalidReferralField(cleaned);
+    const field = invalidReferralField({ ...cleaned, delivery });
     this.invalid.set(field);
     this.error.set('');
     if (field) {
@@ -164,7 +174,7 @@ export class ReferralPanel {
     }
 
     this.busy.set(true);
-    const result = await this.api.create({ ...input, sourceCode: campaignCode(new URL(this.document.location.href)) ?? this.sourceCode() });
+    const result = await this.api.create({ ...input, delivery, sourceCode: campaignCode(new URL(this.document.location.href)) ?? this.sourceCode() });
     this.busy.set(false);
     if (!result.ok) {
       if (result.error === 'invalid_field' && result.field) this.invalid.set(result.field);
@@ -178,9 +188,19 @@ export class ReferralPanel {
       referrerName, referrerEmail, recipientName: '', recipientEmail: '', role: '', company: '', note: '',
     }));
     this.focusStep('sent');
+    if (delivery === 'text') this.textLink();
+    if (delivery === 'copy') await this.copyLink();
+  }
+
+  textLink(): void {
+    const message = "I think James Poer would be a great fit for your team. Here's my referral: " + this.sentLink();
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    this.document.location.href = (ios ? 'sms:&body=' : 'sms:?body=') + encodeURIComponent(message);
   }
 
   another(): void {
+    this.copyFailed.set(false);
     this.copied.set(false);
     this.focusStep('form');
   }
@@ -188,9 +208,11 @@ export class ReferralPanel {
   async copyLink(): Promise<void> {
     try {
       await navigator.clipboard.writeText(this.sentLink());
+      this.copyFailed.set(false);
       this.copied.set(true);
       this.analytics.track('referral_share', { location: 'page-content', network: 'copy' });
     } catch {
+      this.copyFailed.set(true);
       this.copied.set(false);
     }
   }

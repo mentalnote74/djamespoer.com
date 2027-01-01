@@ -21,8 +21,23 @@
   @switch (step()) {
     @case ('form') {
       <h3 id="referral-heading" class="referral__heading" tabindex="-1" #stepHeading>Know a better fit? Refer James.</h3>
-      <p class="referral__hint">We'll email your note and show your name and email address on the shared card.</p>
+      <p class="referral__hint">Anyone with the link can see your note, name and email address.</p>
       <form class="referral__form" novalidate (submit)="send($event)">
+        <fieldset class="referral__delivery" [disabled]="busy()">
+          <legend>How would you like to share?</legend>
+          <div class="referral__actions">
+            @for (option of deliveryOptions; track option) {
+              <label>
+                <input type="radio" name="delivery" [value]="option" [checked]="delivery() === option"
+                  (change)="chooseDelivery(option)" />
+                {{ option === 'email' ? 'Email' : option === 'text' ? 'Text' : 'Copy link' }}
+              </label>
+            }
+          </div>
+        </fieldset>
+        @if (delivery() === 'text') {
+          <p class="referral__hint">Choose a recipient and send the draft in your messaging app.</p>
+        }
         <label for="referral-referrer-name">Referred by (your name)</label>
         <input
           id="referral-referrer-name"
@@ -60,18 +75,20 @@
           [attr.aria-describedby]="describedBy('recipientName')"
         />
 
-        <label for="referral-recipient-email">Their email</label>
-        <input
-          id="referral-recipient-email"
-          class="referral__field"
-          type="email"
-          autocomplete="off"
-          [attr.maxlength]="limits.recipientEmail.max"
-          [value]="fields().recipientEmail"
-          (input)="set('recipientEmail', $event)"
-          [attr.aria-invalid]="invalid() === 'recipientEmail'"
-          [attr.aria-describedby]="describedBy('recipientEmail')"
-        />
+        @if (delivery() === 'email') {
+          <label for="referral-recipient-email">Their email</label>
+          <input
+            id="referral-recipient-email"
+            class="referral__field"
+            type="email"
+            autocomplete="off"
+            [attr.maxlength]="limits.recipientEmail.max"
+            [value]="fields().recipientEmail"
+            (input)="set('recipientEmail', $event)"
+            [attr.aria-invalid]="invalid() === 'recipientEmail'"
+            [attr.aria-describedby]="describedBy('recipientEmail')"
+          />
+        }
 
         <label for="referral-role">Role or team</label>
         <input
@@ -118,19 +135,37 @@
         }
         <div class="referral__actions">
           <button type="submit" class="referral__button referral__button--primary" [disabled]="busy()">
-            <svg [appIcon]="icons.send" aria-hidden="true" focusable="false"></svg>
-            Send
+            <svg [appIcon]="delivery() === 'copy' ? icons.copy : delivery() === 'text' ? icons.text : icons.send" aria-hidden="true" focusable="false"></svg>
+            {{ delivery() === 'email' ? 'Send email' : delivery() === 'text' ? 'Open messages' : 'Copy link' }}
           </button>
         </div>
       </form>
     }
     @case ('sent') {
-      <h3 id="referral-heading" class="referral__heading" tabindex="-1" #stepHeading>Sent your note to {{ sent()?.recipientName }}. Thank you.</h3>
+      <h3 id="referral-heading" class="referral__heading" tabindex="-1" #stepHeading>
+        @if (sent()?.emailed) {
+          Sent your note to {{ sent()?.recipientName }}. Thank you.
+        } @else {
+          Your referral for {{ sent()?.recipientName }} is ready.
+        }
+      </h3>
+      @if (delivery() === 'email' && !sent()?.emailed) {
+        <p class="referral__hint">The email didn’t go through. You can text or copy the link below.</p>
+      } @else if (delivery() === 'text') {
+        <p class="referral__hint">Send the draft in your messaging app. If it didn’t open, try Text again or copy the link.</p>
+      }
+      @if (copyFailed()) {
+        <p role="alert" class="referral__error">Select and copy the link below.</p>
+      }
       <p class="referral__link"><code>{{ sentLink() }}</code></p>
       <div class="referral__actions">
         <button type="button" class="referral__button referral__button--primary" (click)="copyLink()">
           <svg [appIcon]="icons.copy" aria-hidden="true" focusable="false"></svg>
           {{ copied() ? 'Copied' : 'Copy link' }}
+        </button>
+        <button type="button" class="referral__button" (click)="textLink()">
+          <svg [appIcon]="icons.text" aria-hidden="true" focusable="false"></svg>
+          Text
         </button>
         @if (canShare()) {
           <button type="button" class="referral__button" (click)="shareLink()">
@@ -148,7 +183,7 @@
   }
 
   @if (review().length) {
-    <h4 class="referral__subheading">Sent referrals</h4>
+    <h4 class="referral__subheading">Published referrals</h4>
     <ul class="referral__list referral__list--review">
       @for (referral of review(); track referral.id) {
         <li class="referral__review">

@@ -128,3 +128,23 @@
     justify-self: start;
   }
 }
+
+.referral__delivery {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: foundation.$control-target;
+    gap: 0.25rem;
+    cursor: pointer;
+  }
+
+  input {
+    margin: 0;
+    accent-color: var(--action-accent);
+  }
+}
