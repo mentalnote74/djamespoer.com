@@ -135,6 +135,10 @@
   border: 0;
   min-inline-size: 0;
 
+  .referral__actions {
+    gap: 1rem;
+  }
+
   label {
     display: inline-flex;
     align-items: center;

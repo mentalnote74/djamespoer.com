@@ -1,3 +1,7 @@
+## [Codex] SCRUM-417 referral sharing (2027-01-01)
+
+Email remains the default. Text and Copy link publish without a recipient address. Owner notifications remain enabled. Deploy the Worker and form together. Local build, referral typecheck, 19 server tests and mocked Chrome flows at 390/768/1280 passed. Options measured 16 px apart with 4 px between each radio and label. Physical SMS app handoff still unverified. The unrelated Daily Scrum Brief test expects 2026 instead of 2027.
+
 ## [Claude] SCRUM-413: every djamespoer.com link carries its routing tag (2026-12-31)
 
 - James's standing rule: new links use `/c-<code>` or `/<page>?campaign=c-<code>`, never `utm_`. Old UTM links keep working. See "Tagged links" in `AGENTS.md`; team notice is SCRUM-413 c15551.
