@@ -150,9 +150,9 @@
         }
       </h3>
       @if (delivery() === 'email' && !sent()?.emailed) {
-        <p class="referral__hint">The email didn’t go through. You can text or copy the link below.</p>
+        <p class="referral__hint">The email didn't go through. You can text or copy the link below.</p>
       } @else if (delivery() === 'text') {
-        <p class="referral__hint">Send the draft in your messaging app. If it didn’t open, try Text again or copy the link.</p>
+        <p class="referral__hint">Send the draft in your messaging app. If it didn't open, try Text again or copy the link.</p>
       }
       @if (copyFailed()) {
         <p role="alert" class="referral__error">Select and copy the link below.</p>
@@ -189,7 +189,7 @@
         <li class="referral__review">
           <p>
             <strong>{{ referral.referrer }}</strong> ({{ referral.referrerEmail }}) to
-            <strong>{{ referral.recipientName }}</strong> ({{ referral.recipientEmail }}) Â·
+            <strong>{{ referral.recipientName }}</strong>@if (referral.recipientEmail) { ({{ referral.recipientEmail }}) } Â·
             {{ referral.role }}@if (referral.company) { at {{ referral.company }} }
           </p>
           <p>{{ referral.note }}</p>
