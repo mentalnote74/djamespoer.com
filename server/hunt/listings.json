@@ -1,0 +1,226 @@
+{
+  "greenhouse": {
+    "jobs": [
+      {
+        "location": {
+          "name": "San Francisco, CA"
+        },
+        "id": 8332467,
+        "title": "Account Executive, AI Sales",
+        "company_name": "Stripe"
+      }
+    ]
+  },
+  "lever": [
+    {
+      "categories": {
+        "commitment": "Regular Employee",
+        "department": "Customer Engagement Team",
+        "location": "Sydney, New South Wales",
+        "team": "Customer Engagement Team",
+        "allLocations": ["Sydney, New South Wales"]
+      },
+      "id": "59edc48f-e902-4d15-a709-60905b3aa7d4",
+      "text": "Consultant",
+      "country": "AU",
+      "hostedUrl": "https://jobs.lever.co/analyticpartners/59edc48f-e902-4d15-a709-60905b3aa7d4"
+    }
+  ],
+  "ashby": {
+    "jobs": [
+      {
+        "id": "8fb1615c-34bf-47c4-a1d1-b7b2f836bbd3",
+        "title": "Technical Program Manager, Compute Infrastructure",
+        "location": "San Francisco",
+        "publishedAt": "2026-11-05T02:20:02.702+00:00",
+        "isListed": true,
+        "jobUrl": "https://jobs.ashbyhq.com/openai/8fb1615c-34bf-47c4-a1d1-b7b2f836bbd3"
+      }
+    ]
+  },
+  "bamboohr": {
+    "result": [
+      {
+        "id": "475",
+        "jobOpeningName": "Logistics Data Analyst - EMEA & AMR",
+        "location": {
+          "city": "Cebu City",
+          "state": "Cebu "
+        }
+      }
+    ]
+  },
+  "breezy": [
+    {
+      "id": "c0a25d121e98",
+      "name": "AI Strategist 2026- US, COL",
+      "url": "https://aimpoint-digital.breezy.hr/p/c0a25d121e98-ai-strategist-2026-us-col",
+      "location": {
+        "id": "ef421daa7c5b",
+        "country": {
+          "name": "United States",
+          "id": "US"
+        },
+        "primary": true,
+        "is_remote": true,
+        "remote_details": {
+          "value": "remote-location",
+          "label": "Fully remote, within chosen location(s)"
+        },
+        "name": "United States"
+      }
+    }
+  ],
+  "rippling": [
+    {
+      "uuid": "96601a74-e7b6-469d-8c69-6fdfd1c83bc0",
+      "name": "Account Executive, Accountant Channel (East Coast)",
+      "url": "https://ats.rippling.com/rippling/jobs/96601a74-e7b6-469d-8c69-6fdfd1c83bc0",
+      "workLocation": {
+        "label": "MA",
+        "id": "MA"
+      }
+    }
+  ],
+  "pinpoint": {
+    "data": [
+      {
+        "id": "457772",
+        "title": "General Application for Future Openings",
+        "url": "https://coforma.pinpointhq.com/en/postings/cdf03ccf-84c1-4c59-ad90-fb1b77ecc0f8",
+        "location": {
+          "id": "61064",
+          "city": "North Bethesda",
+          "name": "Remote (select US states)",
+          "postal_code": "",
+          "province": "Maryland",
+          "street_address": ""
+        }
+      }
+    ]
+  },
+  "workable": {
+    "jobs": [
+      {
+        "title": "Account Executive, Commercial",
+        "shortcode": "BA8189013B",
+        "telecommuting": true,
+        "url": "https://apply.workable.com/j/BA8189013B",
+        "published_on": "2026-11-17",
+        "country": "United States",
+        "city": "",
+        "state": ""
+      }
+    ]
+  },
+  "recruitee": {
+    "offers": [
+      {
+        "position": 37,
+        "location": "DMV, Virginia, United States",
+        "careers_url": "https://basispathinc.recruitee.com/o/capture-coordinator",
+        "country": "United States",
+        "title": "Capture Coordinator",
+        "published_at": "2026-12-21 16:24:21 UTC",
+        "guid": "eu4ry",
+        "id": 2884783,
+        "company_name": "BasisPath Inc",
+        "city": "DMV"
+      }
+    ]
+  },
+  "smartrecruiters": {
+    "content": [
+      {
+        "id": "744000169002129",
+        "name": "JMP-Key Account Management",
+        "uuid": "2b36121c-c4f9-4c0c-9f06-2831b4ad753f",
+        "location": {
+          "city": "Wu Xi Shi",
+          "region": "Jiang Su Sheng",
+          "country": "cn",
+          "address": "Shuo Mei Lu 10",
+          "postalCode": "214121",
+          "remote": false,
+          "hybrid": false,
+          "latitude": "31.5113472",
+          "longitude": "120.4278984",
+          "fullLocation": "Wu Xi Shi, Jiang Su Sheng, China"
+        }
+      }
+    ]
+  },
+  "remoteok": [
+    {
+      "id": "1139527",
+      "date": "2026-12-25T02:40:23+00:00",
+      "position": "Platform Professional Services Architect (Remote, MEX)",
+      "location": "North America",
+      "url": "https://remoteOK.com/remote-jobs/remote-platform-professional-services-architect-remote-mex-crowdstrike-1139527"
+    }
+  ],
+  "remotive": {
+    "jobs": [
+      {
+        "id": 2091138,
+        "url": "https://remotive.com/remote-jobs/software-development/senior-react-full-stack-developer-2091138",
+        "title": "Senior React Full-stack Developer",
+        "company_name": "Lemon.io"
+      }
+    ]
+  },
+  "jobicy": {
+    "jobs": [
+      {
+        "id": 171727,
+        "url": "https://jobicy.com/jobs/171727-senior-full-stack-software-engineer-4",
+        "jobTitle": "Senior Full-Stack Software Engineer",
+        "jobGeo": "USA",
+        "pubDate": "2026-12-26T03:21:08+00:00"
+      }
+    ]
+  },
+  "himalayas": {
+    "jobs": [
+      {
+        "title": "Remote Benefits Guidance Specialist",
+        "locationRestrictions": ["United States"],
+        "categories": [
+          "Benefits-Specialist",
+          "Customer-Service",
+          "Financial-Services-Advisor",
+          "Insurance-Advisor"
+        ],
+        "pubDate": 1798268709,
+        "applicationLink": "https://himalayas.app/companies/ao-central/jobs/remote-benefits-guidance-specialist?utm_source=api",
+        "guid": "https://himalayas.app/companies/ao-central/jobs/remote-benefits-guidance-specialist"
+      }
+    ]
+  },
+  "workingnomads": [
+    {
+      "url": "https://www.workingnomads.com/job/go/2115893/",
+      "title": "Senior Data Engineer",
+      "company_name": "lemon.io",
+      "location": "Europe, Latin America, APAC, Middle East, USA, Canada, Morocco, South Africa",
+      "pub_date": "2026-12-21T14:42:35-05:00"
+    }
+  ],
+  "workday": {
+    "jobPostingInfo": {
+      "id": "f3b8a23a88321001bffece0994bc0000",
+      "title": "Senior Product Designer",
+      "location": "New York - New York",
+      "country": {
+        "descriptor": "United States of America",
+        "id": "bc33aa3152ec42d4995f4791a106ed09"
+      },
+      "jobDescription": "<p style=\"text-align:left\"><i>To get the best candidate expe"
+    }
+  },
+  "paylocity": "window.pageData = {\"Jobs\": [{\"JobId\": 4755545, \"JobTitle\": \"Federal Project Manager (Task Order Delivery)\", \"LocationName\": \"United States\", \"PublishedDate\": \"2026-12-23T17:17:30-06:00\", \"IsInternal\": false}]}",
+  "jobvite": "<tr> <td class=\"jv-job-list-name\"> <a href=\"/progress/job/oq3NAfwA\">Paid Search Manager</a> </td> <td class=\"jv-job-list-location\"> Hybrid Remote<span>,</span> Sofia, Bulgaria </td> </tr>",
+  "successfactors": "<tr class=\"data-row\"> <td class=\"colTitle\" headers=\"hdrTitle\"> <span class=\"jobTitle hidden-phone\"> <a href=\"/job/Lahore-Country-Lead%2C-Pakistan-&amp;-PI-Business-Lead/1454021000/\" class=\"jobTitle-link\">Country Lead, Pakistan &amp; PI Business Lead</a> </span> <div class=\"jobdetail-phone visible-phone\"> <span class=\"jobTitle visible-phone\"> <a class=\"jobTitle-link\" href=\"/job/Lahore-Country-Lead%2C-Pakistan-&amp;-PI-Business-Lead/1454021000/\">Country Lead, Pakistan &amp; PI Business Lead</a> </span> <span class=\"jobLocation visible-phone\"> <span class=\"jobLocation\"> Lahore, Pakistan </span></span> </div> </td> <td class=\"colDepartment hidden-phone\" headers=\"hdrDepartment\"> <span class=\"jobDepartment\">Sales</span> </td> <td class=\"colFacility hidden-phone\" headers=\"hdrFacility\"> <span class=\"jobFacility\">Pakistan</span> </td> <td class=\"colLocation hidden-phone\" headers=\"hdrLocation\"> <span class=\"jobLocation\"> Lahore, Pakistan </span> </td> <td class=\"hidden-phone\"></td> </tr>",
+  "wwr": "<item> <media:content url=\"https://wwr-pro.s3.amazonaws.com/logos/0171/7080/logo.gif\" type=\"image/png\"/> <title>OKX: Institutional Relationship Management</title> <region>Anywhere in the World</region> <category>Front-End Programming</category> <pubDate>Sat, 28 Nov 2026 06:00:46 +0000</pubDate> <guid>https://weworkremotely.com/remote-jobs/okx-institutional-relationship-management</guid> <link>https://weworkremotely.com/remote-jobs/okx-institutional-relationship-management?utm_source=rss&amp;utm_medium=feed&amp;utm_campaign=remote-front-end-programming-jobs</link> </item>",
+  "linkedin": "<li>href=\"https://www.linkedin.com/jobs/view/senior-front-end-engineer-front-end-fundamentals-at-the-trade-desk-4489298563\" base-search-card__title\"> Senior Front-End Engineer - Front-End Fundamentals </h3></li>"
+}
