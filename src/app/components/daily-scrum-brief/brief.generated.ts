@@ -1,59 +1,47 @@
 // Generated snapshot. Do not edit dates independently.
 import type { ScrumBrief } from './brief.model';
 export const DAILY_SCRUM_BRIEF: ScrumBrief = {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "sections": [
     {
       "heading": "Buildometer reconciliation (system receipt)",
       "paragraphs": [
         "djamespoer.com known scope (Jira SCRUM): 800 shipped / 1201 total; 401 remaining (66.6%).",
-        "Progress observed at 2026-12-26T15:01:18.274Z. Last checked 2027-01-01T15:01:26.093Z. Status: checked. Recalculated from Jira; no change since the last observation."
+        "Progress observed at 2026-12-26T15:01:18.274Z. Last checked 2027-01-02T15:01:11.131Z. Status: checked. Recalculated from Jira; no change since the last observation."
       ]
     },
     {
-      "heading": "Shipped / production state",
-      "paragraphs": [
-        "Production now reports version 2026.12.31-3 at main commit d0d7392. The release includes the owner-network lifecycle and private-lineage corrections: the guarded state transitions and ancestry behavior are covered by the merged change, and GitHub's Unit tests and Release tag workflows both completed successfully. The live public Product Journal still ends with the December 31 entry; no January 1 journal publication exists yet."
-      ]
+      "heading": "Recently shipped",
+      "paragraph": "Production version 2027.01.01-6 now matches main at 76c639e. The referral release adds Text and Copy link alongside Email, allowing a card to be created without a recipient email for those delivery choices, and corrects the absent-email fallback. Physical SMS handoff and actual recipient use remain unverified."
     },
     {
-      "heading": "Validated / learned",
-      "paragraphs": [
-        "The current engineering validation is concrete but bounded. The release checks covered 658 Angular tests across 85 files, including server, evaluator, referral and canonical checks, and exercised synthetic publish, send, revoke and conflicting-state cases. The application-specific migration, serving state and owner acceptance remain separate evidence; successful CI and a production version do not by themselves prove those gates.",
-        "Protected packet QA advanced through recovered originals, selected files, ordered mappings, hashes and a scoped card publication/readback. The important boundary remains explicit: byte, JD and pinned-evidence matches do not automatically establish exact statement/version/surface authorization for every output, especially when material is cached or reused. A decline with no disclosed criterion likewise cannot establish causality, and a demonstrated product use does not by itself prove customer shipment or measured adoption."
-      ]
+      "heading": "Validated and learned",
+      "paragraph": "The release record reports 658 application and 19 referral API tests passing, local build and type checks, and mocked responsive flows at 390, 768 and 1280 pixels. Successful exact-head unit and release-tag jobs were independently checked. Production version matching establishes the deployed public revision; it does not by itself verify every live referral interaction or recipient delivery. A related release test now derives its year from the stored brief date, avoiding a fixed-year rollover failure."
     },
     {
       "heading": "Current focus",
-      "paragraphs": [
-        "The active public-product focus is completing the owner-network release boundary: verify the required migration and serving evidence, then perform the remaining isolated owner, legacy-route, responsive, accessibility and privacy acceptance without exposing restricted identities or recipient data.",
-        "The active protected-product focus is finishing exact packet QA under the fail-closed privacy gate. One scoped card readback is recorded, while final exact statement/version/surface authorization and terminal delivery remain separate gates. Additional intake work is also being held to confirmed requisition identity, exclusive ownership and actual receiving-side evidence rather than assumptions from reports or drafts."
-      ]
+      "paragraph": "Job discovery is being prioritized ahead of wider submission automation. Engineering now has a private source capture whose hash matches the serving bridge, clearing the missing-source dependency. The first bounded change is resolving mirrored job links to exact employer application routes and full descriptions, using 21 held leads as the acceptance set. The capture is a reference baseline; the resolver has not yet shipped."
     },
     {
       "heading": "Why it matters",
-      "paragraphs": [
-        "This work is making the delivery system more trustworthy at both boundaries: production code is tested against conflicting lifecycle states, while employer-facing artifacts are checked against the exact approved source, file and surface. Keeping accuracy, authorization, publication and receipt separate prevents a technically correct artifact or successful test from becoming an unsupported public, employer or hiring claim."
-      ]
+      "paragraph": "A job hint becomes useful only when it resolves to a verifiable opening with enough evidence to assess fit. Testing the held cases against the captured live baseline should expose retrieval gaps without replacing the serving bridge wholesale or confusing draft integration coverage with successful live retrieval."
     },
     {
-      "heading": "Next",
-      "paragraphs": [
-        "Obtain the remaining migration, serving and owner-acceptance evidence for the current production release. In parallel, complete the selected packet's exact authorization, link/file/card and final-QA checks, then proceed only through the existing owner-controlled delivery path. Preserve restricted third-party identities and private notes throughout, and keep the next public journal entry grounded in verified publication and delivery evidence."
-      ]
+      "heading": "Next meaningful step",
+      "paragraph": "Implement and independently review the bounded resolver against the held-lead set, preserving existing identities, access boundaries and rollback evidence. Complete live referral acceptance separately from the already passing mocked tests, including the actual device handoff and delivery outcome. Protected packet review continues to require exact approved files, public-card verification and scoped authorization before any employer action."
     }
   ],
   "provenance": {
-    "sourceCommit": "d0d739270320407664391c6d5e241e9bf2604a7f",
-    "generatorCommit": "d0d739270320407664391c6d5e241e9bf2604a7f",
-    "evidenceSha256": "e9580d571574f34aabf223a67d3bb5f11c55848c7660d0e53c8e591c598a124c",
+    "sourceCommit": "76c639e2243c61b9f9bcba49491635bd8abea886",
+    "generatorCommit": "76c639e2243c61b9f9bcba49491635bd8abea886",
+    "evidenceSha256": "7d8293e9eda3fd5fa394f9d672977b9f399e3016084e15df11a35c2ddbf6b559",
     "method": "ChatGPT-authored Jira publication payload copied unchanged; optional canonical reconciliation system receipt precedes authored sections.",
     "reportingWindow": {
-      "after": "2026-12-31T08:45:46.373-0500",
-      "cutoff": "2027-01-01T08:39:09.253-0500"
+      "after": "2027-01-01T08:39:09.253-0500",
+      "cutoff": "2027-01-02T08:59:33.739-0500"
     },
     "sources": [
-      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=15885",
+      "https://djamespoer.atlassian.net/browse/SCRUM-57?focusedCommentId=16055",
       "https://djamespoer.com/data/buildometer-reconciliation.json"
     ]
   }
