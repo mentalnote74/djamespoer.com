@@ -75,7 +75,7 @@ export function productionTools(health) {
 }
 
 export function createProductionBridge(credentialReader, oneRunGate, dependencies = {}) {
-  if (typeof credentialReader !== 'string' || !isAbsolute(credentialReader))
+  if (typeof dependencies.loadSecrets !== 'function' && (typeof credentialReader !== 'string' || !isAbsolute(credentialReader)))
     throw new Error('A private production credential reader is required');
   if (oneRunGate !== undefined && (typeof oneRunGate !== 'string' || !isAbsolute(oneRunGate)))
     throw new Error('The one-run gate requires an absolute private path');
