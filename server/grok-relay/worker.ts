@@ -62,7 +62,7 @@ const handoffLine = /\|[A-Z]{2}\.[a-z]{2}>([A-Za-z., ]+)\|([A-Z]{2})\|/g;
 const recipientTag = /^([A-Z]{2})\.[a-z]{2}$/;
 // Only lines that need the recipient to act wake it; IN, DC, OK and ST lines
 // are for the record and would only spend the agent's usage.
-const actionVerbs = new Set(['AS', 'HO', 'RJ', 'AK', 'BL']);
+const actionVerbs = new Set(['AS', 'HO', 'RJ', 'AK', 'BL', 'RQ']);
 
 export default {
   async fetch(

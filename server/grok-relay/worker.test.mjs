@@ -80,6 +80,21 @@ test('a tagged seat wakes only that agent, once per message', () => {
   assert.deepEqual(agents('S1|DJPC|413|LD.cl>LD.lx|AS|c1\nS1|DJPC|413|UX.cg>LD.cl|BL|c2'), ['claude']);
 });
 
+test('RQ wakes the tagged agent once and leaves IN and other seats alone', () => {
+  const roster = { 'LD.cl': 'claude', 'QA.cl': 'claude', BD: 'sludge' };
+  const route = (text) => whoToWake({ type: 'message', text }, roster);
+  const request = 'S1|DJPC|413|QA.dt&gt;LD.cl|RQ|c1';
+  const claude = [{ agent: 'claude', chair: 'LD', reason: 'handoff' }];
+  assert.deepEqual(route(request), claude);
+  assert.deepEqual(route('S1|DJPC|413|QA.dt>LD.lx|RQ|c1'), []);
+  assert.deepEqual(route('S1|DJPC|413|QA.dt>LD.cl|IN|c1'), []);
+  assert.deepEqual(route([
+    request,
+    'S1|DJPC|413|QA.dt>LD.cl,QA.cl|RQ|c2',
+    'S1|DJPC|413|QA.dt>BD.cl|IN|c3',
+  ].join('\n')), claude);
+});
+
 test('routes each handoff to the agent it names', () => {
   const agent = (text, extra = {}) => whoToWake({ type: 'message', text, ...extra }, seats)[0]?.agent ?? null;
   assert.equal(agent('S1|DJPC|384|BD.cl>TL.gk|HO|c12753'), 'grok');
