@@ -140,3 +140,18 @@ test('Thingamajob wakes a chair through the roster', async (t) => {
   assert.equal(calls[0].url, env.GROK_WAKE_URL);
   assert.deepEqual(JSON.parse(calls[0].init.body), { evaluationId: 'e1', chair: 'UX' });
 });
+
+test('a direct ring reaches the one agent in a tagged seat', async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url) => { calls.push(url); return new Response('ok'); });
+  const shared = { ...env, ROSTER: JSON.stringify({ 'UX.gk': 'grok', 'UX.cg': 'tb' }) };
+  const ring = (seat) => relay.fetch(new Request('https://relay.test/wake/' + seat, {
+    method: 'POST', headers: { Authorization: 'Bearer chair-key' }, body: JSON.stringify({ text: 'c1' }),
+  }), shared, capture().context);
+  assert.equal((await ring('UX.gk')).status, 200);
+  assert.deepEqual(calls, [env.GROK_WAKE_URL]);
+  // Seated, but its endpoint secrets are not set yet: say so instead of pretending.
+  assert.equal((await ring('UX.cg')).status, 502);
+  assert.equal((await ring('UX')).status, 404);
+  assert.equal(calls.length, 1);
+});
